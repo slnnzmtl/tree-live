@@ -23,7 +23,7 @@ function stills(now){
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){
   // Read only when the graphics card is done with it, so that no frame waits.
-  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);stillNo=stillWait.i;stillWait=null}return}
+  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);stillNo=Math.min(stillNo,stillWait.i);stillWait=null}return}
   const {i,sync,map}=stillWait,raw=new Uint8Array(STILL_W*STILL_H*4),img=new ImageData(STILL_W,STILL_H);stillWait=null;gl.deleteSync(sync);
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,raw);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   if(map!==mapData)return;
@@ -44,7 +44,7 @@ let layersShown='';
 function layerWords(){
  const key=[parts.tree,parts.orbs,back.on,scene,back.mode,airCircles().list.filter(Boolean).length].join();if(key===layersShown)return;layersShown=key;
  const n=airCircles().list.filter(Boolean).length;
- for(const [id,on,back_] of [['treeOnTxt',parts.tree,names[scene]],['orbsOnTxt',parts.orbs,n],['backOnTxt',back.on,backNames[back.mode]]])$(id).textContent=$(id).title=on?'On':'Off → '+back_
+ for(const [id,on,back_] of [['treeOnTxt',parts.tree,names[scene]],['orbsOnTxt',parts.orbs,n],['backOnTxt',back.on,backNames[back.mode]]]){$(id).textContent=on?'On':'Off → '+back_;$(id).title=on?'':'Off → '+back_}
 }
 // Everything but the Quick Mix, closed at first where there is little room.
 function showDetails(on){$('details').hidden=!on;$('detailsBtn').setAttribute('aria-expanded',on);$('detailsBtn').querySelector('.mark').textContent=on?'−':'+'}

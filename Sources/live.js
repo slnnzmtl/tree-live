@@ -389,7 +389,7 @@ function frame(now){
    uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,texture)
   }
  }
-frameTotal++;if(orbEdit)orbRings();
+ frameTotal++;if(orbEdit)orbRings();
  sendFrame(v,now);stills(now);
  frames++;if(now-startTime>1000){$('fps').textContent=Math.round(frames*1000/(now-startTime))+' FPS';startTime=now;frames=0}
  }
