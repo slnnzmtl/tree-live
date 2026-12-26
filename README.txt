@@ -35,9 +35,12 @@ A dot on the tab means that a draft is waiting. Drafts of queues are not saved: 
 
 CONSOLE
 On the left, from the top: the output picture and the card beside it (tree and background: what is playing and what is next, “Impulse”, “Strobe”); the time strip (BPM, Tap, “Beat 1”, phrase, sound input switch, pause); the “Tree” layer with 24 scenes; the “Background” layer with 11 backgrounds. The header of each layer has its auto.
-On the right are five sections: “Tree”, “Background”, “Accents”, “Sound”, “Circles and output”. Each opens and closes on its own, and several can be open at once; the column scrolls. A closed header shows what matters most: brightness and auto program, current background, strobe, sound input. A green dot is lit when something in the section is working. The console remembers which sections are open.
+Each scene's pad has a small still of that scene on your tree. The stills are made again when the map or the circles on the output change. “NOW” marks the scene that plays, “NEXT · 14” the one that comes in 14 beats. When a layer is off, its switch says what comes back, for example “Off → Grid”.
+On the right is “Quick Mix”: brightness of the tree and of the background, speed, hue, length of the scene transition, and how strongly the tree reacts to sound. Everything else is under “Details”, which opens and closes as a whole; in a small window it starts closed. In a narrow window what plays now, the impulse, the strobe and the time strip come first.
+A number that is half typed, such as the BPM, does not reach the show until it is in range.
+“Details” has five sections: “Tree”, “Background”, “Accents”, “Sound”, “Circles and output”. Each opens and closes on its own, and several can be open at once; the column scrolls. A closed header shows what matters most: brightness and auto program, current background, strobe, sound input. A green dot is lit when something in the section is working. The console remembers which sections are open.
 If only “Background” of the two layer sections is open, clicking a scene switches it to “Tree”, and the other way round. When both are open, the pads leave the sections alone.
-A layer section has, from the top: “Look” (sliders), the transition, “Audio reactive”, the motion of “Auto”. Green means “working”; a white button means “this option is chosen”.
+A layer section has, from the top: its other sliders, the transition, “Audio reactive”, the motion of “Auto”. Green means “working”; a white button means “this option is chosen”.
 “Keys ?” in the header and the ? key open the list of keys.
 Double-click a slider to reset it. Messages appear at the bottom left and fade after a few seconds.
 “Edge vignette” in “Circles and output” softly darkens the whole projection towards the edges of the frame, so that the rectangle does not show. It does not darken the circles. 0% turns it off. There is no vignette on the white mask. The value is part of the project and of the settings file.
@@ -45,7 +48,7 @@ Double-click a slider to reset it. Messages appear at the bottom left and fade a
 In a 1360 × 855 window the left side fits without scrolling; a long section on the right scrolls by itself.
 
 SOUND
-The audio reaction does not depend on auto or programs. The tree and the background each have an “Audio reactive” switch and a “Strength” slider in their section. Bass pushes speed and brightness, mids shift the hue. Each background has its own “Strength”.
+The audio reaction does not depend on auto or programs. The tree and the background each have an “Audio reactive” switch in their section. The strength is “Tree to sound” in Quick Mix and “Strength” in the “Background” section. Bass pushes speed and brightness, mids shift the hue. Each background has its own “Strength”.
 Without a sound input a layer still pulses on the beat; the console says so and offers “Turn on input” or “Demo”. Turning the switch off removes both the sound and the pulse.
 Turn on the input with the “Sound” switch in the time strip or “Listen” in the “Sound” section. “Demo” imitates the three bands without sound. “Sensitivity” raises the levels of a quiet input.
 “What listens to sound” in the “Sound” section shows four listeners: tree, background, impulse on bass and strobe on bass. Click a row to open its settings. Orange means that the listener is on but there is no input.
@@ -72,7 +75,7 @@ CUTOUT
 “+ Cutout” in step 3 of the Map tab adds a closed contour inside which the background is not drawn, for example over leaves, so that the background does not light the crown. The tree and the circles stay inside it. Edit it like any other contour: drag points, double-click to add one, “Edge softness” blurs the edge. There can be several. The “Cutout” tick in “Projection zones” turns them all on or off. “Remove point” on a contour with three points removes the whole contour. Cutouts are saved with the mask; a strobe flash of the background does not enter them either.
 
 TREE, CIRCLES AND BACKGROUND SEPARATELY
-The three parts of the picture turn on independently. “On · Q” in the “Tree” layer turns the trunk and branches off and on; “On” in “Circles and output”, all the circles; “On · G” in the “Background” layer, the background. So you can keep the background alone, the circles alone, or any pair. A tree that is off stays a dark silhouette: the background does not fall on the trunk and branches. Scenes and auto keep running, and the tree pads dim. The state is remembered and is part of the settings file.
+The three parts of the picture turn on independently. “On · Q” in the “Tree” layer turns the trunk and branches off and on; “Circles” beside it, all the circles; “On · G” in the “Background” layer, the background. So you can keep the background alone, the circles alone, or any pair. A tree that is off stays a dark silhouette: the background does not fall on the trunk and branches. Scenes and auto keep running, and the tree pads dim. The state is remembered and is part of the settings file.
 
 STROBE
 The “Strobe · S” button beside “Impulse” and the S key turn the strobe on and off. The F key keeps it on while held. Its settings and another switch are in the “Accents” section:
