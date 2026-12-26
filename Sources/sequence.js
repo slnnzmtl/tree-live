@@ -1,8 +1,8 @@
 // The Sequence tab edits a copy of what changes by itself: a layer's program, queue, order and length. The show takes the copy only when it is applied, at once or at its next change, so nothing here touches the scene on the output or the countdown.
 // seq[layer]: draft (null: as the show has it), what waits for the next change (pend), and the steps back and forward.
 const seqLayers={
- tree:{names,colors:palette,one:'scene',many:'scenes',full:allScenes,programs,live:()=>({profile,route:route.slice(),order:$('order').value,span:num('auto')})},
- back:{names:backNames,colors:backColors,one:'background',many:'backgrounds',full:backAll,programs:backPrograms,live:()=>{const a=back.auto;return {profile:a.profile,route:a.route.slice(),order:a.order,span:a.span,link:a.seq?a.link:'manual',pairs:a.pairs.slice(),shifts:a.shifts.slice()}}}
+ tree:{names,colors:palette,one:'scene',many:'scenes',full:allScenes,programs,live:()=>({profile,edited:profile>=0&&tDirty,route:route.slice(),order:$('order').value,span:num('auto')})},
+ back:{names:backNames,colors:backColors,one:'background',many:'backgrounds',full:backAll,programs:backPrograms,live:()=>{const a=back.auto;return {profile:a.profile,edited:a.profile>=0&&a.dirty,route:a.route.slice(),order:a.order,span:a.span,link:a.seq?a.link:'manual',pairs:a.pairs.slice(),shifts:a.shifts.slice()}}}
 };
 const seq={tree:{draft:null,pend:null,past:[],future:[]},back:{draft:null,pend:null,past:[],future:[]}};
 let sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
@@ -19,19 +19,20 @@ function seqForget(){for(const s of Object.values(seq))Object.assign(s,{draft:nu
 function seqProgram(l,i){
  if(l==='tree'){
   const p=programs[i],man=profile<0?seqLayers.tree.live():{route:tMan.route,order:tMan.order,span:+tMan.auto};
-  return p?{profile:i,route:p[7].map(x=>x-1),order:p[9]||'set',span:p[4]}:{profile:-1,route:man.route.slice(),order:man.order,span:man.span}
+  return p?{profile:i,edited:false,route:p[7].map(x=>x-1),order:p[9]||'set',span:p[4]}:{profile:-1,edited:false,route:man.route.slice(),order:man.order,span:man.span}
  }
  const a=back.auto,p=backPrograms[i],o=a.profile<0?seqLayers.back.live():{...a.man},own={pairs:seqNow('back').pairs,shifts:seqNow('back').shifts};
- return p?{profile:i,route:p[7].length?p[7].map(x=>x-1):seqNow('back').route,order:p[8],span:p[5],link:p[4],...own}:{profile:-1,route:o.route.slice(),order:o.order,span:o.span,link:o.link,...own}
+ return p?{profile:i,edited:false,route:p[7].length?p[7].map(x=>x-1):seqNow('back').route,order:p[8],span:p[5],link:p[4],...own}:{profile:-1,edited:false,route:o.route.slice(),order:o.order,span:o.span,link:o.link,...own}
 }
-const seqEdited=(l,d)=>{if(d.profile<0)return false;const p=seqProgram(l,d.profile);return !sameSeq({...d,pairs:0,shifts:0},{...p,...(p.link==='scene'?{route:d.route,order:d.order,span:d.span}:{}),pairs:0,shifts:0})};
+const seqEdited=(l,d)=>{if(d.profile<0)return false;if(d.edited)return true;const p=seqProgram(l,d.profile);return !sameSeq({...d,pairs:0,shifts:0},{...p,...(p.link==='scene'?{route:d.route,order:d.order,span:d.span}:{}),pairs:0,shifts:0})};
 // Whose queue it is not says nothing about it: a queue is only used in an order that goes by it.
 const seqUses=d=>d.order!=='all'&&d.link!=='scene'&&d.link!=='manual';
 const seqEmpty=d=>seqUses(d)&&!d.route.length;
 
 // Into the show. The scene, the background and both countdowns stay as they are; the caller goes on from there.
 function runTree(d){
- if(d.profile!==profile){
+ // The same program again, when its motion was changed by hand, brings that back too.
+ if(d.profile!==profile||tDirty&&!d.edited){
   if(profile<0)tMan=grabManual();
   const p=programs[d.profile];phase=0;
   if(p){const [,motion,period,depth,,fade,punch]=p;for(const [k,v] of Object.entries({motion,period,depth,fade,punch}))setControl(k,v);tMod=true}
@@ -43,7 +44,7 @@ function runTree(d){
 }
 function runBack(d){
  const a=back.auto;
- if(d.profile!==a.profile){
+ if(d.profile!==a.profile||a.profile>=0&&a.dirty&&!d.edited){
   if(a.profile<0)a.man=backGrab();
   const p=backPrograms[d.profile];backPhase=0;
   if(p){const [,motion,period,depth,,,fade]=p;Object.assign(a,{motion,period,depth,fade,mod:true})}else Object.assign(a,copy(a.man));
@@ -54,13 +55,15 @@ function runBack(d){
  backDir=1;backBag=[];backOrd={left:[],at:0};backShow()
 }
 function seqRun(l,d){
- (l==='tree'?runTree:runBack)(d);const s=seq[l];s.pend=null;
+ const s=seq[l],all=s.draft&&sameSeq(s.draft,d);(l==='tree'?runTree:runBack)(d);s.pend=null;
  // What was edited after “Apply” stays a draft.
- if(s.draft&&sameSeq(s.draft,seqLayers[l].live())){s.draft=null;s.past=[];s.future=[]}
+ if(all){s.draft=null;s.past=[];s.future=[]}
 }
 // Is there a next change for this layer to wait for, and in how many beats?
 const seqWithTree=()=>back.auto.link==='scene';
 const seqCan=l=>l==='tree'?tSeq:back.on&&back.auto.seq&&(!seqWithTree()||tSeq);
+// What waits, in words.
+function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits while the output follows Map.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits: “Change” is off.')}
 function seqLeft(l){const [n,at]=l==='tree'||seqWithTree()?[num('auto'),phrase]:[back.auto.span,backPhrase];return Math.max(1,Math.ceil(n-at%n))}
 function applyNext(l=seqLayer){const d=seq[l].draft;if(!d||seqEmpty(d)||!seqCan(l))return;seq[l].pend=copy(d);seqDraw()}
 // At once. A scene that is in the new queue stays and its count runs on; another one gives way to the first of the queue.
@@ -74,17 +77,17 @@ function applyNow(l=seqLayer){
 }
 // The scene or the background changes by itself now: what waited for this comes in first.
 function seqBoundary(l){
- const own=seq.back.pend&&(l==='back'||seqWithTree());
+ const own=seq.back.pend&&(l==='back'||seqWithTree()&&seqCan('back')),ran=own||l==='tree'&&seq.tree.pend;
  if(l==='tree'&&seq.tree.pend)seqRun('tree',seq.tree.pend);
  if(own)seqRun('back',seq.back.pend);
- if(own||l==='tree')seqShown='';
+ if(ran)seqDraw();
  return own
 }
 // A cue by hand takes the lead: a switch that waited is called off, its queue stays in the draft.
 function seqCue(l){
  const off=l==='tree'?['tree',...(seqWithTree()?['back']:[])]:['back'];
  if(!off.some(k=>seq[k].pend))return;
- for(const k of off)seq[k].pend=null;seqDraw();say('Changed by hand, so the new queue does not come in by itself. It is still in Sequence.')
+ const kept=off.some(k=>seq[k].pend&&seq[k].draft);for(const k of off)seq[k].pend=null;seqDraw();say('Changed by hand, so the new queue does not come in by itself.'+(kept?' It is still in Sequence.':''))
 }
 
 function openSequence(l){if(l)seqLayer=l;setEditing(false);sequencing=true;seqAt=-1;showSpace();seqDraw()}
@@ -95,7 +98,7 @@ function showSpace(){
 $('tabSeq').onclick=()=>openSequence();$('tSetup').onclick=()=>openSequence('tree');$('bSetup').onclick=()=>openSequence('back');
 const seqPick=i=>seqEdit(d=>{
  // “In order” has no queue of its own: the first click starts one.
- if(!seqUses(d)){if(d.link)d.link='queue';if(d.order==='all'){d.order='set';if(d.route.length===seqLayers[seqLayer].full.length)d.route=[]}}
+ if(!seqUses(d)){if(d.link)d.link='queue';if(d.order==='all')d.order='set';d.route=[]}
  d.route=d.route.includes(i)?d.route.filter(x=>x!==i):[...d.route,i];seqAt=d.route.indexOf(i)
 });
 const seqMove=(from,to)=>seqEdit(d=>{if(!(from in d.route)||to<0||to>=d.route.length)return;d.route.splice(to,0,...d.route.splice(from,1));seqAt=to});
@@ -108,7 +111,7 @@ function seqDraw(){
  $('sqTitle').textContent=l==='tree'?'Tree queue':'Background queue';$('sqCount').textContent=uses?d.route.length+' '+(d.route.length===1?L.one:L.many):'';
  if(seqBankOf!==l){
   seqBankOf=l;$('sqBank').replaceChildren(...L.names.map((n,i)=>{const b=document.createElement('button');b.style.setProperty('--c',hex(i));b.innerHTML='<i class="bar"></i><span class="txt"><b></b><span class="num">'+two(i+1)+'</span></span><i class="q" hidden></i>';b.querySelector('b').textContent=n;b.onclick=()=>{seqPick(i);b.blur()};return b}));
-  $('sqPrograms').replaceChildren();[null,...L.programs].forEach((p,i)=>button('sqPrograms',p?p[0]:'No program',e=>{const to=seqNow(l).profile===i-1?-1:i-1;seqEdit(d=>{for(const k in d)delete d[k];Object.assign(d,seqProgram(l,to))});e.currentTarget?.blur()}))
+  $('sqPrograms').replaceChildren();[null,...L.programs].forEach((p,i)=>button('sqPrograms',p?p[0]:'No program',e=>{const now=seqNow(l),to=now.profile===i-1&&!seqEdited(l,now)?-1:i-1;seqEdit(d=>{for(const k in d)delete d[k];Object.assign(d,seqProgram(l,to))});e.currentTarget?.blur()}))
  }
  [...$('sqBank').children].forEach((b,i)=>{const n=uses?d.route.indexOf(i):-1,q=b.querySelector('.q');q.hidden=n<0;q.textContent=n+1;b.setAttribute('aria-pressed',n>=0);b.title=n<0?'Add to the queue':'Take out of the queue'});
  if(!uses)seqAt=-1;seqAt=Math.min(seqAt,d.route.length-1);
@@ -133,13 +136,13 @@ function seqDraw(){
 function seqShow(){
  const l=sequencing?seqLayer:seq.tree.pend||!seq.back.pend?'tree':'back',s=seq[l],what=l==='tree'?'tree':'background',can=seqCan(l),left=can?seqLeft(l):0;
  const both=!sequencing&&seq.tree.pend&&seq.back.pend,show=sequencing||!!s.pend,empty=!!s.draft&&seqEmpty(s.draft);
- const key=[l,show,both,!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&$('nextWhen').textContent+$('backNext').textContent+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
+ const key=[l,show,both,holding(),both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&$('nextWhen').textContent+$('backNext').textContent+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=s.pend?'follow':s.draft?'draft':'same';if(!show)return;
  const newer=s.pend&&s.draft&&!sameSeq(s.draft,s.pend);
- $('seqText').textContent=s.pend?(both?'The new tree and background queues come in':'The new '+what+' queue comes in')+' at the next change'+(can?', in '+dol(left):'. Auto is off, so it waits')+'.'+(newer?' Later edits are only in the draft.':''):empty?'The queue is empty: add '+seqLayers[l].many+' before you apply it.':s.draft?'Draft: the '+what+' still plays the earlier queue.'+(can?'':l==='back'&&!back.on?' The layer is off, so there is no next change.':' “Change” is off, so there is no next change to wait for.'):'The '+what+' plays this queue. Edits stay here until you apply them.';
+ $('seqText').textContent=s.pend?(both?seqWaits('tree')+' '+seqWaits('back'):seqWaits(l))+(newer?' Later edits are only in the draft.':''):empty?'The queue is empty: add '+seqLayers[l].many+' before you apply it.':s.draft?'Draft: the '+what+' still plays the earlier queue.'+(can?'':l==='back'&&!back.on?' The layer is off, so there is no next change.':' “Change” is off, so there is no next change to wait for.'):'The '+what+' plays this queue. Edits stay here until you apply them.';
  $('seqCancel').hidden=!s.pend;$('seqGo').hidden=sequencing;for(const id of ['seqDiscard','seqNow','seqNext'])$(id).hidden=!sequencing;
  $('seqDiscard').disabled=!s.draft;$('seqNow').disabled=!s.draft||empty;$('seqNext').disabled=!s.draft||empty||!can||!!s.pend&&!newer;$('seqNext').title=can?'':'It does not change by itself now. Use “Apply now”';
- if(sequencing){$('sqNow').textContent=names[scene]+' · '+$('nextWhen').textContent;$('sqBackNow').textContent=back.on?backNames[back.mode]+' · '+$('backNext').textContent:'Layer off'}
+ if(sequencing){$('sqNow').textContent=names[scene]+' · '+$('nextWhen').textContent;$('sqBackNow').textContent=back.on?backNames[back.mode]+' · '+$('backNext').textContent:back.auto.seq||back.auto.mod?'The background layer is off, so its auto has nothing to change.':'Layer off'}
 }
 for(const [id,run] of [['seqCancel',()=>{for(const k of sequencing?[seqLayer]:['tree','back'])seq[k].pend=null;seqDraw()}],['seqGo',()=>openSequence(seq.tree.pend?'tree':'back')],['seqNow',()=>applyNow()],['seqNext',()=>applyNext()],
  ['seqDiscard',()=>{const s=seq[seqLayer];s.past.push(s.draft);s.future=[];s.draft=null;seqDraw()}],['sqUndo',()=>seqStep('past','future')],['sqRedo',()=>seqStep('future','past')],['sqEarlier',()=>seqMove(seqAt,seqAt-1)],['sqLater',()=>seqMove(seqAt,seqAt+1)],['sqRemove',seqDrop],

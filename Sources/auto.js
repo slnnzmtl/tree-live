@@ -156,11 +156,13 @@ let progShown='';
 function advance(db,dt,dbc=db){
  const live=!holding()&&!white;
  let before=phase;if(live)phase+=db;
- let span=num('auto'),hit=num('punch'),cycle=num('period')||32;
+ const span=num('auto');
  if(live&&tSeq&&span&&phrase>=span){
   const rem=phrase%span,turn=seqBoundary('tree');select(nextScene());phrase=rem;
   if(turn&&back.auto.link==='queue'&&back.auto.seq){backSelect(backNext(true))}
  }
+ // A program that has just come in brings its own impulse and cycle, from their start.
+ const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
  const p=phase/cycle,x=p%1,depth=tMod?num('depth')/100:0,k=treeReact();
  let [r,g,h]=pattern($('motion').value,x,p),s=1-Math.exp(-dt*15);
