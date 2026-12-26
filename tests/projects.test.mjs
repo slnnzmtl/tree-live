@@ -10,12 +10,11 @@ const read = (f) => fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f
 const full = JSON.parse(read("full.treelive"));
 const dir = buildPage();
 let page;
-// A save dialog that always says yes and keeps what was written in window.files. The show itself is not
-// drawn: nothing here looks at it, and in software it would hold up everything else for many seconds.
-const DIALOG = "uniforms=null;window.files=[];window.showSaveFilePicker=async()=>{const n=files.push('')-1;return {name:'test.treelive',createWritable:async()=>({write:async b=>{files[n]=await b.text()},close:async()=>{}})}};0";
+// A save dialog that always says yes and keeps what was written in window.files.
+const DIALOG = "window.files=[];window.showSaveFilePicker=async()=>{const n=files.push('')-1;return {name:'test.treelive',createWritable:async()=>({write:async b=>{files[n]=await b.text()},close:async()=>{}})}};0";
 const open = async () => {
   if (page) return;
-  page = await openPage({ dir });
+  page = await openPage({ still: true, dir });
   await page.eval(DIALOG);
 };
 after(() => page?.close());
@@ -299,9 +298,8 @@ test("the header stays on one line with everything in reach, whatever the status
   const look = `(()=>{const h=document.querySelector('header'),s=document.querySelector('header .status').getBoundingClientRect(),x=e=>e.getBoundingClientRect();
     return [h.offsetHeight,Math.round(x($('black')).x),document.documentElement.scrollWidth<=innerWidth,x($('black')).right<=innerWidth,x($('mapStatus')).left>=s.left-1]})()`;
   for (const native of [false, true]) {
-    const p = await openPage({ dir, native });
+    const p = await openPage({ still: true, dir, native });
     try {
-      await p.eval("uniforms=null;0");
       for (const width of [1181, 1240, 1280, 1360]) {
         await p.width(width);
         await p.eval("$('mapStatus').textContent='Map ready';$('nativeStatus').textContent=''");
@@ -324,7 +322,7 @@ test("an error in a frame is told where it can be read", async () => {
 });
 
 test("in the Mac app a project counts as saved only when the app says the file was written", async () => {
-  const app = await openPage({ dir, native: true });
+  const app = await openPage({ still: true, dir, native: true });
   try {
     await app.eval("saveProject()");
     await app.until("sent.some(m=>m.kind==='save')");

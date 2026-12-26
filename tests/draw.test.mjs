@@ -9,8 +9,7 @@ const dir = buildPage();
 let page;
 const open = async () => {
   if (page) return;
-  page = await openPage({ dir });
-  await page.eval("uniforms=null;0");
+  page = await openPage({ still: true, dir });
 };
 after(() => page?.close());
 const fresh = async () => {
