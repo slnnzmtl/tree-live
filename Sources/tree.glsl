@@ -546,8 +546,8 @@ void main(){
  }
  n=noise(P/63.);f=noise(P/22.+.32*n);
  edge=bell(dep*.301);
- // The way from the root as a share of the longest connected path: 1 at the farthest tip, whatever the size of the tree. Loose pieces of wood may lie beyond it and count as tips.
- float reach=clk.z>0.?clk.z:2193.,along=d*1100./reach;along=mix(along,min(along,1.),wood);
+ // The way from the root as a share of the longest connected path: 1 at the farthest tip, whatever the size of the tree. Loose wood and circles beyond it light together with the tips.
+ float reach=clk.z>0.?clk.z:2193.,along=min(d*1100./reach,1.);
  tm=clockData.x;beat=clockData.y;drift=clockData.z;drop=clockData.w;
  bass=audio.x;mid=audio.y;hi=audio.z;kick=sat(.81*bass+.76*exp(-5.*fract(beat)));
  vec3 col=shade(int(show.x+.5));

@@ -77,6 +77,26 @@ for (const name of ["short", "long", "forked", "built-in"]) {
   });
 }
 
+test("loose wood and circles beyond the farthest tip light together with the tips, however thin or soft", () => {
+  const far = (r, over) => tree([trunk, { ...straight, p: [[1024, 950, 12], [1024, 700, 12]] }, { ...loose, p: [[300, 300, r], [500, 300, r]] }], over);
+  const cases = { firm: far(12), thin: far(4, { edge: [0, 4, 0, 0] }), soft: far(12, { edge: [0, 12, 0, 0] }) };
+  for (const [name, map] of Object.entries(cases)) {
+    const drops = [0, 0.12, 0.08, 0.05];
+    const f = frames("short", drops.map((d) => [`l${d}`, { ...quiet, "clockData.drop": d }]));
+    const [rest, ...peak] = draw(map, Object.values(f), 960).pictures;
+    // Around the loose branch, soft rim included.
+    const { sx, sy } = (([x, y]) => ({ sx: (x - 1024) + 960, sy: (y - 640) + 540 }))([400, 300]);
+    const sum = (p) => { let s = 0; for (let y = sy - 14; y <= sy + 14; y += 2) for (let x = sx - 80; x <= sx + 80; x += 2) { const i = 4 * ((x >> 1) + (539 - (y >> 1)) * 960); s += p[i] + p[i + 1] + p[i + 2]; } return s; };
+    const gain = Math.max(...peak.map(sum)) / sum(rest);
+    assert.ok(gain > 1.6, `${name}: ${gain}`);
+  }
+  // A circle of a small tree, beyond its tips: everything right of the tree, where there is no wood.
+  const o = { "show.scene": 0, "knobs.react": 0, "parts.circles": 1, "zoneA.x": 1500, "zoneA.y": 540, "zoneA.rx": 120, "zoneA.ry": 120 };
+  const f = frames("short", [0, 0.12, 0.08, 0.05].map((d) => [`c${d}`, { ...o, "clockData.drop": d }]));
+  const all = draw(cases.firm, Object.values(f), 960).pictures.map((p) => { let s = 0; for (let y = 0; y < 540; y++) for (let x = 650; x < 850; x++) { const i = 4 * (x + y * 960); s += p[i] + p[i + 1] + p[i + 2]; } return s; });
+  const gain = Math.max(...all.slice(1)) / all[0]; assert.ok(gain > 3, `circle: ${gain}`);
+});
+
 test("the page sends the reach, and the editor marks loose contours and steps through them", async () => {
   const page = await openPage({ still: true, dir: buildPage() });
   try {
