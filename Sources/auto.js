@@ -91,7 +91,7 @@ function displayAuto(){
  presetKeys.forEach((b,i)=>{b.classList.toggle('active',profile===i-1);b.setAttribute('aria-pressed',profile===i-1)});
  $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
  $('explain').textContent=profile<0?'Your own queue and settings. By default, every scene in order.':programs[profile][8];
- $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?' of '+route.length:''):'manual: pads, arrows, digits';
+ $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?', '+route.length+' queued':''):'manual: pads, arrows, digits';
  $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
  $('tWave').setAttribute('d',wavePath($('motion').value,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
