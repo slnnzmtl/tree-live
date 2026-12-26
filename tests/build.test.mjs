@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -70,4 +71,11 @@ test("the Mac app builds, is signed, and finds Syphon", () => {
   assert.match(log, /OK: SyphonOpenGLServer|OK: Syphon/);
   for (const f of ["tree.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, "Tripfoundation.treelive"), "utf8")).format, "treelive");
+});
+
+test("the Mac app opens .treelive files", () => {
+  const json = JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", path.join(SOURCES, "Info.plist")]));
+  const [type] = json.UTExportedTypeDeclarations;
+  assert.deepEqual(type.UTTypeTagSpecification["public.filename-extension"], ["treelive"]);
+  assert.deepEqual(json.CFBundleDocumentTypes.map((d) => [d.LSItemContentTypes, d.CFBundleTypeRole]), [[[type.UTTypeIdentifier], "Editor"]]);
 });

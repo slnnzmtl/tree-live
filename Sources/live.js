@@ -86,8 +86,8 @@ function softAlpha(c,sigma,hex){
  for(let i=0;i<n;i++){d[i*4]=R;d[i*4+1]=G;d[i*4+2]=B;d[i*4+3]=Math.round(a[i])}
  c.putImageData(img,0,0)
 }
-function saveNative(blob,name){
- let r=new FileReader();r.onload=()=>bridge.postMessage({kind:'save',name,data:r.result.split(',')[1]});r.readAsDataURL(blob)
+function saveNative(blob,name,more){
+ let r=new FileReader();r.onload=()=>bridge.postMessage({...more,kind:'save',name,data:r.result.split(',')[1]});r.readAsDataURL(blob)
 }
 if(bridge){
  $('screen').hidden=true;$('syphon').hidden=false;
@@ -312,6 +312,7 @@ function fft(dt){
 /*include:orbs.js*/
 
 /*include:projects.js*/
+/*include:documents.js*/
 
 // The line on each section header, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 const kinds=n=>n+(n===1?' circle':' circles');
@@ -419,4 +420,4 @@ setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requ
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 window.exportState=exported;
-openFirst();
+openFirst();bridge?.postMessage({kind:'ready'});

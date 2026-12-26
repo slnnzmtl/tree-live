@@ -4,7 +4,7 @@ RAPTOM · 24 scenes · 1920 × 1080
 PROJECTS
 A project is one tree with everything that belongs to it: its photo, mask, circles, scenes, queues, sliders and tempo. The project that is open is named at the top left; click the name to change it.
 “New” starts from a blank canvas, from a photo, or from the Tripfoundation sample. Take the photo from the place of the projector. It is fitted into 1920 × 1080; black bars fill the rest.
-“Save” writes the whole project, photo included, into one .treelive file. That file is all another Mac needs. In the Mac app and in some browsers every save asks for a place or makes a new download; in Chrome “Save” writes into the same file again and “Save As” asks for a new one.
+“Save” writes the whole project, photo included, into one .treelive file. That file is all another Mac needs. In the Mac app and in Chrome “Save” writes into the same file again and “Save As” asks for a new one; other browsers make a new download each time. The Mac app remembers the file of every project. If the file was moved, deleted or changed by something else, it asks for a place instead of writing over it.
 “Open” takes a .treelive file and lists the projects kept on this Mac. A new or opened project goes to the output at once, so switch between shows, or turn Blackout on first. The strobe is always off after opening.
 Every edit is kept on this Mac by itself and comes back at the next start. “Autosaved” means the latest edits are not in a file yet; “Saved” means the file has everything. “Not saved” is a fault: point at it to read why. If you open a file while this Mac has newer edits of the same project, those edits stay as a project of their own, with “earlier” in its name.
 “Remove” in the list deletes the copy on this Mac, never your file.
@@ -139,6 +139,7 @@ PROJECT-FORMAT.md describes the .treelive project file: one tree with its photo,
 RELIABILITY AND LONG RUNS (24.12)
 If the sound input disconnects, the levels fade and the “Sound” section shows a message. The Syphon output does not depend on the preview and carries on by itself after a page failure: the app reloads the panel and turns Syphon and the input on again. The mask, backgrounds with their auto, circles and accents come back from the autosave; the scene, the tempo and the tree’s auto return to their starting values.
 The clocks of the scene and the background go back to small numbers at every change of scene or background, so motion stays smooth after many hours. If one scene or one background runs for more than 6–8 hours without a change, change it and change it back.
-While Syphon is on, closing the window and Cmd+Q ask for confirmation.
+In the Mac app the File menu has New (Cmd+N), Open (Cmd+O), Save (Cmd+S) and Save As (Shift+Cmd+S). A double-click on a .treelive file opens it in Tree Live, and it goes to the output at once.
+While Syphon is on, closing the window and Cmd+Q ask for confirmation. They also ask when the project has edits that are not in its file; those edits stay on this Mac either way, unless the question says otherwise.
 Syphon.framework is looked for first in the app itself (TreeLive.app/Contents/Frameworks), then in rekordbox 7, then in /Library/Frameworks.
 PNG masks from the app now have a soft edge.

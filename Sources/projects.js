@@ -5,7 +5,7 @@ const SAVED='treelive.project.',CURRENT='treelive.current';
 let proj=newProject(),photoAt=null,photoReady=Promise.resolve();
 // autosaved is the text saved last, filed what the project's file holds (null: something is not in a file), fault why the last save failed.
 // blocked says why leaving the project now would lose something, photoStored settles when the photo is in the database, photoFailed is set when it could not go there. untouched is a new project before its first edit.
-let autosaved='',filed=null,fault='',blocked='',savedAt=0,handle=null,saving=null,photoStored=Promise.resolve(),photoFailed=false,untouched='';
+let autosaved='',filed=null,fault='',blocked='',savedAt=0,handle=null,unfiled=false,photoStored=Promise.resolve(),photoFailed=false,untouched='';
 const sampleProject=()=>importLegacyMask(initial,newProject('Tripfoundation'));
 const keep={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>localStorage.setItem(k,v)};
 
@@ -32,9 +32,9 @@ function snapshot(mask=maskShape(projectMask(m),'mask')){
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
 function autosave(){
  let p,dirty=true;fault=blocked='';
- try{maskShape(projectMask(m),'mask')}catch{fault=blocked='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';return showSaved()}
+ try{maskShape(projectMask(m),'mask')}catch{fault=blocked='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';unfiled=true;return showSaved()}
  // A number that is still being typed.
- try{p=snapshot()}catch{blocked='Finish typing the BPM first.';return}
+ try{p=snapshot()}catch{blocked='Finish typing the BPM first.';unfiled=true;return}
  dirty=print(p)!==filed;
  const text=JSON.stringify({photo:photoAt,dirty,project:p});
  if(text!==autosaved||keep.get(CURRENT)!==p.id)try{
@@ -43,7 +43,7 @@ function autosave(){
  if(photoFailed&&dirty&&!fault)fault='There is no room to keep the photo on this Mac. Save the project to a file before you close it.';
  // What is in the file can be opened again.
  if(dirty&&print(p)!==untouched)blocked=fault;
- showSaved(dirty)
+ unfiled=dirty&&print(p)!==untouched;showSaved(dirty)
 }
 // Before another project takes the place of this one: everything is kept here or in its file, or this throws.
 async function leave(){
@@ -52,12 +52,13 @@ async function leave(){
 }
 let stateShown='';
 function showSaved(dirty=true){
- const time=new Date(savedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),key=[fault,dirty,time,proj.name].join();if(key===stateShown)return;stateShown=key;
+ const time=new Date(savedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),key=[fault,dirty,unfiled,time,proj.id,proj.name].join();if(key===stateShown)return;stateShown=key;
  $('projState').textContent=fault?'Not saved':dirty?'Autosaved':'Saved';$('projState').classList.toggle('bad',!!fault);
  $('projState').title=fault||(dirty?'Kept on this Mac at '+time+'. The latest changes are not in a file yet.':'Everything is in the project file.');
  $('saveStatus').textContent=fault||'Edits are kept on this Mac, last at '+time+'. Save the project to a file to move it to another Mac.';
  if(document.activeElement!==$('projName'))$('projName').value=proj.name;
- document.title=proj.name+' · Tree Live'
+ document.title=proj.name+' · Tree Live';
+ bridge?.postMessage({kind:'project',id:proj.id,name:proj.name,dirty:unfiled||!!fault})
 }
 
 // Puts a checked project on the page, and so on the output. dirty: it holds something its file does not.
@@ -65,7 +66,7 @@ function showProject(p,at,dirty){
  if(white)$('test').click();
  pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
- proj={...p,photo:null};photoAt=at;handle=saving=null;
+ proj={...p,photo:null};photoAt=at;handle=null;
  m=pageMask(p.mask);historyStack=[];future=[];sel=vertex=0;zoom(.01);
  applyConfig(projectSettings(p));bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
@@ -126,7 +127,7 @@ async function createProject(kind,file){
 // One door for every kind of file: a project, or a mask or settings file of 2.0, which goes into the open project.
 async function openText(text,file){
  let o;try{o=JSON.parse(text)}catch{throw Error('“'+file+'” is not a Tree Live file.')}
- if(o?.format==='treelive')return openFile(upgradeProject(o));
+ if(o?.format==='treelive'){await openFile(upgradeProject(o));return 'project'}
  if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
  if(o?.version===1&&Array.isArray(o.groups)){
   // The mask that is replaced may be the one that cannot be saved; everything else comes from the page.
@@ -168,15 +169,17 @@ async function saveProject(as){
  await photoReady;if(proj.id!==p.id)return;
  const b64=proj.photo,done=()=>{if(proj.id===p.id&&proj.photo===b64&&(b64||!photoAt)){filed=mark;autosave()}},word=photoAt&&!b64?'Saved without its photo, which was not found on this Mac. Keep the earlier file: it may hold the photo.':'';
  const blob=new Blob([JSON.stringify({...p,photo:b64})],{type:'application/json'});
- if(bridge){saving={done,word};saveNative(blob,name);return}
+ // The app writes into the file this project came from, and asks for a place when there is none.
+ if(bridge){saves.set(++saveNo,{done,word});saveNative(blob,name,{id:p.id,as:!!as||lost,own:!lost,save:saveNo});return true}
  if(to)try{const w=await to.createWritable();await w.write(blob);await w.close();if(proj.id===p.id&&!word)handle=to;say(word||'Saved · '+to.name)}catch{say('The file could not be written');return}
  else{download(blob,name);if(word)say(word)}
  done()
 }
-// The Mac app's answer after its save dialog.
-function exported(text,ok,name){
- const mine=ok&&name?.endsWith('.treelive')&&saving;if(mine)mine.done();
- say(mine&&mine.word||text)
+// The Mac app's answer to a save. No text: the user cancelled. The number tells which save it was, since the project may have changed meanwhile.
+const saves=new Map();let saveNo=0;
+function exported(text,ok,name,n){
+ const mine=saves.get(n);saves.delete(n);if(ok&&mine)mine.done();
+ if(text)say(ok&&mine&&mine.word||text)
 }
 
 // The mask alone: back to the sample's own, or no wood at all.
@@ -218,6 +221,6 @@ $('photoFile').onchange=async e=>{
 };
 $('openFile').onchange=e=>openInput(e.target);
 $('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{$('projSaveAs').blur();saveProject(true)};
-$('projSaveAs').hidden=!!bridge||!window.showSaveFilePicker;
+$('projSaveAs').hidden=!bridge&&!window.showSaveFilePicker;
 $('projName').onchange=()=>{proj.name=$('projName').value.trim()||proj.name;$('projName').value=proj.name;autosave()};
 $('projName').onkeydown=$('newName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
