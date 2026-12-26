@@ -156,12 +156,21 @@ test("a project whose latest edits are kept nowhere is not left, and nothing of 
   assert.equal(await label(), "Not saved");
   assert.match(await page.eval("createProject('blank').catch(e=>e.message)"), /“Work” stays open\. Autosave is not available/);
   assert.match(await openFile(full), /“Work” stays open/);
+  for (const id of ["newBlank", "newSample"]) {
+    assert.match(await page.eval(`(async()=>{$('msg').textContent='';$('projNew').click();$('${id}').click();await new Promise(r=>setTimeout(r,50));return $('msg').textContent})()`), /“Work” stays open/, id);
+  }
   await page.eval("listProjects();[...$('projList').children].find(d=>!d.textContent.startsWith('Work')).firstChild.click()");
   assert.deepEqual(await page.eval("[proj.name,num('tempo')]"), ["Work", 99]);
   // Once everything is in a file, the project can be left.
   await page.eval("saveProject()");
   await create("blank", "Next");
   assert.equal(await page.eval("proj.name"), "Next");
+  await page.eval("keep.set=realSet;0");
+  // A project that was never touched holds nothing to lose.
+  await page.eval("keep.set=()=>{throw Error('full')};0");
+  await create("blank", "Untouched");
+  await create("blank", "Bare");
+  assert.equal(await page.eval("proj.name"), "Bare");
   await page.eval("keep.set=realSet;0");
   // The mask is out of bounds.
   await create("blank", "Bent");
@@ -282,6 +291,21 @@ test("a project can be renamed, but not to nothing", async () => {
   assert.deepEqual(await page.eval("[proj.name,savedProject(proj.id).project.name,document.title]"), ["Birch", "Birch", "Birch · Tree Live"]);
   await page.eval("$('projName').value='  ';$('projName').onchange()");
   assert.equal(await page.eval("$('projName').value"), "Birch");
+});
+
+test("the header keeps its height and its buttons, whatever the status says", async () => {
+  const look = "(()=>{const h=document.querySelector('header'),b=$('black').getBoundingClientRect();return [h.offsetHeight,b.right<=innerWidth,Math.round(b.x)]})()";
+  for (const native of [false, true]) {
+    const p = await openPage({ dir, native });
+    try {
+      await p.eval("uniforms=null;$('mapStatus').textContent='Map ready'");
+      const before = await p.eval(look);
+      assert.equal(before[1], true);
+      for (const [id, text] of [["mapStatus", "Map busy…"], ["fps", "120 FPS"], ["projState", "Not saved"], ["nativeStatus", "Syphon · Tree Live · 1920 × 1080"]]) {
+        assert.deepEqual(await p.eval(`$('${id}').textContent='${text}';${look}`), before, `${id} in ${native ? "the Mac app" : "the browser"}`);
+      }
+    } finally { p.close(); }
+  }
 });
 
 test("in the Mac app a project counts as saved only when the app says the file was written", async () => {

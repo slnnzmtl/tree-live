@@ -269,3 +269,6 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #projList button:first-child{flex:1;min-width:0}
 #projList b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .projPanel .note{margin:0}
+/* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
+#mapStatus{min-width:9ch;white-space:nowrap}
+@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-end;overflow:hidden}#nativeStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

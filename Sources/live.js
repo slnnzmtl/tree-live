@@ -59,7 +59,7 @@ function sendMap(){
 function queueField(){
  $('branchNo').textContent=m.groups.length?'CONTOUR '+(sel+1)+' OF '+m.groups.length:'NO WOOD DRAWN YET';
  let s=JSON.stringify(m);if(s===latest)return;
- latest=queued=s;$('mapStatus').textContent='Updating map…';pump()
+ latest=queued=s;$('mapStatus').textContent='Map busy…';pump()
 }
 function pump(){
  if(working||!queued)return;
@@ -92,7 +92,7 @@ function saveNative(blob,name){
 if(bridge){
  $('screen').hidden=true;$('syphon').hidden=false;
  $('syphon').onclick=()=>{$('syphon').disabled=true;bridge.postMessage({kind:syphon?'stop':'start'})};
- window.syphonState=(on,msg)=>{syphon=on;sending=false;$('syphon').disabled=false;active('syphon',on);$('nativeStatus').textContent=msg;if(on)sendMap()};
+ window.syphonState=(on,msg)=>{syphon=on;sending=false;$('syphon').disabled=false;active('syphon',on);$('nativeStatus').textContent=$('nativeStatus').title=msg;if(on)sendMap();else if(msg)say(msg)};
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
  window.frameAck=(lo,mid,hi,amp)=>{sending=false;if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)};
 }else $('screen').onclick=()=>{
