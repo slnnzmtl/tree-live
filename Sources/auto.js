@@ -212,7 +212,7 @@ function applyConfig(o){
  fxs.strobe=strobeHold=false;fxShow();
  if(o.fx)applyFx(o.fx);
  if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
- tSeq=s.seq;tMod=s.mod;profile=s.profile;tDirty=s.dirty;tQEdit=false;tMan=s.manual;
+ tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tQEdit=false;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
  route=o.route.slice();phase=0;resetRoute();if(!white)select(o.scene);displayAuto()
 }

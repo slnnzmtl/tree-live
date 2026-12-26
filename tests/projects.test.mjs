@@ -75,8 +75,9 @@ test("projects do not leak into each other, and each comes back after a new star
   await page.reload();
   await page.eval(DIALOG);
   assert.deepEqual(await page.eval("[proj.name,num('tempo'),tMod]"), ["Second", 77, true]);
-  const back = await page.eval("listProjects(),[...$('projList').children].find(d=>d.textContent.startsWith('First')).firstChild.click(),snapshot()");
-  assert.deepEqual(back, first);
+  await page.eval("listProjects();[...$('projList').children].find(d=>d.textContent.startsWith('First')).firstChild.click()");
+  await page.until("proj.name==='First'");
+  assert.deepEqual(await state(), first);
   assert.deepEqual(page.errors, []);
 });
 
@@ -147,6 +148,71 @@ test("a mask that went out of bounds never replaces the last good save", async (
   assert.equal(await label(), "Saved");
 });
 
+test("a project whose latest edits are kept nowhere is not left, and nothing of it is lost", async () => {
+  await open();
+  await create("blank", "Work");
+  // Storage is full.
+  await page.eval("window.realSet=keep.set;keep.set=()=>{throw Error('full')};setControl('tempo',99);autosave();0");
+  assert.equal(await label(), "Not saved");
+  assert.match(await page.eval("createProject('blank').catch(e=>e.message)"), /“Work” stays open\. Autosave is not available/);
+  assert.match(await openFile(full), /“Work” stays open/);
+  await page.eval("listProjects();[...$('projList').children].find(d=>!d.textContent.startsWith('Work')).firstChild.click()");
+  assert.deepEqual(await page.eval("[proj.name,num('tempo')]"), ["Work", 99]);
+  // Once everything is in a file, the project can be left.
+  await page.eval("saveProject()");
+  await create("blank", "Next");
+  assert.equal(await page.eval("proj.name"), "Next");
+  await page.eval("keep.set=realSet;0");
+  // The mask is out of bounds.
+  await create("blank", "Bent");
+  await page.eval(`$('newB').click();setControl('tempo',88);m.groups[0].p[0][0]=1e6;0`);
+  assert.match(await openFile(full), /“Bent” stays open.*out of bounds/);
+  assert.equal(await page.eval("num('tempo')"), 88);
+  // A good mask may take its place, and the circles stay as they are.
+  await page.eval("orbs.count=2;orbs.shade=70;0");
+  assert.equal(await openFile({ version: 1, ...JSON.parse(read("legacy-mask.json")), groups: [{ g: 1, poly: false, p: [[900, 500, 9], [1000, 400, 5]] }] }), "");
+  assert.deepEqual(await page.eval("[orbs.count,orbs.shade,num('tempo'),projectProblem(snapshot())]"), [2, 70, 88, ""]);
+});
+
+test("a photo that is gone or cannot be kept is never called saved", async () => {
+  await open();
+  await openFile(full);
+  await page.until("photoAt==='kept'");
+  await page.eval("photoTable('readwrite',s=>s.delete(proj.id))");
+  await page.reload();
+  await page.eval(DIALOG);
+  await page.eval("setControl('tempo',91);autosave();saveProject()");
+  assert.equal(await label(), "Autosaved");
+  assert.equal(await page.eval("JSON.parse(files.at(-1)).photo"), null);
+  assert.match(await page.eval("$('msg').textContent"), /without its photo/);
+  // No room in the database: only the file can hold the photo.
+  await page.eval(`(async()=>{window.realPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=()=>{throw Error('full')};
+    const c=document.createElement('canvas');c.width=c.height=64;await createProject('photo',new File([await new Promise(r=>c.toBlob(r))],'Beech.png'));await photoStored})()`);
+  assert.equal(await label(), "Not saved");
+  assert.match(await page.eval("createProject('blank').catch(e=>e.message)"), /“Beech” stays open.*photo/);
+  await page.eval("saveProject()");
+  assert.equal(await label(), "Saved");
+  await page.eval("IDBObjectStore.prototype.put=realPut;createProject('blank')");
+});
+
+test("an edit by hand is kept at once, not at the next second", async () => {
+  await open();
+  await create("blank", "Quick");
+  const seen = await page.eval(`new Promise(r=>{$('backOn').click();const on=back.on;setTimeout(()=>r([on,savedProject(proj.id).project.show.background.on]),30)})`);
+  assert.equal(seen[1], seen[0]);
+});
+
+test("Auto of a new project does not remember the lanes of the last one", async () => {
+  await open();
+  await create("blank", "One");
+  await page.eval("setLanes(true,false)");
+  await page.press("KeyA");
+  await create("blank", "Two");
+  await page.eval("setEditing(false)");
+  await page.press("KeyA");
+  assert.deepEqual(await page.eval("[tSeq,tMod]"), [true, true]);
+});
+
 test("an autosave that cannot be read is left as it is, and the sample opens", async () => {
   await open();
   await openFile(full);
@@ -194,6 +260,9 @@ test("in a name B is a letter; Blackout can be clicked while a panel is open", a
   assert.equal(hit, "black");
   await page.press("Escape");
   assert.equal(await page.eval("$('newPanel').hidden"), true);
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), true);
+  await page.press("KeyB");
 });
 
 test("the sample file is the sample of the page, photo included", async () => {

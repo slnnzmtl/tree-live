@@ -4,7 +4,8 @@ const SAVED='treelive.project.',CURRENT='treelive.current';
 // proj is the project as it was opened, with its photo in base64. photoAt says where the photo is kept: 'sample' comes with the page, 'kept' is in the browser's database, 'file' is only in the project's file, null is none.
 let proj=newProject(),photoAt=null,photoReady=Promise.resolve();
 // autosaved is the text saved last, filed what the project's file holds (null: something is not in a file), fault why the last save failed.
-let autosaved='',filed=null,fault='',savedAt=0,handle=null,saving=null;
+// blocked says why leaving the project now would lose something, photoStored settles when the photo is in the database, photoFailed is set when it could not go there.
+let autosaved='',filed=null,fault='',blocked='',savedAt=0,handle=null,saving=null,photoStored=Promise.resolve(),photoFailed=false;
 const sampleProject=()=>importLegacyMask(initial,newProject('Tripfoundation'));
 const keep={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>localStorage.setItem(k,v)};
 
@@ -13,7 +14,7 @@ function photoTable(mode,run){
  return new Promise((done,fail)=>{
   const q=indexedDB.open('treelive',1);
   q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onerror=()=>fail(q.error);
-  q.onsuccess=()=>{const db=q.result,t=db.transaction('photos',mode),r=run(t.objectStore('photos'));t.oncomplete=()=>{db.close();done(r.result)};t.onerror=t.onabort=()=>{db.close();fail(t.error)}}
+  q.onsuccess=()=>{const db=q.result;try{const t=db.transaction('photos',mode),r=run(t.objectStore('photos'));t.oncomplete=()=>{db.close();done(r.result)};t.onerror=t.onabort=()=>{db.close();fail(t.error)}}catch(e){db.close();fail(e)}}
  })
 }
 const loadPhoto=id=>photoTable('readonly',s=>s.get(id)).catch(()=>null);
@@ -21,22 +22,31 @@ const keepPhoto=(id,b64)=>photoTable('readwrite',s=>s.put(b64,id));
 function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'+b64;else photo.removeAttribute('src');refresh()}
 
 // The page as a project, without the photo. Throws when a value cannot be saved.
-function snapshot(){
- const p=importLegacySettings(config(),{...proj,photo:null,mask:maskShape(projectMask(m),'mask')});
+function snapshot(mask=maskShape(projectMask(m),'mask')){
+ const p=importLegacySettings(config(),{...proj,photo:null,mask});
  p.show.tree.bassImpulse=bassHit;return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
 function autosave(){
- let p;fault='';
- try{maskShape(projectMask(m),'mask')}catch{fault='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';return showSaved()}
+ let p,dirty=true;fault=blocked='';
+ try{maskShape(projectMask(m),'mask')}catch{fault=blocked='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';return showSaved()}
  // A number that is still being typed.
- try{p=snapshot()}catch{return}
- const text=JSON.stringify({photo:photoAt,dirty:print(p)!==filed,project:p});
+ try{p=snapshot()}catch{blocked='Finish typing the BPM first.';return}
+ dirty=print(p)!==filed;
+ const text=JSON.stringify({photo:photoAt,dirty,project:p});
  if(text!==autosaved||keep.get(CURRENT)!==p.id)try{
-  savedAt=Date.now();keep.set(SAVED+p.id,JSON.stringify({time:savedAt,...JSON.parse(text)}));keep.set(CURRENT,p.id);autosaved=text
- }catch{fault='Autosave is not available. Save the project to a file before you close.'}
- showSaved(JSON.parse(text).dirty)
+  const now=Date.now();keep.set(SAVED+p.id,JSON.stringify({time:now,...JSON.parse(text)}));keep.set(CURRENT,p.id);autosaved=text;savedAt=now
+ }catch{fault='Autosave is not available. Save the project to a file before you close it.'}
+ if(photoFailed&&dirty&&!fault)fault='There is no room to keep the photo on this Mac. Save the project to a file before you close it.';
+ // What is in the file can be opened again.
+ if(dirty)blocked=fault;
+ showSaved(dirty)
+}
+// Before another project takes the place of this one: everything is kept here or in its file, or this throws.
+async function leave(){
+ document.activeElement?.blur();await photoStored;autosave();
+ if(blocked)throw Error('“'+proj.name+'” stays open. '+blocked)
 }
 let stateShown='';
 function showSaved(dirty=true){
@@ -51,6 +61,7 @@ function showSaved(dirty=true){
 // Puts a checked project on the page, and so on the output. dirty: it holds something its file does not.
 function showProject(p,at,dirty){
  if(white)$('test').click();
+ drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();
  proj={...p,photo:null};photoAt=at;handle=saving=null;
  m=pageMask(p.mask);historyStack=[];future=[];sel=vertex=0;zoom(.01);
  applyConfig(projectSettings(p));bassHit=p.show.tree.bassImpulse;showBassHit();
@@ -65,7 +76,7 @@ function showProject(p,at,dirty){
 // Keeps the photo of the open project in the database. Until that is done, or when it fails, the photo is only in memory and in the file.
 function storePhoto(){
  const {id,photo:b64}=proj;
- return keepPhoto(id,b64).then(()=>{if(proj.id===id){photoAt='kept';autosave()}},()=>say('There is no room to keep the photo on this Mac. Save the project to a file.'))
+ return photoStored=Promise.resolve().then(()=>keepPhoto(id,b64)).then(()=>{if(proj.id===id&&proj.photo===b64){photoAt='kept';autosave()}},()=>{if(proj.id===id){photoFailed=true;autosave();if(fault)say(fault)}})
 }
 // An autosave that reads, or null.
 function savedProject(id){
@@ -84,7 +95,9 @@ function openFirst(){
   const {project,lost}=importSaved(keep.get,sampleProject());showProject(project,'sample',true);
   if(lost)say('The mask saved by the earlier version could not be read, so the original is open. That save is left as it was.')
  }
- setInterval(autosave,1000)
+ setInterval(autosave,1000);
+ // Edits by hand are kept at once: the Mac app may quit right after one, without a word to the page.
+ for(const type of ['click','change','pointerup','keyup'])addEventListener(type,()=>setTimeout(autosave),true)
 }
 
 // A photo of any size as a JPEG that fills the output, with black bars where the shape differs. Read as a data URL: WebKit gives a page opened from a file no blobs.
@@ -98,7 +111,7 @@ async function readPhoto(file){
 async function createProject(kind,file){
  const name=$('newName').value.trim()||(kind==='sample'?'Tripfoundation':file?file.name.replace(/\.[^.]*$/,'').slice(0,200).trim():'')||'Untitled';
  const picture=file?await readPhoto(file):null;
- autosave();
+ await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
  showProject(p,kind==='sample'?'sample':picture?'file':null,true);if(picture)storePhoto();
  closePanels();if(kind!=='sample'){setEditing(true);setStep(2)}
@@ -111,14 +124,15 @@ async function openText(text,file){
  if(o?.format==='treelive')return openFile(upgradeProject(o));
  if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
  if(o?.version===1&&Array.isArray(o.groups)){
-  let base=proj;try{base=snapshot()}catch{}
-  const p=importLegacyMask(o,{...base,photo:null});saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
+  // The mask that is replaced may be the one that cannot be saved; everything else comes from the page.
+  let base;try{base=snapshot(proj.mask)}catch{throw Error('Finish typing the BPM first.')}
+  const p=importLegacyMask(o,base);saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
   say('Mask loaded into “'+proj.name+'”. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
 }
 async function openFile(p){
- autosave();
+ await leave();
  // The same project may have newer edits here that never went into a file. They stay, as a project of their own.
  const old=savedProject(p.id);let kept='';
  if(old?.dirty&&print(old.project)!==print(p)){
@@ -141,22 +155,23 @@ async function openInput(input){
 
 // Into the file it came from where the browser can write in place, else through a save dialog or a download.
 async function saveProject(as){
- autosave();if(fault.startsWith('This edit')){say(fault);return}
+ document.activeElement?.blur();autosave();if(fault&&fault===blocked&&fault.startsWith('This edit')){say(fault);return}
  let p;try{p=snapshot()}catch{say('Not saved: finish typing the BPM first.');return}
- const name=p.name.replace(/[\\/:*?"<>|]/g,'-')+'.treelive',mark=print(p);let to=null;
- if(!bridge&&window.showSaveFilePicker)try{to=!as&&handle||await showSaveFilePicker({suggestedName:name,types:[{description:'Tree Live project',accept:{'application/json':['.treelive']}}]})}catch(e){if(e.name==='AbortError')return}
+ // Without its photo the file does not hold everything, and must not take the place of one that does.
+ const lost=!!photoAt&&!proj.photo,name=p.name.replace(/[\\/:*?"<>|]/g,'-')+(lost?' (no photo)':'')+'.treelive',mark=print(p);let to=null;
+ if(!bridge&&window.showSaveFilePicker)try{to=!as&&!lost&&handle||await showSaveFilePicker({suggestedName:name,types:[{description:'Tree Live project',accept:{'application/json':['.treelive']}}]})}catch(e){if(e.name==='AbortError')return}
  await photoReady;if(proj.id!==p.id)return;
- if(photoAt&&!proj.photo)say('The photo is not in this file: it was not found on this Mac.');
- const blob=new Blob([JSON.stringify({...p,photo:proj.photo})],{type:'application/json'});
- if(bridge){saving={id:p.id,mark};saveNative(blob,name);return}
- if(to)try{const w=await to.createWritable();await w.write(blob);await w.close();say('Saved · '+to.name)}catch{say('The file could not be written');return}
- else download(blob,name);
- if(proj.id===p.id){if(to)handle=to;filed=mark;autosave()}
+ const b64=proj.photo,done=()=>{if(proj.id===p.id&&proj.photo===b64&&(b64||!photoAt)){filed=mark;autosave()}},word=photoAt&&!b64?'Saved without its photo, which was not found on this Mac. Keep the earlier file: it may hold the photo.':'';
+ const blob=new Blob([JSON.stringify({...p,photo:b64})],{type:'application/json'});
+ if(bridge){saving={done,word};saveNative(blob,name);return}
+ if(to)try{const w=await to.createWritable();await w.write(blob);await w.close();if(proj.id===p.id&&!word)handle=to;say(word||'Saved · '+to.name)}catch{say('The file could not be written');return}
+ else{download(blob,name);if(word)say(word)}
+ done()
 }
 // The Mac app's answer after its save dialog.
 function exported(text,ok,name){
- if(ok&&saving&&name?.endsWith('.treelive')&&proj.id===saving.id){filed=saving.mark;autosave()}
- say(text)
+ const mine=ok&&name?.endsWith('.treelive')&&saving;if(mine)mine.done();
+ say(mine&&mine.word||text)
 }
 
 // The mask alone: back to the sample's own, or no wood at all.
@@ -166,7 +181,8 @@ $('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,pro
 
 // The header's buttons and their two panels. The panels are not modal, so Blackout can always be clicked.
 const panels=[['projNew','newPanel'],['projOpen','openPanel']];
-function closePanels(){for(const [b,p] of panels){$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
+// A hidden field must not keep the keys: the next B is Blackout.
+function closePanels(){for(const [b,p] of panels){if($(p).contains(document.activeElement))document.activeElement.blur();$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
 for(const [b,p] of panels)$(b).onclick=()=>{
  const on=$(p).hidden;closePanels();$(p).hidden=!on;$(b).setAttribute('aria-expanded',on);$(b).blur();if(!on)return;
  for(const n of document.querySelectorAll('.liveNote'))n.hidden=!(syphon||(projection&&!projection.closed));
@@ -179,7 +195,7 @@ function listProjects(){
  $('projList').replaceChildren(...savedProjects().map(r=>{
   const {id,name}=r.project,here=id===proj.id,row=document.createElement('div'),b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('small');
   t.textContent=name;s.textContent=here?'open now':new Date(r.time).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(r.dirty?' · not in a file':'');
-  b.append(t,s);b.disabled=here;b.onclick=()=>{autosave();const now=savedProject(id);if(now)showProject(now.project,now.photo,now.dirty);closePanels()};row.append(b);
+  b.append(t,s);b.disabled=here;b.onclick=async()=>{closePanels();try{await leave();const now=savedProject(id);if(now)showProject(now.project,now.photo,now.dirty)}catch(e){say(e.message)}};row.append(b);
   if(!here){
    const x=document.createElement('button');x.textContent='Remove';x.setAttribute('aria-label','Remove '+name+' from this Mac');
    x.onclick=()=>{if(confirm('Remove “'+name+'” from this Mac? '+(r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.'))){localStorage.removeItem(SAVED+id);photoTable('readwrite',t=>t.delete(id)).catch(()=>{});listProjects()}};
