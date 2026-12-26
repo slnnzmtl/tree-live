@@ -58,12 +58,13 @@ test("all pads and the controls for an emergency fit the window; the small one k
       const at = await low(["backBank"]);
       assert.ok(await low(["backBank", "bank", "black", "pause", "hit"]) <= h, `${w}×${h}`);
       // With every layer off and the longest names the pads stay where they are.
-      await p.eval("for(const id of ['treeOn','orbsOn'])$(id).click();back.on=false;select(7);layerWords();setLanes(true,true);setControl('auto',128);setControl('motion','step');back.auto.seq=back.auto.mod=true;displayAuto();backShow()");
+      await p.eval("for(const id of ['treeOn','orbsOn'])$(id).click();back.on=false;select(7);layerWords();setLanes(true,true);setControl('auto',128);setControl('motion','step');back.auto.seq=back.auto.mod=true;displayAuto();backShow();summaries()");
       assert.equal(await low(["backBank"]), at, `layers off at ${w}`);
       assert.ok(await p.eval("[...document.querySelectorAll('.layerHead')].every(h=>h.scrollWidth<=h.clientWidth+1)"), `the layer headers at ${w}`);
+      assert.equal(await p.eval("document.querySelectorAll('.quick .autoTag:not([hidden])').length"), 4);
+      assert.ok(await p.eval("[...document.querySelectorAll('.quick label')].every(l=>l.scrollWidth<=l.clientWidth+1)"), `the labels of Quick Mix at ${w}`);
       await p.eval("for(const id of ['treeOn','orbsOn'])$(id).click();setLanes(false,false)");
       assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
-      assert.ok(await p.eval("[...document.querySelectorAll('.quick label')].every(l=>l.scrollWidth<=l.clientWidth+1)"), `the labels of Quick Mix at ${w}`);
     }
     // A window this small starts with the details closed.
     await p.reload();
