@@ -95,12 +95,15 @@ Old saves still load: “Manual” becomes a change lane that is off, and the �
 TWO WAYS TO RUN THE SHOW
 
 1. With Arena on this Mac
-Open TreeLive.app. Press Syphon and wait for the line “Syphon · Tree Live · 1920 × 1080”. In Arena open Sources, find Tree Live under Syphon and drag it into an empty cell of the Scenes layer. Start that cell. Leave the Tree Live console open and change scenes in it. All 24 scenes go into one source. If the Arena output already has an old mask, check that it does not cut off the new outline.
+Open TreeLive.app. Press Syphon and wait until the output tag in the header says “Syphon”. In Arena open Sources, find Tree Live under Syphon and drag it into an empty cell of the Scenes layer. Start that cell. Leave the Tree Live console open and change scenes in it. All 24 scenes go into one source. If the Arena output already has an old mask, check that it does not cut off the new outline.
 The Tree Live window can be minimised or covered by another window: the Syphon output keeps the same frame rate. The output picture in the app’s console updates half as often, to leave the graphics card to the output. The app keeps the Mac’s screen from sleeping.
 The app is built for Apple Silicon, macOS 13+. It is signed locally, without Apple notarization. Syphon uses the library from an installed rekordbox 7. rekordbox itself can stay closed. The library is not in the archive. If macOS does not open the app from the archive, use the HTML version or build the app from source.
 
+The output tag in the header shows three things. Where the picture goes: “Preview only”, “Syphon”, “Projector” or “Disconnected”. What is in it: “Program”, “Mask test” or “Blackout”. Whether it moves on: “Running”, “Paused”, “Next in 12 beats” or “Changes wait”. When a projector window was closed or Syphon stopped by itself, the tag turns red and the output button says “Reconnect”.
+“Blackout · B” stays in the header in every tab. It also ends the mask test and turns the strobe off, so “Restore” brings back the scene and nothing else. The time of the show runs on meanwhile.
+
 2. Direct output
-Open Tree-Live.html in Chrome on a Mac with WebGL 2. Press “Projector ↗”. Move the new window to a free second screen and double-click it. To control the show, return the focus to the console. The HTML version has no Syphon output. Do not use one screen for it and for a full-screen Arena output at the same time.
+Open Tree-Live.html in Chrome on a Mac with WebGL 2. Press “Projector ↗”. Move the new window to a free second screen and double-click it. The keys work in both windows, for the tab that is open in the console. The HTML version has no Syphon output. Do not use one screen for it and for a full-screen Arena output at the same time.
 
 ALIGNMENT
 Fix the projector in place. Open the “Map” tab and press “White mask to output”. Step 1 “Capture”: choose the photo of the tree; a new photo leaves the mask as it is. Step 2 “Align”: line up the base of the trunk and the main fork with the X, Y and mask scale sliders. Step 3 “Branches”: draw or adjust the trunk and branches. Step 4 “Circles”: arrange them. Step 5 “Verify”: look at the mask on the tree, then save the project at the top. Scenes do not change while the “Map” tab is open. The photo, points and controls stay on the console. The map updates with a short delay when you move points.

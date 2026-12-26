@@ -20,7 +20,6 @@ for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
 // Each target is switched on its own; the last one stays on.
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
 for(const id of ['strobe','strobeArm'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
-addEventListener('keyup',e=>{if(e.code==='KeyF')strobeHold=false});addEventListener('blur',()=>{strobeHold=false});
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){

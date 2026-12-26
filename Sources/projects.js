@@ -193,7 +193,7 @@ const panels=[['projNew','newPanel'],['projOpen','openPanel']];
 function closePanels(){for(const [b,p] of panels){if($(p).contains(document.activeElement))document.activeElement.blur();$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
 for(const [b,p] of panels)$(b).onclick=()=>{
  const on=$(p).hidden;closePanels();$(p).hidden=!on;$(b).setAttribute('aria-expanded',on);$(b).blur();if(!on)return;
- for(const n of document.querySelectorAll('.liveNote'))n.hidden=!(syphon||(projection&&!projection.closed));
+ for(const n of document.querySelectorAll('.liveNote'))n.hidden=!(syphon||projecting());
  if(p==='newPanel'){$('newName').value='';$('newName').focus()}else listProjects()
 };
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('.projPanel,#projNew,#projOpen'))closePanels()});
