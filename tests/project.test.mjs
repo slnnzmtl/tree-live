@@ -210,7 +210,7 @@ test("every control of the page has the range and the choices a project is check
   const { lists, controls } = await page.eval(`(()=>{
     const sorted=l=>[...l].sort(),range=(id,r)=>[id,r],lists={},controls={};
     for(const [id,r] of [...Object.entries(ranges),...backIds.map((id,i)=>[id,backRanges[i]]),['vignette',[0,100]],['backDepth',[0,100]],['strobeDuty',[5,90]],['strobeDark',[0,100]],['orbSize',[50,150]],['orbMove',[0,100]],['orbShade',[0,100]]]){lists[id]=r;controls[id]=[+$(id).min,+$(id).max]}
-    const c={...choices,backLink:backChoices.link,backOrder:backChoices.order,backSpan:backChoices.span,backMotion:backChoices.motion,backPeriod:backChoices.period,backFade:backChoices.fade,fxEntry:fxChoices.entry,strobeRate:fxChoices.rate,strobeColor:fxChoices.color};
+    const c={...choices,sqLink:[...backChoices.link,'manual'],sqAuto:choices.auto,sqOrder:choices.order,sqSpan:backChoices.span,backMotion:backChoices.motion,backPeriod:backChoices.period,backFade:backChoices.fade,fxEntry:fxChoices.entry,strobeRate:fxChoices.rate,strobeColor:fxChoices.color};
     for(const id in c){lists[id]=sorted(c[id]);controls[id]=sorted([...$(id).options].map(o=>o.value))}
     return {lists,controls}})()`);
   assert.deepEqual(controls, lists);

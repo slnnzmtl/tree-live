@@ -40,7 +40,7 @@ test("a new project is edited, saved, and opens again exactly as it was", async 
   await create("blank", "Oak");
   await drawn();
   assert.deepEqual(await page.eval("[m.groups.length,photo.naturalWidth,editing,$('branchNo').textContent]"), [0, 0, true, "NO WOOD DRAWN YET"]);
-  await page.eval(BRANCH + BRANCH + "m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);preset(4);back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
+  await page.eval(BRANCH + BRANCH + "m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);seqEdit(d=>Object.assign(d,seqProgram('tree',4)),'tree');applyNow('tree');back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
   await page.eval("saveProject()");
   const before = await state(), file = await page.eval("files.at(-1)");
   assert.equal(await label(), "Saved");

@@ -81,8 +81,8 @@ if(bridge){$('screen').hidden=true;$('syphon').hidden=false}
 let stepNo=3;
 function setEditing(on){
  if(!on)penStop();
- editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;$('mixer').hidden=on;
- document.body.classList.toggle('editing',on);active('edit',on);active('tabLive',!on);
+ editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;sequencing=false;
+ document.body.classList.toggle('editing',on);showSpace();
  if(!on&&white)$('test').click();
  if(!on)test(false);showDraft();refresh()
 }
@@ -131,7 +131,7 @@ function select(i){
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0;
  if(white)$('test').click()
 }
-$('prev').onclick=()=>select(scene-1);$('next').onclick=()=>select(scene+1);
+$('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Resume · Space':'Pause · Space'};
 $('hit').onclick=()=>drop=1;
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
@@ -161,8 +161,7 @@ function swapPane(from,to){if(paneOpen(from)&&!paneOpen(to)){showPane(from,false
 heads.forEach(b=>b.onclick=()=>{showPane(b.dataset.pane);b.blur()});
 let firstPanes=['treePane'];try{const p=JSON.parse(localStorage.getItem('treelive2.panes'));if(Array.isArray(p))firstPanes=p}catch{}
 for(const id of firstPanes)showPane(id,true);
-// Inside “Auto” each lane opens and closes on its own too.
-const lanes=['tSeq','tMod','bSeq','bMod'];
+const lanes=['tMod','bMod'];
 function openLane(id,on){
  if(on===undefined)on=$(id+'Body').hidden;
  $(id+'Body').hidden=!on;$(id+'Open').setAttribute('aria-expanded',on)
@@ -183,17 +182,16 @@ function shortcut(e){
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
-  if(digit){e.preventDefault();const i=(+digit[1]+9)%10;if(bQEdit)padBack(i);else{back.on=true;backSelect(i)}return}
+  if(digit){e.preventDefault();const i=(+digit[1]+9)%10;cueBack(i);return}
   if(e.code==='KeyA'){e.preventDefault();$('backArm').click();return}
   if(e.code==='Slash'){e.preventDefault();$('keysBtn').click();return}
  }
- if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();backSelect(back.mode+(e.code==='BracketLeft'?-1:1));return}
+ if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();stepBack(e.code==='BracketLeft'?-1:1);return}
  let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
  if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
  let i='1234567890-='.indexOf(e.key);
- // While a queue is edited, a digit does what its pad does: puts it in the queue or takes it out.
- if(i>=0)tQEdit?padTree(i):select(i)
+ if(i>=0)cueTree(i)
 }
 const ticks=Array.from({length:16},()=>{let dot=document.createElement('i');$('ticks').append(dot);return dot});
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
@@ -287,6 +285,8 @@ function fft(dt){
 
 /*include:back.js*/
 
+/*include:sequence.js*/
+
 /*include:fx.js*/
 
 /*include:orbs.js*/
@@ -310,7 +310,6 @@ let sumKey='';
 function summaries(){
  const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
  const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,byBass,hit,bassHit,orbs.count,num('vignette')].join();
- document.body.classList.toggle('qedit',tQEdit||bQEdit);
  if(key===sumKey)return;sumKey=key;
  const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.querySelector('.sum').textContent=text};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
@@ -351,7 +350,7 @@ function frame(now){
   uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
   phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
  }
- showNext();backShowNext();showOutput();showDraft(now);if(uiNow)summaries();
+ showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow)summaries();
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
