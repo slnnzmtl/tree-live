@@ -1,5 +1,5 @@
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
-let editing=false,gl,program,uniforms,texture,mapData,worker,working=false,latest='',queued='',sending=false,syphon=false,screenCtx;
+let editing=false,gl,program,uniforms,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
 let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,white=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 const num=id=>+$(id).value,active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
@@ -22,14 +22,18 @@ function setup(){
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);
  gl.uniform2f(loc('resolution'),gpu.width,gpu.height);gl.uniform1i(loc('atlas'),0);
- texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
- for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
- for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ [draftTexture,texture]=[0,1].map(()=>{
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
+  for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+  return t
+ });draftShown=null;
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  if(mapData)upload()
 }
+const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,mapData.buf);
+ fillTexture(mapData);
  warn.hidden=true;if(syphon)sendMap()
 }
 // Packs RGBA bytes as a PNG (RGB, the alpha is always full) and returns it in base64. It runs inside the map worker, where WebKit can read neither a canvas blob nor any other blob for a page opened from a file, so the PNG is put together by hand around the browser's own deflate.
@@ -54,26 +58,10 @@ function sendMap(){
  if(mapData.png){bridge.postMessage({kind:'atlas',data:mapData.png});return}
  const c=make();c.height=1620;
  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
- bridge.postMessage({kind:'atlas',data:c.toDataURL().split(',')[1]})
+ mapData.png=c.toDataURL().split(',')[1];bridge.postMessage({kind:'atlas',data:mapData.png})
 }
-function queueField(){
- $('branchNo').textContent=m.groups.length?'CONTOUR '+(sel+1)+' OF '+m.groups.length:'NO WOOD DRAWN YET';
- let s=JSON.stringify(m);if(s===latest)return;
- latest=queued=s;$('mapStatus').textContent='Map busy…';pump()
-}
-function pump(){
- if(working||!queued)return;
- let state=JSON.parse(queued);queued='';working=true;
- if(worker)worker.postMessage({m:state,png:!!(bridge&&syphon)});else setTimeout(()=>accept(field(state)),0)
-}
-function accept(data){
- working=false;mapData=data;refresh();placeOrbs();strikePoints();if(uniforms)upload();else if(syphon)sendMap();
- if(queued)pump();else $('mapStatus').textContent='Map ready'
-}
-try{
- const url=URL.createObjectURL(new Blob([[sample,polygon,field,packPNG].map(f=>f.toString()).join('\n')+'\nonmessage=async e=>{const r=field(e.data.m);if(e.data.png)try{r.png=await packPNG(r.buf,1920,1620)}catch{}postMessage(r,[r.buf.buffer])}'],{type:'text/javascript'}));
- worker=new Worker(url);worker.onmessage=e=>accept(e.data);worker.onerror=()=>{worker.terminate();worker=null;working=false;queued=latest;pump()}
-}catch{worker=null}
+/*include:draft.js*/
+
 // WebKit's canvas has no blur filter, so the exported PNG gets its soft edge here: three box blurs of the coverage, which is a Gaussian of the same width to within a pixel.
 function softAlpha(c,sigma,hex){
  const w=c.canvas.width,h=c.canvas.height,img=c.getImageData(0,0,w,h),d=img.data,n=w*h,r=Math.max(1,Math.round(sigma)),k=1/(2*r+1);
@@ -96,10 +84,10 @@ function setEditing(on){
  editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;$('mixer').hidden=on;
  document.body.classList.toggle('editing',on);active('edit',on);active('tabLive',!on);
  if(!on&&white)$('test').click();
- refresh()
+ if(!on)test(false);showDraft();refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
-const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The output picture: drag circles to move them, scroll to resize.','This is how the mask looks on the output.'];
+const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
 function setStep(n){
  if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
@@ -112,7 +100,7 @@ function setStep(n){
 $('orbGo').onclick=()=>{setEditing(true);setStep(4)};
 for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{if(!m.groups.length)return;sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
 // Contours that hang in the air: the map finds no wood between them and the root.
-const brokenNow=()=>(mapData?.broken||[]).filter(i=>m.groups[i]);
+const brokenNow=()=>(draftMap?.broken||[]).filter(i=>m.groups[i]);
 for(const [id,d] of [['brokenPrev',-1],['brokenNext',1]])$(id).onclick=()=>{
  const l=brokenNow();if(!l.length)return;
  sel=d>0?l.find(i=>i>sel)??l[0]:l.findLast(i=>i<sel)??l.at(-1);vertex=0;sync()
@@ -352,7 +340,7 @@ function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
  // The beat follows real time across a stall of up to two seconds, so the grid stays on the music; the pictures move by at most a quarter of a second a frame (dbc), so they do not jump.
- const bpm=Math.max(40,Math.min(260,num('tempo')||150)),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!white&&!editing)phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
+ const bpm=Math.max(40,Math.min(260,num('tempo')||150)),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!white&&!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
@@ -363,12 +351,12 @@ function frame(now){
   uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
   phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
  }
- showNext();backShowNext();showOutput();if(uiNow)summaries();
+ showNext();backShowNext();showOutput();showDraft(now);if(uiNow)summaries();
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
- const SW=orbSway(),OU=orbUniform(SW),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
   knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
@@ -390,7 +378,13 @@ function frame(now){
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
   vf.set(v);uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
-  if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0)
+  if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
+  // Circles are placed over the draft. The output has its picture already; this one is only for the console.
+  if(orbEdit&&!follow&&!testing&&draftMap){
+   gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap)}
+   const own=orbUniform(SW.map(()=>[0,0]),{count:orbs.count,list:orbList});FRAME_NAMES.forEach((n,i)=>{const z='ABCDEF'.indexOf(n.at(-1));if(/^zone[A-F]$/.test(n))vf.set(own.slice(z*4,z*4+4),i*4)});vf[FRAME['clk.reach']]=draftMap.reach;vf[FRAME['show.master']]=1;
+   uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,texture)
+  }
  }
  frameTotal++;if(orbEdit)orbRings();
  sendFrame(v,now);

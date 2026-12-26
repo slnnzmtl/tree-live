@@ -22,7 +22,7 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | `output` | `width` 1920 and `height` 1080, the only size in version 1 |
 | `photo` | the reference photo, or `null`. A JPEG of at most 1920 × 1080 and 9 MB (12,000,000 characters in base64), without the `data:` prefix. It is stretched over the whole output |
 | `mask` | the mask in use |
-| `draft` | a mask being worked on that is not on the output yet, in the same shape, or `null` |
+| `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual` |
 | `circles` | the circles around the tree |
 | `show` | everything else |
 

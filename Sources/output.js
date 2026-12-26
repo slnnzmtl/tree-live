@@ -7,7 +7,7 @@ function outputState(){
  return {
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before the mask test, and that before the program.
-  what:black?'Blackout':white?'Mask test':'Program',
+  what:black?'Blackout':white?'Mask test':testing?'Map draft':'Program',
   play:paused?'Paused':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
  }
 }
@@ -25,7 +25,7 @@ function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(wh
 // Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
 $('black').onclick=()=>{
  black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
- if(black){if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
+ if(black){test(false);if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
  $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
 };
 $('test').onclick=()=>{white=!white;active('test',white)};

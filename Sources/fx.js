@@ -36,10 +36,11 @@ function strobeLive(dt){
 // Where the storm's bolts land: branch tips with sky above them, highest first and at least 200 px apart, then the tops of the first two circles.
 function strikePoints(){
  try{
+  const m=airMask(),{count,list}=airCircles();
   const k=m.zoom*.9375,at=p=>[(p[0]-1024)*k+960+m.dx,(p[1]-640)*k+540+m.dy],tips=[];
   const ends=m.groups.filter(s=>!s.poly&&s.g<2&&m.on[s.g]!==false).map(s=>{const a=s.p[0],b=s.p[s.p.length-1];return at(a[2]<b[2]?a:b)});
   for(const p of ends.filter(p=>p[1]>170&&p[1]<1000&&p[0]>80&&p[0]<1840).sort((a,b)=>a[1]-b[1]))if(tips.length<6&&tips.every(q=>Math.abs(q[0]-p[0])>200))tips.push(p);
-  const crowns=orbList.slice(0,orbs.count).filter(Boolean).slice(0,2).map(o=>[o[0],o[1]-o[3]*.6]);while(crowns.length<2)crowns.push([640+640*crowns.length,160]);
+  const crowns=list.slice(0,count).filter(Boolean).slice(0,2).map(o=>[o[0],o[1]-o[3]*.6]);while(crowns.length<2)crowns.push([640+640*crowns.length,160]);
   while(tips.length<6)tips.push(tips.length<2?crowns[tips.length]:tips[tips.length-2]);
   strikes=[...tips,...crowns].flat();
   // Lightning scene: how far along the wood each tip is from the root, read from the map around the tip (half-resolution field, 1/32 px steps).

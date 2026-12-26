@@ -5,7 +5,7 @@
 body{background:#0b0e0f;color:#e9efec;font-size:14px}
 header{padding:9px 18px;gap:8px 14px;border-bottom:1px solid #263034}
 .brand{border-left:1px solid #465251;padding-left:14px}
-main{grid-template-columns:minmax(0,1fr) 380px;min-height:calc(100vh - 62px);align-items:start}
+main{grid-template-columns:minmax(0,1fr) 380px;min-height:calc(100vh - var(--top,62px));align-items:start}
 article{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 aside{padding:14px 16px 14px 0;border:0;background:none}
 #mappingTools{display:flex;flex-direction:column;gap:10px}
@@ -50,7 +50,7 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 /* Picture and what is on air. */
 .stageRow{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px}
 .monitor{position:relative;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.monitor canvas{display:block;width:100%;max-height:max(200px,calc(100vh - 480px));object-fit:contain;background:#000}
+.monitor canvas{display:block;width:100%;max-height:max(200px,calc(100vh - 418px - var(--top,62px)));object-fit:contain;background:#000}
 .tag{position:absolute;left:10px;top:8px;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#cfd8d6;background:#0b0e0f;padding:2px 7px;border-radius:4px}
 #warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#c6ff76;white-space:pre-wrap}
 .side{justify-content:space-between;gap:8px}
@@ -129,7 +129,7 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 #bank button:has(.q:not([hidden])) kbd{display:none}
 #bank button:has(.q:not([hidden])) .txt,#backBank button:has(.q:not([hidden])) .txt{padding-right:19px}
 /* While a queue is being edited its banner takes the room from the picture, so the pads stay on screen. */
-body.qedit .monitor canvas{max-height:max(200px,calc(100vh - 532px))}
+body.qedit .monitor canvas{max-height:max(200px,calc(100vh - 470px - var(--top,62px)))}
 #bank button.next kbd{display:none}
 
 /* Right column: an accordion. */
@@ -246,7 +246,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 /* Step 4 of the mask: the output picture takes the place of the mask canvas, so circles are placed on what the projector shows. */
 .editing.orbstep .stageRow{height:auto;margin-bottom:0;grid-template-columns:minmax(0,1fr);order:2}
 .editing.orbstep .monitor{position:relative;left:0;width:auto;pointer-events:auto;opacity:1}
-.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 250px))}
+.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 188px - var(--top,62px)))}
 .editing.orbstep #orbRings{display:block}.editing.orbstep #orbBar:not([hidden]){display:flex}
 .editing.orbstep #editBox{order:1}.editing.orbstep #msg{order:3}
 .editing.orbstep #editBox .bar,.editing.orbstep #stage,.editing.orbstep #loc{display:none}
@@ -254,7 +254,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 .editing #msg:empty{display:block}
 
 @media(min-width:821px){aside{max-height:calc(100vh - var(--top,62px));overflow-y:auto;position:sticky;top:var(--top,62px);scrollbar-width:thin}}
-@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px))}}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 578px - var(--top,62px)))}}
 @media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}
 /* The open project: its name, where it is saved, and the panels for a new one and for opening one. */
 .proj{position:relative;display:flex;align-items:center;gap:6px;border-left:1px solid #465251;padding-left:14px}
@@ -273,7 +273,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #projList b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .projPanel .note{margin:0}
 /* Blackout and the state of the output stay in reach however far the page is scrolled. */
-header{position:sticky;top:0;z-index:6;background:#0d1012}
+#top{position:sticky;top:0;z-index:6;background:#0d1012}header{position:relative}
 .air{display:grid;gap:1px;padding:4px 10px;border:1px solid #2b363a;border-radius:7px;font-size:12px;line-height:1.35;white-space:nowrap}
 .air b{font-weight:600}.air small{color:#a9b5b9;font:11px ui-monospace,Menlo,monospace;min-width:16ch}
 .air i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5a676b}
@@ -288,7 +288,13 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
 /* The name of the program gives way to the state of the output. */
 @media(max-width:1480px){header strong{font-size:0;letter-spacing:0}header strong::before{font-size:15px;margin:0}}
-</style><header id="top"><strong>TREE LIVE 2</strong>
+/* The map: does the output follow the edits, and is there a draft? Under the header, in every view that needs it. */
+#draftBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 18px;background:#12171a;border-bottom:1px solid #263034;font-size:13px}#draftBar[hidden]{display:none}
+#draftBar[data-state=draft]{background:#1e1a10}#draftBar[data-state=follow],#draftBar[data-state=testing]{background:#3a2409;border-color:#ffb454}
+#draftBar .push{margin-left:auto}#draftBar button{padding:5px 12px}#modeBox{display:flex;gap:4px}#modeBox[hidden]{display:none}#holdTest{touch-action:none;user-select:none;-webkit-user-select:none}
+#branch{width:100%;height:auto;margin-bottom:8px}
+#modeBox button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
+</style><div id="top"><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" title="Click to rename" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
 <div class="projPanel card" id="newPanel" role="dialog" aria-label="New project" hidden><h3>New project</h3>
@@ -300,6 +306,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div class="projPanel card" id="openPanel" role="dialog" aria-label="Open a project" hidden><h3>Open a project</h3>
 <label class="btn"><b>Open a file…</b><small>A .treelive project, or a mask or settings file (.json)</small><input type="file" id="openFile" accept=".treelive,.json" hidden></label>
 <span class="eyebrow">On this Mac</span><div id="projList"></div><p class="note liveNote" hidden>The output is on. It shows the project you open at once.</p></div></div><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="edit">Map</button></nav><div class="air push" id="air" role="group" aria-label="Output"><span><i></i><b id="airTo"></b> · <b id="airWhat"></b></span><small id="airPlay"></small></div><div class="status"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
+<div id="draftBar" hidden><span class="seg" id="modeBox" role="group" aria-label="When edits reach the output"><button id="followOff">Show</button><button id="followOn" title="For aligning on the tree: the output follows every edit, and scenes wait">Setup</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Puts the map that was on the output before back there">Previous map</button><button id="dropDraft">Discard draft</button><button id="holdTest" title="The draft is on the output while you hold this button">Hold to test on output</button><button class="accent" id="applyMap">Apply map to output</button></span></div></div>
 <main><article><div class="stageRow">
 <div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span></div>
 <section class="card side" aria-label="On air">
@@ -482,7 +489,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 </div>
 <div id="mappingTools" hidden><section class="card"><div class="row"><h3>Output now</h3><button class="push" id="test">White mask to output</button></div>
 <canvas width="480" height="270" id="livePreview"></canvas>
-<p class="note">Scenes do not change while Map is open. The photo, points and controls never reach the output.</p></section>
+<p class="note">The show runs on while you edit, unless the output follows the map (Setup). The photo, points and controls never reach the output.</p></section>
 
 <section class="card" data-step="1"><h3>Photo of the tree</h3>
 <p class="note">Put the camera where the projector stands, with the whole tree in the frame. JPEG or PNG; it is fitted into 1920 × 1080. A new photo leaves the mask as it is.</p>
@@ -498,18 +505,18 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <section class="card" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk</button><button id="drawBranch">Draw branch</button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout</button></div>
 <div class="row" id="penTools" hidden><button id="penDone">Finish <kbd>Enter</kbd></button><button id="penDrop">Cancel <kbd>Esc</kbd></button><span class="note tiny">Undo takes back one point. “Radius at the point” sets how thick the branch starts.</span></div>
 <div class="row"><button id="setRoot" title="Click the wood where the tree grows from. Impulses and scenes run from there to the tips">Set root</button><button id="rootAuto" title="Back to the base of the first trunk" hidden>Root at the base</button></div></section>
-<section class="card" data-step="3" id="zonesCard"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
 <section class="card" data-step="3" id="brokenCard"><div class="row"><span class="grow" id="brokenNo"></span><button id="brokenPrev" aria-label="Previous loose contour">←</button><button id="brokenNext" aria-label="Next loose contour">→</button></div></section>
 <section class="card sel" data-step="3"><span class="eyebrow" id="branchNo">CONTOUR</span>
-<div class="row"><select id="branch" class="grow" aria-label="Contour"></select><button id="branchPrev" aria-label="Previous contour">←</button><button id="branchNext" aria-label="Next contour">→</button></div>
+<div id="branchBox"><select id="branch" size="6" aria-label="Contour"></select><div class="row"><button id="branchPrev" aria-label="Previous contour">←</button><button id="branchNext" aria-label="Next contour">→</button><button class="push" id="remove">Remove point</button></div></div>
+<div><label>Radius at the point<output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"></div></section>
+<section class="card" data-step="3" id="zoneCard"><h3 id="zoneName"></h3>
 <div><label>Zone width<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
-<div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div>
-<div><label>Radius at the point<output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"></div>
-<div class="row"><button id="remove">Remove point</button></div></section>
+<div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div></section>
+<section class="card" data-step="3" id="zonesCard"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
 <section class="card" data-step="3"><div class="keysGrid"><kbd>Drag</kbd><span>moves a point</span><kbd>Shift + drag</kbd><span>moves the whole branch</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves by one pixel, faster with Shift</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span></div></section>
 
 <section class="card" data-step="4"><div class="row"><h3>Circles</h3><span class="note push" id="orbCountO"></span></div>
-<p class="note">On the left is the output picture. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
+<p class="note">On the left is the draft. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
 <div class="row orbRow"><button id="orbAdd" title="A new circle goes into the largest free space">+ Add circle</button><button id="orbDel" title="Removes the circle you clicked, or the last one if none is selected">Remove</button><button class="push" id="orbAuto" title="Place all circles again in the largest free spaces">Arrange again</button></div>
 <div><label title="Size of the circles placed automatically">Auto size<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Circle size"></div>
 <p class="note">“Float” and “Shadow under circles” are in Live, under “Circles and output”. The strobe for circles is in “Accents”.</p></section>
@@ -776,6 +783,8 @@ const contourShape=(v,at)=>{
 };
 const maskShape=fields({groups:listOf(contourShape,0,150),width:listOf(inRange(0,10),3),edge:listOf(inRange(0,100),3),on:listOf(yesNo,3),dx:place,dy:place,zoom:inRange(.1,4),root:orNull(listOf(place,2))});
 const ovalShape=(v,at)=>{const o=listOf(place,4)(v,at);o.slice(2).forEach((r,i)=>inRange(30,500)(r,at+'['+(i+2)+']'));return o};
+// What is edited in Map and not on the output yet.
+const draftShape=fields({mask:maskShape,circles:fields({count:whole(0,ORBMAX),size:inRange(50,150),manual:listOf(orNull(ovalShape),ORBMAX)})});
 const circlesShape=fields({count:whole(0,ORBMAX),size:inRange(50,150),move:inRange(0,100),shade:inRange(0,100),manual:listOf(orNull(ovalShape),ORBMAX)});
 const treeHand={route:queueOf(names.length),order:oneOf(orderNames),span:numbers(choices.auto),motion:oneOf(motionNames),period:numbers(choices.period),punch:numbers(choices.punch),depth:inRange(...ranges.depth),fade:inRange(...ranges.fade)};
 const backHand={route:queueOf(backNames.length),order:oneOf(orderNames),link:oneOf(backChoices.link),span:numbers(backChoices.span),motion:oneOf(motionNames),period:numbers(backChoices.period),depth:inRange(0,100),fade:numbers(backChoices.fade)};
@@ -794,7 +803,7 @@ const showShape={
 };
 const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(maskShape),circles:circlesShape,show:fields(showShape)
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:fields(showShape)
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
@@ -983,8 +992,10 @@ const choose=()=>m.groups[sel],k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+
 let pen=null,penR=18,rooting=false,penClosed={at:-1e9,p:[0,0]};
 const MAXGROUPS=150,sameClick=p=>performance.now()-penClosed.at<600&&dist(penClosed.p,p)<20;
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
-function saveState(){historyStack.push(copy(m));if(historyStack.length>70)historyStack.shift();future=[]}
-function restore(a,b){if(!a.length)return;b.push(copy(m));m=a.pop();sync()}
+// A step that changes the circles too keeps them with it.
+const circlesWas=new WeakMap;
+function saveState(circles){const was=copy(m);if(circles)circlesWas.set(was,circlesOf(orbs));historyStack.push(was);if(historyStack.length>70)historyStack.shift();future=[]}
+function restore(a,b){if(!a.length)return;const now=copy(m);b.push(now);m=a.pop();const c=circlesWas.get(m);if(c){circlesWas.set(now,circlesOf(orbs));Object.assign(orbs,copy(c));placeOrbs();orbShow()}sync()}
 function say(s){$('msg').textContent=s}
 function render(target,g=-1,colored=false,black=false,lines=false,soft=false){
  let b=target.getContext('2d'),a=tmp.getContext('2d');b.clearRect(0,0,W,H);if(black){b.fillStyle='#000';b.fillRect(0,0,W,H)}
@@ -1048,11 +1059,11 @@ function penCancel(){pen=null;rooting=false;sync()}
 function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
 function sync(){
  sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=s?Math.max(0,Math.min(s.p.length-1,vertex)):0;const z=s?s.g:1,thick=pen?.kind==='branch';
- $('branch').replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));$('branch').selectedIndex=sel;
+ const list=$('branch');if(list.length!==m.groups.length||m.groups.some((s,i)=>list.options[i].text!==s.n))list.replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));$('zoneName').textContent='Whole zone · '+labels[z];$('branch').selectedIndex=sel;
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
  for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',thick?penR:s?.p[vertex][2]||0,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
  $(n).value=v;$(n+'O').textContent=n==='radius'&&!thick&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
- $('radius').disabled=!thick&&(!s||s.poly||!!pen);$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('zonesCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
+ $('radius').disabled=!thick&&(!s||s.poly||!!pen);$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
@@ -1313,7 +1324,7 @@ const FRAME={
 };
 const FRAME_SIZE=92;
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
-let editing=false,gl,program,uniforms,texture,mapData,worker,working=false,latest='',queued='',sending=false,syphon=false,screenCtx;
+let editing=false,gl,program,uniforms,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
 let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,white=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 const num=id=>+$(id).value,active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
@@ -1336,14 +1347,18 @@ function setup(){
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);
  gl.uniform2f(loc('resolution'),gpu.width,gpu.height);gl.uniform1i(loc('atlas'),0);
- texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
- for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
- for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ [draftTexture,texture]=[0,1].map(()=>{
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
+  for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+  return t
+ });draftShown=null;
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  if(mapData)upload()
 }
+const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,mapData.buf);
+ fillTexture(mapData);
  warn.hidden=true;if(syphon)sendMap()
 }
 // Packs RGBA bytes as a PNG (RGB, the alpha is always full) and returns it in base64. It runs inside the map worker, where WebKit can read neither a canvas blob nor any other blob for a page opened from a file, so the PNG is put together by hand around the browser's own deflate.
@@ -1368,26 +1383,133 @@ function sendMap(){
  if(mapData.png){bridge.postMessage({kind:'atlas',data:mapData.png});return}
  const c=make();c.height=1620;
  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
- bridge.postMessage({kind:'atlas',data:c.toDataURL().split(',')[1]})
+ mapData.png=c.toDataURL().split(',')[1];bridge.postMessage({kind:'atlas',data:mapData.png})
 }
+// Two maps: the one on the output (air) and the one being edited (m and orbs, with draftMap as its computed map).
+// Setup (follow): the output takes every edit at once, for aligning on the tree. Show: edits stay here until “Apply map to output”, and the show runs on.
+// Wood, circles and the computed map always change together. rev grows with every request, so an answer that is late never replaces a newer map.
+const circlesOf=o=>({count:o.count,size:o.size,manual:copy(o.manual)}),maskText=x=>JSON.stringify(projectMask(x));
+let air={mask:projectMask(m),circles:null,list:[],map:null},airBefore=null,draftMap=null,draftText='',follow=false,testing=false,wantApply='';
+let worker,working=null,jobs={air:null,draft:null},latest='',epoch=0,barShownAs='',barAt=0;
+// While the output follows the edits, scenes and backgrounds wait, so that nothing but the edit changes on the tree.
+const holding=()=>editing&&follow;
+const edits=()=>maskText(m)+JSON.stringify(circlesOf(orbs));
+const hasDraft=()=>!follow&&edits()!==JSON.stringify(air.mask)+JSON.stringify(air.circles);
+// The wood and the circles on the output.
+const airMask=()=>(follow||testing)&&draftMap?m:air.mask;
+const airCircles=()=>(follow||testing)&&draftMap?{count:orbs.count,list:orbList}:{count:air.list.length,list:air.list};
+
+// One request at a time. A newer draft takes the place of one that still waits.
 function queueField(){
  $('branchNo').textContent=m.groups.length?'CONTOUR '+(sel+1)+' OF '+m.groups.length:'NO WOOD DRAWN YET';
- let s=JSON.stringify(m);if(s===latest)return;
- latest=queued=s;$('mapStatus').textContent='Map busy…';pump()
+ const text=JSON.stringify(m);if(text===latest)return;latest=text;
+ // The project's own map is on its way and is the draft too.
+ if([jobs.air,working].some(j=>j?.air&&j.epoch===epoch&&j.text===text)){jobs.draft=null;return}
+ jobs.draft={text,epoch};pump()
 }
 function pump(){
- if(working||!queued)return;
- let state=JSON.parse(queued);queued='';working=true;
+ const j=working?null:jobs.air||jobs.draft;$('mapStatus').textContent=working||j?'Map busy…':'Map ready';if(!j)return;
+ jobs[j.air?'air':'draft']=null;working=j;const state=JSON.parse(j.text);
  if(worker)worker.postMessage({m:state,png:!!(bridge&&syphon)});else setTimeout(()=>accept(field(state)),0)
 }
 function accept(data){
- working=false;mapData=data;refresh();placeOrbs();strikePoints();if(uniforms)upload();else if(syphon)sendMap();
- if(queued)pump();else $('mapStatus').textContent='Map ready'
+ const j=working;working=null;
+ // The answer for a project that is no longer open is dropped.
+ if(j&&j.epoch===epoch){
+  if(!j.air||latest===j.text){draftMap=data;draftText=j.text;placeOrbs()}
+  if(j.air){air.map=data;air.list=placeCircles(air.circles,data);showAir()}
+  else if(follow)publish();
+  else if(testing)showAir();
+  if(wantApply&&drafted())finishApply()
+  refresh()
+ }
+ pump()
 }
 try{
  const url=URL.createObjectURL(new Blob([[sample,polygon,field,packPNG].map(f=>f.toString()).join('\n')+'\nonmessage=async e=>{const r=field(e.data.m);if(e.data.png)try{r.png=await packPNG(r.buf,1920,1620)}catch{}postMessage(r,[r.buf.buffer])}'],{type:'text/javascript'}));
- worker=new Worker(url);worker.onmessage=e=>accept(e.data);worker.onerror=()=>{worker.terminate();worker=null;working=false;queued=latest;pump()}
+ worker=new Worker(url);worker.onmessage=e=>accept(e.data);
+ // Without a worker the page computes the map itself, what was under way first.
+ worker.onerror=()=>{worker.terminate();worker=null;const j=working;working=null;if(j)jobs[j.air?'air':'draft']??=j;pump()}
 }catch{worker=null}
+
+// A project comes in: its map goes to the output, and what is edited is its draft, or the same map. The old map stays on the output until the new one is computed.
+function loadMaps(p,following){
+ epoch++;wantApply='';testing=false;follow=following;airBefore=draftMap=null;draftText='';
+ const mask=pageMask(p.mask);
+ air={mask:projectMask(mask),circles:circlesOf(p.circles),list:air.list,map:air.map};
+ m=pageMask((p.draft||p).mask);orbs={...copy(p.circles),...circlesOf((p.draft||p).circles),six:true};
+ latest=JSON.stringify(m);jobs={air:{text:JSON.stringify(mask),epoch,air:true},draft:p.draft?{text:latest,epoch}:null};
+ pump();placeOrbs();orbShow();showDraft()
+}
+// Puts the map that belongs on the output there.
+function showAir(){
+ mapData=testing?draftMap:air.map;if(!mapData)return;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
+}
+// The wood and its computed map are of the same moment, also while a later edit is being computed.
+// A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
+const publish=()=>{
+ let mask=projectMask(JSON.parse(draftText)),map=draftMap;try{maskShape(mask,'mask')}catch{({mask,map}=air)}
+ air={mask,circles:circlesOf(orbs),list:copy(orbList),map};showAir()
+};
+// True when the computed map is the one of the last edit.
+const drafted=()=>{queueField();return !!draftMap&&draftText===latest};
+function applyMap(){
+ penStop();
+ try{maskShape(projectMask(m),'mask')}catch{return say('Not applied: the mask went out of bounds. Undo the last step (Cmd+Z).')}
+ wantApply=edits();if(drafted())finishApply();else showDraft()
+}
+// Only what was there when “Apply” was pressed goes out.
+function finishApply(){
+ const same=wantApply===edits();wantApply='';
+ if(!same){showDraft();return say('Not applied: the map changed again before it was ready. Press “Apply map to output” once more.')}
+ testing=false;airBefore=air;publish();showDraft();say('The map is on the output.')
+}
+// The map that was on the output before the last “Apply” comes back; the edits stay as the draft.
+function takeBack(){
+ if(!airBefore)return;penStop();[air,airBefore]=[airBefore,air];testing=false;wantApply='';showAir();showDraft();say('The earlier map is on the output again. Your edits are still in the draft.')
+}
+function setFollow(on){
+ if(on===follow)return;penStop();testing=false;wantApply='';
+ if(on){airBefore=air.map?air:null;follow=true;if(draftMap)publish();queueField()}
+ // What the output shows stays there. An edit that is still being computed becomes the draft.
+ else{if(draftMap)publish();follow=false}
+ showDraft();displayAuto()
+}
+// Back to the map on the output. Undo brings the edits back, circles included.
+function dropDraft(){
+ penStop();saveState(true);testing=false;wantApply='';
+ m=pageMask(air.mask);Object.assign(orbs,copy(air.circles));orbPick=-3;placeOrbs();sync();orbShow();showDraft();say('Back to the map on the output. Undo brings your edits back.')
+}
+// The draft is on the output only while the button is held.
+function test(on){
+ if(on===testing||on&&(follow||black||!draftMap))return;
+ testing=on;showAir();showDraft()
+}
+$('holdTest').onpointerdown=e=>{if(e.button)return;penStop();try{$('holdTest').setPointerCapture(e.pointerId)}catch{}test(true)};
+// The mouse leaves no focus on it: Space and Enter hold it only for somebody who came to it with Tab.
+$('holdTest').onmousedown=e=>e.preventDefault();
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('holdTest').addEventListener(type,()=>{$('holdTest').blur();test(false)});
+for(const type of ['pointerup','blur'])addEventListener(type,()=>test(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)test(false)});
+addEventListener('keydown',e=>{if(e.code==='Escape')test(false)},true);
+$('holdTest').onkeydown=e=>{if(e.code!=='Space'&&e.code!=='Enter')return;e.preventDefault();e.stopPropagation();if(!e.repeat)test(true)};
+$('holdTest').onkeyup=()=>test(false);$('holdTest').onblur=()=>test(false);
+for(const [id,run] of [['applyMap',applyMap],['dropDraft',dropDraft],['takeBack',takeBack],['followOn',()=>setFollow(true)],['followOff',()=>setFollow(false)],['draftGo',()=>setEditing(true)]])$(id).onclick=()=>{$(id).blur();run()};
+
+// The line under the header: in Map always, elsewhere when the output follows the edits or a draft waits.
+// Called on every frame too, with its time: then a look ten times a second is enough.
+function showDraft(now){
+ if(now){if(now-barAt<100)return;barAt=now}
+ const draft=hasDraft(),state=testing?'testing':follow?'follow':draft?'draft':'same',key=[state,editing,!!airBefore,!!wantApply,black].join();if(key===barShownAs)return;barShownAs=key;
+ $('draftBar').hidden=!editing&&state==='same';$('draftBar').dataset.state=state;
+ $('draftText').textContent={testing:'The draft is on the output while you hold.',follow:'Setup: the output follows every edit of the map'+(editing?', and scenes wait.':'.'),draft:wantApply?'Applying the draft…':editing?'Draft: these edits are not on the output yet.':'The map has a draft that is not on the output.',same:'The output has this map. Edits stay here until you apply them.'}[state];
+ for(const id of ['applyMap','dropDraft'])$(id).disabled=state==='same'||!!wantApply;
+ for(const id of ['applyMap','dropDraft','holdTest'])$(id).hidden=!editing||follow;
+ $('holdTest').disabled=state==='same'||black;$('takeBack').hidden=!editing||!airBefore||follow;
+ $('modeBox').hidden=!editing;$('followOff').hidden=!editing&&!follow;$('followOff').textContent=editing?'Show':'Stop following';$('draftGo').hidden=editing;
+ active('followOn',follow);active('followOff',editing&&!follow);
+}
+
 // WebKit's canvas has no blur filter, so the exported PNG gets its soft edge here: three box blurs of the coverage, which is a Gaussian of the same width to within a pixel.
 function softAlpha(c,sigma,hex){
  const w=c.canvas.width,h=c.canvas.height,img=c.getImageData(0,0,w,h),d=img.data,n=w*h,r=Math.max(1,Math.round(sigma)),k=1/(2*r+1);
@@ -1410,10 +1532,10 @@ function setEditing(on){
  editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;$('mixer').hidden=on;
  document.body.classList.toggle('editing',on);active('edit',on);active('tabLive',!on);
  if(!on&&white)$('test').click();
- refresh()
+ if(!on)test(false);showDraft();refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
-const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The output picture: drag circles to move them, scroll to resize.','This is how the mask looks on the output.'];
+const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
 function setStep(n){
  if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
@@ -1426,7 +1548,7 @@ function setStep(n){
 $('orbGo').onclick=()=>{setEditing(true);setStep(4)};
 for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{if(!m.groups.length)return;sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
 // Contours that hang in the air: the map finds no wood between them and the root.
-const brokenNow=()=>(mapData?.broken||[]).filter(i=>m.groups[i]);
+const brokenNow=()=>(draftMap?.broken||[]).filter(i=>m.groups[i]);
 for(const [id,d] of [['brokenPrev',-1],['brokenNext',1]])$(id).onclick=()=>{
  const l=brokenNow();if(!l.length)return;
  sel=d>0?l.find(i=>i>sel)??l[0]:l.findLast(i=>i<sel)??l.at(-1);vertex=0;sync()
@@ -1767,15 +1889,15 @@ function peekNext(){
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=usesQueue()?route:allScenes;
- return tSeq&&list.length>0&&!editing&&!white?peekNext():-2
+ return tSeq&&list.length>0&&!holding()&&!white?peekNext():-2
 }
 let shown='';
 function showNext(){
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
- const tag=black?'BLACKOUT':white?'WHITE MASK':paused?'PAUSED':'OUTPUT · 1920 × 1080';
+ const tag=orbEdit&&!follow&&!testing?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':white?'WHITE MASK':paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,left,tSeq,route.length,tag].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=two(scene+1);$('nowBar').style.background='#'+palette[scene];
- $('nextWhen').textContent=!tSeq?'You change the scene':!auto?(usesQueue()&&!route.length?'The queue is empty: add scenes':'Changes wait until you return to Live'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
+ $('nextWhen').textContent=!tSeq?'You change the scene':!auto?(usesQueue()&&!route.length?'The queue is empty: add scenes':'Changes wait while the output follows Map'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
  $('routeInfo').textContent=auto?'next in '+dol(left):tSeq?'':'manual change';
  buttons.forEach((b,i)=>{b.classList.toggle('next',auto&&i===nx&&i!==scene);b.querySelector('.num').textContent=two(i+1)+(auto&&i===nx&&i!==scene?' · next':'')});
  $('outTag').textContent=tag
@@ -1796,7 +1918,7 @@ function pattern(mode,x,p){
 const treeReact=()=>tSnd?num('pulse')/100:0;
 let progShown='';
 function advance(db,dt,dbc=db){
- const live=!editing&&!white;
+ const live=!holding()&&!white;
  let before=phase;if(live)phase+=db;
  let span=num('auto'),hit=num('punch'),cycle=num('period')||32;
  if(live&&tSeq&&span&&phrase>=span){
@@ -1955,7 +2077,7 @@ function backLive(){
 }
 const backFlight=()=>[backFlown[back.mode],backFlown[backPrev],+(back.sets[back.mode][8]>0),+(back.sets[backPrev][8]>0)];
 function backAdvance(db,dt){
- const a=back.auto,live=!editing&&!white;
+ const a=back.auto,live=!holding()&&!white;
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
  if(live&&a.seq&&back.on&&a.link==='queue'&&backPhrase>=a.span){const rem=backPhrase%a.span;backSelect(backNext(true));backPhrase=rem}
@@ -1975,7 +2097,7 @@ function backAdvance(db,dt){
  for(const i of new Set([back.mode,backPrev])){const spin=back.sets[i][7];backTurn[i]=spin?((backTurn[i]+dt*spin/100*.05*backRate)%1+1)%1:0}
 }
 function backShowNext(){
- const a=back.auto,live=a.seq&&back.on&&!editing&&!white,own=a.link==='queue',q=a.order==='all'?backAll:a.route;
+ const a=back.auto,live=a.seq&&back.on&&!holding()&&!white,own=a.link==='queue',q=a.order==='all'?backAll:a.route;
  // -1 is a random one, -2 none.
  let nx=-2,left=0;
  if(live&&own&&q.length){nx=backNext(false)??-1;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
@@ -2068,10 +2190,11 @@ function strobeLive(dt){
 // Where the storm's bolts land: branch tips with sky above them, highest first and at least 200 px apart, then the tops of the first two circles.
 function strikePoints(){
  try{
+  const m=airMask(),{count,list}=airCircles();
   const k=m.zoom*.9375,at=p=>[(p[0]-1024)*k+960+m.dx,(p[1]-640)*k+540+m.dy],tips=[];
   const ends=m.groups.filter(s=>!s.poly&&s.g<2&&m.on[s.g]!==false).map(s=>{const a=s.p[0],b=s.p[s.p.length-1];return at(a[2]<b[2]?a:b)});
   for(const p of ends.filter(p=>p[1]>170&&p[1]<1000&&p[0]>80&&p[0]<1840).sort((a,b)=>a[1]-b[1]))if(tips.length<6&&tips.every(q=>Math.abs(q[0]-p[0])>200))tips.push(p);
-  const crowns=orbList.slice(0,orbs.count).filter(Boolean).slice(0,2).map(o=>[o[0],o[1]-o[3]*.6]);while(crowns.length<2)crowns.push([640+640*crowns.length,160]);
+  const crowns=list.slice(0,count).filter(Boolean).slice(0,2).map(o=>[o[0],o[1]-o[3]*.6]);while(crowns.length<2)crowns.push([640+640*crowns.length,160]);
   while(tips.length<6)tips.push(tips.length<2?crowns[tips.length]:tips[tips.length-2]);
   strikes=[...tips,...crowns].flat();
   // Lightning scene: how far along the wood each tip is from the root, read from the map around the tip (half-resolution field, 1/32 px steps).
@@ -2092,14 +2215,17 @@ let orbs={count:5,size:100,move:40,shade:0,manual:new Array(ORBMAX).fill(null),s
 function orbConfig(){return JSON.parse(JSON.stringify(orbs))}
 function applyOrbs(o){
  if(!validOrbs(o))return false;o=orbUpgrade(JSON.parse(JSON.stringify(o)));
- // A settings file from before the six circles keeps the two first circles that are on screen now.
- if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>i<orbs.count&&orbList[i]?orbList[i].slice():null));
- orbs=o;placeOrbs();orbShow();return true
+ // A settings file from before the six circles keeps the two first circles that are on the output now.
+ const shown=follow&&draftMap?orbList:air.list;
+ if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>shown[i]?shown[i].slice():null));
+ // Circles from a file go to the output, and into the draft unless it has moved its own.
+ const own=!follow&&JSON.stringify(circlesOf(orbs))!==JSON.stringify(air.circles)?circlesOf(orbs):null;
+ orbs=own?{...o,...own}:o;placeOrbs();air.circles=circlesOf(o);if(air.map){air.list=placeCircles(o,air.map);strikePoints()}orbShow();return true
 }
 // Automatic circles go to the largest empty places: far from the trunk, branches, frame edges and each other.
-function placeOrbs(){
- orbList=[];if(!mapData)return;
- const S=16,gw=120,gh=68,buf=mapData.buf,dist=new Float32Array(gw*gh);
+function placeOrbs(){orbList=draftMap?placeCircles(orbs,draftMap):[]}
+function placeCircles(orbs,map){
+ const orbList=[],S=16,gw=120,gh=68,buf=map.buf,dist=new Float32Array(gw*gh);
  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){
   let hit=false;
   for(const [ox,oy] of [[4,4],[12,4],[4,12],[12,12]]){const x=Math.min(1919,gx*S+ox),y=Math.min(1079,gy*S+oy),k=4*(x+y*1920);if(buf[k]>50){hit=true;break}}
@@ -2120,18 +2246,18 @@ function placeOrbs(){
   let best=0;for(let j=1;j<gw*gh;j++)if(dist[j]>dist[best])best=j;
   // A place smaller than 70 px across the radius is not worth a circle.
   if(dist[best]<70){orbList[i]=null;continue}
-  const [x,y]=at(best),r=Math.round(Math.min(dist[best]-14,130)*orbs.size/100);orbList[i]=[x,y,r,r];cut(orbList[i])
+  const [x,y]=at(best),r=Math.max(30,Math.round(Math.min(dist[best]-14,130)*orbs.size/100));orbList[i]=[x,y,r,r];cut(orbList[i])
  }
+ return orbList
 }
-// Circles are placed on step 4 of the mask tab, where orbEdit is on and the output picture replaces the mask canvas.
-// Circles are placed on step 4 of the mask tab, where orbEdit is on and the output picture replaces the mask canvas.
+// Circles are placed on step 4 of the mask tab, where orbEdit is on and the picture of the draft replaces the mask canvas.
 // Every circle floats around its place on its own slow path; the scene clock sets the pace, so speed and bass push it. Shifts in pixels, one per circle. Still while circles are being placed and on the white mask.
 function orbSway(){
- const a=orbEdit||white||editing?0:orbs.move/100*60,p=tm*.045;
+ const a=white||holding()?0:orbs.move/100*60,p=tm*.045;
  return [0,1,2,3,4,5].map(i=>[a*Math.sin(p*(1+.23*i)+i*2.4),a*.7*Math.sin(p*(1.31-.17*i)+i*4.1+1)])
 }
 // Six zones of four values for the shader: the first two fill zoneA and zoneB, the rest zoneC…zoneF.
-function orbUniform(sw){const v=[];for(let i=0;i<6;i++){const o=i<orbs.count?orbList[i]:null;v.push(...(o?[o[0]+sw[i][0],o[1]+sw[i][1],o[2]*.9,o[3]*.9]:[0,0,0,0]))}return v}
+function orbUniform(sw,{count,list}){const v=[];for(let i=0;i<6;i++){const o=i<count?list[i]:null;v.push(...(o?[o[0]+sw[i][0],o[1]+sw[i][1],o[2]*.9,o[3]*.9]:[0,0,0,0]))}return v}
 function orbShow(){
  $('orbCountO').textContent=$('orbCountO2').textContent=orbs.count?orbs.count+' of '+ORBMAX:'no circles';$('orbAdd').disabled=orbs.count>=ORBMAX||!orbs.six;$('orbDel').disabled=!orbs.count;$('orbSize').value=orbs.size;$('orbSizeO').textContent=orbs.size+'%';$('orbShade').value=orbs.shade;$('orbShadeO').textContent=orbs.shade?orbs.shade+'%':'none';$('orbMove').value=orbs.move;$('orbMoveO').textContent=orbs.move?orbs.move+'%':'still';
  gpu.style.cursor=orbEdit?'move':'';$('orbRings').hidden=!orbEdit;if(orbEdit)orbRings();else orbPick=-3;orbBar();
@@ -2212,7 +2338,7 @@ function outputState(){
  return {
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before the mask test, and that before the program.
-  what:black?'Blackout':white?'Mask test':'Program',
+  what:black?'Blackout':white?'Mask test':testing?'Map draft':'Program',
   play:paused?'Paused':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
  }
 }
@@ -2230,7 +2356,7 @@ function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(wh
 // Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
 $('black').onclick=()=>{
  black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
- if(black){if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
+ if(black){test(false);if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
  $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
 };
 $('test').onclick=()=>{white=!white;active('test',white)};
@@ -2293,17 +2419,19 @@ const keepPhoto=(id,b64)=>photoTable('readwrite',s=>s.put(b64,id));
 function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'+b64;else photo.removeAttribute('src');$('photoWord').textContent=b64?'Replace the photo…':'Choose a photo…';refresh()}
 
 // The page as a project, without the photo. Throws when a value cannot be saved.
-function snapshot(mask=maskShape(projectMask(m),'mask')){
- const p=importLegacySettings(config(),{...proj,photo:null,mask});
+function snapshot(){
+ const mask=maskShape(projectMask(m),'mask'),draft=hasDraft()?{mask,circles:circlesOf(orbs)}:null,o=config();if(draft)Object.assign(o.orbs,copy(air.circles));
+ const p=importLegacySettings(o,{...proj,photo:null,mask:draft?air.mask:mask,draft});
  p.show.tree.bassImpulse=bassHit;return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
+// Why a snapshot failed: a number that is still being typed, or what the check says.
+const unsaved=e=>num('tempo')>=40&&num('tempo')<=260?'Part of the project cannot be saved: '+e.message.replace(/^This settings file is damaged: |\.$/g,'')+'.':'Finish typing the BPM first.';
 function autosave(){
  let p,dirty=true;fault=blocked='';
  try{maskShape(projectMask(m),'mask')}catch{fault=blocked='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';unfiled=true;return showSaved()}
- // A number that is still being typed.
- try{p=snapshot()}catch{blocked='Finish typing the BPM first.';unfiled=true;return}
+ try{p=snapshot()}catch(e){blocked=unsaved(e);if(!blocked.startsWith('Finish')){fault=blocked;showSaved()}unfiled=true;return}
  dirty=print(p)!==filed;
  const text=JSON.stringify({photo:photoAt,dirty,fresh:print(p)===untouched,project:p});
  if(text!==autosaved||keep.get(CURRENT)!==p.id)try{
@@ -2330,14 +2458,14 @@ function showSaved(dirty=true){
  bridge?.postMessage({kind:'project',id:proj.id,name:proj.name,dirty:unfiled||!!fault})
 }
 
-// Puts a checked project on the page, and so on the output. dirty: it holds something its file does not. fresh: it is new and nothing was edited yet.
-function showProject(p,at,dirty,fresh=false){
+// Puts a checked project on the page, and so on the output. dirty: it holds something its file does not. fresh: it is new and nothing was edited yet. setup: the output follows the edits, as there is no map to protect yet.
+function showProject(p,at,dirty,fresh=false,setup=false){
  if(white)$('test').click();
  pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
- m=pageMask(p.mask);historyStack=[];future=[];sel=vertex=0;zoom(.01);
- applyConfig(projectSettings(p));bassHit=p.show.tree.bassImpulse;showBassHit();
+ historyStack=[];future=[];sel=vertex=0;zoom(.01);
+ applyConfig({...projectSettings(p),orbs:null});loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
@@ -2388,7 +2516,7 @@ async function createProject(kind,file){
  const picture=file?await readPhoto(file):null;
  await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
- showProject(p,kind==='sample'?'sample':picture?'file':null,true);if(picture)storePhoto();else untouched=print(snapshot());
+ showProject(p,kind==='sample'?'sample':picture?'file':null,true,false,kind!=='sample');if(picture)storePhoto();else untouched=print(snapshot());
  closePanels();if(kind!=='sample'){setEditing(true);setStep(3)}
  say('New project “'+name+'”')
 }
@@ -2399,10 +2527,8 @@ async function openText(text,file){
  if(o?.format==='treelive'){await openFile(upgradeProject(o));return 'project'}
  if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
  if(o?.version===1&&Array.isArray(o.groups)){
-  // The mask that is replaced may be the one that cannot be saved; everything else comes from the page.
-  let base;try{base=snapshot(proj.mask)}catch{throw Error('Finish typing the BPM first.')}
-  const p=importLegacyMask(o,base);penStop();saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
-  say('Mask loaded into “'+proj.name+'”. Undo in Map brings the earlier one back.');return
+  const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);sel=vertex=0;Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
+  say('Mask loaded into “'+proj.name+'”'+(follow?'':' as a draft. Apply it in Map')+'. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
 }
@@ -2432,7 +2558,7 @@ async function openInput(input){
 async function saveProject(as){
  document.activeElement?.blur();autosave();if(fault&&fault===blocked&&fault.startsWith('This edit')){say(fault);return}
  const was=proj.id;await photoReady;if(proj.id!==was)return;
- let p;try{p=snapshot()}catch{say('Not saved: finish typing the BPM first.');return}
+ let p;try{p=snapshot()}catch(e){say('Not saved. '+unsaved(e));return}
  // Without its photo the file does not hold everything, and must not take the place of one that does.
  const lost=!!photoAt&&!proj.photo,name=p.name.replace(/[\\/:*?"<>|]/g,'-')+(lost?' (no photo)':'')+'.treelive',mark=print(p);let to=null;
  if(!bridge&&window.showSaveFilePicker)try{to=!as&&!lost&&handle||await showSaveFilePicker({suggestedName:name,types:[{description:'Tree Live project',accept:{'application/json':['.treelive']}}]})}catch(e){if(e.name==='AbortError')return}
@@ -2554,7 +2680,7 @@ function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
  // The beat follows real time across a stall of up to two seconds, so the grid stays on the music; the pictures move by at most a quarter of a second a frame (dbc), so they do not jump.
- const bpm=Math.max(40,Math.min(260,num('tempo')||150)),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!white&&!editing)phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
+ const bpm=Math.max(40,Math.min(260,num('tempo')||150)),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!white&&!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
@@ -2565,12 +2691,12 @@ function frame(now){
   uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
   phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
  }
- showNext();backShowNext();showOutput();if(uiNow)summaries();
+ showNext();backShowNext();showOutput();showDraft(now);if(uiNow)summaries();
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
- const SW=orbSway(),OU=orbUniform(SW),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
   knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
@@ -2592,7 +2718,13 @@ function frame(now){
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
   vf.set(v);uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
-  if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0)
+  if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
+  // Circles are placed over the draft. The output has its picture already; this one is only for the console.
+  if(orbEdit&&!follow&&!testing&&draftMap){
+   gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap)}
+   const own=orbUniform(SW.map(()=>[0,0]),{count:orbs.count,list:orbList});FRAME_NAMES.forEach((n,i)=>{const z='ABCDEF'.indexOf(n.at(-1));if(/^zone[A-F]$/.test(n))vf.set(own.slice(z*4,z*4+4),i*4)});vf[FRAME['clk.reach']]=draftMap.reach;vf[FRAME['show.master']]=1;
+   uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,texture)
+  }
  }
  frameTotal++;if(orbEdit)orbRings();
  sendFrame(v,now);

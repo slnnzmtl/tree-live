@@ -101,15 +101,15 @@ test("the page sends the reach, and the editor marks loose contours and steps th
   const page = await openPage({ still: true, dir: buildPage() });
   try {
       assert.ok(Math.abs((await page.eval("mapData.reach")) - atlas(fixtures["built-in"].map).reach) < 1);
-    assert.equal(await page.eval("m.groups.filter((s,i)=>mapData.broken.includes(i)).length"), 5);
+    assert.equal(await page.eval("m.groups.filter((s,i)=>draftMap.broken.includes(i)).length"), 5);
     await page.eval("setEditing(true);setStep(3);sel=0;draw()");
     assert.deepEqual(await page.eval("[$('brokenCard').hidden,$('brokenNo').textContent]"), [false, "5 contours are not connected to the root"]);
-    const seen = await page.eval("mapData.broken.concat(0).map(()=>{$('brokenNext').click();return sel})"), all = await page.eval("mapData.broken");
+    const seen = await page.eval("draftMap.broken.concat(0).map(()=>{$('brokenNext').click();return sel})"), all = await page.eval("draftMap.broken");
     assert.deepEqual(seen, [...all, all[0]]);
     await page.eval("$('brokenPrev').click()");
     assert.equal(await page.eval("sel"), all.at(-1));
-    await page.eval("m.groups=m.groups.filter((s,i)=>!mapData.broken.includes(i));sync();draw()");
-    await page.until("mapData.broken.length===0");
+    await page.eval("m.groups=m.groups.filter((s,i)=>!draftMap.broken.includes(i));sync();draw()");
+    await page.until("draftMap.broken.length===0");
     await page.eval("draw()");
     assert.equal(await page.eval("$('brokenCard').hidden"), true);
     assert.deepEqual(page.errors, []);

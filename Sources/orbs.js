@@ -4,14 +4,17 @@ let orbs={count:5,size:100,move:40,shade:0,manual:new Array(ORBMAX).fill(null),s
 function orbConfig(){return JSON.parse(JSON.stringify(orbs))}
 function applyOrbs(o){
  if(!validOrbs(o))return false;o=orbUpgrade(JSON.parse(JSON.stringify(o)));
- // A settings file from before the six circles keeps the two first circles that are on screen now.
- if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>i<orbs.count&&orbList[i]?orbList[i].slice():null));
- orbs=o;placeOrbs();orbShow();return true
+ // A settings file from before the six circles keeps the two first circles that are on the output now.
+ const shown=follow&&draftMap?orbList:air.list;
+ if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>shown[i]?shown[i].slice():null));
+ // Circles from a file go to the output, and into the draft unless it has moved its own.
+ const own=!follow&&JSON.stringify(circlesOf(orbs))!==JSON.stringify(air.circles)?circlesOf(orbs):null;
+ orbs=own?{...o,...own}:o;placeOrbs();air.circles=circlesOf(o);if(air.map){air.list=placeCircles(o,air.map);strikePoints()}orbShow();return true
 }
 // Automatic circles go to the largest empty places: far from the trunk, branches, frame edges and each other.
-function placeOrbs(){
- orbList=[];if(!mapData)return;
- const S=16,gw=120,gh=68,buf=mapData.buf,dist=new Float32Array(gw*gh);
+function placeOrbs(){orbList=draftMap?placeCircles(orbs,draftMap):[]}
+function placeCircles(orbs,map){
+ const orbList=[],S=16,gw=120,gh=68,buf=map.buf,dist=new Float32Array(gw*gh);
  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){
   let hit=false;
   for(const [ox,oy] of [[4,4],[12,4],[4,12],[12,12]]){const x=Math.min(1919,gx*S+ox),y=Math.min(1079,gy*S+oy),k=4*(x+y*1920);if(buf[k]>50){hit=true;break}}
@@ -32,18 +35,18 @@ function placeOrbs(){
   let best=0;for(let j=1;j<gw*gh;j++)if(dist[j]>dist[best])best=j;
   // A place smaller than 70 px across the radius is not worth a circle.
   if(dist[best]<70){orbList[i]=null;continue}
-  const [x,y]=at(best),r=Math.round(Math.min(dist[best]-14,130)*orbs.size/100);orbList[i]=[x,y,r,r];cut(orbList[i])
+  const [x,y]=at(best),r=Math.max(30,Math.round(Math.min(dist[best]-14,130)*orbs.size/100));orbList[i]=[x,y,r,r];cut(orbList[i])
  }
+ return orbList
 }
-// Circles are placed on step 4 of the mask tab, where orbEdit is on and the output picture replaces the mask canvas.
-// Circles are placed on step 4 of the mask tab, where orbEdit is on and the output picture replaces the mask canvas.
+// Circles are placed on step 4 of the mask tab, where orbEdit is on and the picture of the draft replaces the mask canvas.
 // Every circle floats around its place on its own slow path; the scene clock sets the pace, so speed and bass push it. Shifts in pixels, one per circle. Still while circles are being placed and on the white mask.
 function orbSway(){
- const a=orbEdit||white||editing?0:orbs.move/100*60,p=tm*.045;
+ const a=white||holding()?0:orbs.move/100*60,p=tm*.045;
  return [0,1,2,3,4,5].map(i=>[a*Math.sin(p*(1+.23*i)+i*2.4),a*.7*Math.sin(p*(1.31-.17*i)+i*4.1+1)])
 }
 // Six zones of four values for the shader: the first two fill zoneA and zoneB, the rest zoneC…zoneF.
-function orbUniform(sw){const v=[];for(let i=0;i<6;i++){const o=i<orbs.count?orbList[i]:null;v.push(...(o?[o[0]+sw[i][0],o[1]+sw[i][1],o[2]*.9,o[3]*.9]:[0,0,0,0]))}return v}
+function orbUniform(sw,{count,list}){const v=[];for(let i=0;i<6;i++){const o=i<count?list[i]:null;v.push(...(o?[o[0]+sw[i][0],o[1]+sw[i][1],o[2]*.9,o[3]*.9]:[0,0,0,0]))}return v}
 function orbShow(){
  $('orbCountO').textContent=$('orbCountO2').textContent=orbs.count?orbs.count+' of '+ORBMAX:'no circles';$('orbAdd').disabled=orbs.count>=ORBMAX||!orbs.six;$('orbDel').disabled=!orbs.count;$('orbSize').value=orbs.size;$('orbSizeO').textContent=orbs.size+'%';$('orbShade').value=orbs.shade;$('orbShadeO').textContent=orbs.shade?orbs.shade+'%':'none';$('orbMove').value=orbs.move;$('orbMoveO').textContent=orbs.move?orbs.move+'%':'still';
  gpu.style.cursor=orbEdit?'move':'';$('orbRings').hidden=!orbEdit;if(orbEdit)orbRings();else orbPick=-3;orbBar();
