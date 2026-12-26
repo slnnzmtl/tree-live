@@ -1,4 +1,4 @@
-// Key sequences as 2.0 handles them. Tests that say "today" pin down behaviour
+// Key sequences. Tests that say "today" pin down behaviour
 // that is known to be wrong and due to change: rewrite them with the fix.
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
@@ -11,23 +11,31 @@ const open = async () => {
 };
 after(() => page?.close());
 
-test("today B does nothing while the BPM field has focus, and works again after it", async () => {
+test("B switches blackout while the BPM field has focus, and leaves the field alone", async () => {
   await open();
-  await page.eval("$('tempo').focus()");
+  const tempo = await page.eval("$('tempo').focus();$('tempo').value");
   assert.equal(await page.eval("document.activeElement.id"), "tempo");
   await page.press("KeyB");
-  assert.equal(await page.eval("black"), false);
-  await page.eval("$('tempo').blur()");
-  await page.press("KeyB");
   assert.equal(await page.eval("black"), true);
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), false);
+  assert.deepEqual(await page.eval("[$('tempo').value,document.activeElement.id]"), [tempo, "tempo"]);
 });
 
-test("today B does nothing while a list has focus", async () => {
+test("B switches blackout while a list has focus", async () => {
   await open();
   await page.eval("showPane('soundPane',true);$('device').focus()");
   assert.equal(await page.eval("document.activeElement.id"), "device");
   await page.press("KeyB");
-  assert.equal(await page.eval("black"), false);
+  assert.equal(await page.eval("black"), true);
+});
+
+test("the other keys leave the show alone while the BPM field has focus", async () => {
+  await open();
+  await page.eval("$('tempo').focus()");
+  await page.press("Digit5");
+  await page.press("KeyS");
+  assert.deepEqual(await page.eval("[scene,fxs.strobe]"), [0, false]);
 });
 
 test("holding B down switches blackout once", async () => {
@@ -53,13 +61,34 @@ test("F holds the strobe, and letting go or leaving the window ends it", async (
   assert.equal(await page.eval("fxs.strobe"), false);
 });
 
-test("today, while the queue is edited, a digit still plays its scene and a pad restarts the phrase", async () => {
+test("while the scene queue is edited, a digit works like its pad and the scene stays", async () => {
   await open();
   await page.eval("editQueue('tree',true)");
+  const had = await page.eval("route.includes(4)");
   await page.press("Digit5");
-  assert.equal(await page.eval("scene"), 4);
-  const [scene, phrase, inQueue] = await page.eval("(()=>{phrase=9;const had=route.includes(7);padTree(7);const r=[scene,phrase,route.includes(7)!==had];padTree(7);return r})()");
-  assert.deepEqual([scene, phrase, inQueue], [4, 0, true]);
+  assert.deepEqual(await page.eval("[scene,route.includes(4)]"), [0, !had]);
+  await page.press("Digit5");
+  assert.deepEqual(await page.eval("[scene,route.includes(4)]"), [0, had]);
+  await page.eval("editQueue('tree',false)");
+  await page.press("Digit5");
+  assert.deepEqual(await page.eval("[scene,route.includes(4)]"), [4, had]);
+});
+
+test("while the background queue is edited, Shift and a digit works like its pad and the background stays", async () => {
+  await open();
+  const [mode, on, had] = await page.eval("editQueue('back',true);[back.mode,back.on,back.auto.route.includes(6)]");
+  assert.notEqual(mode, 6);
+  await page.press("Digit7", { shift: true });
+  assert.deepEqual(await page.eval("[back.mode,back.on,back.auto.route.includes(6)]"), [mode, on, !had]);
+  await page.press("Digit7", { shift: true });
+  await page.eval("editQueue('back',false)");
+  await page.press("Digit7", { shift: true });
+  assert.deepEqual(await page.eval("[back.mode,back.on,back.auto.route.includes(6)]"), [6, true, had]);
+});
+
+test("today a pad pressed while the queue is edited restarts the phrase", async () => {
+  await open();
+  assert.equal(await page.eval("(()=>{editQueue('tree',true);phrase=9;padTree(7);const r=phrase;padTree(7);return r})()"), 0);
 });
 
 test("in the mask editor digits and arrows leave the scene alone, and B still works", async () => {

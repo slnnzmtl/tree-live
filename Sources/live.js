@@ -238,19 +238,24 @@ for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']
 }
 const tint=i=>[0,2,4].map(k=>parseInt(palette[i].slice(k,k+2),16)/255);
 function shortcut(e){
- if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ // Blackout works from everywhere, a focused field or list included; the letter never gets into it.
+ if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
+ if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
-  if(digit){e.preventDefault();back.on=true;backSelect((+digit[1]+9)%10);return}
+  if(digit){e.preventDefault();const i=(+digit[1]+9)%10;if(bQEdit)padBack(i);else{back.on=true;backSelect(i)}return}
   if(e.code==='KeyA'){e.preventDefault();$('backArm').click();return}
   if(e.code==='Slash'){e.preventDefault();$('keysBtn').click();return}
  }
  if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();backSelect(back.mode+(e.code==='BracketLeft'?-1:1));return}
- let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyB:'black',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
+ let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
  if(e.code==='KeyF'){e.preventDefault();strobeHold=true;return}
  if(id){e.preventDefault();$(id).click();return}
- let i='1234567890-='.indexOf(e.key);if(i>=0)select(i)
+ let i='1234567890-='.indexOf(e.key);
+ // While a queue is edited, a digit does what its pad does: puts it in the queue or takes it out.
+ if(i>=0)tQEdit?padTree(i):select(i)
 }
 const ticks=Array.from({length:16},()=>{let dot=document.createElement('i');$('ticks').append(dot);return dot});
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
