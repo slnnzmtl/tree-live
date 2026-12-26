@@ -18,7 +18,7 @@ OUT="$ROOT/output/release-$VERSION"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-bash Sources/package.sh "$WORK/built"
+SKIP_CHECK=1 bash Sources/package.sh "$WORK/built"  # this commit has passed them, see above
 cmp "$WORK/built/Tree-Live.html" Tree-Live.html || fail "Tree-Live.html is out of date."
 ARCH="$(lipo -archs "$WORK/built/TreeLive.app/Contents/MacOS/TreeLive")"
 ZIP="TreeLive-$VERSION-mac-${ARCH// /-}.zip"

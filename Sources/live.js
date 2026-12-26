@@ -63,7 +63,7 @@ function setup(){
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
- uniforms=['zoneA','zoneB','knobs','audio','clockData','show','backA','backB','backC','backD','fx','tgA','tgB','tgC','tgD','zoneC','zoneD','zoneE','zoneF','drift2','fly','parts','clk'].map(loc);
+ uniforms=FRAME_NAMES.map(loc);
  gl.uniform2f(loc('resolution'),gpu.width,gpu.height);gl.uniform1i(loc('atlas'),0);
  texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
  for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
@@ -238,19 +238,24 @@ for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']
 }
 const tint=i=>[0,2,4].map(k=>parseInt(palette[i].slice(k,k+2),16)/255);
 function shortcut(e){
- if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ // Blackout works from everywhere, a focused field or list included; the letter never gets into it.
+ if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
+ if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
-  if(digit){e.preventDefault();back.on=true;backSelect((+digit[1]+9)%10);return}
+  if(digit){e.preventDefault();const i=(+digit[1]+9)%10;if(bQEdit)padBack(i);else{back.on=true;backSelect(i)}return}
   if(e.code==='KeyA'){e.preventDefault();$('backArm').click();return}
   if(e.code==='Slash'){e.preventDefault();$('keysBtn').click();return}
  }
  if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();backSelect(back.mode+(e.code==='BracketLeft'?-1:1));return}
- let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyB:'black',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
+ let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
  if(e.code==='KeyF'){e.preventDefault();strobeHold=true;return}
  if(id){e.preventDefault();$(id).click();return}
- let i='1234567890-='.indexOf(e.key);if(i>=0)select(i)
+ let i='1234567890-='.indexOf(e.key);
+ // While a queue is edited, a digit does what its pad does: puts it in the queue or takes it out.
+ if(i>=0)tQEdit?padTree(i):select(i)
 }
 const ticks=Array.from({length:16},()=>{let dot=document.createElement('i');$('ticks').append(dot);return dot});
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
@@ -341,8 +346,14 @@ function fft(dt){
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
  if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/Math.max(40,Math.min(260,num('tempo')||150))}
 }
-/*AUTOMATE*/
-/*BACKDROP*/
+/*include:auto.js*/
+
+/*include:back.js*/
+
+/*include:fx.js*/
+
+/*include:orbs.js*/
+
 // The line on each section header, the «авто» marks on sliders a motion lane is driving, and the list of who listens to sound.
 const kinds=n=>n+' '+(n===1?'круг':n>=2&&n<=4?'круга':'кругов');
 const listenRows=[['Дерево','treePane'],['Фон','backPane'],['Импульс от баса','fxPane'],['Строб по басу','fxPane']].map(([name,pane])=>{
@@ -373,7 +384,16 @@ function summaries(){
  for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,uiNow=true,uiTick=0,uiShown='';
-const vf=new Float32Array(92);
+const vf=new Float32Array(FRAME_SIZE);
+// One frame in the order of frame.json. Each uniform is given by its four field names, or as a list of four.
+function packFrame(uniforms){
+ const v=new Array(FRAME_SIZE).fill(0);
+ FRAME_NAMES.forEach((name,i)=>{
+  const x=uniforms[name];
+  if(Array.isArray(x))for(let k=0;k<4;k++)v[i*4+k]=x[k];else for(const field in x)v[FRAME[name+'.'+field]]=x[field]
+ });
+ return v
+}
 function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
@@ -394,7 +414,24 @@ function frame(now){
  if(mapData){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
- const SW=orbSway(),OU=orbUniform(SW),v=[...OU.slice(0,8),num('gain')/100*modGain,(num('hue')+modHue)/360,treeReact(),previous,...levels,ST[0],tm-tmBase,beat%4096,drift%1,drop,scene,mix,+white,black?0:1,backLevel>0?back.mode+1:0,B.gain*backLevel,backTime-backBase,B.hue,B.scale,B.react,B.gap,+back.follow,...to.map((c,i)=>c+(from[i]-c)*mix),num('vignette')/100*.45,B.angle,orbs.shade/100,B.prev,B.w,entryModes.indexOf(fxs.entry),ST[1],ST[2],ST[3],...strikes,...OU.slice(8),...tipLen.slice(0,4),...backFlight(),treeLevel,orbLevel,tipLen[4],tipLen[5],tmOldOff,backOldOff,0,0];
+ const SW=orbSway(),OU=orbUniform(SW),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const v=packFrame({
+  zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
+  knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
+  audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
+  clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
+  show:{scene,mix,white:+white,master:black?0:1},
+  backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
+  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
+  backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
+  backD:{angle:B.angle,shade:orbs.shade/100,previous:B.prev,mix:B.w},
+  fx:{entry:entryModes.indexOf(fxs.entry),flash:ST[1],color:ST[2],floor:ST[3]},
+  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),
+  drift2:tipLen.slice(0,4),
+  fly:backFlight(),
+  parts:{tree:treeLevel,circles:orbLevel,tip5:tipLen[4],tip6:tipLen[5]},
+  clk:{scene:tmOldOff,back:backOldOff,spare1:0,spare2:0}
+ });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
   vf.set(v);uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);

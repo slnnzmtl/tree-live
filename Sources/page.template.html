@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAPTOM · Tree Live</title>
+<style>
+/*include:shell/base.css*//*include:live.css*/
+</style>/*include:shell/header.html*/
+<main><article>/*include:panel.html*/
+<div id="editBox" hidden>/*include:mask-stage.html*/
+</div><div id="msg" role="status"></div></article><aside>/*include:mixer.html*/
+<div id="mappingTools" hidden>/*include:mask-tools.html*/
+</div></aside></main><script>
+/*include:paths.js*/
+
+/*include:atlas.js*/
+
+/*include:mask-editor.js*/
+const fragment=/*include:tree.glsl as json*/;
+/*include:frame.gen.js*/
+/*include:live.js*/
+
+photo.onload=refresh;photo.src='data:image/jpeg;base64,/*include:ref.jpg as base64*/';window.onresize=refresh;sync();
+</script></html>

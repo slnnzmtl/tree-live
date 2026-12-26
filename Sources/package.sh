@@ -1,6 +1,9 @@
+# Checks the project, then builds the page and the Mac app.
+# Usage: package.sh [out-dir]     SKIP_CHECK=1 leaves the checks out
 set -eo pipefail
 cd "$(dirname "$0")"
 DEST="${1:-../../outputs}"
+[[ "${SKIP_CHECK:-}" == 1 ]] || bash check.sh || { echo "Not packaged: the checks failed. SKIP_CHECK=1 packages without them." >&2; exit 1; }
 mkdir -p "$DEST"
 node build.cjs "$DEST"
 bash compile.sh

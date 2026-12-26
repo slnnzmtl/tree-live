@@ -14,7 +14,7 @@ Done when: it printed a folder.
 
 ## 2. Brief
 
-Write the **brief** in the conversation: what changes, for whom, and numbered criteria, each checkable by someone who has only the brief. Read what bears on it first: `README.txt`, open pull requests that touch the same files, and `ROADMAP.md`. The roadmap may exist only in the main checkout, uncommitted, and it holds business plans: read it there, and don't commit it or quote those parts in this public repository. If one of these conflicts with the request, ask before building.
+Write the **brief** in the conversation: what changes, for whom, and numbered criteria, each checkable by someone who has only the brief. Read what bears on it first: `README.txt`, open pull requests that touch the same files, and `ROADMAP.md`. The roadmap is public with the rest of the repository. If one of these conflicts with the request, ask before building.
 
 Done when: every wish in the request is a criterion or is named as left out.
 
@@ -22,9 +22,10 @@ Done when: every wish in the request is a criterion or is named as left out.
 
 As the skill says. For every change:
 
-- A behaviour change has a test in `tests/` that is **red** without it. Prove it with `F/check.mjs --red "<test name>"` and keep the output. The failure text must be the fault itself; a missing name is red for the wrong reason. `tests/tools.mjs` gives a real browser with the page (`openPage`, also posing as the Mac app) and the native renderer's pictures (`render`).
-- `Tree-Live.html` in the root is generated. After changing anything in `Sources/`, run `node build.cjs ..` in `Sources` and commit the result with it. In a merge conflict, resolve `Sources`, then build again. `build.cjs` takes `editor.html` by line number: adding or removing a line there moves those numbers.
-- One frame is 92 numbers in one order, in five places: `frame()` in `live.js`, the uniform lists in `live.js` and `render.hpp`, `tree.glsl`, `main.mm`, and the fixed frame in `check.cpp`. Change them together.
+- A behaviour change has a test in `tests/` that is **red** without it. Prove it with `F/check.mjs --red "<test name>"` and keep the output. The failure text must be the fault itself; a missing name is red for the wrong reason. `tests/tools.mjs` gives a real browser with the page (`openPage`, also posing as the Mac app) and the native renderer's pictures (`draw`, with frames from `tests/cases.mjs`).
+- `Tree-Live.html` in the root is generated. After changing anything in `Sources/`, run `node build.cjs ..` in `Sources` and commit the result with it. In a merge conflict, resolve `Sources`, then build again. `page.template.html` shows how the page is put together; `build.cjs` explains its include markers.
+- One frame is 92 numbers in one order, named in `Sources/frame.json` (after an edit: `node gen-frame.cjs`). The page and the app take the order from the generated files; `packFrame({…})` in `live.js` and the uniform line in `tree.glsl` are still written by hand, so change them together with it.
+- `tests/baseline/` holds the approved pictures. When a change is meant to be seen, look at `tests/out/report.html`, approve with `node tests/update.mjs "<fixture/case>"`, and say in the pull request which pictures changed and why. Never update them to make a red test green.
 - The shader compiles as GLSL 4.10 in the app and GLSL ES 3.00 in the page.
 - `README.txt` (Russian) describes every control, key and behaviour. Update it in the same change.
 - The version number changes only in `/release`.
@@ -38,7 +39,7 @@ Done when: every criterion has its evidence.
 
 ## 4. Test
 
-Commit, then `F/check.mjs`: it builds the page and the Mac app, draws all scenes and backgrounds, and drives the page in Chromium. About 10 seconds.
+Commit, then `F/check.mjs`: it builds the page and the Mac app, compares all scenes, backgrounds, entrances and flashes with the approved pictures, and drives the page in Chromium. About 10 seconds.
 
 It doesn't cover sound, the Syphon rate, WebKit or the projector. When the change touches them, build with `bash Sources/package.sh <temporary folder>` and run, from the app in there:
 

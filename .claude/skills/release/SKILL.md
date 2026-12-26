@@ -19,7 +19,7 @@ Read `.claude/factory/PIPELINE.md` and follow it, on `release/<version>`, with t
 **Brief.** List what changed since the last tag, by what the VJ notices. Take the version from the user, or propose one from that list and the stages in `ROADMAP.md`. Name open pull requests that will miss it, and ask whether to wait. Criteria: the version is the same everywhere, `README.txt` covers every change users notice, and masks and settings of the last release still load.
 
 **Build.**
-- Set `CFBundleShortVersionString` in `Sources/Info.plist`, raise `CFBundleVersion` by one, and set the first line of `README.txt`. A new major version also changes the header text in `Sources/build.cjs`. Build `Tree-Live.html` again.
+- Set `CFBundleShortVersionString` in `Sources/Info.plist`, raise `CFBundleVersion` by one, and set the first line of `README.txt`. A new major version also changes the header text in `Sources/shell/header.html`. Build `Tree-Live.html` again.
 - Load a mask and a settings file saved by the last release's `Tree-Live.html` (`git show <tag>:Tree-Live.html`) into the new page.
 - The reviewer reviews everything since the last tag, `git diff <tag>...<commit>`, not only this branch. Say so when you start it.
 

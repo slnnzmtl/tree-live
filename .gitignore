@@ -4,13 +4,11 @@
 # build output (the app is attached to GitHub releases)
 Sources/dist/
 Sources/TreeLive
-Sources/check
-Sources/contact.jpg
 *.app/
 # unrelated artwork stills
 Fitted-1920x1080/
-Sources/atlas.bin
-Sources/zones.txt
+# pictures of failed frame tests
+tests/out/
 # factory: release packages and worktrees (.claude/factory)
 output/
 .claude/worktrees/

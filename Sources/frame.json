@@ -1,0 +1,143 @@
+{
+ "about": "One frame, as sent from live.js to the shader: vec4 uniforms in order, four named numbers each. After an edit run: node gen-frame.cjs",
+ "uniforms": [
+  {"name": "zoneA", "about": "Circle 1", "fields": {
+   "x": "centre x, output pixels",
+   "y": "centre y, output pixels",
+   "rx": "half-width x 0.9; under 1 means no circle",
+   "ry": "half-height x 0.9"
+  }},
+  {"name": "zoneB", "about": "Circle 2", "fields": {
+   "x": "centre x, output pixels",
+   "y": "centre y, output pixels",
+   "rx": "half-width x 0.9; under 1 means no circle",
+   "ry": "half-height x 0.9"
+  }},
+  {"name": "knobs", "about": "Scene sliders", "fields": {
+   "gain": "brightness, 1 = 100%",
+   "hue": "hue turn, in turns of the colour circle",
+   "react": "strength of the reaction to sound, 0 when it is off",
+   "previous": "scene being left, 0-23"
+  }},
+  {"name": "audio", "about": "Sound levels, 0 to 1, and what the strobe hits", "fields": {
+   "bass": "35-160 Hz",
+   "mid": "160-2200 Hz",
+   "high": "2200-12000 Hz",
+   "strobe": "bits: 1 wood, 2 background, 4 circles"
+  }},
+  {"name": "clockData", "about": "Clocks", "fields": {
+   "time": "scene clock, brought back under 4000 at a scene change",
+   "beat": "beats, modulo 4096",
+   "drift": "slow drift, 0 to 1",
+   "drop": "impulse, 1 when fired, falling to 0"
+  }},
+  {"name": "show", "about": "What is on", "fields": {
+   "scene": "current scene, 0-23",
+   "mix": "share of the scene being left, 1 to 0",
+   "white": "1 shows the white mask",
+   "master": "0 is blackout"
+  }},
+  {"name": "backA", "about": "Background", "fields": {
+   "id": "current background, 1-11, 0 for none",
+   "gain": "brightness, including the layer's fade",
+   "time": "background clock",
+   "hue": "hue turn, in turns"
+  }},
+  {"name": "backB", "about": "Background sliders", "fields": {
+   "scale": "scale, 1 = 100%",
+   "react": "strength of the reaction to sound",
+   "gap": "dark margin around the tree, output pixels",
+   "follow": "1 colours the background like the scene"
+  }},
+  {"name": "backC", "about": "Scene colour and vignette", "fields": {
+   "r": "scene colour, red",
+   "g": "scene colour, green",
+   "b": "scene colour, blue",
+   "vignette": "fade width, share of the frame height"
+  }},
+  {"name": "backD", "about": "Background angle, circle shade, background change", "fields": {
+   "angle": "rotation, in turns",
+   "shade": "how much the disc under a circle hides the background",
+   "previous": "background being left, 1-11, 0 for none",
+   "mix": "share of the background being left, 1 to 0"
+  }},
+  {"name": "fx", "about": "Scene entrance and strobe", "fields": {
+   "entry": "0 fade, 1 fill, 2 grow, 3 flash",
+   "flash": "1 while the strobe's flash is lit",
+   "color": "0 picture, 1 white, 2 scene colour",
+   "floor": "level between flashes"
+  }},
+  {"name": "tgA", "about": "Strike points 1-2", "fields": {
+   "x1": "branch tip 1, x in output pixels",
+   "y1": "branch tip 1, y",
+   "x2": "branch tip 2, x",
+   "y2": "branch tip 2, y"
+  }},
+  {"name": "tgB", "about": "Strike points 3-4", "fields": {
+   "x1": "branch tip 3, x in output pixels",
+   "y1": "branch tip 3, y",
+   "x2": "branch tip 4, x",
+   "y2": "branch tip 4, y"
+  }},
+  {"name": "tgC", "about": "Strike points 5-6", "fields": {
+   "x1": "branch tip 5, x in output pixels",
+   "y1": "branch tip 5, y",
+   "x2": "branch tip 6, x",
+   "y2": "branch tip 6, y"
+  }},
+  {"name": "tgD", "about": "Strike points 7-8", "fields": {
+   "x1": "top of circle 1, x in output pixels",
+   "y1": "top of circle 1, y",
+   "x2": "top of circle 2, x",
+   "y2": "top of circle 2, y"
+  }},
+  {"name": "zoneC", "about": "Circle 3", "fields": {
+   "x": "centre x, output pixels",
+   "y": "centre y, output pixels",
+   "rx": "half-width x 0.9; under 1 means no circle",
+   "ry": "half-height x 0.9"
+  }},
+  {"name": "zoneD", "about": "Circle 4", "fields": {
+   "x": "centre x, output pixels",
+   "y": "centre y, output pixels",
+   "rx": "half-width x 0.9; under 1 means no circle",
+   "ry": "half-height x 0.9"
+  }},
+  {"name": "zoneE", "about": "Circle 5", "fields": {
+   "x": "centre x, output pixels",
+   "y": "centre y, output pixels",
+   "rx": "half-width x 0.9; under 1 means no circle",
+   "ry": "half-height x 0.9"
+  }},
+  {"name": "zoneF", "about": "Circle 6", "fields": {
+   "x": "centre x, output pixels",
+   "y": "centre y, output pixels",
+   "rx": "half-width x 0.9; under 1 means no circle",
+   "ry": "half-height x 0.9"
+  }},
+  {"name": "drift2", "about": "Path length from the root to branch tips 1-4", "fields": {
+   "tip1": "output pixels, 0 when there is no tip",
+   "tip2": "output pixels",
+   "tip3": "output pixels",
+   "tip4": "output pixels"
+  }},
+  {"name": "fly", "about": "Flight of the backgrounds", "fields": {
+   "current": "how far the current background has flown",
+   "previous": "the same for the one being left",
+   "currentOn": "1 when the current one's flight is on",
+   "previousOn": "1 when the previous one's flight is on"
+  }},
+  {"name": "parts", "about": "Layer levels, and path length to branch tips 5-6", "fields": {
+   "tree": "level of the wood",
+   "circles": "level of the circles",
+   "tip5": "output pixels",
+   "tip6": "output pixels"
+  }},
+  {"name": "clk", "about": "Clock offsets of what is being left", "fields": {
+   "scene": "added to clockData.time for the previous scene",
+   "back": "added to backA.time for the previous background",
+   "spare1": "unused, 0",
+   "spare2": "unused, 0"
+  }}
+ ]
+}
