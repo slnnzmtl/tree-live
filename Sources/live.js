@@ -194,7 +194,8 @@ function openLane(id,on){
  $(id+'Body').hidden=!on;$(id+'Open').setAttribute('aria-expanded',on)
 }
 for(const k of lanes)$(k+'Open').onclick=()=>{openLane(k);$(k+'Open').blur()};
-$('keysBtn').onclick=()=>{$('keysCard').open?$('keysCard').close():$('keysCard').showModal();$('keysBtn').blur()};$('keysClose').onclick=()=>$('keysCard').close();
+// Blurred first: a closing dialog gives the focus back to what had it.
+$('keysBtn').onclick=()=>{$('keysBtn').blur();$('keysCard').open?$('keysCard').close():$('keysCard').showModal()};$('keysClose').onclick=()=>$('keysCard').close();
 for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']){
  const s=$(id);s.title='Double-click to reset';
  s.ondblclick=()=>{s.value=s.dataset.def??s.defaultValue;s.oninput?.({target:s});s.onchange?.({target:s})}

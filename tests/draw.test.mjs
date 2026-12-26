@@ -162,6 +162,31 @@ test("Escape and Enter in the Keys dialog leave the drawing alone", async () => 
   }
 });
 
+test("holding Escape closes only the dialog, and Enter afterwards finishes the drawing", async () => {
+  await fresh();
+  await button("drawBranch");
+  await three();
+  for (const [open, shown] of [["keysBtn", "$('keysCard').open"], ["projNew", "!$('newPanel').hidden"]]) {
+    await button(open);
+    assert.equal(await page.eval(shown), true);
+    await page.down("Escape");
+    await page.down("Escape", { repeat: true });
+    await page.up("Escape");
+    assert.deepEqual(await page.eval(`[${shown},pen?.p.length]`), [false, 3], open);
+  }
+  await button("keysBtn");
+  await page.press("Escape");
+  await page.press("Enter");
+  assert.deepEqual(await page.eval("[$('keysCard').open,m.groups.length,pen]"), [false, 1, null]);
+});
+
+test("a new drawing may begin where the last trunk was closed", async () => {
+  await fresh();
+  // In one go, as fast as nobody clicks.
+  assert.equal(await page.eval("penClosed={at:performance.now(),p:[400,400]};penStart('branch');sameClick([400,400])"), false);
+  await page.press("Escape");
+});
+
 test("leaving the step also ends Set root", async () => {
   await fresh();
   await drawTrunk();
