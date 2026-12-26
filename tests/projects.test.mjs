@@ -318,6 +318,14 @@ test("an error in a frame is told where it can be read", async () => {
   await open();
   await page.eval("window.realNext=showNext;showNext=()=>{throw Error('no beat')};safeFrame(performance.now());showNext=realNext;0");
   assert.equal(await page.eval("$('msg').textContent"), "Frame error: no beat");
+  // In the header it can be read whole at any width, until frames have been fine for five seconds.
+  for (const width of [1181, 1360, 760]) {
+    await page.width(width);
+    assert.ok(await page.eval("(()=>{const e=$('nativeStatus'),b=e.getBoundingClientRect();return e.textContent==='Frame error: no beat'&&e.scrollWidth<=e.clientWidth+1&&b.left>=0&&b.right<=innerWidth&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===e})()"), `${width} px`);
+  }
+  await page.width(1360);
+  await page.eval("errAt-=6000;0");
+  await page.until("$('nativeStatus').textContent===''");
   page.errors.length = 0;
 });
 

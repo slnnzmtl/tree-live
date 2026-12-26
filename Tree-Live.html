@@ -253,7 +253,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 .editing #msg{position:static;min-height:18px;max-width:none;padding:0;background:none;border:0}
 .editing #msg:empty{display:block}
 
-@media(min-width:821px){aside{max-height:calc(100vh - 62px);overflow-y:auto;position:sticky;top:62px;scrollbar-width:thin}}
+@media(min-width:821px){aside{max-height:calc(100vh - var(--top,62px));overflow-y:auto;position:sticky;top:var(--top,62px);scrollbar-width:thin}}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px))}}
 @media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}
 /* The open project: its name, where it is saved, and the panels for a new one and for opening one. */
@@ -279,14 +279,16 @@ header{position:sticky;top:0;z-index:6;background:#0d1012}
 .air i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5a676b}
 .air.on{border-color:#5b7a2a}.air.on i{background:#b8f34a}.air.hold{border-color:#8a6a2f}.air.hold i{background:#ffb454}.air.bad{border-color:#c8372c;background:#2a1513}.air.bad i{background:#ff5a4c}
 button.lost{color:#ff9d92;border-color:#c8372c}
-#nativeStatus:not(:empty){color:#ff9d92}#mapStatus{min-width:9ch;white-space:nowrap}
+/* A fault gets a line of its own under the header, so that it can be read whole at any width. */
+#nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal}
+#mapStatus{min-width:9ch;white-space:nowrap}
 /* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
-@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;overflow:hidden;white-space:nowrap}header .status #nativeStatus:not(:empty){overflow:hidden;text-overflow:ellipsis}header .status #nativeStatus:not(:empty)~#fps{display:none}}
+@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
 @media(min-width:1181px) and (max-width:1340px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
 /* The name of the program gives way to the state of the output. */
 @media(max-width:1480px){header strong{font-size:0;letter-spacing:0}header strong::before{font-size:15px;margin:0}}
-</style><header><strong>TREE LIVE 2</strong>
+</style><header id="top"><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" title="Click to rename" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
 <div class="projPanel card" id="newPanel" role="dialog" aria-label="New project" hidden><h3>New project</h3>
@@ -1513,7 +1515,7 @@ function shortcut(e){
  }
  if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();backSelect(back.mode+(e.code==='BracketLeft'?-1:1));return}
  let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
- if(e.code==='KeyF'){e.preventDefault();strobeHold=true;return}
+ if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
  let i='1234567890-='.indexOf(e.key);
  // While a queue is edited, a digit does what its pad does: puts it in the queue or takes it out.
@@ -2223,13 +2225,13 @@ function showOutput(){
  $('air').title=lost?lost+' Press Reconnect.':s.to==='Syphon'?'Syphon · Tree Live · 1920 × 1080':s.to==='Projector'?'The projector window is open':'Nothing leaves this window yet';
  const b=$(bridge?'syphon':'screen');b.textContent=lost?'Reconnect':bridge?'Syphon':'Projector ↗';b.classList.toggle('active',!lost&&s.to!=='Preview only');b.classList.toggle('lost',!!lost)
 }
-function loseOutput(why){lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
+function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
 
 // Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
 $('black').onclick=()=>{
  black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
  if(black){if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
- $('test').disabled=black;$('test').title=black?'Restore the output first':''
+ $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
 };
 $('test').onclick=()=>{white=!white;active('test',white)};
 
@@ -2537,7 +2539,7 @@ function summaries(){
  for(const id of ['gain','speed','hue'])band(id,tMod,num('depth'));
  for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
 }
-let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,uiNow=true,uiTick=0,uiShown='';
+let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';
 const vf=new Float32Array(FRAME_SIZE);
 // One frame in the order of frame.json. Each uniform is given by its four field names, or as a list of four.
 function packFrame(uniforms){
@@ -2601,7 +2603,7 @@ function frame(now){
 let rafAt=0;
 // An error in one frame must not end the loop: the next frame is asked for first, and the error is shown at most once every two seconds.
 function safeFrame(now){
- try{frame(now)}catch(e){if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
+ try{frame(now);if(frameFault&&now-errAt>5000){frameFault=false;$('nativeStatus').textContent=$('nativeStatus').title=''}}catch(e){frameFault=true;if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
 }
 function loop(now){rafAt=now;requestAnimationFrame(loop);safeFrame(now)}
 const tick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>(bridge?40:13))safeFrame(now)};
@@ -2609,6 +2611,8 @@ window.nativeTick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>8)
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · context lost')});
 gpu.addEventListener('webglcontextrestored',()=>{try{setup();warn.hidden=true;$('nativeStatus').textContent=''}catch(e){fail(e.message)}});
+// The header is as tall as its rows need; what sticks below it starts there.
+new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('top').offsetHeight+'px')).observe($('top'));
 setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});

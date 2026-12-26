@@ -37,8 +37,11 @@ test("Blackout ends the mask test and the strobe, and lifting it brings back the
   const before = await page.eval("beat");
   await page.eval("$('black').click()");
   assert.deepEqual(await page.eval("[black,white,fxs.strobe,strobeHold,$('test').disabled]"), [true, false, false, false, true]);
-  await page.eval("$('test').click()");
-  assert.equal(await page.eval("white"), false, "no mask test while the output is dark");
+  await page.eval("$('test').click();$('strobe').click();setEditing(false)");
+  await page.press("KeyS");
+  await page.down("KeyF");
+  assert.deepEqual(await page.eval("[white,fxs.strobe,strobeHold]"), [false, false, false], "no mask test and no strobe while the output is dark");
+  await page.up("KeyF");
   // The show keeps its time.
   await page.until(`beat>${before}+.5`);
   await page.eval("$('black').click()");
@@ -70,8 +73,12 @@ test("a closed projector window is noticed, and Reconnect opens it again", async
   await page.eval("$('screen').click()");
   assert.deepEqual([(await state(page))[0], await page.eval("$('screen').textContent")], ["Projector", "Projector ↗"]);
   // A reload of that window leaves it empty.
+  await page.eval("made[1].onkeydown({code:'KeyF',key:'f',target:made[1].document.body,preventDefault(){}});0");
+  assert.equal(await page.eval("strobeHold"), true);
   await page.eval("made[1].document.body.replaceChildren();0");
   assert.equal((await state(page))[0], "Disconnected");
+  // F was held in it: its release is never heard of.
+  assert.equal(await page.eval("strobeHold"), false);
   await page.eval("open=realOpen;0");
 });
 

@@ -20,13 +20,13 @@ function showOutput(){
  $('air').title=lost?lost+' Press Reconnect.':s.to==='Syphon'?'Syphon · Tree Live · 1920 × 1080':s.to==='Projector'?'The projector window is open':'Nothing leaves this window yet';
  const b=$(bridge?'syphon':'screen');b.textContent=lost?'Reconnect':bridge?'Syphon':'Projector ↗';b.classList.toggle('active',!lost&&s.to!=='Preview only');b.classList.toggle('lost',!!lost)
 }
-function loseOutput(why){lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
+function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
 
 // Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
 $('black').onclick=()=>{
  black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
  if(black){if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
- $('test').disabled=black;$('test').title=black?'Restore the output first':''
+ $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
 };
 $('test').onclick=()=>{white=!white;active('test',white)};
 
