@@ -48,7 +48,7 @@ Use commit fb82fd0 as the baseline. The current engine already provides 24 scene
 - [x] Draw and edit a trunk and branches from scratch. Let the operator select the root point, adjust branch widths, and undo changes.
 - [ ] Store the reference image, geometry, root, alignment, circle positions, scene order, background pairings, automation, and tempo in one versioned `.treelive` file.
 - [x] Import existing mask and automation JSON files. Isolate autosave by project and restrict Tripfoundation-specific migrations to legacy data.
-- [ ] Keep absolute path distance for texture detail and lightning. Use normalized root-to-tip progress for the impulse and Grow transition. Exclude empty space and disconnected fragments when finding the longest connected path. Flag broken branches for review.
+- [x] Keep absolute path distance for texture detail and lightning. Use normalized root-to-tip progress for the impulse and Grow transition. Exclude empty space and disconnected fragments when finding the longest connected path. Flag broken branches for review.
 - [x] Provide English labels and error messages throughout the setup workflow. Ship Tripfoundation as a sample project.
 - [ ] Rebuild the console after projects work, in four steps: output states and blackout everywhere, a Map tab with a draft kept apart from the output, a Sequence tab that edits a copy of the queue, and a new Live tab.
 

@@ -67,7 +67,7 @@ function pump(){
  if(worker)worker.postMessage({m:state,png:!!(bridge&&syphon)});else setTimeout(()=>accept(field(state)),0)
 }
 function accept(data){
- working=false;mapData=data;placeOrbs();strikePoints();if(uniforms)upload();else if(syphon)sendMap();
+ working=false;mapData=data;refresh();placeOrbs();strikePoints();if(uniforms)upload();else if(syphon)sendMap();
  if(queued)pump();else $('mapStatus').textContent='Map ready'
 }
 try{
@@ -123,6 +123,12 @@ function setStep(n){
 [1,2,3,4,5].forEach(i=>$('step'+i).onclick=()=>setStep(i));
 $('orbGo').onclick=()=>{setEditing(true);setStep(4)};
 for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{if(!m.groups.length)return;sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
+// Contours that hang in the air: the map finds no wood between them and the root.
+const brokenNow=()=>(mapData?.broken||[]).filter(i=>m.groups[i]);
+for(const [id,d] of [['brokenPrev',-1],['brokenNext',1]])$(id).onclick=()=>{
+ const l=brokenNow();if(!l.length)return;
+ sel=d>0?l.find(i=>i>sel)??l[0]:l.findLast(i=>i<sel)??l.at(-1);vertex=0;sync()
+};
 $('centerMask').onclick=()=>{saveState();m.dx=m.dy=0;m.zoom=1;sync()};
 const chipSets=[...document.querySelectorAll('.chips[data-for]')].map(box=>{
  const list=$(box.dataset.for);
@@ -390,7 +396,7 @@ function frame(now){
   drift2:tipLen.slice(0,4),
   fly:backFlight(),
   parts:{tree:treeLevel,circles:orbLevel,tip5:tipLen[4],tip6:tipLen[5]},
-  clk:{scene:tmOldOff,back:backOldOff,spare1:0,spare2:0}
+  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,spare2:0}
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){

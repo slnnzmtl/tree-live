@@ -26,6 +26,10 @@ function draw(){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
  p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===vertex?6.4:4)*u,0,7);ctx.fillStyle=i===vertex?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
+ const loose=stepNo===3&&mode!==3?brokenNow().filter(i=>m.on[m.groups[i].g]):[];
+ ctx.lineWidth=Math.max(1.3,W/(stage.clientWidth||960))*2/view.k;ctx.strokeStyle='#ffb454';
+ for(const i of loose){const s=m.groups[i];ctx.beginPath();for(const z of polygon(s,m.width[s.g]))ctx.lineTo(...xy(z));ctx.closePath();ctx.stroke()}
+ $('brokenCard').hidden=!loose.length;$('brokenNo').textContent=loose.length+(loose.length===1?' contour is':' contours are')+' not connected to the root';
  drawPen();
  ctx.restore();
 queueField();

@@ -90,7 +90,7 @@
   "parts.tip6": 630.0625,
   "clk.scene": 0,
   "clk.back": 0,
-  "clk.spare1": 0,
+  "clk.reach": 2192.756,
   "clk.spare2": 0
  },
  "busy": {
@@ -184,7 +184,7 @@
   "parts.tip6": 630.0625,
   "clk.scene": 4000,
   "clk.back": 2000,
-  "clk.spare1": 0,
+  "clk.reach": 2192.756,
   "clk.spare2": 0
  },
  "storm": {
@@ -278,7 +278,7 @@
   "parts.tip6": 630.0625,
   "clk.scene": 0,
   "clk.back": 0,
-  "clk.spare1": 0,
+  "clk.reach": 2192.756,
   "clk.spare2": 0
  },
  "blackout": {
@@ -372,7 +372,7 @@
   "parts.tip6": 630.0625,
   "clk.scene": 0,
   "clk.back": 0,
-  "clk.spare1": 0,
+  "clk.reach": 2192.756,
   "clk.spare2": 0
  },
  "white mask": {
@@ -466,7 +466,7 @@
   "parts.tip6": 630.0625,
   "clk.scene": 0,
   "clk.back": 0,
-  "clk.spare1": 0,
+  "clk.reach": 2192.756,
   "clk.spare2": 0
  }
 }
