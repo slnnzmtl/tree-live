@@ -9,3 +9,8 @@ Sources/contact.jpg
 *.app/
 # unrelated artwork stills
 Fitted-1920x1080/
+Sources/atlas.bin
+Sources/zones.txt
+# factory: release packages and worktrees (.claude/factory)
+output/
+.claude/worktrees/

@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import test, { after } from "node:test";
+import { buildPage, openPage } from "./tools.mjs";
+
+// One page for the tests below, opened by the first that runs: a before() hook
+// would open it even when --only matches nothing here, and after() would not close it.
+const dir = buildPage();
+let page;
+const open = async () => (page ??= await openPage({ dir }));
+after(() => page?.close());
+
+test("the page starts, compiles the shader and draws", async () => {
+  await open();
+  assert.equal(await page.eval("$('warn').hidden"), true, await page.eval("$('warn').textContent"));
+  assert.equal(await page.eval("names.length+'/'+backNames.length"), "24/11");
+  assert.deepEqual(page.errors, []);
+});
+
+test("keys change the scene, the background and blackout", async () => {
+  await open();
+  await page.eval("select(0)");
+  await page.press("ArrowRight");
+  assert.equal(await page.eval("scene"), 1);
+  await page.press("Digit3", { shift: true });
+  assert.deepEqual(await page.eval("[back.on,back.mode]"), [true, 2]);
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), true);
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), false);
+});
+
+test("a settings file loads back as it was saved, with the strobe off", async () => {
+  await open();
+  await page.eval("select(16);setControl('tempo',128);back.on=true;backSelect(4);if(!fxs.strobe)$('strobe').click()");
+  const saved = await page.eval("JSON.stringify(config())");
+  await page.eval("select(2);setControl('tempo',90);backSelect(1)");
+  await page.eval(`applyConfig(${saved})`);
+  assert.deepEqual(JSON.parse(await page.eval("JSON.stringify(config())")), JSON.parse(saved));
+  assert.equal(await page.eval("fxs.strobe"), false);
+});
+
+test("in the Mac app every frame carries the 92 numbers the renderer reads", async () => {
+  const app = await openPage({ dir, native: true });
+  try {
+    await app.eval("$('syphon').click()");
+    await app.until("sent.some(m=>m.kind==='atlas')&&sent.filter(m=>m.kind==='frame').length>2");
+    const v = await app.eval("sent.findLast(m=>m.kind==='frame').v");
+    assert.equal(v.length, 92);
+    assert.ok(v.every(Number.isFinite), JSON.stringify(v));
+    assert.deepEqual(app.errors, []);
+  } finally { app.close(); }
+});
