@@ -476,6 +476,13 @@ vec3 backdrop(vec2 p,int id){
  }
  return turnHue(mix(A,backC.rgb,backB.w)*v+mix(B,ice,backB.w*.5)*w,backA.w)*max(.3,1.+re*(1.4*audio.x-.2)+.5*hit);
 }
+// When the growth from the root reaches a point: steady at first, and slower over the last third, so the far tips come one after another.
+float growKey(float s){return min(s<.7?s*1.315:.9205+(s-.7)*.382,1.035);}
+// The impulse: a glow that falls away, and a wave that runs from the root to the farthest tips and is still bright there. The wave is a band of wood of one width, narrower on a small tree.
+float impulse(float s){
+ float size=(clk.z>0.?clk.z:2193.)/1100.,band=10.*size*clamp(2./size,1.,2.5);
+ return drop*(.26+edge*.44)+1.17*sm(0.,.1,drop)*(.45+.55*drop)*bell((s-(1.-drop)/.95)*band);
+}
 void main(){
  vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);
  vec4 mask=texture(atlas,vec2(uv0.x,uv0.y*2./3.));wood=mask.r;
@@ -539,6 +546,8 @@ void main(){
  }
  n=noise(P/63.);f=noise(P/22.+.32*n);
  edge=bell(dep*.301);
+ // The way from the root as a share of the longest connected path: 1 at the farthest tip, whatever the size of the tree. Loose pieces of wood may lie beyond it and count as tips.
+ float reach=clk.z>0.?clk.z:2193.,along=d*1100./reach;along=mix(along,min(along,1.),wood);
  tm=clockData.x;beat=clockData.y;drift=clockData.z;drop=clockData.w;
  bass=audio.x;mid=audio.y;hi=audio.z;kick=sat(.81*bass+.76*exp(-5.*fract(beat)));
  vec3 col=shade(int(show.x+.5));
@@ -550,12 +559,12 @@ void main(){
   else if(em==3)col=mix(vec3(1.15,1.1,1.)*cov,col,sm(0.,.75,pr))*(1.+2.5*exp(-pr*7.));
   else{
    // key: when a pixel switches on, 0 first, about 1 last. The crowns open from their centre once the trunk is lit.
-   float key=em==1?(1.-uv0.y)*.95+.012*sin(P.x/46.+tm*2.):mix(.5+.42*sat(r),min(d*.733,1.15)*.9,wood);
+   float key=em==1?(1.-uv0.y)*.95+.012*sin(P.x/46.+tm*2.):mix(.5+.42*sat(r),growKey(along),wood);
    float x=pr*1.12-key;
    col=mix(old,col,sm(0.,.02,x))+vec3(1.,.97,.85)*gb(x*46.)*(1.-sm(.97,1.,pr))*cov*.7;
   }
  }
- col+=ice*drop*(.26+edge*.44+1.17*bell((d-(1.-drop)*1.32)*10.))*max(wood,crown);
+ col+=ice*impulse(along)*max(wood,crown);
  vec3 axisC=vec3(.577350269);
  col=col*cs(knobs.y)+cross(axisC,col)*sn(knobs.y)+axisC*dot(axisC,col)*(1.-cs(knobs.y));
  col=max(col,vec3(0.))*(knobs.x*max(.2,1.+knobs.z*(1.1*kick+.76*mid+.6*hi-.25)))*show.w;
