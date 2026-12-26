@@ -13,15 +13,16 @@
 <div><label>Mask scale<output id="zoomO"></output></label><input id="zoom" type="range" min="60" max="140" step=".1"></div>
 <div class="row"><button id="centerMask">Back to the centre</button></div></section>
 
+<section class="card" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk</button><button id="drawBranch">Draw branch</button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout</button></div>
+<div class="row" id="penTools" hidden><button id="penDone">Finish <kbd>Enter</kbd></button><button id="penDrop">Cancel <kbd>Esc</kbd></button><span class="note tiny">Undo takes back one point. “Radius at the point” sets how thick the branch starts.</span></div>
+<div class="row"><button id="setRoot" title="Click the wood where the tree grows from. Impulses and scenes run from there to the tips">Set root</button><button id="rootAuto" title="Back to the base of the first trunk" hidden>Root at the base</button></div></section>
 <section class="card" data-step="3"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
 <section class="card sel" data-step="3"><span class="eyebrow" id="branchNo">CONTOUR</span>
 <div class="row"><select id="branch" class="grow" aria-label="Contour"></select><button id="branchPrev" aria-label="Previous contour">←</button><button id="branchNext" aria-label="Next contour">→</button></div>
 <div><label>Zone width<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
 <div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div>
 <div><label>Radius at the point<output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"></div>
-<div class="row"><button id="remove">Remove point</button><button class="push" id="setRoot" title="Click the wood where the tree grows from. Impulses and scenes run from there to the tips">Set root</button><button id="rootAuto" title="Back to the base of the first trunk" hidden>Root at the base</button></div></section>
-<section class="card" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk</button><button id="drawBranch">Draw branch</button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout</button></div>
-<div class="row" id="penTools" hidden><button id="penDone">Finish <kbd>Enter</kbd></button><button id="penDrop">Cancel <kbd>Esc</kbd></button><span class="note tiny">Undo takes back one point. “Radius at the point” sets how thick the branch starts.</span></div></section>
+<div class="row"><button id="remove">Remove point</button></div></section>
 <section class="card" data-step="3"><div class="keysGrid"><kbd>Drag</kbd><span>moves a point</span><kbd>Shift + drag</kbd><span>moves the whole branch</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves by one pixel, faster with Shift</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span></div></section>
 
 <section class="card" data-step="4"><div class="row"><h3>Circles</h3><span class="note push" id="orbCountO"></span></div>
