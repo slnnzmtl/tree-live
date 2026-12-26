@@ -1,0 +1,227 @@
+// A project: one tree and its show in one .treelive file, described in PROJECT-FORMAT.md. Below it, the files and saves of 2.0 and older, and how they become part of a project.
+// Nothing here touches the page or changes what it is given, except the …Upgrade functions and nudgeCrown, which work in place.
+const PROJECT_VERSION=1,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x));
+const isObject=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+
+// The shape of the file. Each checker takes a value and its place in the file, and returns a clean copy without unknown fields or throws an Error that names the place.
+const is=(what,ok)=>(v,at)=>{if(!ok(v))throw Error((at||'it')+' must be '+what+'.');return v};
+const yesNo=is('true or false',v=>typeof v==='boolean');
+const inRange=(lo,hi)=>is('a number from '+lo+' to '+hi,v=>typeof v==='number'&&v>=lo&&v<=hi);
+const whole=(lo,hi)=>is('a whole number from '+lo+' to '+hi,v=>Number.isInteger(v)&&v>=lo&&v<=hi);
+const oneOf=l=>is('one of '+l.join(', '),v=>l.includes(v));
+const label=min=>is('text of '+min+' to 200 characters',v=>typeof v==='string'&&v.trim().length>=min&&v.length<=200);
+const orNull=check=>(v,at)=>v===null?null:check(v,at);
+const listOf=(check,min,max=min)=>(v,at)=>is('a list of '+(min===max?min:min+' to '+max),l=>Array.isArray(l)&&l.length>=min&&l.length<=max)(v,at).map((x,i)=>check(x,at+'['+i+']'));
+const fields=shape=>(v,at)=>{
+ is('an object',isObject)(v,at);
+ return Object.fromEntries(Object.entries(shape).map(([k,check])=>[k,check(v[k],at?at+'.'+k:k)]))
+};
+const queueOf=n=>(v,at)=>is('without repeats',l=>new Set(l).size===l.length)(listOf(whole(0,n-1),0,n)(v,at),at);
+const numbers=l=>oneOf(l.map(Number)),place=inRange(-9000,9000);
+// Width and height of a JPEG in base64, from its frame header; null when it is not one.
+function jpegSize(b64){
+ let d;try{d=atob(b64)}catch{return null}
+ const at=i=>d.charCodeAt(i),two=i=>at(i)*256+at(i+1);
+ if(two(0)!==0xffd8)return null;
+ for(let i=2;i+8<d.length;){
+  if(at(i)!==255)return null;
+  const mark=at(i+1);
+  if(mark===255){i++;continue}
+  if(mark>=0xc0&&mark<=0xcf&&![0xc4,0xc8,0xcc].includes(mark))return [two(i+7),two(i+5)];
+  i+=2+two(i+2)
+ }
+ return null
+}
+const photoShape=is('null or a JPEG of up to '+OUTPUT.join(' × ')+' and 9 MB, in base64',v=>{
+ const s=typeof v==='string'&&v.length<=12e6&&jpegSize(v);return !!s&&s.every((n,i)=>n>0&&n<=OUTPUT[i])
+});
+const contourShape=(v,at)=>{
+ const s=fields({n:label(0),g:whole(0,2),poly:yesNo})(v,at);
+ s.p=listOf((p,where)=>listOf(place,s.poly?2:3)(p,where),s.poly?3:2,799)(v.p,at+'.p');
+ if(!s.poly)s.p.forEach((p,i)=>inRange(0,9000)(p[2],at+'.p['+i+'][2]'));
+ // The editor and the map know a cutout by this mark; without it the contour would be an old crown.
+ if(s.g===2)s.cut=true;
+ return s
+};
+const maskShape=fields({groups:listOf(contourShape,0,150),width:listOf(inRange(0,10),3),edge:listOf(inRange(0,100),3),on:listOf(yesNo,3),dx:place,dy:place,zoom:inRange(.1,4),root:orNull(listOf(place,2))});
+const ovalShape=(v,at)=>{const o=listOf(place,4)(v,at);o.slice(2).forEach((r,i)=>inRange(30,500)(r,at+'['+(i+2)+']'));return o};
+const circlesShape=fields({count:whole(0,ORBMAX),size:inRange(50,150),move:inRange(0,100),shade:inRange(0,100),manual:listOf(orNull(ovalShape),ORBMAX)});
+const treeHand={route:queueOf(names.length),order:oneOf(orderNames),span:numbers(choices.auto),motion:oneOf(motionNames),period:numbers(choices.period),punch:numbers(choices.punch),depth:inRange(...ranges.depth),fade:inRange(...ranges.fade)};
+const backHand={route:queueOf(backNames.length),order:oneOf(orderNames),link:oneOf(backChoices.link),span:numbers(backChoices.span),motion:oneOf(motionNames),period:numbers(backChoices.period),depth:inRange(0,100),fade:numbers(backChoices.fade)};
+const laneShape=count=>({seq:yesNo,mod:yesNo,profile:whole(-1,count-1),dirty:yesNo});
+// The sliders of a background by name, in the order of backIds.
+const backSliders=['gain','speed','hue','scale','react','gap','rot','spin','fly'];
+const sliderIds=['tempo','speed','gain','hue','pulse','sense'];
+const showShape={
+ scene:whole(0,names.length-1),
+ sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
+ tree:fields({sound:yesNo,bassImpulse:yesNo,...laneShape(programs.length),...treeHand,manual:fields(treeHand)}),
+ background:fields({on:yesNo,mode:whole(0,backNames.length-1),follow:yesNo,sound:yesNo,sets:listOf(fields(Object.fromEntries(backSliders.map((k,i)=>[k,inRange(...backRanges[i])]))),backNames.length),
+  ...laneShape(backPrograms.length),memo:listOf(yesNo,2),...backHand,pairs:listOf(whole(0,backNames.length-1),names.length),shifts:listOf(inRange(-180,180),names.length),manual:fields(backHand)}),
+ accents:fields({entry:oneOf(fxChoices.entry),rate:oneOf(fxChoices.rate),duty:inRange(5,90),dark:inRange(0,100),color:oneOf(fxChoices.color),layer:oneOf(fxChoices.layer)}),
+ parts:fields({tree:yesNo,circles:yesNo})
+};
+const projectShape=fields({
+ format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(maskShape),circles:circlesShape,show:fields(showShape)
+});
+// The same check, with a message that says which file is at fault.
+function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
+// A parsed .treelive file as a project of this version. Throws an Error whose message can be shown to the user.
+function upgradeProject(o){
+ if(!isObject(o)||o.format!=='treelive')throw Error('This is not a Tree Live project.');
+ if(!Number.isInteger(o.version)||o.version<1)throw Error('This project is damaged: version must be a whole number from 1.');
+ if(o.version>PROJECT_VERSION)throw Error('This project was made in a newer version of Tree Live. Update Tree Live to open it.');
+ return readShape(o,'project')
+}
+// What is wrong with a project, in words; empty when nothing is.
+function projectProblem(o){try{upgradeProject(o);return ''}catch(e){return e.message}}
+// getRandomValues and not randomUUID, which some browsers keep from pages opened as a file.
+const projectId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+// A project with no wood, and the show as the program starts it.
+function newProject(name='Untitled',photo=null){
+ return {
+  format:'treelive',version:PROJECT_VERSION,id:projectId(),name,output:{width:OUTPUT[0],height:OUTPUT[1]},photo,
+  mask:{groups:[],width:[1,1,1],edge:[2,1,10],on:[true,true,true],dx:0,dy:0,zoom:1,root:null},draft:null,
+  circles:{count:5,size:100,move:40,shade:0,manual:new Array(ORBMAX).fill(null)},
+  show:{
+   scene:0,sliders:{tempo:150,speed:100,gain:175,hue:0,pulse:72,sense:120,vignette:40},
+   tree:{sound:true,bassImpulse:false,seq:false,mod:false,profile:-1,dirty:false,...treeFrom(manual0()),manual:treeFrom(manual0())},
+   background:backFrom({on:false,mode:0,follow:false,snd:true,sets:backDefaults,auto:backAuto0()}),
+   accents:{entry:'fade',rate:'2',duty:25,dark:100,color:'white',layer:'to'},parts:{tree:true,circles:true}
+  }
+ }
+}
+
+// The show of a project and the 2.0 settings file, one into the other.
+const treeFrom=s=>({route:s.route.slice(),order:s.order,span:+s.auto,motion:s.motion,period:+s.period,punch:+s.punch,depth:+s.depth,fade:+s.fade});
+const treeTo=s=>({route:s.route.slice(),order:s.order,auto:String(s.span),motion:s.motion,period:String(s.period),punch:String(s.punch),depth:s.depth,fade:s.fade});
+const backHandFrom=s=>({route:s.route.slice(),order:s.order,link:s.link,span:+s.span,motion:s.motion,period:+s.period,depth:s.depth,fade:+s.fade});
+function backFrom(o){
+ const a=o.auto;
+ return {on:o.on,mode:o.mode,follow:o.follow,sound:o.snd,sets:o.sets.map(s=>Object.fromEntries(backSliders.map((k,i)=>[k,s[i]]))),
+  seq:a.seq,mod:a.mod,profile:a.profile,dirty:a.dirty,memo:a.memo.slice(),...backHandFrom(a),pairs:a.pairs.slice(),shifts:a.shifts.slice(),manual:backHandFrom(a.man)}
+}
+function backTo(b){
+ const {seq,mod,profile,dirty,memo,pairs,shifts,manual}=b;
+ return clone({on:b.on,mode:b.mode,follow:b.follow,snd:b.sound,sets:b.sets.map(s=>backSliders.map(k=>s[k])),auto:{seq,mod,memo,profile,dirty,...backHandFrom(b),pairs,shifts,man:manual}})
+}
+// What applyConfig takes. The strobe is off: a project has no place for it.
+function projectSettings(p){
+ const {scene,sliders,tree,background,accents,parts}=p.show,{vignette,...rest}=sliders,{route,...values}=treeTo(tree);
+ return {version:'TreeLive-2',values:Object.fromEntries(Object.entries({...rest,...values}).map(([k,v])=>[k,String(v)])),vignette,route,scene,
+  auto:{seq:tree.seq,mod:tree.mod,profile:tree.profile,dirty:tree.dirty,manual:treeTo(tree.manual),sound:tree.sound},
+  back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles}}
+}
+// A settings file of 2.0 or older, checked: its values and the state of the tree's automation. Its blocks for the background, accents, circles and parts have checks of their own.
+function readSettings(o){
+ const no=()=>{throw Error('This is not a Tree Live settings file.')};
+ if(!isObject(o)||o.version!=='TreeLive-2'||!allScenes.includes(o.scene)||!Array.isArray(o.route)||o.route.length>names.length||new Set(o.route).size!==o.route.length||!o.route.every(i=>allScenes.includes(i)))no();
+ // Files from before the two lanes: “Change: none” and “One scene” become the scene lane switched off, the sound and camera motions become “Breath”.
+ const v={...o.values},old=!o.auto||typeof o.auto!=='object',a=old?{seq:v.auto!=='0'&&!o.locked,mod:true,profile:-1}:o.auto;
+ if(v.auto==='0')v.auto='64';if(v.motion==='sound'||v.motion==='light')v.motion='breath';
+ for(const [k,[lo,hi]] of Object.entries(ranges)){const x=v[k];if(typeof x!=='string'||!x.trim()||!Number.isFinite(+x)||+x<lo||+x>hi)no()}
+ for(const [k,options] of Object.entries(choices))if(!options.includes(v[k]))no();
+ const profile=Number.isInteger(a.profile)&&a.profile>=0&&a.profile<programs.length?a.profile:-1;
+ return {values:v,seq:!!a.seq,mod:!!a.mod,profile,dirty:profile>=0&&!!a.dirty,manual:validManual(a.manual)?{...a.manual,route:a.manual.route.slice()}:manual0(),sound:a.sound}
+}
+// The project with the show and the circles of a settings file. As when the page loads one, a missing or damaged block leaves that part as it was.
+function importLegacySettings(file,project){
+ const {values:v,...a}=readSettings(file),o=clone(file),p=clone(project),show=p.show;
+ const take=(ok,put)=>{if(ok)put()};
+ show.scene=o.scene;
+ for(const k of sliderIds)show.sliders[k]=+v[k];
+ take(Number.isFinite(o.vignette),()=>show.sliders.vignette=Math.max(0,Math.min(100,o.vignette)));
+ show.tree={sound:typeof a.sound==='boolean'?a.sound:show.tree.sound,bassImpulse:show.tree.bassImpulse,seq:a.seq,mod:a.mod,profile:a.profile,dirty:a.dirty,...treeFrom({...v,route:o.route}),manual:treeFrom(a.manual)};
+ take(validBack(backUpgrade(o.back)),()=>show.background=backFrom(o.back));
+ take(validFx(o.fx),()=>{const {entry,rate,duty,dark,color,layer}=o.fx;show.accents={entry,rate,duty,dark,color,layer}});
+ take(validParts(o.parts),()=>show.parts={tree:o.parts.tree,circles:o.parts.orbs});
+ take(validOrbs(o.orbs),()=>{
+  let c=orbUpgrade(o.orbs);
+  // Four circles are from before the crowns became circles: the first two of the project stay in front of them.
+  if(!c.six)c=orbSix(c,[0,1].map(i=>i<p.circles.count?p.circles.manual[i]:null));
+  p.circles={count:c.count,size:c.size,move:c.move,shade:c.shade,manual:c.manual}
+ });
+ return readShape(p,'settings file')
+}
+// The project with the wood and the cutouts of an old mask. The periphery lit nothing and is left out; crowns become the first two circles.
+// nudge is for a mask saved in the page before 2.0 moved the right crown (see nudgeCrown), never for a file.
+function importLegacyMask(file,project,{nudge=false}={}){
+ if(!validMap(file))throw Error('This is not a Tree Live mask file.');
+ const m=clone(file),p=clone(project);if(nudge)nudgeCrown(m);
+ crownOvals(m).forEach((o,i)=>{if(o){p.circles.manual[i]=o;p.circles.count=Math.max(p.circles.count,i+1)}});
+ const groups=m.groups.filter(s=>s.g<2||(s.g===2&&s.cut)).map((s,i)=>({n:typeof s.n==='string'?s.n.slice(0,200):'Contour '+(i+1),g:s.g,poly:!!s.poly,p:s.poly?s.p:s.p.map(([x,y,r])=>[x,y,Math.abs(r)])}));
+ p.mask={groups,width:m.width.slice(0,3),edge:m.edge.slice(0,3),on:m.on.slice(0,3).map(Boolean),dx:m.dx,dy:m.dy,zoom:m.zoom,root:null};
+ return readShape(p,'mask file')
+}
+const isCrown=s=>s.g===2&&!s.cut,crownSlot=s=>s.slot??(s.p[0][0]<900?0:1);
+// The two crowns of an old mask as circles [x, y, half-width, half-height] in output pixels, null where there is none. The numbers are those field() and orbAdopt() arrive at.
+function crownOvals(m){
+ const out=[null,null],k=m.zoom*.9375,half=v=>Math.max(30,Math.min(500,Math.round(Math.max(10,v)/.9)));
+ for(const s of m.groups)if(isCrown(s)){
+  let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const [x,y] of polygon(s,m.width[2])){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  out[crownSlot(s)]=[Math.round(((l+r)/2-1024)*k+960+m.dx),Math.round(((t+b)/2-640)*k+540+m.dy),half((r-l)*k*.448),half((b-t)*k*.471)]
+ }
+ return out
+}
+// Moves the right crown down until it touches the bottom edge of the output.
+function nudgeCrown(m){
+ const k=m.zoom*.9375;
+ for(const s of m.groups)if(isCrown(s)&&crownSlot(s)===1){
+  const low=Math.max(...s.p.map(p=>p[1])),d=(1080-((low-640)*k+540+m.dy))/k;
+  for(const p of s.p)p[1]+=d
+ }
+}
+
+// Checks and upgrades for what 2.0 and older saved in the page and in files.
+function upgradeMask(t){
+ if(t.on.length===3){t.on.push(false);t.edge.push(14);t.width.push(1)}
+ return t
+}
+function validMap(t){
+ try{return t.version===1&&Array.isArray(t.groups)&&t.groups.length>0&&t.groups.length<=150&&t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.g<t.on.length&&(s.slot==null||[0,1].includes(s.slot))&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))&&[t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)&&t.zoom>=.1&&t.zoom<=4&&[3,4].includes(t.on.length)&&t.edge.length===t.on.length&&t.width.length===t.on.length}catch{return false}
+}
+function validManual(s){
+ try{return Array.isArray(s.route)&&s.route.length<=names.length&&new Set(s.route).size===s.route.length&&s.route.every(i=>allScenes.includes(i))&&['motion','order','period','auto','punch'].every(k=>choices[k].includes(String(s[k])))&&[s.depth,s.fade].every(Number.isFinite)&&s.depth>=0&&s.depth<=100&&s.fade>=0&&s.fade<=8}catch{return false}
+}
+// Older saves have six values a preset, no automation block, or one “armed” switch with a “Manual” change mode: all are brought to the current shape.
+function backUpgrade(o){
+ try{
+  // A save made before a background was added gets that background's defaults; one made before a slider was added gets that slider's default.
+  while(o.sets.length<backDefaults.length)o.sets.push(backDefaults[o.sets.length].slice());
+  o.sets.forEach((s,i)=>{while(s.length<backIds.length)s.push(s.length<8?0:backDefaults[i][s.length])});
+  if(typeof o.snd!=='boolean')o.snd=true;
+  const a=o.auto&&typeof o.auto==='object'&&!Array.isArray(o.auto)?{...o.auto}:{};
+  if('armed' in a){a.seq=!!a.armed&&a.link!=='manual';a.mod=!!a.armed;delete a.armed}
+  if(a.link==='manual')a.link='queue';
+  if(a.motion==='sound')a.motion='breath';
+  // A save from before pairs carried a colour shift: an untouched table gives way to the new pairs, one changed by hand is kept as it is, with no shift.
+  if(!Array.isArray(a.shifts)){if(Array.isArray(a.pairs)&&a.pairs.length===backPairsOld.length&&a.pairs.every((x,i)=>x===backPairsOld[i]))delete a.pairs;else a.shifts=names.map(()=>0)}
+  o.auto={...backAuto0(),...a};
+  // One pair a tree scene, whatever number of scenes the save was made with.
+  if(Array.isArray(o.auto.pairs)){o.auto.pairs=o.auto.pairs.slice(0,names.length);while(o.auto.pairs.length<names.length)o.auto.pairs.push(backPairs0[o.auto.pairs.length])}
+  if(Array.isArray(o.auto.shifts)){o.auto.shifts=o.auto.shifts.slice(0,names.length);while(o.auto.shifts.length<names.length)o.auto.shifts.push(0)}
+  if(!validBackMan(o.auto.man))o.auto.man=backMan0();
+  if(!Array.isArray(o.auto.memo)||o.auto.memo.length!==2)o.auto.memo=[true,true];
+ }catch{}
+ return o
+}
+const backInts=(l,max)=>Array.isArray(l)&&l.every(x=>Number.isInteger(x)&&x>=0&&x<max);
+const backHas=(key,v)=>backChoices[key].includes(String(v));
+function validBackMan(s){
+ try{return backInts(s.route,backNames.length)&&new Set(s.route).size===s.route.length&&backHas('link',s.link)&&backHas('span',s.span)&&backHas('order',s.order)&&backHas('motion',s.motion)&&backHas('period',s.period)&&backHas('fade',s.fade)&&Number.isFinite(s.depth)&&s.depth>=0&&s.depth<=100}catch{return false}
+}
+function validBack(o){
+ try{
+  const a=o.auto;
+  return typeof o.on==='boolean'&&typeof o.follow==='boolean'&&typeof o.snd==='boolean'&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<backDefaults.length&&Array.isArray(o.sets)&&o.sets.length===backDefaults.length&&o.sets.every(s=>Array.isArray(s)&&s.length===backIds.length&&s.every((v,i)=>Number.isFinite(v)&&v>=backRanges[i][0]&&v<=backRanges[i][1]))&&
+   typeof a.seq==='boolean'&&typeof a.mod==='boolean'&&typeof a.dirty==='boolean'&&a.memo.every(x=>typeof x==='boolean')&&validBackMan(a)&&validBackMan(a.man)&&
+   backInts(a.pairs,backNames.length)&&a.pairs.length===names.length&&Array.isArray(a.shifts)&&a.shifts.length===names.length&&a.shifts.every(x=>Number.isFinite(x)&&x>=-180&&x<=180)&&Number.isInteger(a.profile)&&a.profile>=-1&&a.profile<backPrograms.length
+ }catch{return false}
+}
+const validFx=o=>{try{fxUpgrade(o);return Object.keys(fxChoices).every(k=>fxChoices[k].includes(o[k]))&&[o.duty,o.dark].every(Number.isFinite)&&o.duty>=5&&o.duty<=90&&o.dark>=0&&o.dark<=100}catch{return false}};
+const validParts=o=>{try{return typeof o.tree==='boolean'&&typeof o.orbs==='boolean'}catch{return false}};
+const validOrbs=o=>{try{if(o.move===undefined)o.move=40;if(o.shade===undefined)o.shade=0;const n=o.six===true?6:4;if(o.six!==undefined&&o.six!==true)return false;if(!(Number.isFinite(o.shade)&&o.shade>=0&&o.shade<=100))return false;return Number.isFinite(o.move)&&o.move>=0&&o.move<=100&&Number.isInteger(o.count)&&o.count>=0&&o.count<=n&&Number.isFinite(o.size)&&o.size>=50&&o.size<=150&&Array.isArray(o.manual)&&o.manual.length===n&&o.manual.every(p=>p===null||(Array.isArray(p)&&(p.length===3||p.length===4)&&p.every(Number.isFinite)&&p.slice(2).every(r=>r>=30&&r<=500)))}catch{return false}};
+const orbUpgrade=o=>{for(const p of o.manual)if(p&&p.length===3)p.push(p[2]);return o};
+// A four-circle save becomes a six-circle one: the two circles given (the old crowns) go first.
+const orbSix=(o,first)=>({...o,count:o.count+2,manual:[...first,...o.manual],six:true});

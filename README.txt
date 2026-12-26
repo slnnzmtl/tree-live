@@ -122,6 +122,7 @@ In the Sources folder run bash package.sh ./dist on a Mac with Node.js 22+ and X
 The checks alone: bash check.sh, about 15 seconds. They need a git copy of the project (not the ZIP from GitHub) and Chromium for tests: npx playwright install chromium-headless-shell. They build the page and the app, compare scenes, backgrounds, entrances and flashes with approved pictures, and press keys in a real browser. They do not check sound, the Syphon frame rate or the projector.
 If a picture changed on purpose, look at tests/out/report.html and approve it from the project root: node tests/update.mjs "<name from the report>". The approved pictures are in tests/baseline.
 Sources/frame.json describes the order and meaning of the 92 numbers of a frame. After editing it run node gen-frame.cjs, then node build.cjs .. in the Sources folder.
+PROJECT-FORMAT.md describes the .treelive project file: one tree with its photo, mask and show. This version does not open or save such files yet. Scenes, backgrounds and programs are listed in Sources/lists.js; saved files refer to them by number, so add new ones only at the end.
 
 RELIABILITY AND LONG RUNS (24.12)
 If the sound input disconnects, the levels fade and the “Sound” section shows a message. The Syphon output does not depend on the preview and carries on by itself after a page failure: the app reloads the panel and turns Syphon and the input on again. The mask, backgrounds with their auto, circles and accents come back from the autosave; the scene, the tempo and the tree’s auto return to their starting values.

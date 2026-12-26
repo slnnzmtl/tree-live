@@ -1,0 +1,244 @@
+// The .treelive file and the import of what 2.0 saved. Sources/project.js runs here
+// without a page; the last tests hold it against the page itself.
+//   fixtures/projects/blank.treelive, full.treelive   version 1, frozen: every later version must open them
+//   fixtures/projects/legacy-settings.json            written by the released 2.0 page, every value moved
+//   fixtures/projects/legacy-mask.json                a made-up tree with crowns, a cutout and a periphery
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test, { after } from "node:test";
+import { ROOT, SOURCES, buildPage, openPage } from "./tools.mjs";
+
+const P = new Function(["paths.js", "lists.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
+  ";return {newProject,upgradeProject,projectProblem,projectSettings,importLegacyMask,importLegacySettings,jpegSize}")();
+const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8"));
+const blank = read("blank.treelive"), full = read("full.treelive"), mask = read("legacy-mask.json"), settings = read("legacy-settings.json");
+const clone = (x) => structuredClone(x);
+/** A copy with one place changed: change(full, "show.tree.span", 5). undefined takes the field out. */
+function change(o, where, value) {
+  const copy = clone(o), keys = where.split("."), last = keys.pop(), at = keys.reduce((x, k) => x[k], copy);
+  if (value === undefined) delete at[last]; else at[last] = value;
+  return JSON.parse(JSON.stringify(copy));
+}
+/** Every object field in a project, as paths. */
+const paths = (o, at = "") => Object.entries(o ?? {}).flatMap(([k, v]) => {
+  const here = at + k;
+  return [...(Array.isArray(o) ? [] : [here]), ...(v && typeof v === "object" ? paths(v, here + ".") : [])];
+});
+
+const dir = buildPage();
+let page;
+const open = async () => (page ??= await openPage({ dir }));
+after(() => page?.close());
+
+test("a project of version 1 reads back exactly as it was written", () => {
+  assert.deepEqual(P.upgradeProject(blank), blank);
+  assert.deepEqual(P.upgradeProject(full), full);
+});
+
+test("a new project is valid, has no wood, and gets an id of its own", () => {
+  const a = P.newProject("Oak"), b = P.newProject("Oak");
+  assert.equal(P.projectProblem(a), "");
+  assert.deepEqual([a.name, a.mask.groups, a.mask.root, a.photo, a.draft], ["Oak", [], null, null, null]);
+  assert.notEqual(a.id, b.id);
+  assert.deepEqual({ ...a, id: blank.id, name: blank.name }, blank);
+});
+
+test("a project without any one of its fields is refused, and the message names the field", () => {
+  const all = paths(full).filter((p) => !p.endsWith(".cut"));
+  assert.ok(all.length > 150, String(all.length));
+  for (const p of all) {
+    const problem = P.projectProblem(change(full, p));
+    assert.ok(problem, `${p} may be left out`);
+    if (!["format", "version"].includes(p)) assert.ok(problem.includes(p.replace(/\.(\d+)/g, "[$1]")), `${p}: ${problem}`);
+  }
+});
+
+test("damaged values are refused, and the message names the place", () => {
+  const long = Array(801).fill([0, 0]);
+  for (const [where, ...values] of [
+    ["id", "", "short", "../../etc/passwd", 12345678],
+    ["name", "", "   ", "x".repeat(201), 5],
+    ["output.width", 1280, "1920"],
+    ["photo", "", "not base64!", "iVBORw0KGgo=", 7, `data:image/jpeg;base64,${full.photo}`],
+    ["mask.zoom", 0, 5, "1", null],
+    ["mask.root", [1], [1, 2, 3], ["1", 2], false],
+    ["mask.width", [1, 1], [1, 1, 1, 1], [1, 1, -1]],
+    ["mask.on", [1, 1, 1], [true, true]],
+    ["mask.groups", null, {}, Array(151).fill(full.mask.groups[0])],
+    ["mask.groups.0.g", 3, -1, "0"],
+    ["mask.groups.0.poly", 1],
+    ["mask.groups.0.p", [[0, 0], [1, 1]], [[0, 0, 1], [1, 1, 1], [2, 2, 2]], long],
+    ["mask.groups.1.p", [[0, 0, 1]], [[0, 0], [1, 1]], [[0, 0, -1], [1, 1, 1]], [[0, 0, 1], [1e6, 1, 1]]],
+    ["draft.dx", 1e5],
+    ["circles.count", 7, 1.5, -1],
+    ["circles.manual", Array(4).fill(null), Array(6).fill([1, 2, 3])],
+    ["circles.manual.0", [1, 2, 3, 100], [1, 2, 600, 100]],
+    ["show.scene", 24, -1, 1.5],
+    ["show.sliders.tempo", 0, 261, "128"],
+    ["show.tree.route", [1, 1], [24], [0.5], "all"],
+    ["show.tree.order", "toString", "manual"],
+    ["show.tree.motion", "sound"],
+    ["show.tree.span", 0, 5, "64"],
+    ["show.tree.profile", 18, -2],
+    ["show.background.mode", 11],
+    ["show.background.pairs", Array(23).fill(0), Array(24).fill(11)],
+    ["show.background.shifts", Array(24).fill(181)],
+    ["show.background.sets.2.gap", 121],
+    ["show.background.fade", 3],
+    ["show.accents.layer", "", "all"],
+    ["show.parts.tree", 1],
+  ]) for (const value of values) {
+    const problem = P.projectProblem(change(full, where, value));
+    assert.ok(problem.includes(where.replace(/\.(\d+)/g, "[$1]")), `${where} = ${JSON.stringify(value)?.slice(0, 60)}: ${problem || "accepted"}`);
+  }
+  for (const other of [null, [], "x", {}, mask, settings, { ...full, format: "other" }]) assert.equal(P.projectProblem(other), "This is not a Tree Live project.");
+});
+
+test("a photo larger than the output is refused", () => {
+  const bytes = Buffer.from(full.photo, "base64"), at = bytes.findIndex((b, i) => b === 0xff && [0xc0, 0xc2].includes(bytes[i + 1]));
+  assert.deepEqual(P.jpegSize(full.photo), [64, 36]);
+  bytes.writeUInt16BE(1921, at + 7);
+  assert.match(P.projectProblem({ ...full, photo: bytes.toString("base64") }), /photo must be null or a JPEG/);
+  bytes.writeUInt16BE(1920, at + 7);
+  assert.equal(P.projectProblem({ ...full, photo: bytes.toString("base64") }), "");
+  // Cut off anywhere before its size, it is refused and the reading ends.
+  for (let n = 0; n < at + 9; n++) assert.equal(P.jpegSize(bytes.subarray(0, n).toString("base64")), null);
+});
+
+test("a photo of more than 9 MB is refused, and the message gives that limit", () => {
+  const padded = (bytes) => { const b = Buffer.alloc(bytes); Buffer.from(full.photo, "base64").copy(b); return { ...full, photo: b.toString("base64") }; };
+  assert.equal(P.projectProblem(padded(9_000_000)), "");
+  assert.match(P.projectProblem(padded(9_000_003)), /photo must be .* 9 MB/);
+});
+
+test("a mask file beyond the limits of a project is refused as a mask file", () => {
+  assert.throws(() => P.importLegacyMask({ ...mask, dx: 8999.5, edge: [2, -1, 10, 14] }, blank), /^Error: This mask file is damaged: mask\.edge\[1\] must be/);
+  assert.throws(() => P.importLegacySettings(change(settings, "orbs.manual.0", [1e5, 0, 50, 50]), blank), /^Error: This settings file is damaged: circles\.manual/);
+});
+
+test("a project from a newer version is refused in its own words", () => {
+  assert.match(P.projectProblem({ ...full, version: 2, show: "something new" }), /newer version of Tree Live/);
+  for (const version of [undefined, 0, 1.5, "1"]) assert.match(P.projectProblem({ ...full, version }), /version must be/);
+});
+
+test("unknown fields are left out, and a strobe that is on cannot get in", () => {
+  const more = clone(full);
+  more.extra = 1;
+  more.mask.groups[0].colour = "red";
+  more.show.accents.strobe = true;
+  assert.deepEqual(P.upgradeProject(more), full);
+  assert.equal(P.projectSettings(more).fx.strobe, false);
+});
+
+test("PROJECT-FORMAT.md names every field, and its example is a valid project", () => {
+  const doc = fs.readFileSync(path.join(ROOT, "PROJECT-FORMAT.md"), "utf8");
+  for (const name of new Set(paths(full).map((p) => p.split(".").pop()))) assert.ok(doc.includes("`" + name + "`"), name);
+  assert.equal(P.projectProblem(JSON.parse(/```json\n([\s\S]*?)```/.exec(doc)[1])), "");
+});
+
+test("a 2.0 settings file comes back from a project with nothing lost", () => {
+  const before = clone(blank), file = clone(settings);
+  const project = P.importLegacySettings(file, before);
+  assert.deepEqual(P.projectSettings(project), settings);
+  assert.equal(P.projectProblem(project), "");
+  assert.deepEqual([before, file], [blank, settings], "the import changed what it was given");
+  assert.deepEqual([project.id, project.name, project.mask], [blank.id, blank.name, blank.mask]);
+});
+
+test("a missing or damaged block of a settings file leaves that part of the project alone", () => {
+  const mine = P.importLegacySettings(settings, blank);
+  for (const [block, bad, part] of [
+    ["back", { ...settings.back, mode: 99 }, (p) => p.show.background],
+    ["fx", { ...settings.fx, rate: "3" }, (p) => p.show.accents],
+    ["parts", { tree: 1 }, (p) => p.show.parts],
+    ["orbs", { ...settings.orbs, count: 9 }, (p) => p.circles],
+  ]) for (const value of [undefined, null, bad]) {
+    const from = P.importLegacySettings(change(settings, block, value), blank);
+    assert.deepEqual(part(from), part(blank), block);
+    assert.deepEqual(from.show.tree, mine.show.tree, block);
+  }
+  assert.equal(P.importLegacySettings(change(settings, "vignette"), blank).show.sliders.vignette, 40);
+  for (const bad of [null, {}, mask, full, change(settings, "scene", 24), change(settings, "values.tempo", "fast"), change(settings, "route", [1, 1])])
+    assert.throws(() => P.importLegacySettings(bad, blank), /not a Tree Live settings file/);
+});
+
+test("settings from before the two lanes, the colour shifts and the six circles come in", () => {
+  const old = clone(settings);
+  delete old.auto;
+  Object.assign(old.values, { auto: "0", motion: "light" });
+  const { seq, mod, memo, shifts, ...auto } = old.back.auto;
+  old.back.auto = { ...auto, armed: true, link: "manual" };
+  old.back.sets = old.back.sets.slice(0, 10).map((s) => s.slice(0, 6));
+  old.fx.layer = "tree";
+  old.orbs = { count: 2, size: 100, manual: [[900, 200, 80], null, null, null] };
+  const base = change(blank, "circles.manual.1", [1500, 500, 90, 90]);
+  const { show, circles } = P.importLegacySettings(old, base);
+  assert.deepEqual([show.tree.seq, show.tree.mod, show.tree.span, show.tree.motion], [false, true, 64, "breath"]);
+  assert.deepEqual([show.background.seq, show.background.mod, show.background.link], [false, true, "queue"]);
+  assert.deepEqual(show.background.shifts, Array(24).fill(0));
+  assert.deepEqual([show.background.sets.length, show.background.sets[0].fly], [11, 100]);
+  assert.equal(show.accents.layer, "to");
+  assert.deepEqual(circles, { count: 4, size: 100, move: 40, shade: 0, manual: [null, [1500, 500, 90, 90], [900, 200, 80, 80], null, null, null] });
+});
+
+test("an old mask comes in without its periphery, and its crowns become the first two circles", () => {
+  const before = clone(blank), file = clone(mask), project = P.importLegacyMask(file, before);
+  assert.deepEqual([before, file], [blank, mask], "the import changed what it was given");
+  assert.deepEqual(project.mask.groups.map((s) => [s.n, s.g]), [["Trunk", 0], ["Left", 1], ["Right", 1], ["Top", 1], ["Cutout 1", 2]]);
+  assert.deepEqual(project.mask.groups[1].p, mask.groups[1].p);
+  assert.deepEqual([project.mask.width, project.mask.edge, project.mask.on, project.mask.root], [[1.1, 0.8, 1.2], [2, 1.5, 8], [true, true, false], null]);
+  assert.deepEqual([project.mask.dx, project.mask.dy, project.mask.zoom], [12, -7, 1.05]);
+  assert.ok(project.circles.manual[0] && project.circles.manual[1]);
+  assert.deepEqual([project.circles.count, project.circles.manual.slice(2)], [5, [null, null, null, null]]);
+  assert.deepEqual(project.show, blank.show);
+  assert.throws(() => P.importLegacyMask(settings, blank), /not a Tree Live mask file/);
+});
+
+test("a mask of three zones, without names, or of nothing but crowns comes in too", () => {
+  const three = change(mask, "groups", mask.groups.filter((s) => s.g < 3).map(({ n, ...s }) => s));
+  for (const k of ["on", "width", "edge"]) three[k].length = 3;
+  assert.deepEqual(P.importLegacyMask(three, blank).mask.groups.map((s) => s.n), [1, 2, 3, 4, 5].map((i) => `Contour ${i}`));
+  const crowns = P.importLegacyMask(change(mask, "groups", mask.groups.filter((s) => s.slot === 0)), { ...blank, circles: { ...blank.circles, count: 0 } });
+  assert.deepEqual([crowns.mask.groups, crowns.circles.count, crowns.circles.manual[1]], [[], 1, null]);
+});
+
+test("every control of the page has the range and the choices a project is checked against", async () => {
+  await open();
+  const { lists, controls } = await page.eval(`(()=>{
+    const sorted=l=>[...l].sort(),range=(id,r)=>[id,r],lists={},controls={};
+    for(const [id,r] of [...Object.entries(ranges),...backIds.map((id,i)=>[id,backRanges[i]]),['vignette',[0,100]],['backDepth',[0,100]],['strobeDuty',[5,90]],['strobeDark',[0,100]],['orbSize',[50,150]],['orbMove',[0,100]],['orbShade',[0,100]]]){lists[id]=r;controls[id]=[+$(id).min,+$(id).max]}
+    const c={...choices,backLink:backChoices.link,backOrder:backChoices.order,backSpan:backChoices.span,backMotion:backChoices.motion,backPeriod:backChoices.period,backFade:backChoices.fade,fxEntry:fxChoices.entry,strobeRate:fxChoices.rate,strobeColor:fxChoices.color};
+    for(const id in c){lists[id]=sorted(c[id]);controls[id]=sorted([...$(id).options].map(o=>o.value))}
+    return {lists,controls}})()`);
+  assert.deepEqual(controls, lists);
+});
+
+test("a new project holds the show the page starts with", async () => {
+  const fresh = await openPage({ dir });
+  try {
+    const start = await fresh.eval("config()");
+    assert.deepEqual(P.importLegacySettings(start, blank).show, blank.show);
+    assert.equal(start.orbs.count, blank.circles.count);
+    assert.equal(await fresh.eval("bassHit"), blank.show.tree.bassImpulse);
+  } finally { fresh.close(); }
+});
+
+test("the page shows a project's settings exactly as the project has them", async () => {
+  await open();
+  await page.eval(`applyConfig(${JSON.stringify(P.projectSettings(full))})`);
+  const { show, circles } = P.importLegacySettings(await page.eval("config()"), blank);
+  assert.deepEqual({ show, circles }, { show: { ...full.show, tree: { ...full.show.tree, bassImpulse: false } }, circles: full.circles });
+});
+
+test("old crowns become the same circles in a project as in the page, moved down or not", async () => {
+  for (const nudged of [false, true]) {
+    const old = await openPage({ dir, storage: { "treelive2.mask.grid0468": JSON.stringify(mask), ...(nudged ? {} : { "treelive2.nudge.crownB2": "1" }) } });
+    try {
+      await old.until("orbs.six&&!m.groups.some(s=>s.g===3)");
+      const { circles, mask: made } = P.importLegacyMask(mask, blank, { nudge: nudged });
+      assert.deepEqual(await old.eval("orbs.manual.slice(0,2)"), circles.manual.slice(0, 2), `nudge ${nudged}`);
+      assert.deepEqual(await old.eval("m.groups"), made.groups);
+    } finally { old.close(); }
+  }
+});

@@ -1,12 +1,8 @@
 // Scene entrances, the strobe and the storm's strike points.
-const FXKEY='treelive2.fx',entryModes=['fade','fill','grow','flash'];
+const FXKEY='treelive2.fx';
 const entryNotes={fade:'The new scene fades in over the old one.',fill:'The scene fills the tree from the ground to the tips.',grow:'Light runs from the base of the trunk to the branch tips.',flash:'The tree flashes white and cools down to the colours of the scene.'};
-const fxChoices={entry:entryModes,rate:['0.5','1','2','4','8','bass'],color:['white','tint','scene'],layer:['t','o','b','to','tb','ob','tob']};
-// What the strobe hits: t the tree's wood, o the circles (both crowns and the extra ones), b the background. Older saves had tree (with circles), back, all.
-const fxUpgrade=o=>{try{o.layer={tree:'to',back:'b',all:'tob'}[o.layer]||o.layer}catch{}return o};
 let fxs={entry:'fade',strobe:false,rate:'2',duty:25,dark:100,color:'white',layer:'to'};
 let strobeHold=false,strobeLeft=0,strobeWait=0,strikes=new Array(16).fill(0),tipLen=[0,0,0,0,0,0];
-const validFx=o=>{try{fxUpgrade(o);return Object.keys(fxChoices).every(k=>fxChoices[k].includes(o[k]))&&[o.duty,o.dark].every(Number.isFinite)&&o.duty>=5&&o.duty<=90&&o.dark>=0&&o.dark<=100}catch{return false}};
 // The strobe never comes back switched on from a saved state.
 function fxConfig(){return {...fxs,strobe:false}}
 function fxStore(){try{localStorage.setItem(FXKEY,JSON.stringify(fxConfig()))}catch{}}
@@ -58,7 +54,6 @@ function strikePoints(){
 // The wood and the circles can each be switched off, leaving the background (or the other one) on its own. Both fade over about a quarter of a second.
 const PARTS='treelive2.parts';
 let parts={tree:true,orbs:true},treeLevel=1,orbLevel=1;
-const validParts=o=>{try{return typeof o.tree==='boolean'&&typeof o.orbs==='boolean'}catch{return false}};
 function partsShow(){sw('treeOn',parts.tree);sw('orbsOn',parts.orbs);document.body.classList.toggle('treeOff',!parts.tree)}
 function applyParts(o){if(!validParts(o))return false;parts={tree:o.tree,orbs:o.orbs};try{localStorage.setItem(PARTS,JSON.stringify(parts))}catch{}partsShow();return true}
 for(const [id,k] of [['treeOn','tree'],['orbsOn','orbs']])$(id).onclick=()=>{applyParts({...parts,[k]:!parts[k]});$(id).blur()};

@@ -43,7 +43,7 @@ Use commit fb82fd0 as the baseline. The current engine already provides 24 scene
 
 ## 2.1 — Portable projects
 
-- [ ] Define the versioned `.treelive` project contract before any code reads or writes it.
+- [x] Define the versioned `.treelive` project contract before any code reads or writes it.
 - [ ] Support New, Open, Save, and Save As. Allow a blank canvas or an imported reference photo.
 - [ ] Draw and edit a trunk and branches from scratch. Let the operator select the root point, adjust branch widths, and undo changes.
 - [ ] Store the reference image, geometry, root, alignment, circle positions, scene order, background pairings, automation, and tempo in one versioned `.treelive` file.

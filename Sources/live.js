@@ -1,14 +1,9 @@
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
 let editing=false,gl,program,uniforms,texture,mapData,worker,working=false,latest='',queued='',sending=false,syphon=false,screenCtx;
-const names=['Black Parasite','The Watcher','Infection','Kundalini','The Abyss','Ritual','Acid 303','Biomechanical','Void','Furnace','Tentacles','The Hive','Serpent','Chameleon','Jaguar','Peacock','Mycelium','Frost','Fireflies','Medusa','Neon','Grid','Bark','Lightning'];
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
 let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,white=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 const num=id=>+$(id).value,active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
 const LEGACY='treelive2.mask',KEY='treelive2.mask.grid0468';
-function upgradeMask(t){
- if(t.on.length===3){t.on.push(false);t.edge.push(14);t.width.push(1)}
- return t
-}
 function cachedMap(key){
  try{let t=JSON.parse(localStorage.getItem(key));return t&&validMap(t)?upgradeMask(t):null}catch{return null}
 }
@@ -20,9 +15,6 @@ $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>{try{localStorage.setItem(VIGNETTE,$('vignette').value)}catch{}$('vignette').blur()};
 $('vignette').oninput();
 let restored=false,saveTimer=0;
-function validMap(t){
- try{return t.version===1&&Array.isArray(t.groups)&&t.groups.length>0&&t.groups.length<=150&&t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.g<t.on.length&&(s.slot==null||[0,1].includes(s.slot))&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))&&[t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)&&t.zoom>=.1&&t.zoom<=4&&[3,4].includes(t.on.length)&&t.edge.length===t.on.length&&t.width.length===t.on.length}catch{return false}
-}
 let rawMap=null;try{rawMap=localStorage.getItem(KEY)}catch{}
 const savedMap=cachedMap(KEY);if(savedMap){m=savedMap;restored=true}
 // A saved mask that does not read is not thrown away: a copy stays under its own key, and the panel says so.
@@ -31,11 +23,7 @@ const maskLost=!savedMap&&!!rawMap;if(maskLost)try{localStorage.setItem(KEY+'.re
 const NUDGE='treelive2.nudge.crownB2';
 try{
  if(savedMap&&!localStorage.getItem(NUDGE)){
-  const k=m.zoom*.9375;
-  for(const s of m.groups)if(s.g===2&&(s.slot??(s.p[0][0]<900?0:1))===1){
-   const low=Math.max(...s.p.map(p=>p[1])),d=(1080-((low-640)*k+540+m.dy))/k;
-   for(const p of s.p)p[1]+=d
-  }
+  nudgeCrown(m);
   localStorage.setItem(KEY,JSON.stringify(m))
  }
  localStorage.setItem(NUDGE,'1')
@@ -425,7 +413,7 @@ function frame(now){
   backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
   backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
   backD:{angle:B.angle,shade:orbs.shade/100,previous:B.prev,mix:B.w},
-  fx:{entry:entryModes.indexOf(fxs.entry),flash:ST[1],color:ST[2],floor:ST[3]},
+  fx:{entry:fxChoices.entry.indexOf(fxs.entry),flash:ST[1],color:ST[2],floor:ST[3]},
   tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),
   drift2:tipLen.slice(0,4),
   fly:backFlight(),
