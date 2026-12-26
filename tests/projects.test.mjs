@@ -293,19 +293,32 @@ test("a project can be renamed, but not to nothing", async () => {
   assert.equal(await page.eval("$('projName').value"), "Birch");
 });
 
-test("the header keeps its height and its buttons, whatever the status says", async () => {
-  const look = "(()=>{const h=document.querySelector('header'),b=$('black').getBoundingClientRect();return [h.offsetHeight,b.right<=innerWidth,Math.round(b.x)]})()";
+test("the header stays on one line with everything in reach, whatever the status says", async () => {
+  const look = `(()=>{const h=document.querySelector('header'),s=document.querySelector('header .status').getBoundingClientRect(),x=e=>e.getBoundingClientRect();
+    return [h.offsetHeight,Math.round(x($('black')).x),document.documentElement.scrollWidth<=innerWidth,x($('black')).right<=innerWidth,x($('mapStatus')).left>=s.left-1]})()`;
   for (const native of [false, true]) {
     const p = await openPage({ dir, native });
     try {
-      await p.eval("uniforms=null;$('mapStatus').textContent='Map ready'");
-      const before = await p.eval(look);
-      assert.equal(before[1], true);
-      for (const [id, text] of [["mapStatus", "Map busy…"], ["fps", "120 FPS"], ["projState", "Not saved"], ["nativeStatus", "Syphon · Tree Live · 1920 × 1080"]]) {
-        assert.deepEqual(await p.eval(`$('${id}').textContent='${text}';${look}`), before, `${id} in ${native ? "the Mac app" : "the browser"}`);
+      await p.eval("uniforms=null;0");
+      for (const width of [1181, 1240, 1280, 1360]) {
+        await p.width(width);
+        await p.eval("$('mapStatus').textContent='Map ready';$('nativeStatus').textContent=''");
+        const before = await p.eval(look), at = `${native ? "the Mac app" : "the browser"} at ${width}`;
+        assert.deepEqual(before.slice(2), [true, true, true], at);
+        assert.ok(await p.eval("$('fps').getBoundingClientRect().left>=document.querySelector('header .status').getBoundingClientRect().left-1"), `FPS in ${at}`);
+        for (const [id, text] of [["mapStatus", "Map busy…"], ["fps", "60 FPS"], ["projState", "Not saved"], ["nativeStatus", "Syphon · Tree Live · 1920 × 1080"]]) {
+          assert.deepEqual((await p.eval(`$('${id}').textContent='${text}';${look}`)).slice(0, 4), before.slice(0, 4), `${id} in ${at}`);
+        }
       }
     } finally { p.close(); }
   }
+});
+
+test("an error in a frame is told where it can be read", async () => {
+  await open();
+  await page.eval("window.realNext=showNext;showNext=()=>{throw Error('no beat')};safeFrame(performance.now());showNext=realNext;0");
+  assert.equal(await page.eval("$('msg').textContent"), "Frame error: no beat");
+  page.errors.length = 0;
 });
 
 test("in the Mac app a project counts as saved only when the app says the file was written", async () => {

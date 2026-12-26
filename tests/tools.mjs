@@ -138,6 +138,8 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     async press(code, options) { await page.down(code, options); await page.up(code, options); },
     down: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
     up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
+    /** Give the window another width, in CSS pixels. */
+    width: (width) => send("Emulation.setDeviceMetricsOverride", { width, height: 855, deviceScaleFactor: 1, mobile: false }),
     /** Load the page again, as after a crash or a new start. */
     async reload() {
       await send("Page.reload");

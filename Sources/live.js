@@ -405,7 +405,7 @@ function frame(now){
 let rafAt=0;
 // An error in one frame must not end the loop: the next frame is asked for first, and the error is shown at most once every two seconds.
 function safeFrame(now){
- try{frame(now)}catch(e){if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent='Frame error: '+e.message}}
+ try{frame(now)}catch(e){if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
 }
 function loop(now){rafAt=now;requestAnimationFrame(loop);safeFrame(now)}
 const tick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>(bridge?40:13))safeFrame(now)};
