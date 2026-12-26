@@ -69,10 +69,12 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  * Open the page in headless Chromium, in a new profile. WebGL runs in software
  * at a few frames a second, so wait for a state with until(), never for a time.
  *   native: true       pretend to be the Mac app
+ *   still: true        does not draw the show. This browser draws in software, which takes several cores
+ *                      and holds up everything else; for tests that do not look at the picture
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
   const html = fs.readFileSync(path.join(dir, "Tree-Live.html"));
   const server = http.createServer((q, r) => {
     if (q.url !== "/") return r.writeHead(204).end();
@@ -171,7 +173,7 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     await send("Runtime.enable");
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? "WebGL2RenderingContext.prototype.drawArrays=()=>{};" : "") });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
     await page.until(READY);
   } catch (e) { page.close(); throw e; }

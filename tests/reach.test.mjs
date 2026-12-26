@@ -78,10 +78,9 @@ for (const name of ["short", "long", "forked", "built-in"]) {
 }
 
 test("the page sends the reach, and the editor marks loose contours and steps through them", async () => {
-  const page = await openPage({ dir: buildPage() });
+  const page = await openPage({ still: true, dir: buildPage() });
   try {
-    await page.eval("uniforms=null;0");
-    assert.ok(Math.abs((await page.eval("mapData.reach")) - atlas(fixtures["built-in"].map).reach) < 1);
+      assert.ok(Math.abs((await page.eval("mapData.reach")) - atlas(fixtures["built-in"].map).reach) < 1);
     assert.equal(await page.eval("m.groups.filter((s,i)=>mapData.broken.includes(i)).length"), 5);
     await page.eval("setEditing(true);setStep(3);sel=0;draw()");
     assert.deepEqual(await page.eval("[$('brokenCard').hidden,$('brokenNo').textContent]"), [false, "5 contours are not connected to the root"]);
