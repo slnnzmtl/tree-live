@@ -22,6 +22,8 @@ after(() => page?.close());
 
 const state = () => page.eval("snapshot()");
 const openFile = (o) => page.eval(`openText(${JSON.stringify(typeof o === "string" ? o : JSON.stringify(o))},'x.treelive').then(()=>'',e=>e.message)`);
+// Page code that draws a branch.
+const BRANCH = "penStart('branch');penAdd([900,500]);penAdd([1100,420]);penEnd();";
 const create = (kind, name) => page.eval(`$('newName').value=${JSON.stringify(name)};createProject('${kind}')`);
 const label = () => page.eval("$('projState').textContent");
 // The editor draws its labels and buttons on the next animation frame, which may be
@@ -39,7 +41,7 @@ test("a new project is edited, saved, and opens again exactly as it was", async 
   await create("blank", "Oak");
   await drawn();
   assert.deepEqual(await page.eval("[m.groups.length,photo.naturalWidth,editing,$('branchNo').textContent]"), [0, 0, true, "NO WOOD DRAWN YET"]);
-  await page.eval("$('newB').click();$('newB').click();m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);preset(4);back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
+  await page.eval(BRANCH + BRANCH + "m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);preset(4);back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
   await page.eval("saveProject()");
   const before = await state(), file = await page.eval("files.at(-1)");
   assert.equal(await label(), "Saved");
@@ -66,7 +68,7 @@ test("an edit shows as not in the file, taking it back shows Saved, and a new sc
 test("projects do not leak into each other, and each comes back after a new start", async () => {
   await open();
   await create("blank", "First");
-  await page.eval("$('newB').click();setControl('tempo',101);orbs.count=1;route=[2,5];$('order').value='set';back.auto.pairs[0]=9;autosave()");
+  await page.eval(BRANCH + "setControl('tempo',101);orbs.count=1;route=[2,5];$('order').value='set';back.auto.pairs[0]=9;autosave()");
   const first = await state();
   await create("blank", "Second");
   const second = await state();
@@ -176,7 +178,7 @@ test("the editor works without any wood, and Clear mask can be undone", async ()
   await create("blank", "Empty");
   await page.eval("for(const id of ['remove','branchPrev','branchNext','fit','undo'])$(id).click();stage.dispatchEvent(new MouseEvent('dblclick'));setStep(4);setStep(3);setStep(2);document.activeElement?.blur()");
   for (const key of ["ArrowLeft", "Delete"]) await page.press(key);
-  await page.eval("$('newB').click();$('reset').click()");
+  await page.eval(BRANCH + "$('reset').click()");
   assert.deepEqual(await page.eval("[m.groups.length,$('reset').textContent]"), [0, "Clear mask"]);
   await drawn();
   await page.eval("$('undo').click()");

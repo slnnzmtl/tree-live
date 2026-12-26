@@ -102,24 +102,25 @@ if(bridge){
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
  projection.onkeyup=e=>{if(e.code==='KeyF')strobeHold=false};projection.onkeydown=e=>{if(!editing)shortcut(e);else if(!e.repeat&&e.code==='KeyB')$('black').click()};say('Double-click the projector window for full screen.')
 };
-let stepNo=2;
+let stepNo=3;
 function setEditing(on){
+ if(!on)penStop();
  editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;$('mixer').hidden=on;
  document.body.classList.toggle('editing',on);active('edit',on);active('tabLive',!on);
  if(!on&&white)$('test').click();
  refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
-const hints=['Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','This is how the mask looks on the output.','The output picture: drag circles to move them, scroll to resize.'];
+const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The output picture: drag circles to move them, scroll to resize.','This is how the mask looks on the output.'];
 function setStep(n){
+ if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
  for(const el of document.querySelectorAll('[data-step]'))el.hidden=+el.dataset.step!==n;
- [1,2,3,4].forEach(i=>{active('step'+i,i===n);$('step'+i).setAttribute('aria-pressed',i===n)});
- $('stepHint').textContent=hints[n-1];
- if(n===3)$('mode').selectedIndex=1;else if($('mode').selectedIndex===1)$('mode').selectedIndex=0;
+ [1,2,3,4,5].forEach(i=>{active('step'+i,i===n);$('step'+i).setAttribute('aria-pressed',i===n)});
+ if(n===5)$('mode').selectedIndex=1;else if($('mode').selectedIndex===1)$('mode').selectedIndex=0;
  syncChips();refresh()
 }
-[1,2,3,4].forEach(i=>$('step'+i).onclick=()=>setStep(i));
+[1,2,3,4,5].forEach(i=>$('step'+i).onclick=()=>setStep(i));
 $('orbGo').onclick=()=>{setEditing(true);setStep(4)};
 for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{if(!m.groups.length)return;sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
 $('centerMask').onclick=()=>{saveState();m.dx=m.dy=0;m.zoom=1;sync()};
@@ -413,7 +414,7 @@ window.nativeTick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>8)
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · context lost')});
 gpu.addEventListener('webglcontextrestored',()=>{try{setup();$('nativeStatus').textContent=syphon?'Syphon · Tree Live · 1920 × 1080':''}catch(e){fail(e.message)}});
-setStep(2);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
+setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 window.exportState=exported;

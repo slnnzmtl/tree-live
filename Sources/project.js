@@ -150,7 +150,7 @@ function importLegacyMask(file,project,{nudge=false}={}){
  if(!validMap(file))throw Error('This is not a Tree Live mask file.');
  const m=clone(file),p=clone(project);if(nudge)nudgeCrown(m);
  crownOvals(m).forEach((o,i)=>{if(o){p.circles.manual[i]=o;p.circles.count=Math.max(p.circles.count,i+1)}});
- p.mask={...projectMask(m),root:null};
+ p.mask=projectMask(m);
  return readShape(p,'mask file')
 }
 // The page works on a mask in the shape of 2.0, with four zones and a version. These two turn it into a project's mask, not checked, and back.

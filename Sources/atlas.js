@@ -45,7 +45,8 @@ function field(m){
   for(let i=0;i<N;i++){let j=i*4+(g===2?1:0);if(alpha[i]>buf[j])buf[j]=alpha[i]}
  }
  const D=new Float32Array(M),R=new Float32Array(M),L=new Float32Array(M);
- let [bx,by]=marks[0]||[1040,830];let best=Infinity,start=0;
+ // The root is the point the operator chose, else the base of the first trunk.
+ let [bx,by]=m.root?[X(m.root[0]),Y(m.root[1])+13]:marks[0]||[1040,830];let best=Infinity,start=0;
  for(let j=0;j<M;j++){
   let x=j%w,y=j/w|0,k=(y*2*W+x*2)*4;
   const solid=buf[k]>100;

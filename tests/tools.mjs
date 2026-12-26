@@ -138,6 +138,13 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     async press(code, options) { await page.down(code, options); await page.up(code, options); },
     down: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
     up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
+    /** Click at x, y of an element (CSS pixels from its corner, after its own scale: canvas pixels for a canvas). count 2 is a double-click. */
+    async click(selector, x, y, count = 1) {
+      const [X, Y] = await page.eval(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),b=e.getBoundingClientRect();return [b.x+${x}*b.width/(e.width||b.width),b.y+${y}*b.height/(e.height||b.height)]})()`);
+      const mouse = (type, clickCount) => send("Input.dispatchMouseEvent", { type, x: X, y: Y, button: type === "mouseMoved" ? "none" : "left", clickCount });
+      await mouse("mouseMoved", 0);
+      for (let n = 1; n <= count; n++) { await mouse("mousePressed", n); await mouse("mouseReleased", n); }
+    },
     /** Load the page again, as after a crash or a new start. */
     async reload() {
       await send("Page.reload");
