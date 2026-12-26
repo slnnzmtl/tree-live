@@ -158,20 +158,32 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
   return page;
 }
 
+const field = new Function(["paths.js", "atlas.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return field")();
+const maps = new Map();
+/** The map the page computes from a mask: { buf, zones, crowns }. One per mask object. */
+export function atlas(mask) {
+  if (!maps.has(mask)) maps.set(mask, field(mask));
+  return maps.get(mask);
+}
+
 let renderer;
 /**
- * Pictures from the native OpenGL renderer that feeds Syphon, at fixed time and
- * audio levels. mode and args are those of Sources/check.cpp: none for the 24
- * scenes, "back" for the 11 backgrounds, "sway", "entry", "strobe", "fly".
- * Returns one RGBA Buffer per picture, bottom row first.
+ * Pictures from the native OpenGL renderer that feeds Syphon, one per frame.
+ *   mask     a mask as saved by the page; its map is computed here
+ *   frames   Float32Arrays from cases.mjs
+ * Returns { gpu, pictures }: RGBA Buffers, bottom row first.
  */
-export function render(width, ...args) {
+export function draw(mask, frames, width) {
   if (!renderer) {
-    renderer = copySources();
-    execFileSync(process.execPath, ["atlas.cjs"], { cwd: renderer });
-    run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", "check.cpp", "-o", "check"], { cwd: renderer });
+    renderer = tempDir();
+    fs.copyFileSync(path.join(SOURCES, "tree.glsl"), path.join(renderer, "tree.glsl"));
+    run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", `-I${SOURCES}`, path.join(ROOT, "tests/render.cpp"), "-o", path.join(renderer, "render")]);
   }
-  const raw = run("./check", [String(width), ...args.map(String)], { cwd: renderer, encoding: "buffer" });
+  fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);
+  const input = Buffer.concat(frames.map((f) => Buffer.from(f.buffer, f.byteOffset, f.byteLength)));
+  const done = spawnSync("./render", ["atlas.bin", String(width)], { cwd: renderer, input, maxBuffer: 1 << 30 });
+  if (done.status !== 0) throw new Error(`render ended with ${done.status ?? done.signal ?? done.error}\n${done.stderr}`);
   const size = width * Math.floor((width * 9) / 16) * 4;
-  return Array.from({ length: raw.length / size }, (_, i) => raw.subarray(i * size, (i + 1) * size));
+  if (done.stdout.length !== size * frames.length) throw new Error(`render drew ${done.stdout.length / size} of ${frames.length} pictures`);
+  return { gpu: /GPU (.*)/.exec(done.stderr)[1], pictures: frames.map((_, i) => done.stdout.subarray(i * size, (i + 1) * size)) };
 }

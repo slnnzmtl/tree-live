@@ -7,7 +7,7 @@ argument-hint: "<what you saw, and when>"
 **Debug** starts from a symptom. No source file changes until the cause is proven. Read `.claude/factory/PIPELINE.md` and follow it, on a `fix/` branch, with this between Start and Build.
 
 1. **Reproduce.** Get one command that goes red on the user's symptom. Climb only as far as needed:
-   - a script on `tests/tools.mjs`: `openPage()`, `openPage({ native: true })` for the path that feeds Syphon, `render()` for the native picture
+   - a script on `tests/tools.mjs`: `openPage()`, `openPage({ native: true })` for the path that feeds Syphon, `draw()` with frames from `tests/cases.mjs` for the native picture
    - the app's own self-tests, `--audiotest` and `TREELIVE_MINITEST`, as the pipeline's Test step describes
    - the user's machine, for the projector, Arena, sound cards or a long set: ask one precise question, or for the mask and settings JSON files
 

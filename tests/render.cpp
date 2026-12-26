@@ -1,0 +1,37 @@
+// The native renderer without the app: frame vectors in, pictures out.
+//   render <atlas.bin> <width>   stdin: frames of FRAME_SIZE float32
+//                                stdout: one RGBA picture per frame, bottom row first
+//                                stderr: "GPU <renderer> | <version>"
+#define GL_SILENCE_DEPRECATION
+#include <OpenGL/OpenGL.h>
+#include <OpenGL/gl3.h>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <string>
+#include <vector>
+#include "render.hpp"
+#include "frame.gen.hpp"
+using namespace std;
+int main(int argc,char**argv){
+ if(argc!=3)return 64;
+ CGLPixelFormatAttribute att[]={kCGLPFAOpenGLProfile,(CGLPixelFormatAttribute)kCGLOGLPVersion_3_2_Core,kCGLPFAAllowOfflineRenderers,(CGLPixelFormatAttribute)0};
+ CGLPixelFormatObj pix;GLint num;CGLContextObj ctx;
+ auto check=[](CGLError e){if(e){fprintf(stderr,"%s\n",CGLErrorString(e));exit(2);}};
+ check(CGLChoosePixelFormat(att,&pix,&num));if(!pix)return 3;
+ check(CGLCreateContext(pix,NULL,&ctx));check(CGLSetCurrentContext(ctx));
+ int w=atoi(argv[2]),h=w*9/16;
+ Engine engine;ifstream s("tree.glsl");string src((istreambuf_iterator<char>(s)),{});
+ try{engine.start(w,h,src);}catch(exception&e){fprintf(stderr,"%s\n",e.what());return 3;}
+ fprintf(stderr,"GPU %s | %s\n",glGetString(GL_RENDERER),glGetString(GL_VERSION));
+ vector<unsigned char> img(1920*1620*4),out(w*h*4);ifstream in(argv[1],ios::binary);
+ if(!in.read((char*)img.data(),img.size())){fprintf(stderr,"Short atlas\n");return 6;}
+ engine.update(img.data());
+ float v[FRAME_SIZE];size_t got;
+ while((got=fread(v,sizeof(float),FRAME_SIZE,stdin))==FRAME_SIZE){
+  engine.draw(v);glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,out.data());
+  if(int e=glGetError()){fprintf(stderr,"GLErr %d\n",e);return 2;}
+  fwrite(out.data(),1,out.size(),stdout);
+ }
+ if(got){fprintf(stderr,"The last frame is cut short\n");return 7;}
+}
