@@ -135,8 +135,11 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
- // Held down, the key takes points, but it stops before the whole contour.
- if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat||s&&s.p.length>(s.poly?3:2))$('remove').click()}}
+ // Held down, the key takes spare points of the contour it began with, and nothing else.
+ if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&s.p.length>(s.poly?3:2))$('remove').click()}}
+let thinning=null;
+// Enter held on a button would press it again and again.
+addEventListener('keydown',e=>{if(e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter')&&e.target.closest?.('button'))e.preventDefault()},true);
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
 $('save').onclick=()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),'Tree-Map.json');
 $('load').onchange=e=>openInput(e.target);

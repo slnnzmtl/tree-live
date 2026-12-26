@@ -283,7 +283,7 @@ test("removing a whole contour asks nothing, and Undo brings it back", async () 
   await page.eval(NO_QUESTIONS + ";" + BRANCH + BRANCH + "sel=1;vertex=0;$('remove').click()");
   assert.deepEqual(await page.eval("[asked,m.groups.length]"), [0, 1]);
   assert.match(await page.eval("$('msg').textContent"), /Undo/);
-  await page.eval("$('undo').click()");
+  await page.eval("draw();$('undo').click()");
   assert.deepEqual(await page.eval("[asked,m.groups.length]"), [0, 2]);
 });
 
@@ -295,8 +295,18 @@ test("Delete held down takes the points of a contour, but never the contour or t
   for (let i = 0; i < 9; i++) await page.down("Delete", { repeat: true });
   await page.up("Delete");
   assert.deepEqual(await page.eval("m.groups.map(s=>s.p.length)"), [2, 2]);
-  await page.press("Delete");
-  assert.deepEqual(await page.eval("m.groups.length"), 1);
+  // The first press may take a contour that is down to its last points. The rest of the hold takes nothing else.
+  await page.eval("penStart('branch');for(let i=0;i<5;i++)penAdd([600+i*60,300]);penEnd();sel=1;vertex=0;document.activeElement?.blur()");
+  await page.down("Delete");
+  for (let i = 0; i < 9; i++) await page.down("Delete", { repeat: true });
+  await page.up("Delete");
+  assert.deepEqual(await page.eval("m.groups.map(s=>s.p.length)"), [2, 5]);
+  // Enter held on the button counts once.
+  await page.eval("sel=0;vertex=0;draw();$('remove').focus()");
+  await page.down("Enter");
+  for (let i = 0; i < 9; i++) await page.down("Enter", { repeat: true });
+  await page.up("Enter");
+  assert.deepEqual(await page.eval("m.groups.map(s=>s.p.length)"), [5]);
 });
 
 test("a project is removed from this Mac by a second click on the same button, without a question", async () => {
@@ -305,12 +315,24 @@ test("a project is removed from this Mac by a second click on the same button, w
   await create("blank", "New one");
   await page.eval(NO_QUESTIONS + ";$('projOpen').click()");
   const row = "[...document.querySelectorAll('#projList div')].find(d=>d.textContent.includes('Old one'))", there = "savedProjects().some(r=>r.project.name==='Old one')";
-  await page.eval(`${row}.lastChild.click()`);
-  assert.deepEqual(await page.eval(`[asked,${there},${row}.lastChild.textContent]`), [0, true, "Really remove?"]);
+  // A real mouse, since the header takes the focus from a button that was clicked with one.
+  await page.eval(`${row}.lastChild.id='oldOne';0`);
+  const click = (count) => page.click("#oldOne", 20, 10, count);
+  await click();
+  assert.deepEqual(await page.eval(`[asked,${there},$('oldOne').textContent]`), [0, true, "Really remove?"]);
   // Moving away takes the first click back.
-  await page.eval(`${row}.lastChild.dispatchEvent(new PointerEvent('pointerleave'))`);
-  assert.equal(await page.eval(`${row}.lastChild.textContent`), "Remove");
-  await page.eval(`${row}.lastChild.click();${row}.lastChild.click()`);
+  await page.click("#openPanel h3", 5, 5);
+  assert.equal(await page.eval("$('oldOne').textContent"), "Remove");
+  // Neither a double-click nor a held key is a second thought.
+  await click(2);
+  assert.deepEqual(await page.eval(`[${there},$('oldOne').textContent]`), [true, "Really remove?"]);
+  await page.click("#openPanel h3", 5, 5);
+  await page.eval("$('oldOne').focus()");
+  await page.down("Enter");
+  for (let i = 0; i < 3; i++) await page.down("Enter", { repeat: true });
+  await page.up("Enter");
+  assert.deepEqual(await page.eval(`[${there},$('oldOne').textContent]`), [true, "Really remove?"]);
+  await click();
   assert.deepEqual(await page.eval(`[asked,${there}]`), [0, false]);
   await page.press("Escape");
   await page.eval("setEditing(false)");

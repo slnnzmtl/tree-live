@@ -292,7 +292,8 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
 -(void)newFile:(id)s{[self command:@"new"];}
 -(void)saveFile:(id)s{[self command:@"save"];}
 -(void)saveFileAs:(id)s{[self command:@"saveAs"];}
--(void)blackout:(id)s{[view evaluateJavaScript:@"document.getElementById('black').click()" completionHandler:nil];}
+// Held down, the keys come again and again; only the first counts, or the output would flicker.
+-(void)blackout:(id)s{NSEvent*e=NSApp.currentEvent;if(e.type==NSEventTypeKeyDown&&e.isARepeat)return;[view evaluateJavaScript:@"document.getElementById('black').click()" completionHandler:nil];}
 -(void)openFile:(id)s{
  if(window.attachedSheet)return;if(window.miniaturized)[window deminiaturize:nil];
  NSOpenPanel*op=[NSOpenPanel openPanel];op.allowsMultipleSelection=NO;op.canChooseDirectories=NO;

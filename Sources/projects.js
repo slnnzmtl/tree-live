@@ -207,9 +207,10 @@ function listProjects(){
   if(!here){
    const x=document.createElement('button'),off=()=>{x.textContent='Remove';x.classList.remove('alarm');x.setAttribute('aria-label','Remove '+name+' from this Mac')};off();
    // The second click does it. A question of the browser would stop the page, and the output with it.
-   x.onpointerleave=x.onblur=off;x.title=r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.';
-   x.onclick=()=>{
+   x.onpointerleave=off;x.title=r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.';
+   x.onclick=e=>{
     if(!x.classList.contains('alarm')){x.textContent='Really remove?';x.classList.add('alarm');x.setAttribute('aria-label','Really remove '+name+'? '+x.title);return}
+    if(e.detail>1)return; // a double-click is one click
     localStorage.removeItem(SAVED+id);photoTable('readwrite',t=>t.delete(id)).catch(()=>{});listProjects()
    };
    row.append(x)

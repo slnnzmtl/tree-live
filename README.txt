@@ -7,7 +7,7 @@ A project is one tree with everything that belongs to it: its photo, mask, circl
 “Save” writes the whole project, photo included, into one .treelive file. That file is all another Mac needs. In the Mac app and in Chrome “Save” writes into the same file again and “Save As” asks for a new one; other browsers make a new download each time. The Mac app remembers the file of every project. If the file was moved, deleted or changed by something else, it asks for a place instead of writing over it.
 “Open” takes a .treelive file and lists the projects kept on this Mac. A new or opened project goes to the output at once, so switch between shows, or turn Blackout on first. The strobe is always off after opening.
 Every edit is kept on this Mac by itself and comes back at the next start. “Autosaved” means the latest edits are not in a file yet; “Saved” means the file has everything. “Not saved” is a fault: point at it to read why. If you open a file while this Mac has newer edits of the same project, those edits stay as a project of their own, with “earlier” in its name.
-“Remove” in the list deletes the copy on this Mac, never your file. It takes a second click on “Really remove?”; moving the pointer away takes the first one back.
+“Remove” in the list deletes the copy on this Mac, never your file. It takes a second click on “Really remove?” (a double-click does not count); moving the pointer away takes the first one back.
 Mask and settings files (.json) of earlier versions open too. They go into the open project. At the first start, this version puts the mask and settings of 2.0 into the project “Tripfoundation”. What 2.0 saved is left as it was.
 Tripfoundation.treelive, next to the app, is the sample as a file.
 

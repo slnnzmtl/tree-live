@@ -412,5 +412,5 @@ setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requ
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 window.exportState=exported;
-openFirst();if(keep.get(DARK)){$('black').click();say('Blackout is still on from before. Press B to bring the picture back.')}
+openFirst();if(keep.get(DARK)){$('black').click();say(($('msg').textContent+' Blackout is still on from before. Press B to bring the picture back.').trim())}
 bridge?.postMessage({kind:'ready'});

@@ -1123,8 +1123,11 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
- // Held down, the key takes points, but it stops before the whole contour.
- if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat||s&&s.p.length>(s.poly?3:2))$('remove').click()}}
+ // Held down, the key takes spare points of the contour it began with, and nothing else.
+ if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&s.p.length>(s.poly?3:2))$('remove').click()}}
+let thinning=null;
+// Enter held on a button would press it again and again.
+addEventListener('keydown',e=>{if(e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter')&&e.target.closest?.('button'))e.preventDefault()},true);
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
 $('save').onclick=()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),'Tree-Map.json');
 $('load').onchange=e=>openInput(e.target);
@@ -2781,9 +2784,10 @@ function listProjects(){
   if(!here){
    const x=document.createElement('button'),off=()=>{x.textContent='Remove';x.classList.remove('alarm');x.setAttribute('aria-label','Remove '+name+' from this Mac')};off();
    // The second click does it. A question of the browser would stop the page, and the output with it.
-   x.onpointerleave=x.onblur=off;x.title=r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.';
-   x.onclick=()=>{
+   x.onpointerleave=off;x.title=r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.';
+   x.onclick=e=>{
     if(!x.classList.contains('alarm')){x.textContent='Really remove?';x.classList.add('alarm');x.setAttribute('aria-label','Really remove '+name+'? '+x.title);return}
+    if(e.detail>1)return; // a double-click is one click
     localStorage.removeItem(SAVED+id);photoTable('readwrite',t=>t.delete(id)).catch(()=>{});listProjects()
    };
    row.append(x)
@@ -2931,7 +2935,7 @@ setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requ
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 window.exportState=exported;
-openFirst();if(keep.get(DARK)){$('black').click();say('Blackout is still on from before. Press B to bring the picture back.')}
+openFirst();if(keep.get(DARK)){$('black').click();say(($('msg').textContent+' Blackout is still on from before. Press B to bring the picture back.').trim())}
 bridge?.postMessage({kind:'ready'});
 
 photo.onload=refresh;window.onresize=refresh;
