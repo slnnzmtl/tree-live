@@ -6,6 +6,7 @@ DEST="${1:-../../outputs}"
 [[ "${SKIP_CHECK:-}" == 1 ]] || bash check.sh || { echo "Not packaged: the checks failed. SKIP_CHECK=1 packages without them." >&2; exit 1; }
 mkdir -p "$DEST"
 node build.cjs "$DEST"
+node sample.cjs "$DEST/Tripfoundation.treelive"
 bash compile.sh
 APP="$DEST/TreeLive.app"
 mkdir -p "$APP/Contents/"{MacOS,Resources}

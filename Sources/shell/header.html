@@ -1,1 +1,12 @@
-<header><strong>TRIPFOUNDATION</strong><small class="brand">TREE LIVE 2 &nbsp; / &nbsp; 1080p</small><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="edit">Map</button></nav><div class="status push"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
+<header><strong>TREE LIVE 2</strong>
+<div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" title="Click to rename" spellcheck="false" autocomplete="off"><span id="projState"></span>
+<button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
+<div class="projPanel card" id="newPanel" role="dialog" aria-label="New project" hidden><h3>New project</h3>
+<label>Name<input type="text" id="newName" maxlength="200" placeholder="Untitled" spellcheck="false" autocomplete="off"></label>
+<button id="newBlank"><b>Blank canvas</b><small>Draw the tree without a photo</small></button>
+<label class="btn"><b>From a photo…</b><small>Taken from the projector, fitted into 1920 × 1080</small><input type="file" id="newPhoto" accept="image/*" hidden></label>
+<button id="newSample"><b>Tripfoundation sample</b><small>A finished tree to try things on</small></button>
+<p class="note">The project open now stays on this Mac, under Open.</p><p class="note liveNote" hidden>The output is on. It shows the new project at once.</p></div>
+<div class="projPanel card" id="openPanel" role="dialog" aria-label="Open a project" hidden><h3>Open a project</h3>
+<label class="btn"><b>Open a file…</b><small>A .treelive project, or a mask or settings file (.json)</small><input type="file" id="openFile" accept=".treelive,.json" hidden></label>
+<span class="eyebrow">On this Mac</span><div id="projList"></div><p class="note liveNote" hidden>The output is on. It shows the project you open at once.</p></div></div><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="edit">Map</button></nav><div class="status push"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>

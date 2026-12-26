@@ -63,6 +63,8 @@ const BRIDGE = `window.sent=[];window.webkit={messageHandlers:{tree:{postMessage
   if(m.kind==='frame')setTimeout(()=>frameAck(),0);
 }}}};`;
 
+const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&mapData&&frameTotal>1";
+
 /**
  * Open the page in headless Chromium, in a new profile. WebGL runs in software
  * at a few frames a second, so wait for a state with until(), never for a time.
@@ -136,6 +138,12 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     async press(code, options) { await page.down(code, options); await page.up(code, options); },
     down: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
     up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
+    /** Load the page again, as after a crash or a new start. */
+    async reload() {
+      await send("Page.reload");
+      await new Promise((r) => setTimeout(r, 300));
+      await page.until(READY);
+    },
     async shot(file) {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(file, Buffer.from(data, "base64"));
@@ -151,7 +159,7 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
     await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
-    await page.until("document.readyState==='complete'&&typeof frames!=='undefined'&&mapData&&frameTotal>1");
+    await page.until(READY);
   } catch (e) { page.close(); throw e; }
   return page;
 }

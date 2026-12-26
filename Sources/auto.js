@@ -38,7 +38,6 @@ function orderPick(order,q,cur,hues,st,commit){
 }
 let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tQEdit=false,tMan=manual0(),tSnd=true;
 let phase=0,modGain=1,modHue=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
-try{tSnd=localStorage.getItem('treelive2.tSnd')!=='0'}catch{}
 function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
@@ -106,7 +105,7 @@ $('arm').onclick=()=>{
  if(tSeq||tMod){tMemo=[tSeq,tMod];tQEdit=false;setLanes(false,false)}else setLanes(tMemo[0],tMemo[1]);
  $('arm').blur()
 };
-$('tSnd').onclick=()=>{tSnd=!tSnd;try{localStorage.setItem('treelive2.tSnd',tSnd?'1':'0')}catch{}displayAuto();$('tSnd').blur()};
+$('tSnd').onclick=()=>{tSnd=!tSnd;displayAuto();$('tSnd').blur()};
 function editQueue(layer,on){
  tQEdit=layer==='tree'&&on;bQEdit=layer==='back'&&on;
  if(on)layer==='tree'?openLane('tSeq',true):openLane('bSeq',true);
@@ -212,9 +211,9 @@ function applyConfig(o){
  if(o.fx)applyFx(o.fx);
  if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
  tSeq=s.seq;tMod=s.mod;profile=s.profile;tDirty=s.dirty;tQEdit=false;tMan=s.manual;
- if(typeof s.sound==='boolean'){tSnd=s.sound;try{localStorage.setItem('treelive2.tSnd',tSnd?'1':'0')}catch{}}
+ if(typeof s.sound==='boolean')tSnd=s.sound;
  route=o.route.slice();phase=0;resetRoute();if(!white)select(o.scene);displayAuto()
 }
 $('saveSet').onclick=()=>download(new Blob([JSON.stringify(config())],{type:'application/json'}),'Tree-Automation.json');
-$('readSet').onchange=async e=>{try{applyConfig(JSON.parse(await e.target.files[0].text()));$('fileStatus').textContent='Settings loaded'}catch{$('fileStatus').textContent='This settings file could not be read'}e.target.value=''};
+$('readSet').onchange=e=>openInput(e.target);
 resetRoute();

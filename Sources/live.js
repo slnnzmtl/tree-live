@@ -3,40 +3,9 @@ let editing=false,gl,program,uniforms,texture,mapData,worker,working=false,lates
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
 let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,white=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 const num=id=>+$(id).value,active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
-const LEGACY='treelive2.mask',KEY='treelive2.mask.grid0468';
-function cachedMap(key){
- try{let t=JSON.parse(localStorage.getItem(key));return t&&validMap(t)?upgradeMask(t):null}catch{return null}
-}
-$('prior').hidden=!cachedMap(LEGACY);
-$('prior').onclick=()=>{let t=cachedMap(LEGACY);if(t){saveState();m=t;sel=0;vertex=0;sync()}};
-const VIGNETTE='treelive2.vignette';
-try{let v=localStorage.getItem(VIGNETTE);if(v!==null&&+v>=0&&+v<=100)$('vignette').value=+v}catch{}
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
-$('vignette').onchange=()=>{try{localStorage.setItem(VIGNETTE,$('vignette').value)}catch{}$('vignette').blur()};
+$('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
-let restored=false,saveTimer=0;
-let rawMap=null;try{rawMap=localStorage.getItem(KEY)}catch{}
-const savedMap=cachedMap(KEY);if(savedMap){m=savedMap;restored=true}
-// A saved mask that does not read is not thrown away: a copy stays under its own key, and the panel says so.
-const maskLost=!savedMap&&!!rawMap;if(maskLost)try{localStorage.setItem(KEY+'.rejected',rawMap)}catch{}
-// One-time: the right crown circle goes down until it touches the bottom edge of the output. A mask saved before this build gets the same move.
-const NUDGE='treelive2.nudge.crownB2';
-try{
- if(savedMap&&!localStorage.getItem(NUDGE)){
-  nudgeCrown(m);
-  localStorage.setItem(KEY,JSON.stringify(m))
- }
- localStorage.setItem(NUDGE,'1')
-}catch{}
-function store(s){
- clearTimeout(saveTimer);
- // Only a mask that will read back is saved, so a bad edit cannot replace the last good one.
- let ok=false;try{ok=validMap(JSON.parse(s))}catch{}
- if(!ok){$('saveStatus').textContent='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';return}
- try{localStorage.setItem(KEY,s);$('saveStatus').textContent='Saved on this Mac · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'. Use a JSON file to move it to another Mac.'}
- catch{$('saveStatus').textContent='Autosave is not available. Save a JSON file before you close.'}
-}
-$('saveStatus').textContent=maskLost?'The autosaved mask could not be read, so the original is open. A copy of yours is kept on this Mac.':restored?'Mask restored from autosave. Use a JSON file to move it to another Mac.':'Edits are saved automatically on this Mac. Use a JSON file to move them to another Mac.';
 function fail(s){warn.hidden=false;warn.textContent=s;$('nativeStatus').textContent=s}
 function setup(){
  if(bridge){gpu.width=960;gpu.height=540}
@@ -88,9 +57,8 @@ function sendMap(){
  bridge.postMessage({kind:'atlas',data:c.toDataURL().split(',')[1]})
 }
 function queueField(){
- $('branchNo').textContent='CONTOUR '+(sel+1)+' OF '+m.groups.length;
+ $('branchNo').textContent=m.groups.length?'CONTOUR '+(sel+1)+' OF '+m.groups.length:'NO WOOD DRAWN YET';
  let s=JSON.stringify(m);if(s===latest)return;
- if(latest){clearTimeout(saveTimer);saveTimer=setTimeout(()=>store(s),500)}
  latest=queued=s;$('mapStatus').textContent='Updating map…';pump()
 }
 function pump(){
@@ -99,7 +67,7 @@ function pump(){
  if(worker)worker.postMessage({m:state,png:!!(bridge&&syphon)});else setTimeout(()=>accept(field(state)),0)
 }
 function accept(data){
- working=false;mapData=data;orbAdopt(data);placeOrbs();strikePoints();if(uniforms)upload();else if(syphon)sendMap();
+ working=false;mapData=data;placeOrbs();strikePoints();if(uniforms)upload();else if(syphon)sendMap();
  if(queued)pump();else $('mapStatus').textContent='Map ready'
 }
 try{
@@ -153,7 +121,7 @@ function setStep(n){
 }
 [1,2,3,4].forEach(i=>$('step'+i).onclick=()=>setStep(i));
 $('orbGo').onclick=()=>{setEditing(true);setStep(4)};
-for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
+for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{if(!m.groups.length)return;sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
 $('centerMask').onclick=()=>{saveState();m.dx=m.dy=0;m.zoom=1;sync()};
 const chipSets=[...document.querySelectorAll('.chips[data-for]')].map(box=>{
  const list=$(box.dataset.for);
@@ -226,8 +194,8 @@ for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']
 }
 const tint=i=>[0,2,4].map(k=>parseInt(palette[i].slice(k,k+2),16)/255);
 function shortcut(e){
- if(e.ctrlKey||e.metaKey||e.altKey)return;
- // Blackout works from everywhere, a focused field or list included; the letter never gets into it.
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target?.type==='text')return;
+ // Blackout works from everywhere, a focused number or list included; the letter never gets into it. Only a field for a name takes it as text.
  if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.shiftKey){
@@ -252,9 +220,8 @@ const chipBars=[...$('soundChip').querySelectorAll('.lv i')],barShown=[-1,-1,-1]
 let stream,ac,analyser,spectrum,wave,demo=false,levels=[0,0,0],source,sink,quiet=0,audioTick=0,ref=-30;
 // In the Mac app the input is captured natively: WebKit capture either returns silence (raw) or makes macOS duck other audio (voice processing).
 let native=null,nativeLabel='',bassSlow=0,hitWait=0,bassHit=false;
-try{bassHit=localStorage.getItem('treelive2.bassHit')==='1'}catch{}
 function showBassHit(){sw('bassHit',bassHit)}
-$('bassHit').onclick=()=>{bassHit=!bassHit;try{localStorage.setItem('treelive2.bassHit',bassHit?'1':'0')}catch{}showBassHit();$('bassHit').blur()};showBassHit();
+$('bassHit').onclick=()=>{bassHit=!bassHit;showBassHit();$('bassHit').blur()};showBassHit();
 function stopAudio(){
  if(bridge&&native){native=null;bridge.postMessage({kind:'audio',on:false})}
  stream?.getTracks().forEach(t=>t.stop());stream=analyser=source=sink=null;if(ac)ac.onstatechange=null;ac?.close();ac=null;demo=false;quiet=audioTick=0;ref=-30;
@@ -299,7 +266,7 @@ async function listen(){
 $('listen').onclick=()=>{stream||native?stopAudio():listen();$('listen').blur()};$('soundChip').onclick=()=>{$('listen').click();$('soundChip').blur()};
 for(const b of document.querySelectorAll('[data-act]'))b.onclick=()=>{if(b.dataset.act==='demo'){if(!demo)$('demo').click()}else if(!(stream||native))listen();b.blur()};
 $('device').onchange=()=>{if(stream||native)listen();$('device').blur()};
-window.onpagehide=()=>{if(latest)store(latest);stopAudio();if(projection&&!projection.closed)projection.close()};
+window.onpagehide=()=>{autosave();stopAudio();if(projection&&!projection.closed)projection.close()};
 function fft(dt){
  let a=[0,0,0],db=null,amp=0,issue='',label='';
  if(analyser){
@@ -341,6 +308,8 @@ function fft(dt){
 /*include:fx.js*/
 
 /*include:orbs.js*/
+
+/*include:projects.js*/
 
 // The line on each section header, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 const kinds=n=>n+(n===1?' circle':' circles');
@@ -447,5 +416,5 @@ gpu.addEventListener('webglcontextrestored',()=>{try{setup();$('nativeStatus').t
 setStep(2);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
-window.exportState=say;
-if(maskLost)say('The autosaved mask could not be read, so the original mask is open.');
+window.exportState=exported;
+openFirst();

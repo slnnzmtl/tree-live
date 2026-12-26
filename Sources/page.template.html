@@ -14,11 +14,13 @@
 
 /*include:lists.js*/
 /*include:project.js*/
+// The Tripfoundation photo, which comes with the page.
+const samplePhoto='/*include:ref.jpg as base64*/';
 
 /*include:mask-editor.js*/
 const fragment=/*include:tree.glsl as json*/;
 /*include:frame.gen.js*/
 /*include:live.js*/
 
-photo.onload=refresh;photo.src='data:image/jpeg;base64,/*include:ref.jpg as base64*/';window.onresize=refresh;sync();
+photo.onload=refresh;window.onresize=refresh;
 </script></html>
