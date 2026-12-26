@@ -15,7 +15,8 @@ const open = async () => {
 after(() => page?.close());
 const fresh = async () => {
   await open();
-  await page.eval("createProject('blank').then(()=>draw())");
+  // A click goes to what was last painted, so wait until the editor has been.
+  await page.eval("createProject('blank').then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(()=>draw())");
 };
 const at = (x, y, count) => page.click("#stage", x, y, count);
 const press = (id) => page.eval(`$('${id}').click();draw()`);
@@ -94,13 +95,15 @@ test("Escape leaves no trace; too few points make no contour; leaving the step k
   assert.deepEqual(await page.eval("[m.groups.length,pen]"), [1, null]);
 });
 
-test("a drawing left open does not get into the next project", async () => {
+test("a drawing left open stays with its project and does not get into the next one", async () => {
   await fresh();
   await press("drawBranch");
   await at(500, 500);
   await at(700, 500);
+  const id = await page.eval("proj.id");
   await fresh();
   assert.deepEqual(await page.eval("[m.groups.length,pen]"), [0, null]);
+  assert.equal(await page.eval(`savedProject('${id}').project.mask.groups.length`), 1);
 });
 
 test("the root is set on the wood only, is saved, can be undone, and distance starts there", async () => {
