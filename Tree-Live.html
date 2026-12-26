@@ -431,7 +431,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 <div><label title="A soft fade to black at the edges of the whole projection">Edge vignette<output id="vignetteO"></output></label><input id="vignette" type="range" min="0" max="100" step="5" value="40"></div>
 </div>
 <div class="blk"><h3>Settings file</h3>
-<p class="note">Scenes, backgrounds, auto, accents, circles and tempo in one file. The mask is saved separately. The strobe and the sound input are always off after loading.</p>
+<p class="note">Scenes, backgrounds, auto, accents, circles and tempo in one file. The mask is saved separately. The strobe is always off after loading.</p>
 <div class="row"><button id="saveSet">Save</button><label class="btn">Load<input id="readSet" hidden type="file" accept=".json"></label><span id="fileStatus" class="note"></span></div>
 </div>
 </section>
@@ -462,7 +462,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 <div><label title="Size of the circles placed automatically">Auto size<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Circle size"></div>
 <p class="note">“Float” and “Shadow under circles” are in Live, under “Circles and output”. The strobe for circles is in “Accents”.</p></section>
 <section class="card" data-step="3"><h3>Verify on the tree</h3>
-<p class="note">Send the white mask to the output and walk around the tree. To check the wood alone, turn off “Cutout” in step 2.</p></section>
+<p class="note">Send the white mask to the output and walk around the tree. It shows the trunk, branches and circles, not the cutouts.</p></section>
 <section class="card" data-step="3"><h3>Mask file</h3><p class="note" id="saveStatus"></p>
 <div class="row"><button id="save">Save JSON</button><label class="btn">Load<input type="file" hidden id="load" accept=".json"></label><button id="reset" class="push">Reset mask</button></div>
 <button id="prior" hidden>Bring back the earlier mask</button><select id="what" class="full" aria-label="What to export"><option>All visible zones</option><option>Trunk</option><option>Branches</option><option>Cutout</option></select>
@@ -1036,7 +1036,7 @@ function setEditing(on){
  refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
-const hints=['Move the whole mask with the sliders on the right until it matches the trunk.','Click to select a contour, drag to move a point.','This is how the mask looks on the output.','The output picture: drag circles to move them, scroll to resize.'];
+const hints=['Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','This is how the mask looks on the output.','The output picture: drag circles to move them, scroll to resize.'];
 function setStep(n){
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
  for(const el of document.querySelectorAll('[data-step]'))el.hidden=+el.dataset.step!==n;
@@ -1089,7 +1089,7 @@ $('tap').onclick=()=>{
  beat=Math.round(beat);phase=phrase=0
 };
 for(let id of ['speed','gain','hue','pulse','sense','fade']){
- let s=$(id);s.oninput=()=>$(id+'O').textContent=s.value+(id==='hue'?'°':id==='fade'?' beats':'%');s.oninput();s.onchange=()=>s.blur()
+ let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
 // Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
 const heads=[...document.querySelectorAll('.accHead')];
@@ -1298,7 +1298,7 @@ function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
 // “1 beat”, “32 beats”.
-const beatsWord=n=>n===1?'beat':'beats',dol=n=>n+' '+beatsWord(n);
+/* Function declarations, because live.js uses them before this line runs. */function beatsWord(n){return +n===1?'beat':'beats'}function dol(n){return n+' '+beatsWord(n)}
 const optText=id=>$(id).selectedOptions[0]?.textContent||'';
 // The small curve on the “Motion” row: one cycle of the chosen shape, taller with more depth.
 function wavePath(mode,depth){
@@ -1321,7 +1321,7 @@ function displayAuto(){
  presetKeys.forEach((b,i)=>{b.classList.toggle('active',profile===i-1);b.setAttribute('aria-pressed',profile===i-1)});
  $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
  $('explain').textContent=profile<0?'Your own queue and settings. By default, every scene in order.':programs[profile][8];
- $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?', '+route.length+' queued':''):'manual: pads, arrows, digits';
+ $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?', '+route.length+(route.length===1?' scene':' scenes'):''):'manual: pads, arrows, digits';
  $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
  $('tWave').setAttribute('d',wavePath($('motion').value,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
@@ -1333,7 +1333,7 @@ function displayAuto(){
  $('bank').classList.toggle('picking',tQEdit);
  shown='';syncChips()
 }
-function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=v+' beats'}
+function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=dol(v)}
 const grabManual=()=>({route:route.slice(),order:$('order').value,auto:$('auto').value,motion:$('motion').value,period:$('period').value,punch:$('punch').value,depth:num('depth'),fade:num('fade')});
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
 function preset(i){
@@ -1603,7 +1603,7 @@ function backShow(){
  backProgramKeys.forEach((b,i)=>{b.classList.toggle('active',a.profile===i-1);b.setAttribute('aria-pressed',a.profile===i-1)});
  $('bProgState').textContent=!any?'off':a.profile<0?'no program':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
  $('backExplain').textContent=any&&!back.on?'The background layer is off. Turn it on with the “On · G” switch above the backgrounds.':a.profile>=0?backPrograms[a.profile][9]:'Your own queue and settings. By default, every background in order.';
- $('bSeqSum').textContent=a.seq?(own?'every '+dol(a.span)+' · '+optText('backOrder').toLowerCase()+(backUsesQueue()?', '+a.route.length+' queued':''):'with the tree scene, by pairs'):'manual: pads and keys';
+ $('bSeqSum').textContent=a.seq?(own?'every '+dol(a.span)+' · '+optText('backOrder').toLowerCase()+(backUsesQueue()?', '+a.route.length+(a.route.length===1?' background':' backgrounds'):''):'with the tree scene, by pairs'):'manual: pads and keys';
  $('bModSum').textContent=a.mod?optText('backMotion')+' · cycle '+a.period+' · depth '+a.depth+'%':'off: the sliders stay put';
  $('bWave').setAttribute('d',wavePath(a.motion,a.depth));$('bWave').setAttribute('stroke',a.mod?'#bdff57':'#a9b5b9');
  $('backDepth').value=a.depth;$('backDepthO').textContent=a.depth+'%';

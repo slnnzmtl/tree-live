@@ -154,7 +154,7 @@ function setEditing(on){
  refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
-const hints=['Move the whole mask with the sliders on the right until it matches the trunk.','Click to select a contour, drag to move a point.','This is how the mask looks on the output.','The output picture: drag circles to move them, scroll to resize.'];
+const hints=['Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','This is how the mask looks on the output.','The output picture: drag circles to move them, scroll to resize.'];
 function setStep(n){
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
  for(const el of document.querySelectorAll('[data-step]'))el.hidden=+el.dataset.step!==n;
@@ -207,7 +207,7 @@ $('tap').onclick=()=>{
  beat=Math.round(beat);phase=phrase=0
 };
 for(let id of ['speed','gain','hue','pulse','sense','fade']){
- let s=$(id);s.oninput=()=>$(id+'O').textContent=s.value+(id==='hue'?'°':id==='fade'?' beats':'%');s.oninput();s.onchange=()=>s.blur()
+ let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
 // Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
 const heads=[...document.querySelectorAll('.accHead')];

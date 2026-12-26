@@ -116,7 +116,7 @@ function backShow(){
  backProgramKeys.forEach((b,i)=>{b.classList.toggle('active',a.profile===i-1);b.setAttribute('aria-pressed',a.profile===i-1)});
  $('bProgState').textContent=!any?'off':a.profile<0?'no program':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
  $('backExplain').textContent=any&&!back.on?'The background layer is off. Turn it on with the “On · G” switch above the backgrounds.':a.profile>=0?backPrograms[a.profile][9]:'Your own queue and settings. By default, every background in order.';
- $('bSeqSum').textContent=a.seq?(own?'every '+dol(a.span)+' · '+optText('backOrder').toLowerCase()+(backUsesQueue()?', '+a.route.length+' queued':''):'with the tree scene, by pairs'):'manual: pads and keys';
+ $('bSeqSum').textContent=a.seq?(own?'every '+dol(a.span)+' · '+optText('backOrder').toLowerCase()+(backUsesQueue()?', '+a.route.length+(a.route.length===1?' background':' backgrounds'):''):'with the tree scene, by pairs'):'manual: pads and keys';
  $('bModSum').textContent=a.mod?optText('backMotion')+' · cycle '+a.period+' · depth '+a.depth+'%':'off: the sliders stay put';
  $('bWave').setAttribute('d',wavePath(a.motion,a.depth));$('bWave').setAttribute('stroke',a.mod?'#bdff57':'#a9b5b9');
  $('backDepth').value=a.depth;$('backDepthO').textContent=a.depth+'%';

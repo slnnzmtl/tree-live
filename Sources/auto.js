@@ -68,7 +68,7 @@ function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
 // “1 beat”, “32 beats”.
-const beatsWord=n=>n===1?'beat':'beats',dol=n=>n+' '+beatsWord(n);
+/* Function declarations, because live.js uses them before this line runs. */function beatsWord(n){return +n===1?'beat':'beats'}function dol(n){return n+' '+beatsWord(n)}
 const optText=id=>$(id).selectedOptions[0]?.textContent||'';
 // The small curve on the “Motion” row: one cycle of the chosen shape, taller with more depth.
 function wavePath(mode,depth){
@@ -91,7 +91,7 @@ function displayAuto(){
  presetKeys.forEach((b,i)=>{b.classList.toggle('active',profile===i-1);b.setAttribute('aria-pressed',profile===i-1)});
  $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
  $('explain').textContent=profile<0?'Your own queue and settings. By default, every scene in order.':programs[profile][8];
- $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?', '+route.length+' queued':''):'manual: pads, arrows, digits';
+ $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?', '+route.length+(route.length===1?' scene':' scenes'):''):'manual: pads, arrows, digits';
  $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
  $('tWave').setAttribute('d',wavePath($('motion').value,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
@@ -103,7 +103,7 @@ function displayAuto(){
  $('bank').classList.toggle('picking',tQEdit);
  shown='';syncChips()
 }
-function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=v+' beats'}
+function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=dol(v)}
 const grabManual=()=>({route:route.slice(),order:$('order').value,auto:$('auto').value,motion:$('motion').value,period:$('period').value,punch:$('punch').value,depth:num('depth'),fade:num('fade')});
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
 function preset(i){
