@@ -286,6 +286,21 @@ test("a project can be renamed, but not to nothing", async () => {
   assert.equal(await page.eval("$('projName').value"), "Birch");
 });
 
+test("the header keeps its height and its buttons, whatever the status says", async () => {
+  const look = "(()=>{const h=document.querySelector('header'),b=$('black').getBoundingClientRect();return [h.offsetHeight,b.right<=innerWidth,Math.round(b.x)]})()";
+  for (const native of [false, true]) {
+    const p = await openPage({ dir, native });
+    try {
+      await p.eval("uniforms=null;$('mapStatus').textContent='Map ready'");
+      const before = await p.eval(look);
+      assert.equal(before[1], true);
+      for (const [id, text] of [["mapStatus", "Map busy…"], ["fps", "120 FPS"], ["projState", "Not saved"], ["nativeStatus", "Syphon · Tree Live · 1920 × 1080"]]) {
+        assert.deepEqual(await p.eval(`$('${id}').textContent='${text}';${look}`), before, `${id} in ${native ? "the Mac app" : "the browser"}`);
+      }
+    } finally { p.close(); }
+  }
+});
+
 test("in the Mac app a project counts as saved only when the app says the file was written", async () => {
   const app = await openPage({ dir, native: true });
   try {

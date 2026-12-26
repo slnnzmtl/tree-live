@@ -272,6 +272,9 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #projList button:first-child{flex:1;min-width:0}
 #projList b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .projPanel .note{margin:0}
+/* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
+#mapStatus{min-width:9ch;white-space:nowrap}
+@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-end;overflow:hidden}#nativeStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" title="Click to rename" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
@@ -1338,7 +1341,7 @@ function sendMap(){
 function queueField(){
  $('branchNo').textContent=m.groups.length?'CONTOUR '+(sel+1)+' OF '+m.groups.length:'NO WOOD DRAWN YET';
  let s=JSON.stringify(m);if(s===latest)return;
- latest=queued=s;$('mapStatus').textContent='Updating map…';pump()
+ latest=queued=s;$('mapStatus').textContent='Map busy…';pump()
 }
 function pump(){
  if(working||!queued)return;
@@ -1371,7 +1374,7 @@ function saveNative(blob,name){
 if(bridge){
  $('screen').hidden=true;$('syphon').hidden=false;
  $('syphon').onclick=()=>{$('syphon').disabled=true;bridge.postMessage({kind:syphon?'stop':'start'})};
- window.syphonState=(on,msg)=>{syphon=on;sending=false;$('syphon').disabled=false;active('syphon',on);$('nativeStatus').textContent=msg;if(on)sendMap()};
+ window.syphonState=(on,msg)=>{syphon=on;sending=false;$('syphon').disabled=false;active('syphon',on);$('nativeStatus').textContent=$('nativeStatus').title=msg;if(on)sendMap();else if(msg)say(msg)};
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
  window.frameAck=(lo,mid,hi,amp)=>{sending=false;if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)};
 }else $('screen').onclick=()=>{
