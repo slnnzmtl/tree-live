@@ -209,6 +209,8 @@ function applyConfig(o){
  for(let k of Object.keys({...ranges,...choices})){setControl(k,v[k]);if(k!=='depth')$(k).oninput?.()}
  if(Number.isFinite(o.vignette)){$('vignette').value=Math.max(0,Math.min(100,o.vignette));$('vignette').oninput();$('vignette').onchange()}
  if(o.back)applyBack(o.back);
+ // The strobe goes off with every loaded file, whatever its accents hold.
+ fxs.strobe=strobeHold=false;fxShow();
  if(o.fx)applyFx(o.fx);
  if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
  tSeq=s.seq;tMod=s.mod;profile=s.profile;tDirty=s.dirty;tQEdit=false;tMan=s.manual;
