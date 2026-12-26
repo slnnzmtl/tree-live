@@ -272,4 +272,5 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 /* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
 #mapStatus{min-width:9ch;white-space:nowrap}
 @media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-end;overflow:hidden}#nativeStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+#brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
 @media(min-width:1181px) and (max-width:1340px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}}

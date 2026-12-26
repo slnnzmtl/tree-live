@@ -97,5 +97,5 @@ const distance = ["scene-01", "scene-03", "scene-13", "scene-20", "lightning-str
 export function frames(fixture, list) {
   const f = fixtures[fixture], zones = f.circles === false ? {} : circles(atlas(f.map).zones);
   list ??= fixture === "built-in" ? everything : everything.filter(([n]) => distance.includes(n));
-  return Object.fromEntries(list.map(([n, v, real]) => [n, pack({ ...base, ...zones, ...v, ...(f.circles === false ? {} : real) })]));
+  return Object.fromEntries(list.map(([n, v, real]) => [n, pack({ ...base, "clk.reach": atlas(f.map).reach, ...zones, ...v, ...(f.circles === false ? {} : real) })]));
 }
