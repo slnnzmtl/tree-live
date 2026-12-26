@@ -1,7 +1,8 @@
 // What live.js puts into a frame, in states where no clock or sound decides.
 // Every number that can be set gets its own value, so two that change places show.
+import assert from "node:assert/strict";
 import path from "node:path";
-import { unpack } from "./cases.mjs";
+import { layout, unpack } from "./cases.mjs";
 import { ROOT, openPage } from "./tools.mjs";
 
 export const FILE = path.join(ROOT, "tests/baseline/frame-vectors.json");
@@ -40,10 +41,14 @@ export async function capture() {
     await page.until("syphon&&!working&&!queued&&orbs.six&&mapData");
     await page.eval(`window.START={back:JSON.stringify(back),fxs:JSON.stringify(fxs),orbs:JSON.stringify(orbs),parts:JSON.stringify(parts),
       controls:Object.fromEntries(['gain','hue','pulse','vignette'].map(k=>[k,$(k).value]))};0`);
+    // What frame() names, to be held against frame.json: a misspelt name would leave a 0.
+    await page.eval("window.given=null;const pack=packFrame;packFrame=u=>(given=u,pack(u));0");
     for (const [name, code] of Object.entries(states)) {
       // In one go, so that no other frame comes between.
       const v = await page.eval(`(()=>{const set=o=>{for(const k in o)setControl(k,o[k])};${reset};${code};
         sending=false;last=performance.now();frame(last);return sent.at(-1).v})()`);
+      const given = await page.eval("Object.fromEntries(Object.entries(given).map(([k,x])=>[k,Array.isArray(x)?x.length:Object.keys(x)]))");
+      assert.deepEqual(given, Object.fromEntries(Object.entries(layout).map(([k, f]) => [k, typeof given[k] === "number" ? 4 : f])), "the names frame() gives to packFrame");
       // Seven digits: what a float32 keeps.
       out[name] = Object.fromEntries(Object.entries(unpack(v)).map(([k, x]) => [k, +(+x).toPrecision(7)]));
       if (v.length !== Object.keys(out[name]).length) throw new Error(`a frame of ${v.length} numbers`);

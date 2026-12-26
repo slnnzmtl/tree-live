@@ -3,7 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, SOURCES, atlas } from "./tools.mjs";
 
-const uniforms = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(SOURCES, "frame.json"), "utf8")).uniforms.map((u) => [u.name, Object.keys(u.fields).map((f) => `${u.name}.${f}`)]));
+/** { uniform: [its four fields] }, as frame.json names them. */
+export const layout = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(SOURCES, "frame.json"), "utf8")).uniforms.map((u) => [u.name, Object.keys(u.fields)]));
+const uniforms = Object.fromEntries(Object.entries(layout).map(([u, fields]) => [u, fields.map((f) => `${u}.${f}`)]));
 const slots = Object.values(uniforms).flat();
 
 /** A frame as float32, from { "knobs.gain": 1, … }. Numbers not named are 0. */

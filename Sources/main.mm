@@ -197,8 +197,8 @@ static Class sourceClass(){
  else if([kind isEqual:@"stop"]){[self shutdown];[self state:NO text:@"Syphon выключен"];}
  else if(server){
  CGLSetCurrentContext(context);
- if([kind isEqual:@"frame"]&&hasMap&&[msg[@"v"] count]==92){
- float v[92];for(int i=0;i<92;i++)v[i]=[msg[@"v"][i] floatValue];
+ if([kind isEqual:@"frame"]&&hasMap&&[msg[@"v"] count]==FRAME_SIZE){
+ float v[FRAME_SIZE];for(int i=0;i<FRAME_SIZE;i++)v[i]=[msg[@"v"][i] floatValue];
  engine.draw(v);rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
  [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,1920,1080) textureDimensions:NSMakeSize(1920,1080) flipped:NO];glFlush();
  }

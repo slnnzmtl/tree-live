@@ -2,9 +2,9 @@
 #include <string>
 #include <vector>
 #include <stdexcept>
+#include "frame.gen.hpp"
 struct Engine{
- GLuint program=0,vao=0,input=0,output=0,fbo=0;int W,H;GLint loc[23];
- static constexpr const char*names[23]={"zoneA","zoneB","knobs","audio","clockData","show","backA","backB","backC","backD","fx","tgA","tgB","tgC","tgD","zoneC","zoneD","zoneE","zoneF","drift2","fly","parts","clk"};
+ GLuint program=0,vao=0,input=0,output=0,fbo=0;int W,H;GLint loc[UNIFORM_COUNT];
  GLint param(const char*n){return glGetUniformLocation(program,n);}
  void start(int w,int h,std::string src){
  W=w;H=h;program=glCreateProgram();
@@ -27,7 +27,7 @@ struct Engine{
  glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,output,0);
  if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)throw std::runtime_error("Output buffer");
  alloc(&input,1920,1620);glUniform1i(param("atlas"),0);glUniform2f(param("resolution"),w,h);
- for(int i=0;i<23;i++)loc[i]=param(names[i]);
+ for(int i=0;i<UNIFORM_COUNT;i++)loc[i]=param(FRAME_UNIFORMS[i]);
  }
  void update(const void*image){
  glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
@@ -36,7 +36,7 @@ struct Engine{
  void draw(const float* values){
  glBindFramebuffer(GL_FRAMEBUFFER,fbo);glViewport(0,0,W,H);glDisable(GL_BLEND);glDisable(GL_SCISSOR_TEST);glDisable(GL_DEPTH_TEST);
  glUseProgram(program);glBindVertexArray(vao);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
- for(int i=0;i<23;i++)glUniform4fv(loc[i],1,values+4*i);
+ for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(loc[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);
  }
 };

@@ -687,6 +687,199 @@ for(let id of ['png','bw','svg'])$(id).onclick=()=>{let g=$('what').selectedInde
  if(id==='svg'){let t=copy(m);if(g>=0)t.on[g]=true;download(new Blob([svg(t,g)],{type:'image/svg+xml'}),n+'.svg');return}
  let out=make();render(out,g,false,id==='bw',false,true);out.toBlob(b=>download(b,n+(id==='bw'?'_bw':'')+'.png'))};
 const fragment="uniform sampler2D atlas;\nuniform vec4 zoneA,zoneB,knobs,audio,clockData,show,backA,backB,backC,backD,fx,tgA,tgB,tgC,tgD,zoneC,zoneD,zoneE,zoneF,drift2,fly,parts,clk;\nuniform vec2 resolution;\nout vec4 frag;\nconst float PI=3.141592654,TAU=6.283185307;\nconst vec3 cold=vec3(.63,.83,1),red=vec3(1,.036,.007),amber=vec3(1,.48,.072),mint=vec3(.059,1,.52),electric=vec3(.18,.25,1),uv=vec3(.49,.052,1),acid=vec3(.70,1,.013),rose=vec3(1,.015,.22),ice=vec3(.73,1,1),steel=vec3(.65,.69,.76);\nfloat tm,beat,kick,bass,mid,hi,drift,drop,wood,crown,r,a,d,u,dep,n,f,edge;\nvec2 P,Q;\nfloat sn(float v){return sin(TAU*v);}\nfloat cs(float v){return cos(TAU*v);}\nfloat sat(float v){return clamp(v,0.,1.);}\nfloat sq(float v){return v*v;}\nfloat peak(float v){float z=.5+.5*cs(v);return sq(sq(z));}\nfloat cyc(float v){return fract(v+.5)-.5;}\nfloat bell(float v){float b=1.+v*v*.4;return 1./(b*b*b);}\nfloat pulse(float v,float k){return bell(cyc(v)/k);}\nfloat tube(float v){return sqrt(max(0.,1.-v*v));}\nfloat sm(float x,float y,float z){float t=sat((z-x)/(y-x));return t*t*(3.-2.*t);}\nfloat hash(vec2 p){vec3 g=fract(p.xyx*vec3(.1031,.1030,.0973));g+=dot(g,g.yzx+33.33);return fract((g.x+g.y)*g.z);}\nfloat noise(vec2 p){vec2 j=floor(p),z=fract(p);z=z*z*(3.-2.*z);return mix(mix(hash(j),hash(j+vec2(1,0)),z.x),mix(hash(j+vec2(0,1)),hash(j+vec2(1)),z.x),z.y);}\nfloat line(vec2 p,vec2 s,vec2 t){vec2 b=t-s;return length(p-s-b*sat(dot(p-s,b)/dot(b,b)));}\nvec3 iron(float v){return steel*(.037+.33*tube(v)+.71*bell(11.*(v-.48))+.46*bell(9.*(v+.76)))+amber*.24*bell(6.*(v+.23));}\nfloat cells(vec2 p){vec2 j=floor(p);float b=4.,c=4.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 q=j+vec2(float(x),float(y));vec2 v=q+.16+.68*vec2(hash(q),hash(q+17.))-p;float k=dot(v,v);c=min(c,max(k,b));b=min(b,k);}return sqrt(c)-sqrt(b);}\nvec3 eye(vec2 z,float phase){\n float wake=sm(.05,.27,.5+.5*cs(phase*.051+.12))*(1.-pulse(phase*.176,.024));\n z.x*=1.05;z.y+=.046*sn(z.x*.52+tm*.049);\n float cut=.59*wake*(1.-sq(z.x))-abs(z.y),rim=bell(cut*21.);\n vec3 lid=amber*rim*(.4+.64*f)+rose*.36*bell(cut*7.);\n z.x-=.27*sn(tm*.09+.035*sn(tm*.37));z.y-=.076*cs(tm*.15);\n float l=length(z),theta=atan(z.y,z.x+.000001);\n float iris=bell((l-.307)*5.9),pupil=length(z*vec2(2.5-.56*bass,.69));\n float fiber=.61+.23*cos(theta*73.+l*5.)+.17*sin(theta*101.-l*13.);\n vec3 globe=mix(amber,vec3(.02,.87,.86),sm(.13,.36,l))*fiber*iris*1.8;\n globe+=amber*bell((l-.435)*32.)+.37*red*sm(.38,.54,l);\n globe*=sm(.175,.21,pupil);globe+=ice*1.4*bell(length(z-vec2(-.155,-.136))*22.);\n return lid+globe*sm(.0,.08,cut);\n}\n// Periphery mask: no scene lights it, it only shows on the white mask test.\nfloat fringe;\n// Which circle a pixel belongs to: 0 and 1 for the two crowns, 2 and up for the extra circles. Scenes use it to desynchronise them.\nfloat sideId;\n\n// Second set of scenes, ids 12–23, and the helpers they share. hash() keeps the preview and the Syphon output identical.\nfloat fbm(vec2 p);\n// Path length from the root at each of the six strike points, in output pixels; 0 where there is no tip.\nfloat jag(float x,float s);vec2 strikeAt(int i);float tipLen(int i){return i==0?drift2.x:i==1?drift2.y:i==2?drift2.z:i==3?drift2.w:i==4?parts.z:parts.w;}\nfloat h1(float v){return hash(vec2(v,v*.37+1.7));}\nfloat gb(float v){return exp(-v*v);}\nvec3 hsv(float h,float s,float v){vec3 k=clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.);return v*mix(vec3(1.),k,s);}\nvec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float md=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),c=g+vec2(hash(i+g),hash(i+g+31.7))-f;float d=dot(c,c);if(d<md){md=d;id=hash(i+g+5.3);}}return vec2(sqrt(md),id);}\n// Gap between the two nearest cell points: near zero along the borders, which read as cracks.\nfloat crack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float d=length(g+vec2(hash(i+g),hash(i+g+31.7))-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}\n// d: distance from the trunk base along the wood, 0..1. w: 0 at the bark ed, 1 on the axis. p: output pixels.\nvec3 skin2(int sc,float d,float w,vec2 p,float t){\n float s=d*1500.;\n if(sc==0){\n  vec2 q=vec2(s/11.,w*3.2);q.x+=.5*mod(floor(q.y),2.);vec2 c=fract(q)-.5;\n  float scale=smoothstep(.55,.15,abs(c.x)+abs(c.y)*.9);\n  float ph=s*.03-t*1.5,band=smoothstep(-.25,.25,sin(ph)),ring=smoothstep(.82,.97,sin(ph+1.3));\n  vec3 body=mix(vec3(.04,.36,.10),vec3(.36,1.,.14),band);body=mix(body,vec3(1.,.85,.15),ring);\n  float wave=gb((fract(d*1.6-t*.22)-.5)*9.);\n  return body*(.38+.9*scale)*(.45+.55*w)+vec3(.9,1.,.5)*wave*.4*scale;\n }\n if(sc==1){\n  vec2 v=vor(p/6.5);float bump=smoothstep(.75,.15,v.x);\n  float zone=fbm(p/240.+vec2(t*.04,-t*.03))+.25*sin(d*6.-t*.5);\n  float hue=.30+.55*smoothstep(.3,.75,zone)+.06*v.y+.18*sin(t*.11);\n  float bar=.72+.28*smoothstep(-.3,.3,sin(s/24.+4.*noise(p/80.)));\n  return hsv(hue,.88,1.)*(.22+.9*bump)*(.5+.5*w)*bar;\n }\n if(sc==2){\n  vec2 v=vor(p/30.);float ring=gb((v.x-.34)*9.)*step(.3,noise(p/9.+v.y*40.)+.2),core=smoothstep(.26,.1,v.x);\n  float fur=.75+.25*noise(vec2(s/3.,w*9.));\n  vec3 coat=mix(vec3(.85,.42,.06),vec3(1.,.78,.35),w*w)*fur;coat=mix(coat,vec3(.55,.2,.02),core*.8);\n  return mix(coat,vec3(.03,.015,0.),clamp(ring,0.,1.)*.95)*(.75+.35*sin(d*9.-t*1.3));\n }\n if(sc==3){\n  float barb=.5+.5*sin(s/5.-w*10.),hue=.42+.13*sin(s/85.-t*.7)+.1*w;\n  vec3 c=hsv(hue,.9,1.)*(.25+.75*barb)*(.4+.6*w);\n  float e=length(vec2((fract(s/130.-t*.05)-.5)*3.2,1.-w));\n  vec3 ey=mix(vec3(.02,.05,.4),vec3(0.,.75,.9),smoothstep(.18,.3,e));ey=mix(ey,vec3(.85,.55,.1),smoothstep(.34,.46,e));\n  return mix(ey,c,smoothstep(.5,.62,e));\n }\n if(sc==4){\n  float ln=gb((noise(vec2(s/90.,w*5.))-.5)*22.)+.6*gb((noise(vec2(s/40.+7.,w*9.))-.5)*26.);\n  float pul=gb((fract(d*3.-t*.3)-.5)*14.)+.6*gb((fract(d*5.+.4-t*.45)-.5)*20.);\n  float id=hash(floor(p/5.)),spore=step(.985,id)*(.5+.5*sin(t*3.+id*40.));\n  return vec3(.55,1.,.8)*(ln*(.5+1.4*pul)+.25*pul)+vec3(.03,.13,.11)+vec3(1.,.95,.7)*spore;\n }\n if(sc==5){\n  vec2 v=vor(p/20.);float facet=.35+.65*v.y,ed=smoothstep(.12,0.,abs(v.x-.42));\n  float spark=pow(max(0.,sin(t*2.+v.y*60.)),20.)*smoothstep(.3,.05,v.x),creep=.6+.4*sin(d*7.+t*.5);\n  return mix(vec3(.05,.2,.5),vec3(.75,.93,1.),facet*creep)*(.45+.55*w)+vec3(1.)*(spark*.9+ed*.25);\n }\n if(sc==6){\n  vec2 q=p/24.+vec2(t*.25,-t*.4),i=floor(q),f=fract(q)-.5;float id=hash(i);\n  vec2 off=.3*vec2(sin(t*.9+id*30.),cos(t*.7+id*17.));\n  float glow=gb(length(f-off)*5.),blink=pow(max(0.,sin(t*(1.+2.*id)+id*50.)),3.);\n  float trail=gb((fract(d*2.-t*.18)-.5)*10.);\n  return vec3(.03,.13,.11)*(.45+.55*w)*(1.+1.5*trail)+vec3(.9,1.,.35)*glow*blink*2.2;\n }\n if(sc==8){\n  float cell=floor(s/170.),id=h1(cell+3.),gap=smoothstep(0.,.04,.47-abs(fract(s/170.)-.5));\n  vec3 tb=id<.5?vec3(1.,.1,.6):vec3(.1,.9,1.);\n  float ed=gb((w-.25)*6.),flick=.7+.3*step(.1,h1(floor(t*18.)+cell*7.)),chase=.55+.7*gb((fract(d*2.-t*.5)-.5)*8.);\n  return tb*(ed*flick*chase*gap*1.7+.07);\n }\n if(sc==9){\n  vec2 g=abs(fract(p/22.)-.5);float ln=gb(min(g.x,g.y)*20.),node=gb(length(g)*9.);\n  float run=gb((fract(d*4.-t*.6)-.5)*12.)+.6*gb((fract(d*2.5+.3-t*.35)-.5)*9.);\n  return vec3(.55,.2,1.)*ln*(.4+.3*w)+vec3(.75,1.,.2)*run*(ln+.2+node)*1.3+vec3(.04,.02,.1);\n }\n if(sc==10){\n  float cr=crack(p/26.+.6*vec2(noise(p/40.),noise(p/40.+9.))),glow=smoothstep(.14,0.,cr),plate=.5+.5*noise(vec2(s/6.,w*8.));\n  float heat=.4+.6*gb((fract(d*1.5-t*.2)-.5)*5.)+.15*sin(t*1.7+d*20.);\n  return vec3(.2,.11,.06)*plate*(.5+.5*w)+mix(vec3(1.,.25,.02),vec3(1.,.85,.35),glow*glow)*glow*heat*1.6;\n }\n if(sc==11){\n  // Lightning on the wood, built like a real flash. A strike picks a branch tip (the storm's strike points) and its channel is the way from that tip down to the root: s is the path length from the root, tipLen the same at the tip, so on the channel the path left to the tip is about the straight distance to it.\n  // 0.3 s: a dim stepped leader jumps down the branch with a bright head. Then the return stroke lights the whole channel at once and the other branches as forks, up to three weaker re-strikes follow in the same channel, and it dies. The channel keeps its shape for the whole flash. Between strikes the tree is dark, the pauses are uneven.\n  vec3 c=vec3(.03,.04,.13)*(.55+.45*w);float hw=dep/max(.12,1.-abs(u));\n  for(int j=0;j<2;j++){\n   float fj=float(j),len=j==0?1.7:2.9,ck=tm/len+fj*.43,seed=floor(ck)*7.31+fj*57.,tt=fract(ck)*len-h1(seed+3.)*(len-1.15);\n   if(h1(seed+2.)>.85||tt<0.||tt>1.15)continue;\n   int ti=int(h1(seed+1.)*5.99);float sT=tipLen(ti);if(sT<50.){ti=0;sT=tipLen(0);}\n   float along=sT-s,e=along-length(p-strikeAt(ti)),top=.35*max(along,0.)+60.,own=smoothstep(-70.,-20.,e)*smoothstep(top+60.,top,e);\n   if(sT<50.){sT=1500.;along=sT-s;own=1.;}\n   float x=1.2*jag(s/85.,seed)+.55*jag(s/29.,seed+3.)+.22*jag(s/10.,seed+7.),q=abs(u-clamp(x,-.75,.75))*hw,I=0.,F=0.,A=0.;\n   if(tt<.3){\n    float st=floor(tt/.3*14.),reach=(st+h1(st+seed))/14.*sT;\n    I=.16*step(along,reach)*(.6+.4*h1(st+seed+9.))+.9*gb((along-reach)/28.);\n   }else{\n    float ts=tt-.3,at=0.;F=exp(-ts*11.);I=F+.1*exp(-ts*3.);\n    for(int i=0;i<3;i++){float fi=float(i);at+=.07+.1*h1(seed+11.+fi);if(h1(seed+20.+fi)<.75&&ts>at)I+=(.8-.17*fi)*exp(-(ts-at)*17.);}\n    I*=smoothstep(1.15,1.,tt);A=I;\n   }\n   float k=(I*own+F*.22*(1.-own))*smoothstep(.3,2.,dep);\n   c+=vec3(1.)*gb(q/(1.6+2.2*k))*k*1.8+vec3(.5,.62,1.)*gb(q/(8.+10.*k))*k*.8+vec3(.2,.28,.75)*A*.3;\n  }\n  return c;\n }\n float bt=pow(.5+.5*sin(d*16.-t*2.2),3.),rim=pow(1.-w,2.5),vein=gb((noise(vec2(s/14.,w*4.))-.5)*14.);\n vec3 c=mix(vec3(1.,.15,.7),vec3(.1,.8,1.),clamp(d*1.1+.2*sin(t*.3),0.,1.));\n return c*(.24+.8*bt*(.4+.6*w)+.9*rim)+vec3(.9,.8,1.)*vein*.3*bt;\n}\n// z: position inside a crown circle, r its length 0..1, a its angle, side 0 left crown, 1 right crown.\nvec3 orb2(int sc,vec2 z,float r,float a,float side,float t){\n if(sc==0){\n  float lid=.95*smoothstep(0.,.06,abs(fract(t*.11+side*.37)-.5)-.015);\n  float pup=smoothstep(0.,.06,abs(z.x)-(.13+.05*sin(t*.6+side))*sqrt(max(0.,1.-z.y*z.y*1.25)));\n  vec3 iris=mix(vec3(1.,.72,.05),vec3(.35,.75,.08),smoothstep(.25,.95,r))*(.6+.4*noise(vec2(a*14.,r*5.)));\n  return iris*pup*(1.-.8*smoothstep(.86,1.,r))*step(abs(z.y),lid);\n }\n if(sc==1){\n  vec2 pc=.3*vec2(sin(t*.5+side*2.1)+.4*sin(t*1.3+side),cos(t*.37+side*4.)+.3*sin(t*.9));\n  float fold=.6+.4*sin(length(z-pc*.55)*30.-1.);vec2 v=vor(z*16.);float bump=smoothstep(.8,.2,v.x);\n  vec3 c=hsv(.30+.2*sin(t*.11)+.25*r+.05*v.y,.85,1.)*fold*(.3+.8*bump);\n  float pd=length(z-pc);c=mix(vec3(0.),c,smoothstep(.1,.15,pd));\n  return c+vec3(1.,.9,.4)*gb((pd-.17)*30.)*.8;\n }\n if(sc==2){\n  float open=.10+.22*(.5+.5*sin(t*.45+side*1.7)),pup=smoothstep(1.,1.12,length(z/vec2(open,.62)));\n  vec3 iris=mix(vec3(.75,1.,.2),vec3(1.,.6,.05),smoothstep(.2,.9,r))*(.55+.45*noise(vec2(a*20.,r*6.)));\n  return iris*pup*(1.-.85*smoothstep(.85,1.,r));\n }\n if(sc==3){\n  float e=length(z*vec2(1.,1.15)+vec2(0.,.08)),barb=.55+.45*sin(a*70.+sin(r*9.-t)*1.5);\n  vec3 c=mix(vec3(.02,.04,.35),vec3(.05,.35,1.),smoothstep(.2,.3,e));\n  c=mix(c,vec3(0.,.85,.8),smoothstep(.36,.46,e));c=mix(c,vec3(.9,.6,.1),smoothstep(.52,.62,e));\n  c=mix(c,hsv(.36+.06*sin(t*.6+r*5.),.9,.9)*barb,smoothstep(.7,.8,e));\n  return c*(.85+.15*sin(t*1.2-r*8.));\n }\n if(sc==4){\n  float gill=gb((fract(a/(2.*PI)*46.+.05*sin(r*12.))-.5)*5.),ring=gb((fract(r*3.-t*.25)-.5)*7.);\n  float id=hash(floor(z*46.)),spore=step(.97,id)*(.5+.5*sin(t*3.+id*40.));\n  return vec3(.55,1.,.8)*gill*(.3+1.1*ring)*smoothstep(.08,.3,r)+vec3(1.,.95,.7)*spore+vec3(.03,.13,.11);\n }\n if(sc==5){\n  float k=PI/3.,a6=abs(mod(a+t*.12*(side>.5?-1.:1.),k)-k*.5);vec2 q=r*vec2(cos(a6),sin(a6));\n  float arm=gb(q.y*34.)*step(q.x,.95),twig=0.;\n  for(int i=1;i<=3;i++){vec2 e=q-vec2(float(i)*.24,0.);float along=dot(e,vec2(.5,.866)),perp=dot(e,vec2(-.866,.5));twig+=gb(perp*40.)*step(0.,along)*step(along,.3-.06*float(i));}\n  vec3 c=vec3(.75,.93,1.)*(arm+twig+gb((r-.16)*30.))+vec3(.03,.1,.25)*(1.-r);\n  return c*(.8+.2*sin(t*2.+r*10.));\n }\n if(sc==6){\n  vec2 q=z*7.+.4*vec2(sin(t*.3),cos(t*.23)),i=floor(q),f=fract(q)-.5;float id=hash(i);\n  vec2 off=.3*vec2(sin(t*.8+id*30.),cos(t*.6+id*17.));\n  float glow=gb(length(f-off)*7.),blink=pow(max(0.,sin(t*(1.+2.*id)+id*50.)),5.);\n  return vec3(.03,.13,.11)*(1.-r*.8)+vec3(.9,1.,.35)*glow*blink*2.2*(1.-r*r*.6);\n }\n if(sc==8){\n  float flick=.7+.3*step(.1,h1(floor(t*18.)+side*5.)),spin=gb((fract(a/(2.*PI)-t*.2)-.5)*5.);\n  return vec3(1.,.1,.6)*gb((r-.84)*16.)*flick*1.6+vec3(.1,.9,1.)*gb((r-.56)*18.)*(.4+1.2*spin)+vec3(1.,.9,.2)*gb((r-.28)*20.)*(.6+.4*sin(t*3.))+vec3(.05,.01,.05);\n }\n if(sc==9){\n  vec2 g=abs(fract(z*5.)-.5);float ln=gb(min(g.x,g.y)*14.),ping=gb((fract(r*1.5-t*.5)-.5)*8.);\n  return vec3(.55,.2,1.)*ln*.5+vec3(.75,1.,.2)*ping*(ln+.15)*1.4+vec3(.04,.02,.1);\n }\n if(sc==10){\n  float cr=crack(z*4.5+.3*vec2(noise(z*3.),noise(z*3.+9.))),glow=smoothstep(.14,0.,cr),heat=.45+.55*gb((fract(r*1.2-t*.2)-.5)*4.);\n  return vec3(.2,.11,.06)*(.5+.5*noise(z*24.))+mix(vec3(1.,.25,.02),vec3(1.,.85,.35),glow*glow)*glow*heat*1.6+vec3(1.,.5,.1)*gb(r*3.)*.5;\n }\n if(sc==11){\n  float tick=floor(t*14.),bolt=gb((fract(a/(2.*PI)*5.+.35*(2.*noise(vec2(r*5.,tick*3.7+side*9.))-1.))-.5)*9.);\n  return vec3(.04,.05,.16)*(1.-r*.5)+vec3(.7,.82,1.)*bolt*(1.-r*.75)*(.6+.9*step(.4,h1(tick+side)))+vec3(1.)*gb(r*5.);\n }\n float rr=r*(1.+.08*(.5+.5*sin(t*2.2)));\n float canal=gb((fract(a/(2.*PI)*8.)-.5)*9.),rings=pow(.5+.5*sin(rr*22.-t*2.2),3.),frill=gb((rr-.92+.03*sin(a*18.+t*2.))*16.);\n return mix(vec3(.1,.8,1.),vec3(1.,.15,.7),r)*(.12+.5*rings+.5*canal*(1.-r)+1.1*frill);\n}\n\nvec3 shade(int id){\n if(id>=12){\n  float t2=tm*.4,side=sideId;\n  return skin2(id-12,d*.733,sat(dep/12.),P,t2)*wood+orb2(id-12,Q,r,a*TAU,side,t2)*crown*(1.-wood)*sm(1.08,.9,r);\n }\n float sweep=pulse(tm*.5-d*1.53,.095),crest=bell((u-.6*sn(d+tm*.077))*6.);\n float wire=cyc(u*1.85+1.13*n+.43*f+.12*sn(3.*d-tm*.24));\n float wear=.7+.28*f+.12*noise(P*.62);\n float grow=.5-.5*cs(tm/32.);\n vec3 b=vec3(0),c=vec3(0);\n if(id==0){\n  float coldFront=sm(-.23,.06,1.55*grow-d+.22*n);\n  b=iron(wire*2.)*wear*vec3(.46,.63,.89)+cold*(edge*.42+bell(wire*17.)*(.24+1.27*sweep))*(.45+.89*coldFront);\n  float q=r-.23-.087*sn(3.*a+tm*.17)-.074*bass;\n  float v=cyc(11.*a+2.2*r+.64*n-.18*tm+.27*sn(r+tm*.086));\n  float fangs=sm(.42,.28,abs(cyc(25.*a+q*2.+tm*.072))-q*6.)*sm(.028,.002,q);\n  c=iron(v*2.)*(.31+.71*peak(15.*r-.57*tm+v))*(.57+1.15*sweep)*sm(.0,.074,q);\n  c+=red*bell(q*22.)+ice*(fangs+bell(q*103.)*.64);\n }else if(id==1){\n  b=red*(.084+.4*edge+bell(wire*16.)*.37)*(.72+.52*mid)+amber*sweep*bell(u*4.);\n  c=eye(Q,tm);\n  float track=cyc(d*5.07-.264);\n  b+=eye(vec2(track*10.4,u*.86),tm+floor(d*5.07+.236))*.76;\n }else if(id==2){\n  float z=cells(P/43.+vec2(.49*sn(d*5.-tm*.07),n+.25*sn(tm*.1+r*3.)));\n  float path=bell(z*11.),flood=sm(.08,.84,grow+.49*n-.29*d+.22*bass);\n  vec3 infection=uv*(.12+.54*path+.41*f)+mint*bell((z-.22-.1*sn(.23*tm+n))*24.)+rose*bell(z*18.)*(.16+1.74*sweep);\n  b=infection*(.29+flood+.26*hi)+cold*edge*.35;\n  c=b*(.37+peak(r-.05*tm))+.48*mint*bell((r-.36-.22*sn(tm*.07+n))*21.);\n }else if(id==3){\n  float phase=tm*.186-4.25*d+.084*sn(d*2.+drift);\n  for(int j=0;j<2;j++){\n   float turn=phase+float(j)*.5;\n   float x=.52*sn(turn),z=cs(turn),q=(u-x)/(.405+.07*bass);\n   float scales=pulse((d*62.-tm*2.7)+.34*cs(q*3.),.16);\n   vec3 skin=(j==0?mint:amber)*(.21+.41*tube(q)+scales*.42)+ice*(.54*bell((q-.43)*9.)+.37*bell((abs(q)-.88)*19.));\n   b+=skin*sm(1.,.87,abs(q))*sm(-.65,.13,z);\n  }\n  b+=amber*edge*.34+ice*.44*crest*sweep;\n  c=mix(mint,amber,.5+.5*cs(a*2.+drift))*pulse(r*4.+.37*sn(a*9.+tm*.084)-tm*.17,.105);\n }else if(id==4){\n  float v=abs(u-.12*sn(tm*.25+4.*d));\n  b=uv*(bell((v-.69)*11.)+.33*edge)+ice*(.46*edge+pulse(21.*d-.48*v+tm*.5,.067)*v*v);\n  vec2 z=Q-.22*vec2(sn(tm*.071),cs(tm*.043));\n  float depth=1./max(.036,length(z)),ang=atan(z.y,z.x+.0001)/TAU;\n  float face=cyc(6.*ang-.41*tm+.18*depth+.37*sn(drift));\n  float slab=2.*depth/cs(face/6.)+tm*(.75)+.33*mid;\n  float gleam=bell((abs(face)-.46)*14.);\n  c=(mix(electric,uv,.5+.5*sn(ang*3.+tm*.076))*(.16+gleam+.57*pulse(slab,.18))+ice*pulse(slab,.052)*(.43+.74*peak(ang*3.+drift)))*sm(14.,2.,depth);\n }else if(id==5){\n  vec2 h=vec2(abs(Q.x),Q.y);\n  float seal=min(abs(r-.49),min(abs(r-.739),abs(r-.836)));\n  seal=min(seal,line(h,vec2(0,.576),vec2(.488,-.276)));\n  seal=min(seal,line(h,vec2(0,-.276),vec2(.488,-.276)));\n  seal=min(seal,line(h,vec2(0,-.595),vec2(.27,-.246)));\n  seal=min(seal,min(abs(length(h-vec2(0,.04))-.134),max(h.x,abs(h.y)-.54)));\n  float glyph=bell((r-.784)*35.)*sm(.29,.19,abs(cyc(a*42.+.44*sn(a*11.+drift)+tm*.076)));\n  float sweep2=peak(2.*a+tm*.137);\n  c=(red*bell(seal*22.)+amber*(1.23*bell(seal*65.)+glyph)+ice*bell(seal*135.)*sweep2)*wear;\n  float arc=abs(cyc(d*17.))*2.;\n  b=red*(edge+.27)+amber*bell((abs(u)-.6*arc)*13.)*(.44+1.31*sweep)+cold*.55*bell(u*18.);\n }else if(id==6){\n  float note=sm(.02,.94,fract(tm));\n  float slide=mix(hash(vec2(floor(tm)-1.,11.)),hash(vec2(floor(tm),11.)),note);\n  float q=u-.51*sn(d*7.-tm*.5+slide*.36);\n  b=acid*(bell(q*6.)+.53*edge+kick*bell((abs(q)-.31)*15.))+mint*.31*crest;\n  float wave=Q.x*2.24-.35*tm+.39*slide;\n  float y=Q.y-(.24+.29*slide+.16*bass)*sn(wave)-.08*sn(3.*wave+drift);\n  c=acid*(bell(y*13.)+.47*bell((r-.76)*37.))+ice*bell(y*48.)+mint*.46*pulse(y*3.7,.104)*bell(y*4.);\n  c+=acid*sm(.31,.24,abs(cyc(32.*a+tm*.25)))*sm(.69,.72,r)*sm(.88+.055*mid,.81,r);\n }else if(id==7){\n  float k=cyc(d*11.4),piston=k+.17-.31*(.5+.5*cs(tm*.49-d+.035*bass));\n  float q=abs(u)-.706-.057*sn(9.*d-tm*.15);\n  b=iron(u/.32)*sm(.56,.19,abs(u))*.74+red*(.33+.65*kick)*bell((abs(u)-.36)*11.);\n  b=mix(b,iron(q/.21)*(.45+.72*peak(64.*d-u*.5)),sm(.24,.19,abs(q)));\n  b+=amber*bell(piston*33.)+.7*cold*bell((abs(k)-.448)*71.);\n  float ang=a+tm*.065+.07*sn(drift);\n  float teeth=sm(.31,.25,abs(cyc(ang*27.)));\n  float gear=r-.65-.046*teeth;\n  c=iron(gear*12.)*sm(.104,.093,abs(gear))*wear;\n  c+=amber*bell((r-.54)*62.)+.5*steel*bell((abs(cyc(6.*ang+.32*r))-.05)*15.)*sm(.66,.42,r);\n  c+=red*(.37+kick)*bell((r-.34)*15.)+ice*bell((r-.178)*49.);\n }else if(id==8){\n  float charge=pulse((beat-d*1.87)/8.,.045)+.45*pulse((beat-d*1.87-1.25)/8.,.024);\n  float stroke=u-.81*(n-.5)-.69*(f-.5);\n  b=cold*(.088*edge+(.44*edge+1.23*bell(stroke*13.)+.41*bell(stroke*4.))*charge);\n  c=ice*charge*pulse(5.*a+r+.81*n+.34*f,.057)*sm(.12,.45,r);\n }else if(id==9){\n  b=iron(wire*2.)*.52+red*(bell((abs(wire)-.44)*17.)+.42*edge+.65*crest)*(1.+kick);\n  float ang=a+.036*sn(tm*.29)+.23*r;\n  float q=r-.268-.145*sn(tm*.083)-.064*bass+.035*cs(9.*ang);\n  c=iron(cyc(9.*ang)*2.)*sm(.002,.032,q)*(.38+.23*cs(26.*r)+.52*peak(2.*a+tm*.13));\n  c+=red*(bell(q*19.)*1.7+bell((r-.61)*67.))+.93*amber*bell(q*87.);\n  c+=red*pulse(32.*a+tm*.49,.28)*bell((r-.756)*45.);\n }else if(id==10){\n  vec3 skin=rose*(.27+.33*tube(u)+.49*sweep)+uv*.47*edge;\n  float socket=length(vec2((abs(u+.22*sn(3.*d-.23*tm))-.39)*4.8,cyc(d*37.-tm*.48)*2.49));\n  b=skin*sm(.38,.77,socket)+ice*bell((socket-.67)*6.)*.85;\n  float curl=cyc(7.*a+2.9*r+.35*sn(tm*.084+2.*r)+.18*sn(3.*a+drift));\n  float width=.42*sm(.98,.34,r)+.031;\n  float suck=length(vec2((abs(curl/width)-.46)*3.2,cyc(r*8.-tm*.34)*2.74));\n  c=(skin+ice*bell((suck-.66)*8.)*.77)*sm(width,width*.83,abs(curl))*sm(.13,.18,r)+mint*bell((r-.16)*63.);\n }else{\n  float k=cells(P/29.+vec2(.81*sn(.29*tm+n),.53*cs(.22*tm+f)));\n  b=amber*(.58*bell(k*14.)+.26*edge)+red*.39*bell(wire*11.)+ice*.72*bell((k-.18)*23.)*sweep;\n  c=b*(.17+sm(.063,.18,abs(cyc(r*1.67+.13*tm+.12*n))))+amber*bell((r-.71-.092*sn(5.*a+tm*.167))*48.);\n }\n return b*wood+c*crown*(1.-wood)*sm(1.18,.71,r);\n}\n// Background layer. Drawn only outside the tree mask, with its own clock, colour and level.\nvec3 turnHue(vec3 c,float h){vec3 k=vec3(.577350269);return c*cs(h)+cross(k,c)*sn(h)+k*dot(k,c)*(1.-cs(h));}\nfloat fbm(vec2 p){float v=0.,w=.5;for(int i=0;i<4;i++){v+=w*noise(p);p=p*2.03+17.;w*=.5;}return v;}\n// Storm: tgA…tgD hold eight strike points in output pixels, six branch tips and the tops of the two crowns.\nvec2 strikeAt(int i){vec4 q=i<2?tgA:i<4?tgB:i<6?tgC:tgD;return (i&1)==0?q.xy:q.zw;}\n// Storm background. A bolt is a jagged channel from above the frame to a branch tip or a crown.\n// jag: straight segments between random heights, so the channel has corners instead of waves.\nfloat jag(float x,float s){float i=floor(x);return mix(h1(i+s),h1(i+1.+s),x-i)-.5;}\nfloat wig(float v,float s){return jag(v*5.,s)*190.+jag(v*13.,s+3.)*80.+jag(v*31.,s+7.)*30.+jag(v*74.,s+11.)*11.;}\n// Sideways shift of a channel at v, 0..1 along it: zero where it leaves its origin, and at the far end when that end is pinned.\nfloat sway(float v,float s,float amp,float pin){return wig(v,s)*amp*smoothstep(0.,.1,v)*mix(1.,smoothstep(1.,.82,v),pin);}\n// Distance in pixels from p to the channel a→b. The slope term keeps its width even where it runs steeply sideways.\nfloat channel(vec2 p,vec2 a,vec2 b,float s,float amp,float pin,out float v){\n vec2 ab=b-a;float L=length(ab);vec2 n=ab/L;float raw=dot(p-a,n)/L;v=clamp(raw,0.,1.);\n float o0=sway(v,s,amp,pin),slope=(sway(v+.004,s,amp,pin)-o0)/(.004*L);\n return abs(dot(p-a,vec2(-n.y,n.x))-o0)/sqrt(1.+slope*slope)+(raw<0.||raw>1.?1e3:0.);\n}\n// Thin white core, a tight glow and a wide violet haze.\nvec3 arc(float dd,float k){return (vec3(.92,.94,1.)*exp(-dd*.6)+vec3(.6,.68,1.)*exp(-dd*.13)*.4+vec3(.42,.45,1.)*exp(-dd*.028)*.16)*k;}\n// A strike has three parts: a dim leader creeps down and forks (0.1 s), the return stroke lights the whole channel, then it re-strikes twice and dies.\n// lit: how much light this pixel of the tree gets, strongest at the strike point.\nvec3 bolts(vec2 p,out float lit){\n vec3 c=vec3(0.);lit=0.;float t=backA.z+(int(backA.x+.5)==11?0.:clk.y);\n for(int k=0;k<3;k++){\n  float fk=float(k),rate=.42+.13*fk,tt=t*rate+fk*.37,slot=floor(tt),seed=slot*7.3+fk*13.;\n  float tau=(fract(tt)-.35*h1(seed+2.))/rate;\n  if(tau<0.||tau>.9||h1(seed+5.)<.18)continue;\n  vec2 T=strikeAt(int(h1(seed+1.)*7.99)),S=vec2(T.x+(h1(seed+4.)-.5)*760.,-60.),ab=T-S;float L=length(ab),amp=clamp(L/850.,.4,1.);vec2 n=ab/L,m=vec2(-n.y,n.x);\n  float head=clamp(tau/.1,0.,1.),tr=tau-.1,r1=.07+.06*h1(seed+6.),r2=.19+.09*h1(seed+8.);\n  float flick=.8+.2*step(.35,h1(floor(t*60.)+fk));\n  float stroke=step(0.,tr)*(exp(-tr*11.)+.7*step(r1,tr)*exp(-(tr-r1)*17.)+.5*step(r2,tr)*exp(-(tr-r2)*19.))*flick;\n  float fork=step(0.,tr)*exp(-tr*13.)*.9*flick+step(tr,0.)*.3;\n  float v,dd=channel(p,S,T,seed,amp,1.,v);\n  c+=arc(dd,(step(tr,0.)*.24+stroke*1.5)*step(v,head)*(.8+.3*jag(v*9.,seed+20.)));\n  // The leader's glowing tip, while it is still on its way down.\n  vec2 tip=S+ab*head+m*sway(head,seed,amp,1.);\n  c+=vec3(.75,.8,1.)*exp(-length(p-tip)*.07)*step(tr,0.)*.9;\n  for(int j=0;j<3;j++){\n   float fj=float(j),uj=.18+.2*fj+.12*h1(seed+30.+fj),side=h1(seed+40.+fj)<.5?-1.:1.,ang=side*(.4+.55*h1(seed+50.+fj));\n   vec2 A=S+ab*uj+m*sway(uj,seed,amp,1.),dir=vec2(n.x*cos(ang)-n.y*sin(ang),n.x*sin(ang)+n.y*cos(ang));\n   float Lb=max(150.,L*(.22+.25*h1(seed+60.+fj))),w,db=channel(p,A,A+dir*Lb,seed+70.+fj*9.,.42*amp,0.,w);\n   c+=arc(db*1.25,fork*(1.-w*.8)*step(w,clamp((head-uj)*L/Lb,0.,1.)));\n  }\n  float near=exp(-length(p-T)/230.),ring=gb((length(p-T)-tr*2200.)/70.)*step(0.,tr)*exp(-tr*7.);\n  c+=vec3(.7,.78,1.)*exp(-length(p-T)*.022)*stroke*1.3;\n  // Clouds above the strike light up from inside.\n  c+=vec3(.2,.24,.5)*stroke*fbm(p/vec2(380.,150.)+seed)*smoothstep(520.,0.,p.y)*exp(-pow((p.x-S.x)/640.,2.))*1.6+vec3(.03,.04,.09)*stroke;\n  lit+=stroke*(.28+1.7*near)+ring*.9;\n }\n return c;\n}\nvec3 stormSky;\n// fly: how far each background has flown towards the viewer (x the current one, y the one being left) and whether its «Полёт» is on (z, w).\nvec3 backdrop(vec2 p,int id){\n // clk: what to add to the clocks for the scene (x) and the background (y) that are being left. The page restarts the clocks from small numbers at a change, so they stay fine after hours; the outgoing picture keeps its own.\n bool cur=id==int(backA.x+.5);float t=backA.z+(cur?0.:clk.y),re=backB.y,bt=clockData.y;float F=cur?fly.x:fly.y,on=cur?fly.z:fly.w;\n if(id==11){\n  // The bolts are drawn once in main() because the tree needs their light too. Scale and rotation do not apply: a bolt has to land on the tree.\n  vec3 s=stormSky*(1.+re*audio.x)+vec3(.02,.028,.07)*fbm(p/vec2(420.,190.)+vec2(t*.03,0.))*sm(900.,0.,p.y);\n  return turnHue(mix(s,s*backC.rgb*1.6,backB.w*.6),backA.w);\n }\n vec2 z0=(p-vec2(960.,540.))/(540.*backB.x);\n // backD.x: the angle in turns, the fixed one plus the spin so far.\n float ro=backD.x;z0=vec2(z0.x*cs(ro)+z0.y*sn(ro),z0.y*cs(ro)-z0.x*sn(ro));\n float lo=2.*re*audio.x,md=2.*re*audio.y,tp=2.*re*audio.z,hit=re*exp(-5.*fract(bt));\n // Beat-switched cells come on over a few frames instead of in one.\n float b1=fract(bt),b2=fract(bt*2.),soft1=sm(0.,.1,b1)*exp(-4.*b1),soft2=sm(0.,.16,b2)*exp(-4.*b2);\n // Flat patterns fly by endless zoom: two copies an octave apart. The far one opens out of the centre as a soft-edged disc that grows past the frame, then becomes the near one.\n bool plane=id==4||id==5||id==6||id==7||id==9;\n int layers=plane&&on>.5?2:1;float ph=fract(F*.15);\n vec3 A=vec3(0.),B=vec3(0.);float v=0.,w=0.;\n for(int k=0;k<layers;k++){\n  float wk=1.,v1=0.,w1=0.;vec2 z=z0;\n  if(layers==2){\n   float zoom=exp2(-(ph+float(k)))*1.5,gate=sm(.8,-.2,length(p-vec2(960.,540.))/540.-(ph*3.4-.9));wk=k==0?gate:1.-gate;\n   // Aurora curtains only spread sideways as they come closer.\n   z=id==9?vec2(z0.x*zoom,z0.y):z0*zoom;\n  }\n  float l=length(z);\n  if(id==1){\n   // Floor and ceiling grid flying forward, with a bright row running through it.\n   A=vec3(.49,.052,1);B=rose;\n   float y=abs(z.y)+.02,dz=.6/y,soft=14./(1.+.5*dz),far=sm(.02,.3,y);\n   float lx=bell(cyc((z.x+.35*sn(t*.021))*dz*1.5)*soft),ly=bell(cyc(dz*1.2+F*.8)*soft),run=pulse(dz*.12+F*.22,.08);\n   v1=(max(lx,ly)*(1.1+1.7*run)+.1)*far*(.7+.7*hit);w1=bell(z.y*12.)*(.6+lo)+max(lx,ly)*run*far*.7;\n  }else if(id==2){\n   // Square tunnel: frames rush past, a pulse travels down it on the beat.\n   A=electric;B=ice;\n   vec2 q=z;\n   float m=max(abs(q.x),abs(q.y))+.01,dz=.5/m,soft=18./(1.+.45*dz),far=sm(.03,.25,m);\n   float s=abs(q.x)>abs(q.y)?q.y/m:q.x/m;\n   float frames=bell(cyc(dz*1.1+F*.9)*soft),rails=bell(cyc(s*2.)*18.),run=pulse(dz*.1-bt*.25,.07);\n   v1=(max(frames,rails)*(1.+1.8*run)+.06)*far*(.7+.7*hit);w1=frames*run*far+bell(m*14.)*lo;\n  }else if(id==3){\n   // Wire terrain: the grid is bent by a moving height map, bass lifts the ridges.\n   A=vec3(.02,.6,.55);B=amber;\n   float yy=z.y+.2,dz=.6/(abs(yy)+.03),hgt=noise(vec2(z.x*dz*.7,dz*.7+F*.5));\n   float y=max(.02,abs(yy)+(hgt-.5)*.22*(1.+1.5*lo));dz=.6/y;\n   float soft=14./(1.+.5*dz),far=sm(.02,.3,abs(yy));\n   float lx=bell(cyc(z.x*dz*1.5)*soft),ly=bell(cyc(dz*1.2+F*.75)*soft);\n   v1=(max(lx,ly)*(.5+1.9*hgt)+.05)*far*(.7+.6*hit);w1=bell(yy*10.)*(.5+md)+ly*sq(hgt)*1.4*far;\n  }else if(id==4){\n   // Honeycomb: a wave lights the cells from the centre, random cells flash on every beat.\n   A=amber;B=acid;\n   vec2 q=z*7.*(1.+.08*sn(t*.02))+vec2(t*.09,0.)*(1.-on),s=vec2(1.,1.7320508);\n   vec2 g1=mod(q,s)-s*.5,g2=mod(q-s*.5,s)-s*.5,g=dot(g1,g1)<dot(g2,g2)?g1:g2,cell=q-g;\n   float e=.5-max(abs(g.x),dot(abs(g),s*.5));\n   float wave=pulse(length(cell-vec2(t*.09,0.)*(1.-on))*.11-t*.25+hash(cell)*.12,.13);\n   float flash=step(.82,hash(cell+floor(bt)*.37))*soft1;\n   v1=bell(e*26.)*(.45+1.6*wave)+.4*wave*sm(0.,.3,e);w1=flash*sm(.02,.2,e)*(.5+re)+bell(e*60.)*wave;\n  }else if(id==5){\n   // Laser lattice: two line families swing against each other, a scanner sweeps across.\n   A=rose;B=ice;\n   float th=.12+.07*sn(t*.017);\n   float l1=bell(cyc(dot(z,vec2(cs(th),sn(th)))*3.-t*.35)*16.),l2=bell(cyc(dot(z,vec2(cs(.5-th),sn(.5-th)))*3.-t*.35)*16.);\n   float scan=pulse(z.x*.25-t*.11,.05);\n   v1=(max(l1,l2)*(.7+1.6*scan)+.04)*(.7+.7*hit);w1=l1*l2*2.*(1.+tp)+scan*.25;\n  }else if(id==6){\n   // Step matrix: square cells switch on eighth notes, a diagonal stripe runs through.\n   A=mint;B=ice;\n   vec2 q=z*8.,cell=floor(q),g=fract(q)-.5;float m=max(abs(g.x),abs(g.y)),step8=floor(bt*2.);\n   float box=sm(.46,.38,m),h=hash(cell+step8*.37);\n   v1=bell((m-.46)*30.)*.5+box*(step(.72,h)*soft2*1.3*(.4+re)+.55*pulse((cell.x+cell.y)*.06-t*.18,.1));\n   w1=box*step(.92,h)*soft2*(1.+tp);\n  }else if(id==7){\n   // Dot matrix: dot size follows a wave that rolls out from the centre.\n   A=electric;B=rose;\n   vec2 q=z*14.,c=(floor(q)+.5)/14.,g=fract(q)-.5;\n   float wave=.5+.5*sn(length(c)*1.2-t*.3+.15*sn(c.x*.8+t*.07)),size=(.08+.34*wave)*(1.+.4*lo);\n   float dot_=sm(size,size*.7,length(g));\n   v1=dot_*(.25+1.3*wave)*(.7+.6*hit);w1=dot_*sq(sq(wave))*.8*(1.+tp);\n  }else if(id==8){\n   // Warp stars: streaks fly out from the centre and stretch as they speed up.\n   A=cold;B=amber;\n   float an=atan(z.y,z.x+.0001)/TAU;\n   for(int j=0;j<2;j++){\n    float count=j==0?90.:53.,h=hash(vec2(floor(an*count),float(j)+1.));\n    float s=fract(h*7.+F*.12*(.4+h)),rad=s*s*2.6;\n    float streak=bell((l-rad)/(.02+.25*s*s))*bell(cyc(an*count)*3.)*s;\n    v1+=streak*1.7*(1.+2.*tp+.6*hit);w1+=streak*step(.8,h);\n   }\n  }else if(id==9){\n   // Aurora curtains.\n   A=mint;B=vec3(.49,.052,1);\n   float x=z.x*1.3+.25*fbm(vec2(z.x*1.5,t*.18)),curtain=fbm(vec2(x*3.+t*.1,z.y*.35-t*.06));\n   float env=bell((z.y+.25-.5*(curtain-.5))*1.6),rays=noise(vec2(x*26.,t*.6));\n   v1=env*(.35+.65*rays)*sq(curtain)*4.4*(1.+md+.5*hit);w1=env*bell((curtain-.6)*9.)*.5*(1.+tp);\n  }else{\n   // Rays turning around the centre; with «Полёт» light streams outward along them.\n   A=amber;B=red;\n   float ang=t*.012;vec2 dir=vec2(z.x*cs(ang)-z.y*sn(ang),z.x*sn(ang)+z.y*cs(ang))/max(l,.0001);\n   float q=noise(dir*6.+t*.2)*noise(dir*13.-t*.15+9.),flow=mix(1.,.45+1.3*noise(dir*4.+vec2(log(l+.04)*2.2-F*.3)),on);\n   v1=(sq(q)*7.+.5*q)*flow*sm(2.6,.1,l)*(.7+1.2*lo+.5*hit);w1=sq(sq(noise(dir*21.+t*.3)))*2.*flow*sm(1.8,0.,l)*(.3+tp);\n  }\n  v+=v1*wk;w+=w1*wk;\n }\n return turnHue(mix(A,backC.rgb,backB.w)*v+mix(B,ice,backB.w*.5)*w,backA.w)*max(.3,1.+re*(1.4*audio.x-.2)+.5*hit);\n}\nvoid main(){\n vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);\n vec4 mask=texture(atlas,vec2(uv0.x,uv0.y*2./3.));wood=mask.r;\n // Up to six circles, zoneA…zoneF, unused when z is 0. All are plain ovals placed in the console; the mask holds only the wood. The zone radius is 0.9 of the circle, so every scene fades out the same way.\n vec2 px0=uv0*vec2(1920.,1080.);crown=0.;\n int orbId=0;vec4 orbZone=vec4(-9999.,-9999.,1.,1.);float orbEdge=1e5;\n for(int i=0;i<6;i++){\n  vec4 z=i==0?zoneA:i==1?zoneB:i==2?zoneC:i==3?zoneD:i==4?zoneE:zoneF;if(z.z<1.)continue;\n  float rr=length((px0-z.xy)/z.zw),m=sm(1.115,1.04,rr);orbEdge=min(orbEdge,(rr-1.115)*min(z.z,z.w));\n  if(m>crown){crown=m;orbId=i;orbZone=z;}\n }\n fringe=show.z>.5?texture(atlas,vec2(max(.50027,.5+uv0.x*.5),max(.66698,(2.+uv0.y)/3.))).r:0.;\n float coverage=max(max(wood,crown),fringe);\n // Edge vignette over the whole output: backC.w is the fade width as a share of the frame height. The white test stays full.\n vec2 rim=min(uv0,1.-uv0)*vec2(16./9.,1.);\n float vig=backC.w>.001&&show.z<.5?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;\n vec3 bg=vec3(0.);\n float lit=max(wood,crown);\n // Storm share: 1 while «Гроза» is the background, fading with the background change.\n int bk=int(backA.x+.5),bp=int(backD.z+.5);\n float stormK=bk==11?1.:0.,strike=0.;\n if(backD.w>.001&&bp>0)stormK=mix(stormK,bp==11?1.:0.,backD.w);\n stormSky=vec3(0.);\n if(stormK>.001&&show.z<.5&&show.w>.001)stormSky=bolts(uv0*vec2(1920.,1080.),strike);\n strike*=stormK*sat(backA.y*1.5);\n // Strobe: audio.w is what flashes, as bits (1 wood, 2 background, 4 circles), fx.y the flash, fx.z its colour (0 picture, 1 white, 2 scene colour), fx.w the level between flashes.\n int strobe=show.z<.5?int(audio.w+.5):0;float gate=mix(fx.w,1.,fx.y);vec3 flashC=fx.z>1.5?backC.rgb:vec3(1.);\n if(backA.x>.5&&show.z<.5&&show.w>.001&&wood<.998){\n  // The gap keeps a dark margin around the tree: a 12-tap dilation of the trunk and crown masks.\n  float near=0.;\n  if(backB.z>.5)for(int i=0;i<12;i++){\n   float turn=float(i)/12.;\n   vec2 q=clamp(uv0+backB.z*((i&1)==0?1.:.5)*vec2(cs(turn),sn(turn))/vec2(1920.,1080.),0.,1.);\n   vec4 m=texture(atlas,vec2(q.x,q.y*2./3.));near+=m.r/12.;\n  }\n  if(backB.z>.5)near=max(near,backD.y*sat(1.-orbEdge/backB.z));\n  // backD.z is the background being left, backD.w its remaining share while a change fades.\n  vec2 px=uv0*vec2(1920.,1080.);vec3 scene2=backdrop(px,int(backA.x+.5));\n  if(backD.w>.001&&backD.z>.5)scene2=mix(scene2,backdrop(px,int(backD.z+.5)),backD.w);\n  // mask.g: the «Без фона» zones of the mask, where the background is not drawn.\n  bg=max(scene2,vec3(0.))*(1.-wood)*(1.-mask.g)*(1.-sm(0.,.4,near))*backA.y*show.w;\n  // A filled flash of the background stops at the circles, so they flash only when «Круги» is chosen.\n  if((strobe&2)!=0){if(fx.z>.5)bg=mix(bg,flashC*(1.-wood)*(1.-crown)*(1.-mask.g)*show.w,fx.y);bg*=gate;}\n }\n if(coverage<.002||show.w<.001){frag=vec4(min(bg,vec3(1.))*vig,1);return;}\n if(show.z>.5){frag=vec4(vec3(coverage*show.w),1);return;}\n P=uv0*vec2(1920,1080);\n vec4 zone=orbZone;sideId=float(orbId);\n Q=(P-zone.xy)/zone.zw;r=length(Q);a=atan(Q.y,Q.x+.00001)/TAU;\n // The tree map is kept at half resolution. Its four nearest cells are read one by one and blended here: the distance along the tree is packed into two bytes, and the sampler's own blending of packed bytes left dotted seams along the branches. The side coordinate is blended the same way instead of in 2 x 2 blocks.\n {\n  vec2 hp=P*.5-.5,fr=fract(hp);ivec2 i0=ivec2(floor(hp));\n  float dsum=0.,depsum=0.,usum=0.;\n  for(int k=0;k<4;k++){\n   ivec2 c=clamp(i0+ivec2(k&1,k>>1),ivec2(0),ivec2(959,539));\n   float wgt=((k&1)==1?fr.x:1.-fr.x)*((k>>1)==1?fr.y:1.-fr.y);\n   vec3 t=texelFetch(atlas,ivec2(c.x,1080+c.y),0).rgb;\n   dsum+=wgt*(t.r*256.+t.g);depsum+=wgt*t.b;usum+=wgt*texelFetch(atlas,c*2,0).b;\n  }\n  dep=depsum*85.;d=dsum*(255./17600.);u=usum*2.-1.;\n }\n n=noise(P/63.);f=noise(P/22.+.32*n);\n edge=bell(dep*.301);\n tm=clockData.x;beat=clockData.y;drift=clockData.z;drop=clockData.w;\n bass=audio.x;mid=audio.y;hi=audio.z;kick=sat(.81*bass+.76*exp(-5.*fract(beat)));\n vec3 col=shade(int(show.x+.5));\n float cov=max(wood,crown*(1.-wood)*sm(1.18,.71,r));\n if(show.y>.001){\n  // Entrance of the new scene over the old one. fx.x: 0 crossfade, 1 fill from the ground up, 2 growth from the root, 3 flash.\n  tm=clockData.x+clk.x;vec3 old=shade(int(knobs.w+.5));tm=clockData.x;float pr=1.-show.y;int em=int(fx.x+.5);\n  if(em==0)col=mix(col,old,show.y);\n  else if(em==3)col=mix(vec3(1.15,1.1,1.)*cov,col,sm(0.,.75,pr))*(1.+2.5*exp(-pr*7.));\n  else{\n   // key: when a pixel switches on, 0 first, about 1 last. The crowns open from their centre once the trunk is lit.\n   float key=em==1?(1.-uv0.y)*.95+.012*sin(P.x/46.+tm*2.):mix(.5+.42*sat(r),min(d*.733,1.15)*.9,wood);\n   float x=pr*1.12-key;\n   col=mix(old,col,sm(0.,.02,x))+vec3(1.,.97,.85)*gb(x*46.)*(1.-sm(.97,1.,pr))*cov*.7;\n  }\n }\n col+=ice*drop*(.26+edge*.44+1.17*bell((d-(1.-drop)*1.32)*10.))*max(wood,crown);\n vec3 axisC=vec3(.577350269);\n col=col*cs(knobs.y)+cross(axisC,col)*sn(knobs.y)+axisC*dot(axisC,col)*(1.-cs(knobs.y));\n col=max(col,vec3(0.))*(knobs.x*max(.2,1.+knobs.z*(1.1*kick+.76*mid+.6*hi-.25)))*show.w;\n // A strike lights the tree, brightest near the point it hit.\n col=col*(1.+strike)+vec3(.62,.72,1.)*strike*cov*.2*show.w;\n // The strobe takes the wood (1) and the circles (4) separately: each pixel flashes by the share of it that belongs to a chosen part.\n if((strobe&5)!=0){\n  float cr=crown*(1.-wood),part=sat((((strobe&1)!=0?wood:0.)+((strobe&4)!=0?cr:0.))/(wood+cr+.0001));\n  vec3 fl=col;if(fx.z>.5)fl=mix(fl,flashC*cov*show.w,fx.y);col=mix(col,fl*gate,part);\n }\n // parts: the level of the wood (x) and of the circles (y), so either can be switched off while the background stays. The tree keeps its dark outline in the background.\n {float cr=crown*(1.-wood);col*=mix(parts.y,parts.x,wood/(wood+cr+.0001));}\n // The crown circles are soft shapes of their own, so the vignette leaves them alone.\n // Inside a circle the background is hidden only where the picture is bright, so no black disc is left around it. backD.y brings the disc back: 1 hides the background under the whole circle, as before.\n bg*=1.-crown*(1.-wood)*mix(sat(max(col.r,max(col.g,col.b))*2.5),1.,backD.y);\n frag=vec4(min(col+bg,vec3(1.))*mix(vig,1.,crown),1.);\n}\n";
+// Generated by gen-frame.cjs from frame.json. Do not edit.
+/**
+ * One frame by name.
+ * @typedef {Object} Frame
+ * @property {number} "zoneA.x" centre x, output pixels
+ * @property {number} "zoneA.y" centre y, output pixels
+ * @property {number} "zoneA.rx" half-width x 0.9; under 1 means no circle
+ * @property {number} "zoneA.ry" half-height x 0.9
+ * @property {number} "zoneB.x" centre x, output pixels
+ * @property {number} "zoneB.y" centre y, output pixels
+ * @property {number} "zoneB.rx" half-width x 0.9; under 1 means no circle
+ * @property {number} "zoneB.ry" half-height x 0.9
+ * @property {number} "knobs.gain" brightness, 1 = 100%
+ * @property {number} "knobs.hue" hue turn, in turns of the colour circle
+ * @property {number} "knobs.react" strength of the reaction to sound, 0 when it is off
+ * @property {number} "knobs.previous" scene being left, 0-23
+ * @property {number} "audio.bass" 35-160 Hz
+ * @property {number} "audio.mid" 160-2200 Hz
+ * @property {number} "audio.high" 2200-12000 Hz
+ * @property {number} "audio.strobe" bits: 1 wood, 2 background, 4 circles
+ * @property {number} "clockData.time" scene clock, brought back under 4000 at a scene change
+ * @property {number} "clockData.beat" beats, modulo 4096
+ * @property {number} "clockData.drift" slow drift, 0 to 1
+ * @property {number} "clockData.drop" impulse, 1 when fired, falling to 0
+ * @property {number} "show.scene" current scene, 0-23
+ * @property {number} "show.mix" share of the scene being left, 1 to 0
+ * @property {number} "show.white" 1 shows the white mask
+ * @property {number} "show.master" 0 is blackout
+ * @property {number} "backA.id" current background, 1-11, 0 for none
+ * @property {number} "backA.gain" brightness, including the layer's fade
+ * @property {number} "backA.time" background clock
+ * @property {number} "backA.hue" hue turn, in turns
+ * @property {number} "backB.scale" scale, 1 = 100%
+ * @property {number} "backB.react" strength of the reaction to sound
+ * @property {number} "backB.gap" dark margin around the tree, output pixels
+ * @property {number} "backB.follow" 1 colours the background like the scene
+ * @property {number} "backC.r" scene colour, red
+ * @property {number} "backC.g" scene colour, green
+ * @property {number} "backC.b" scene colour, blue
+ * @property {number} "backC.vignette" fade width, share of the frame height
+ * @property {number} "backD.angle" rotation, in turns
+ * @property {number} "backD.shade" how much the disc under a circle hides the background
+ * @property {number} "backD.previous" background being left, 1-11, 0 for none
+ * @property {number} "backD.mix" share of the background being left, 1 to 0
+ * @property {number} "fx.entry" 0 fade, 1 fill, 2 grow, 3 flash
+ * @property {number} "fx.flash" 1 while the strobe's flash is lit
+ * @property {number} "fx.color" 0 picture, 1 white, 2 scene colour
+ * @property {number} "fx.floor" level between flashes
+ * @property {number} "tgA.x1" branch tip 1, x in output pixels
+ * @property {number} "tgA.y1" branch tip 1, y
+ * @property {number} "tgA.x2" branch tip 2, x
+ * @property {number} "tgA.y2" branch tip 2, y
+ * @property {number} "tgB.x1" branch tip 3, x in output pixels
+ * @property {number} "tgB.y1" branch tip 3, y
+ * @property {number} "tgB.x2" branch tip 4, x
+ * @property {number} "tgB.y2" branch tip 4, y
+ * @property {number} "tgC.x1" branch tip 5, x in output pixels
+ * @property {number} "tgC.y1" branch tip 5, y
+ * @property {number} "tgC.x2" branch tip 6, x
+ * @property {number} "tgC.y2" branch tip 6, y
+ * @property {number} "tgD.x1" top of circle 1, x in output pixels
+ * @property {number} "tgD.y1" top of circle 1, y
+ * @property {number} "tgD.x2" top of circle 2, x
+ * @property {number} "tgD.y2" top of circle 2, y
+ * @property {number} "zoneC.x" centre x, output pixels
+ * @property {number} "zoneC.y" centre y, output pixels
+ * @property {number} "zoneC.rx" half-width x 0.9; under 1 means no circle
+ * @property {number} "zoneC.ry" half-height x 0.9
+ * @property {number} "zoneD.x" centre x, output pixels
+ * @property {number} "zoneD.y" centre y, output pixels
+ * @property {number} "zoneD.rx" half-width x 0.9; under 1 means no circle
+ * @property {number} "zoneD.ry" half-height x 0.9
+ * @property {number} "zoneE.x" centre x, output pixels
+ * @property {number} "zoneE.y" centre y, output pixels
+ * @property {number} "zoneE.rx" half-width x 0.9; under 1 means no circle
+ * @property {number} "zoneE.ry" half-height x 0.9
+ * @property {number} "zoneF.x" centre x, output pixels
+ * @property {number} "zoneF.y" centre y, output pixels
+ * @property {number} "zoneF.rx" half-width x 0.9; under 1 means no circle
+ * @property {number} "zoneF.ry" half-height x 0.9
+ * @property {number} "drift2.tip1" output pixels, 0 when there is no tip
+ * @property {number} "drift2.tip2" output pixels
+ * @property {number} "drift2.tip3" output pixels
+ * @property {number} "drift2.tip4" output pixels
+ * @property {number} "fly.current" how far the current background has flown
+ * @property {number} "fly.previous" the same for the one being left
+ * @property {number} "fly.currentOn" 1 when the current one's flight is on
+ * @property {number} "fly.previousOn" 1 when the previous one's flight is on
+ * @property {number} "parts.tree" level of the wood
+ * @property {number} "parts.circles" level of the circles
+ * @property {number} "parts.tip5" output pixels
+ * @property {number} "parts.tip6" output pixels
+ * @property {number} "clk.scene" added to clockData.time for the previous scene
+ * @property {number} "clk.back" added to backA.time for the previous background
+ * @property {number} "clk.spare1" unused, 0
+ * @property {number} "clk.spare2" unused, 0
+ */
+const FRAME_NAMES=["zoneA","zoneB","knobs","audio","clockData","show","backA","backB","backC","backD","fx","tgA","tgB","tgC","tgD","zoneC","zoneD","zoneE","zoneF","drift2","fly","parts","clk"];
+const FRAME={
+ 'zoneA.x':0,
+ 'zoneA.y':1,
+ 'zoneA.rx':2,
+ 'zoneA.ry':3,
+ 'zoneB.x':4,
+ 'zoneB.y':5,
+ 'zoneB.rx':6,
+ 'zoneB.ry':7,
+ 'knobs.gain':8,
+ 'knobs.hue':9,
+ 'knobs.react':10,
+ 'knobs.previous':11,
+ 'audio.bass':12,
+ 'audio.mid':13,
+ 'audio.high':14,
+ 'audio.strobe':15,
+ 'clockData.time':16,
+ 'clockData.beat':17,
+ 'clockData.drift':18,
+ 'clockData.drop':19,
+ 'show.scene':20,
+ 'show.mix':21,
+ 'show.white':22,
+ 'show.master':23,
+ 'backA.id':24,
+ 'backA.gain':25,
+ 'backA.time':26,
+ 'backA.hue':27,
+ 'backB.scale':28,
+ 'backB.react':29,
+ 'backB.gap':30,
+ 'backB.follow':31,
+ 'backC.r':32,
+ 'backC.g':33,
+ 'backC.b':34,
+ 'backC.vignette':35,
+ 'backD.angle':36,
+ 'backD.shade':37,
+ 'backD.previous':38,
+ 'backD.mix':39,
+ 'fx.entry':40,
+ 'fx.flash':41,
+ 'fx.color':42,
+ 'fx.floor':43,
+ 'tgA.x1':44,
+ 'tgA.y1':45,
+ 'tgA.x2':46,
+ 'tgA.y2':47,
+ 'tgB.x1':48,
+ 'tgB.y1':49,
+ 'tgB.x2':50,
+ 'tgB.y2':51,
+ 'tgC.x1':52,
+ 'tgC.y1':53,
+ 'tgC.x2':54,
+ 'tgC.y2':55,
+ 'tgD.x1':56,
+ 'tgD.y1':57,
+ 'tgD.x2':58,
+ 'tgD.y2':59,
+ 'zoneC.x':60,
+ 'zoneC.y':61,
+ 'zoneC.rx':62,
+ 'zoneC.ry':63,
+ 'zoneD.x':64,
+ 'zoneD.y':65,
+ 'zoneD.rx':66,
+ 'zoneD.ry':67,
+ 'zoneE.x':68,
+ 'zoneE.y':69,
+ 'zoneE.rx':70,
+ 'zoneE.ry':71,
+ 'zoneF.x':72,
+ 'zoneF.y':73,
+ 'zoneF.rx':74,
+ 'zoneF.ry':75,
+ 'drift2.tip1':76,
+ 'drift2.tip2':77,
+ 'drift2.tip3':78,
+ 'drift2.tip4':79,
+ 'fly.current':80,
+ 'fly.previous':81,
+ 'fly.currentOn':82,
+ 'fly.previousOn':83,
+ 'parts.tree':84,
+ 'parts.circles':85,
+ 'parts.tip5':86,
+ 'parts.tip6':87,
+ 'clk.scene':88,
+ 'clk.back':89,
+ 'clk.spare1':90,
+ 'clk.spare2':91
+};
+const FRAME_SIZE=92;
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
 let editing=false,gl,program,uniforms,texture,mapData,worker,working=false,latest='',queued='',sending=false,syphon=false,screenCtx;
 const names=['Black Parasite','The Watcher','Infection','Kundalini','The Abyss','Ritual','Acid 303','Biomechanical','Void','Furnace','Tentacles','The Hive','Serpent','Chameleon','Jaguar','Peacock','Mycelium','Frost','Fireflies','Medusa','Neon','Grid','Bark','Lightning'];
@@ -752,7 +945,7 @@ function setup(){
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
- uniforms=['zoneA','zoneB','knobs','audio','clockData','show','backA','backB','backC','backD','fx','tgA','tgB','tgC','tgD','zoneC','zoneD','zoneE','zoneF','drift2','fly','parts','clk'].map(loc);
+ uniforms=FRAME_NAMES.map(loc);
  gl.uniform2f(loc('resolution'),gpu.width,gpu.height);gl.uniform1i(loc('atlas'),0);
  texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
  for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
@@ -1786,7 +1979,16 @@ function summaries(){
  for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,uiNow=true,uiTick=0,uiShown='';
-const vf=new Float32Array(92);
+const vf=new Float32Array(FRAME_SIZE);
+// One frame in the order of frame.json. Each uniform is given by its four field names, or as a list of four.
+function packFrame(uniforms){
+ const v=new Array(FRAME_SIZE).fill(0);
+ FRAME_NAMES.forEach((name,i)=>{
+  const x=uniforms[name];
+  if(Array.isArray(x))for(let k=0;k<4;k++)v[i*4+k]=x[k];else for(const field in x)v[FRAME[name+'.'+field]]=x[field]
+ });
+ return v
+}
 function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
@@ -1807,7 +2009,24 @@ function frame(now){
  if(mapData){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
- const SW=orbSway(),OU=orbUniform(SW),v=[...OU.slice(0,8),num('gain')/100*modGain,(num('hue')+modHue)/360,treeReact(),previous,...levels,ST[0],tm-tmBase,beat%4096,drift%1,drop,scene,mix,+white,black?0:1,backLevel>0?back.mode+1:0,B.gain*backLevel,backTime-backBase,B.hue,B.scale,B.react,B.gap,+back.follow,...to.map((c,i)=>c+(from[i]-c)*mix),num('vignette')/100*.45,B.angle,orbs.shade/100,B.prev,B.w,entryModes.indexOf(fxs.entry),ST[1],ST[2],ST[3],...strikes,...OU.slice(8),...tipLen.slice(0,4),...backFlight(),treeLevel,orbLevel,tipLen[4],tipLen[5],tmOldOff,backOldOff,0,0];
+ const SW=orbSway(),OU=orbUniform(SW),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const v=packFrame({
+  zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
+  knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
+  audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
+  clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
+  show:{scene,mix,white:+white,master:black?0:1},
+  backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
+  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
+  backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
+  backD:{angle:B.angle,shade:orbs.shade/100,previous:B.prev,mix:B.w},
+  fx:{entry:entryModes.indexOf(fxs.entry),flash:ST[1],color:ST[2],floor:ST[3]},
+  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),
+  drift2:tipLen.slice(0,4),
+  fly:backFlight(),
+  parts:{tree:treeLevel,circles:orbLevel,tip5:tipLen[4],tip6:tipLen[5]},
+  clk:{scene:tmOldOff,back:backOldOff,spare1:0,spare2:0}
+ });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
   vf.set(v);uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);

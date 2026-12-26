@@ -14,6 +14,7 @@
 
 /*include:mask-editor.js*/
 const fragment=/*include:tree.glsl as json*/;
+/*include:frame.gen.js*/
 /*include:live.js*/
 
 photo.onload=refresh;photo.src='data:image/jpeg;base64,/*include:ref.jpg as base64*/';window.onresize=refresh;sync();
