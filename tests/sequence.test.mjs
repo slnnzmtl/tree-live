@@ -37,14 +37,14 @@ test("editing, reordering, undoing and discarding a queue leave the show and bot
   await page.eval("openSequence('back');$('sqLink').value='scene';$('sqLink').onchange()");
   await page.eval("seqPairs[0][0].selectedIndex=7;seqPairs[0][0].onchange()");
   await bank(9);
-  assert.deepEqual(await queue("back"), [3, 4, 9]);
+  assert.deepEqual(await queue("back"), [9]);
   assert.equal(await page.eval(show), was);
   assert.equal(await page.eval("$('tabSeq').classList.contains('dot')"), true);
   for (const l of ["tree", "back"]) await page.eval(`openSequence('${l}');seqShow();$('seqDiscard').click()`);
   assert.equal(await page.eval(show), was);
   assert.deepEqual(await page.eval("[seq.tree.draft,seq.back.draft]"), [null, null]);
   await page.eval("$('sqUndo').click()");
-  assert.deepEqual(await queue("back"), [3, 4, 9]);
+  assert.deepEqual(await queue("back"), [9]);
 });
 
 test("a queue applied at the next change comes in once, at that change, and the banner counts down in Live", async () => {
@@ -163,4 +163,51 @@ test("the keys of Sequence never launch a scene, and the ones for the moment sti
   await page.press("KeyD");
   assert.ok(await page.eval("drop") > 0);
   assert.deepEqual(page.errors, []);
+});
+
+test("a background whose auto was switched off is left alone by the tree's change", async () => {
+  for (const off of ["$('bSeqPill').click()", "$('backArm').click()", "$('backOn').click()"]) {
+    await fresh();
+    await page.eval(`back.auto.link='scene';seqEdit(d=>{d.link='queue';d.route=[1,2]},'back');applyNext('back');setEditing(false);${off};phrase=64;0`);
+    const was = await page.eval("[back.auto.seq,back.auto.link]");
+    await beats(0);
+    assert.deepEqual(await page.eval("[back.auto.seq,back.auto.link]"), was, off);
+    assert.ok(await page.eval("!!seq.back.pend"), off);
+  }
+});
+
+test("when a waiting queue comes in, the tab shows what plays now", async () => {
+  await fresh();
+  await page.eval("seqEdit(d=>d.route=[7,8]);applyNext();phrase=64;0");
+  await beats(0);
+  assert.equal(await page.eval("$('tabSeq').classList.contains('dot')"), false);
+  await page.eval("seqEdit(d=>d.route=[4,5]);applyNext();seqShow();$('seqDiscard').click();phrase=64;0");
+  await beats(0);
+  assert.deepEqual(await page.eval("[...$('sqList').children].map(b=>b.querySelector('b').textContent)"), await page.eval("[names[4],names[5]]"));
+});
+
+test("two queues that wait are counted each by its own change", async () => {
+  await fresh();
+  await page.eval("seqEdit(d=>d.route=[7],'tree');seqEdit(d=>d.route=[1],'back');applyNext('tree');applyNext('back');setEditing(false);seqShow()");
+  assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue comes in at the next change, in 54 beats. The new background queue comes in at the next change, in 28 beats.");
+  await page.eval("setLanes(false,false);seqShow()");
+  assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue waits: “Change” is off. The new background queue comes in at the next change, in 28 beats.");
+});
+
+test("a click on a pad that is in no queue always starts one with it", async () => {
+  await fresh();
+  await page.eval("seqEdit(d=>d.order='all')");
+  await bank(1);
+  assert.deepEqual(await queue(), [1]);
+  await page.eval("openSequence('back');$('sqPrograms').children[6].click()");
+  await bank(4);
+  assert.ok((await queue("back")).includes(4));
+});
+
+test("choosing an edited program again brings it back as it was", async () => {
+  await fresh();
+  await page.eval("$('sqPrograms').children[5].click();applyNow();$('depth').value=1;$('depth').oninput();seqDraw()");
+  assert.equal(await page.eval("tDirty"), true);
+  await page.eval("$('sqPrograms').children[5].click();seqShow();$('seqNow').click()");
+  assert.deepEqual(await page.eval("[profile,tDirty,num('depth'),seq.tree.draft]"), await page.eval("[4,false,programs[4][3],null]"));
 });
