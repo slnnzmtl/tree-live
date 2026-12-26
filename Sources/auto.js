@@ -156,15 +156,15 @@ function peekNext(){
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=usesQueue()?route:allScenes;
- return tSeq&&list.length>0&&!editing&&!white?peekNext():-2
+ return tSeq&&list.length>0&&!holding()&&!white?peekNext():-2
 }
 let shown='';
 function showNext(){
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
- const tag=black?'BLACKOUT':white?'WHITE MASK':paused?'PAUSED':'OUTPUT · 1920 × 1080';
+ const tag=orbEdit&&!follow&&!testing?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':white?'WHITE MASK':paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,left,tSeq,route.length,tag].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=two(scene+1);$('nowBar').style.background='#'+palette[scene];
- $('nextWhen').textContent=!tSeq?'You change the scene':!auto?(usesQueue()&&!route.length?'The queue is empty: add scenes':'Changes wait until you return to Live'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
+ $('nextWhen').textContent=!tSeq?'You change the scene':!auto?(usesQueue()&&!route.length?'The queue is empty: add scenes':'Changes wait while the output follows Map'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
  $('routeInfo').textContent=auto?'next in '+dol(left):tSeq?'':'manual change';
  buttons.forEach((b,i)=>{b.classList.toggle('next',auto&&i===nx&&i!==scene);b.querySelector('.num').textContent=two(i+1)+(auto&&i===nx&&i!==scene?' · next':'')});
  $('outTag').textContent=tag
@@ -185,7 +185,7 @@ function pattern(mode,x,p){
 const treeReact=()=>tSnd?num('pulse')/100:0;
 let progShown='';
 function advance(db,dt,dbc=db){
- const live=!editing&&!white;
+ const live=!holding()&&!white;
  let before=phase;if(live)phase+=db;
  let span=num('auto'),hit=num('punch'),cycle=num('period')||32;
  if(live&&tSeq&&span&&phrase>=span){

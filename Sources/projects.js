@@ -24,8 +24,9 @@ const keepPhoto=(id,b64)=>photoTable('readwrite',s=>s.put(b64,id));
 function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'+b64;else photo.removeAttribute('src');$('photoWord').textContent=b64?'Replace the photo…':'Choose a photo…';refresh()}
 
 // The page as a project, without the photo. Throws when a value cannot be saved.
-function snapshot(mask=maskShape(projectMask(m),'mask')){
- const p=importLegacySettings(config(),{...proj,photo:null,mask});
+function snapshot(){
+ const mask=maskShape(projectMask(m),'mask'),draft=hasDraft()?{mask,circles:circlesOf(orbs)}:null,o=config();if(draft)Object.assign(o.orbs,copy(air.circles));
+ const p=importLegacySettings(o,{...proj,photo:null,mask:draft?air.mask:mask,draft});
  p.show.tree.bassImpulse=bassHit;return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
@@ -61,14 +62,14 @@ function showSaved(dirty=true){
  bridge?.postMessage({kind:'project',id:proj.id,name:proj.name,dirty:unfiled||!!fault})
 }
 
-// Puts a checked project on the page, and so on the output. dirty: it holds something its file does not. fresh: it is new and nothing was edited yet.
-function showProject(p,at,dirty,fresh=false){
+// Puts a checked project on the page, and so on the output. dirty: it holds something its file does not. fresh: it is new and nothing was edited yet. setup: the output follows the edits, as there is no map to protect yet.
+function showProject(p,at,dirty,fresh=false,setup=false){
  if(white)$('test').click();
  pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
- m=pageMask(p.mask);historyStack=[];future=[];sel=vertex=0;zoom(.01);
- applyConfig(projectSettings(p));bassHit=p.show.tree.bassImpulse;showBassHit();
+ historyStack=[];future=[];sel=vertex=0;zoom(.01);
+ applyConfig({...projectSettings(p),orbs:null});loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
@@ -119,7 +120,7 @@ async function createProject(kind,file){
  const picture=file?await readPhoto(file):null;
  await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
- showProject(p,kind==='sample'?'sample':picture?'file':null,true);if(picture)storePhoto();else untouched=print(snapshot());
+ showProject(p,kind==='sample'?'sample':picture?'file':null,true,false,kind!=='sample');if(picture)storePhoto();else untouched=print(snapshot());
  closePanels();if(kind!=='sample'){setEditing(true);setStep(3)}
  say('New project “'+name+'”')
 }
@@ -130,10 +131,8 @@ async function openText(text,file){
  if(o?.format==='treelive'){await openFile(upgradeProject(o));return 'project'}
  if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
  if(o?.version===1&&Array.isArray(o.groups)){
-  // The mask that is replaced may be the one that cannot be saved; everything else comes from the page.
-  let base;try{base=snapshot(proj.mask)}catch{throw Error('Finish typing the BPM first.')}
-  const p=importLegacyMask(o,base);penStop();saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
-  say('Mask loaded into “'+proj.name+'”. Undo in Map brings the earlier one back.');return
+  const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);sel=vertex=0;Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
+  say('Mask loaded into “'+proj.name+'”'+(follow?'':' as a draft. Apply it in Map')+'. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
 }

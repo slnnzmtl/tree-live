@@ -45,6 +45,8 @@ const contourShape=(v,at)=>{
 };
 const maskShape=fields({groups:listOf(contourShape,0,150),width:listOf(inRange(0,10),3),edge:listOf(inRange(0,100),3),on:listOf(yesNo,3),dx:place,dy:place,zoom:inRange(.1,4),root:orNull(listOf(place,2))});
 const ovalShape=(v,at)=>{const o=listOf(place,4)(v,at);o.slice(2).forEach((r,i)=>inRange(30,500)(r,at+'['+(i+2)+']'));return o};
+// What is edited in Map and not on the output yet.
+const draftShape=fields({mask:maskShape,circles:fields({count:whole(0,ORBMAX),size:inRange(50,150),manual:listOf(orNull(ovalShape),ORBMAX)})});
 const circlesShape=fields({count:whole(0,ORBMAX),size:inRange(50,150),move:inRange(0,100),shade:inRange(0,100),manual:listOf(orNull(ovalShape),ORBMAX)});
 const treeHand={route:queueOf(names.length),order:oneOf(orderNames),span:numbers(choices.auto),motion:oneOf(motionNames),period:numbers(choices.period),punch:numbers(choices.punch),depth:inRange(...ranges.depth),fade:inRange(...ranges.fade)};
 const backHand={route:queueOf(backNames.length),order:oneOf(orderNames),link:oneOf(backChoices.link),span:numbers(backChoices.span),motion:oneOf(motionNames),period:numbers(backChoices.period),depth:inRange(0,100),fade:numbers(backChoices.fade)};
@@ -63,7 +65,7 @@ const showShape={
 };
 const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(maskShape),circles:circlesShape,show:fields(showShape)
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:fields(showShape)
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}

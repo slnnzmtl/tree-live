@@ -38,7 +38,7 @@ export async function capture() {
   const out = {}, page = await openPage({ native: true });
   try {
     await page.eval("$('syphon').click()");
-    await page.until("syphon&&!working&&!queued&&orbs.six&&mapData");
+    await page.until("syphon&&!working&&!jobs.air&&!jobs.draft&&orbs.six&&mapData");
     await page.eval(`window.START={back:JSON.stringify(back),fxs:JSON.stringify(fxs),orbs:JSON.stringify(orbs),parts:JSON.stringify(parts),
       controls:Object.fromEntries(['gain','hue','pulse','vignette'].map(k=>[k,$(k).value]))};0`);
     // What frame() names, to be held against frame.json: a misspelt name would leave a 0.
