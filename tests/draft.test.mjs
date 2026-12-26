@@ -94,7 +94,7 @@ test("“Hold to test” shows the draft only while it is held", async () => {
 
 test("the show runs on while Map is open, and waits only while the output follows the edits", async () => {
   await fresh();
-  await page.eval("tSeq=true;route=[0,1,2];resetRoute();$('auto').value=64;phrase=3;0");
+  await page.eval("tSeq=true;route=[0,1,2];resetRoute();setControl('auto',64);phrase=3;0");
   await page.until("phrase>3.5");
   assert.match(await page.eval("outputState().play"), /^Next in/);
   await page.eval("$('followOn').click()");

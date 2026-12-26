@@ -54,7 +54,7 @@ function wavePath(mode,depth){
 function resetRoute(){
  direction=1;bag=[];ord={left:[],at:0};phrase=0;displayAuto()
 }
-const usesQueue=()=>$('order').value!=='all';
+const usesQueue=()=>vals.order!=='all';
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
@@ -62,15 +62,15 @@ function displayAuto(){
  active('tModPill',tMod);$('tModPill').textContent='Motion · '+(tMod?optText('motion'):'off');$('tModPill').setAttribute('aria-pressed',tMod);
  $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
  $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
- $('tWave').setAttribute('d',wavePath($('motion').value,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
+ $('tWave').setAttribute('d',wavePath(vals.motion,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
  // Queue numbers on the pads while the queue is in use.
  const showQ=tSeq&&usesQueue();
  buttons.forEach((b,i)=>{const q=b.querySelector('.q'),n=route.indexOf(i);q.hidden=!showQ||n<0;q.textContent=n+1});
  shown='';syncChips()
 }
-function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=dol(v)}
-const grabManual=()=>({route:route.slice(),order:$('order').value,auto:$('auto').value,motion:$('motion').value,period:$('period').value,punch:$('punch').value,depth:num('depth'),fade:num('fade')});
+function setControl(id,v){vals[id]=valOf(id,v);if($(id))$(id).value=String(v);if(id==='fade')$('fadeO').textContent=dol(v)}
+const grabManual=()=>({route:route.slice(),order:vals.order,auto:vals.auto,motion:vals.motion,period:vals.period,punch:vals.punch,depth:num('depth'),fade:num('fade')});
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
 const touch=()=>{if(profile>=0)tDirty=true};
 function setLanes(seq,mod){
@@ -94,7 +94,7 @@ $('depth').oninput=()=>{touch();displayAuto()};
 for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayAuto();$(id).blur()};
 $('punch').onchange=()=>{displayAuto();$('punch').blur()};
 function nextScene(){
- const order=$('order').value,q=order==='all'?allScenes:route;
+ const order=vals.order,q=order==='all'?allScenes:route;
  if(!q.length)return scene;
  if(q.length===1)return q[0];
  let i=q.indexOf(scene);
@@ -113,7 +113,7 @@ function nextScene(){
  return q[(i+1)%q.length]
 }
 function peekNext(){
- const order=$('order').value,q=order==='all'?allScenes:route;
+ const order=vals.order,q=order==='all'?allScenes:route;
  if(!q.length)return scene;
  if(q.length===1)return q[0];
  const i=q.indexOf(scene);
@@ -135,7 +135,7 @@ function showNext(){
  $('nowNum').textContent=two(scene+1);$('nowBar').style.background='#'+palette[scene];
  $('nextWhen').textContent=!tSeq?'You change the scene':!auto?(usesQueue()&&!route.length?'The queue is empty: add scenes':'Changes wait while the output follows Map'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
  $('routeInfo').textContent=auto?'next in '+dol(left):tSeq?'':'manual change';
- buttons.forEach((b,i)=>{b.classList.toggle('next',auto&&i===nx&&i!==scene);b.querySelector('.num').textContent=two(i+1)+(auto&&i===nx&&i!==scene?' · next':'')});
+ buttons.forEach((b,i)=>{b.classList.toggle('next',auto&&i===nx&&i!==scene);const c=b.querySelector('.cue'),up=auto&&i===nx&&i!==scene;c.hidden=i!==scene&&!up;c.textContent=i===scene?'NOW':up?'NEXT · '+left:''});
  $('outTag').textContent=tag
 }
 function pattern(mode,x,p){
@@ -163,20 +163,20 @@ function advance(db,dt,dbc=db){
  }
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
  const p=phase/cycle,x=p%1,depth=tMod?num('depth')/100:0,k=treeReact();
- let [r,g,h]=pattern($('motion').value,x,p),s=1-Math.exp(-dt*15);
+ let [r,g,h]=pattern(vals.motion,x,p),s=1-Math.exp(-dt*15);
  // Sound works apart from automation: mids turn the hue here, bass pushes the scene clock below, and the picture's brightness follows the levels in the shader.
  rate+=(1+(r-1)*depth-rate)*s;modGain+=(1+(g-1)*depth-modGain)*s;modHue+=(h*depth+60*levels[1]*k-modHue)*s;
  tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k);drift+=dt*.2*rate*num('speed')/100;
  if(uiNow){const w=(tMod?x*100:0).toFixed(1);if(w!==progShown){progShown=w;$('progress').style.width=w+'%'}}
 }
 function config(){
- let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String($(id).value);
+ let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String(vals[id]);
  return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
 }
 function applyConfig(o){
  const s=readSettings(o),v=s.values;
- for(let k of Object.keys({...ranges,...choices})){setControl(k,v[k]);if(k!=='depth')$(k).oninput?.()}
- if(Number.isFinite(o.vignette)){$('vignette').value=Math.max(0,Math.min(100,o.vignette));$('vignette').oninput();$('vignette').onchange()}
+ for(let k of Object.keys({...ranges,...choices})){setControl(k,v[k]);if(k!=='depth')$(k)?.oninput?.()}
+ if(Number.isFinite(o.vignette)){setControl('vignette',Math.max(0,Math.min(100,o.vignette)));$('vignette').oninput()}
  if(o.back)applyBack(o.back);
  // The strobe goes off with every loaded file, whatever its accents hold.
  fxs.strobe=strobeHold=false;fxShow();

@@ -17,7 +17,7 @@ const state = (page) => page.eval("showNext(),showOutput(),[$('airTo').textConte
 test("destination, content and playback are three separate things", async () => {
   const page = await open(false);
   assert.deepEqual(await state(page), ["Preview only", "Program", "Running"]);
-  await page.eval("tSeq=true;route=[0,1,2];resetRoute();$('auto').value=64;0");
+  await page.eval("tSeq=true;route=[0,1,2];resetRoute();setControl('auto',64);0");
   await page.eval("phrase=60.5;0");
   assert.match((await state(page))[2], /^Next in [34] beats$/);
   await page.press("Space");
