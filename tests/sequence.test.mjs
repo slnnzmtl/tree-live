@@ -235,3 +235,12 @@ test("a queue edit never touches the motion set by hand, whenever that was", asy
   await beats(0);
   assert.deepEqual(await page.eval("[back.auto.route,back.auto.depth]"), [[1, 2], 5]);
 });
+
+test("a program chosen again as a later draft keeps that choice while an earlier queue comes in", async () => {
+  await fresh();
+  await page.eval("$('sqPrograms').children[5].click();applyNow();seqEdit(d=>d.route=[7,8]);applyNext();setControl('depth',10);tDirty=true;seqDraw();$('sqPrograms').children[5].click();phrase=num('auto')");
+  await beats(0);
+  assert.equal(await page.eval("num('depth')"), 10);
+  await page.eval("applyNow()");
+  assert.equal(await page.eval("num('depth')"), await page.eval("programs[4][3]"));
+});

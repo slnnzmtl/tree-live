@@ -8,7 +8,7 @@ function applyFx(o){if(!validFx(o))return false;fxs={...fxs,...Object.fromEntrie
 function fxShow(){
  $('fxEntry').value=fxs.entry;$('strobeRate').value=fxs.rate;$('strobeColor').value=fxs.color;for(const b of $('strobeTargets').children){const on=fxs.layer.includes(b.dataset.t);b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
  $('strobeDuty').value=fxs.duty;$('strobeDutyO').textContent=fxs.duty+'%';$('strobeDark').value=fxs.dark;$('strobeDarkO').textContent=fxs.dark+'%';
- $('fxEntry').previousElementSibling.title=$('entryNote').textContent=entryNotes[fxs.entry]+(fxs.entry==='fade'?'':' Set its length with the slider below.');
+ $('fxEntry').previousElementSibling.title=$('entryNote').textContent=entryNotes[fxs.entry]+(fxs.entry==='fade'?'':' Its length is “Transition” in Quick Mix.');
  $('strobe').classList.toggle('active',fxs.strobe);$('strobe').setAttribute('aria-pressed',fxs.strobe);sw('strobeArm',fxs.strobe);
  syncChips()
 }

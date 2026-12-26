@@ -36,8 +36,8 @@ A dot on the tab means that a draft is waiting. Drafts of queues are not saved: 
 CONSOLE
 On the left, from the top: the output picture and the card beside it (tree and background: what is playing and what is next, “Impulse”, “Strobe”); the time strip (BPM, Tap, “Beat 1”, phrase, sound input switch, pause); the “Tree” layer with 24 scenes; the “Background” layer with 11 backgrounds. The header of each layer has its auto.
 Each scene's pad has a small still of that scene on your tree. The stills are made again when the map or the circles on the output change. “NOW” marks the scene that plays, “NEXT · 14” the one that comes in 14 beats. When a layer is off, its switch says what comes back, for example “Off → Grid”.
-On the right is “Quick Mix”: brightness of the tree and of the background, speed, hue, length of the scene transition, and how strongly the tree reacts to sound. Everything else is under “Details”, which opens and closes as a whole; in a small window it starts closed. In a narrow window what plays now, the impulse, the strobe and the time strip come first.
-A number that is half typed, such as the BPM, does not reach the show until it is in range.
+On the right is “Quick Mix”: brightness of the tree and of the background, speed and hue of the tree, length of the scene transition, and how strongly the tree reacts to sound. Everything else is under “Details”, which opens and closes as a whole; in a small window it starts closed. In a narrow window what plays now, the impulse, the strobe and the time strip come first.
+A half typed BPM does not reach the show. Leave the field with a number outside 40–260, and the tempo that plays comes back.
 “Details” has five sections: “Tree”, “Background”, “Accents”, “Sound”, “Circles and output”. Each opens and closes on its own, and several can be open at once; the column scrolls. A closed header shows what matters most: brightness and auto program, current background, strobe, sound input. A green dot is lit when something in the section is working. The console remembers which sections are open.
 If only “Background” of the two layer sections is open, clicking a scene switches it to “Tree”, and the other way round. When both are open, the pads leave the sections alone.
 A layer section has, from the top: its other sliders, the transition, “Audio reactive”, the motion of “Auto”. Green means “working”; a white button means “this option is chosen”.
@@ -60,7 +60,7 @@ Lightning: the bolt strikes the end of one of the upper branches and runs down i
 
 HOW A SCENE ENTERS
 “Scene transition” in the “Tree” section sets how a new scene appears over the old one. “Fade” is a plain crossfade. “Fill”: the scene fills the tree from the ground to the tips. “Grow”: light runs along the branches from the base of the trunk, then the circles open. “Flash”: the tree flashes white and cools down to the colours of the scene.
-The “Length” slider below these buttons sets how long the entrance takes. At zero the scene changes at once and no entrance is seen. The choice is part of the project and of the settings file.
+“Transition” in Quick Mix sets how long the entrance takes. At zero the scene changes at once and no entrance is seen. The choice is part of the project and of the settings file.
 
 CIRCLES IN THE FREE SPACES
 Up to six circles can stand around the tree. They show a round picture of the current scene: eyes, rings, snowflakes, honeycombs. All circles are alike: plain circles and ovals.

@@ -20,9 +20,9 @@ test("a tempo that is half typed never reaches the show, the file or the project
   assert.equal(await page.eval("num('tempo')"), 90);
   const leave = (v) => page.eval(`$('tempo').value='${v}';$('tempo').dispatchEvent(new Event('change',{bubbles:true}));[num('tempo'),$('tempo').value]`);
   assert.deepEqual(await leave(""), [90, "90"]);
-  assert.deepEqual(await leave("999"), [260, "260"]);
+  for (const v of ["1", "15", "999"]) assert.deepEqual(await leave(v), [90, "90"], v);
   await page.eval("$('bpmDown').click()");
-  assert.deepEqual(await page.eval("[num('tempo'),$('tempo').value]"), [259, "259"]);
+  assert.deepEqual(await page.eval("[num('tempo'),$('tempo').value]"), [89, "89"]);
 });
 
 test("a slider, a double-click, a chip and a settings file all set the same value the show runs on", async () => {
@@ -44,7 +44,7 @@ test("the pads say what plays now and what comes next, and a layer that is off s
   assert.deepEqual(await cues(), [[4, "NOW"]]);
   const words = () => page.eval("layerWords(),['treeOnTxt','orbsOnTxt','backOnTxt'].map(id=>$(id).textContent)");
   await page.eval("back.on=true;backSelect(4);$('treeOn').click();$('orbsOn').click();$('backOn').click()");
-  assert.deepEqual(await words(), ["Off → " + await page.eval("names[4]"), "Off → 5 circles", "Off → " + await page.eval("backNames[4]")]);
+  assert.deepEqual(await words(), ["Off → " + await page.eval("names[4]"), "Off → 5", "Off → " + await page.eval("backNames[4]")]);
   await page.eval("$('treeOn').click();$('orbsOn').click();$('backOn').click()");
   assert.deepEqual(await words(), ["On", "On", "On"]);
 });
@@ -55,7 +55,12 @@ test("all pads and the controls for an emergency fit the window; the small one k
     const low = (ids) => p.eval(`Math.max(...${JSON.stringify(ids)}.map(id=>$(id).getBoundingClientRect().bottom))`);
     for (const [w, h] of [[1360, 855], [1280, 800]]) {
       await p.width(w, h);
+      const at = await low(["backBank"]);
       assert.ok(await low(["backBank", "bank", "black", "pause", "hit"]) <= h, `${w}×${h}`);
+      // With every layer off and the longest names the pads stay where they are.
+      await p.eval("for(const id of ['treeOn','orbsOn'])$(id).click();back.on=false;select(7);layerWords()");
+      assert.equal(await low(["backBank"]), at, `layers off at ${w}`);
+      await p.eval("for(const id of ['treeOn','orbsOn'])$(id).click()");
       assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
       assert.ok(await p.eval("[...document.querySelectorAll('.quick label')].every(l=>l.scrollWidth<=l.clientWidth+1)"), `the labels of Quick Mix at ${w}`);
     }
@@ -65,6 +70,10 @@ test("all pads and the controls for an emergency fit the window; the small one k
     await p.eval("$('detailsBtn').click()");
     await p.reload();
     assert.equal(await p.eval("$('details').hidden"), false);
+    // So are the sections in it.
+    await p.eval("for(const id of ['fxPane','soundPane'])if(!paneOpen(id))heads.find(b=>b.dataset.pane===id).click()");
+    await p.reload();
+    assert.deepEqual(await p.eval("heads.map(b=>b.dataset.pane).filter(paneOpen)"), ["fxPane", "soundPane"]);
     await p.width(760, 550);
     assert.ok(await low(["black", "current", "nextWhen", "hit", "strobe", "pause", "tap"]) <= 550);
   } finally { p.close(); }

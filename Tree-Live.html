@@ -308,6 +308,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 @media(min-width:1181px) and (max-width:1300px){main{grid-template-columns:minmax(0,1fr) 300px}}
 @media(min-width:821px) and (max-width:1300px){.quick .look{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){body:not(.editing):not(.sequencing) article{display:flex;flex-direction:column}body:not(.editing):not(.sequencing) .stageRow{display:contents}body:not(.editing):not(.sequencing) .side{order:-2}body:not(.editing):not(.sequencing) .timeBar{order:-1}.side{display:grid;grid-template-columns:1fr 1fr}.side .hitRow{grid-column:1/-1}#bank button{min-height:64px}}
+/* A switch that says what comes back keeps its header on one line, so that the pads stay where they are. */
+#treeOnTxt,#backOnTxt{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layerHead .count{display:none}
 </style><div id="top"><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" title="Click to rename" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
@@ -371,11 +373,11 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <canvas width="1920" height="1080" id="stage" tabindex="0"></canvas>
 <div class="row hint"><span id="loc" class="keys">X —   Y —</span><span class="push note" id="stepHint"></span></div>
 </div><div id="msg" role="status"></div></article><aside><div id="mixer">
-<section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3><span class="note">for all scenes</span></div><div class="look">
+<section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3></div><div class="look">
 <div><label>Tree brightness<em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output></label><div class="rng"><input id="gain" type="range" min="0" max="175" value="175"><i class="band" id="gainBand"></i></div></div>
 <div><label>Background brightness<em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output></label><div class="rng"><input id="backGain" type="range" min="0" max="150" value="45"><i class="band" id="backGainBand"></i></div></div>
-<div><label>Speed<em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output></label><div class="rng"><input id="speed" type="range" min="0" max="200" step="5" value="100"><i class="band" id="speedBand"></i></div></div>
-<div><label>Hue<em class="autoTag" id="hueTag" hidden>auto</em><output id="hueO"></output></label><div class="rng"><input id="hue" type="range" min="-180" max="180" value="0"><i class="band" id="hueBand"></i></div></div>
+<div><label>Tree speed<em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output></label><div class="rng"><input id="speed" type="range" min="0" max="200" step="5" value="100"><i class="band" id="speedBand"></i></div></div>
+<div><label>Tree hue<em class="autoTag" id="hueTag" hidden>auto</em><output id="hueO"></output></label><div class="rng"><input id="hue" type="range" min="-180" max="180" value="0"><i class="band" id="hueBand"></i></div></div>
 <div><label>Transition<output id="fadeO"></output></label><input id="fade" type="range" min="0" max="8" step=".5" value="2"></div>
 <div><label>Tree to sound<output id="pulseO"></output></label><input id="pulse" type="range" min="0" max="180" value="72"></div>
 </div></section>
@@ -1604,8 +1606,8 @@ $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textCon
 $('hit').onclick=()=>drop=1;
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
-// A tempo out of range goes to the nearest one, and an empty field back to the tempo that plays.
-$('tempo').onchange=()=>{const v=+$('tempo').value;setControl('tempo',v?Math.max(40,Math.min(260,v)):vals.tempo);$('tempo').blur()};
+// A field left empty or out of range goes back to the tempo that plays.
+$('tempo').onchange=()=>{setControl('tempo',vals.tempo);$('tempo').blur()};
 $('tap').onclick=()=>{
  let t=performance.now();if(t-taps.at(-1)>1600)taps=[];taps.push(t);taps=taps.slice(-9);
  let gaps=taps.slice(1).map((x,i)=>x-taps[i]).sort((x,y)=>x-y);
@@ -1616,7 +1618,7 @@ for(let id of ['speed','gain','hue','pulse','sense','fade']){
  let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
 // Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
-const heads=[...document.querySelectorAll('.accHead')];
+const heads=[...document.querySelectorAll('.accHead[data-pane]')];
 const paneOpen=id=>!$(id).hidden;
 // on: true opens, false closes, undefined flips.
 function showPane(id,on){
@@ -2289,7 +2291,7 @@ function applyFx(o){if(!validFx(o))return false;fxs={...fxs,...Object.fromEntrie
 function fxShow(){
  $('fxEntry').value=fxs.entry;$('strobeRate').value=fxs.rate;$('strobeColor').value=fxs.color;for(const b of $('strobeTargets').children){const on=fxs.layer.includes(b.dataset.t);b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
  $('strobeDuty').value=fxs.duty;$('strobeDutyO').textContent=fxs.duty+'%';$('strobeDark').value=fxs.dark;$('strobeDarkO').textContent=fxs.dark+'%';
- $('fxEntry').previousElementSibling.title=$('entryNote').textContent=entryNotes[fxs.entry]+(fxs.entry==='fade'?'':' Set its length with the slider below.');
+ $('fxEntry').previousElementSibling.title=$('entryNote').textContent=entryNotes[fxs.entry]+(fxs.entry==='fade'?'':' Its length is “Transition” in Quick Mix.');
  $('strobe').classList.toggle('active',fxs.strobe);$('strobe').setAttribute('aria-pressed',fxs.strobe);sw('strobeArm',fxs.strobe);
  syncChips()
 }
@@ -2545,7 +2547,7 @@ function stills(now){
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){
   // Read only when the graphics card is done with it, so that no frame waits.
-  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED)return;
+  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);stillNo=stillWait.i;stillWait=null}return}
   const {i,sync,map}=stillWait,raw=new Uint8Array(STILL_W*STILL_H*4),img=new ImageData(STILL_W,STILL_H);stillWait=null;gl.deleteSync(sync);
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,raw);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   if(map!==mapData)return;
@@ -2558,7 +2560,7 @@ function stills(now){
  gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,STILL_W,STILL_H);gl.uniform2f(sizeAt,STILL_W,STILL_H);
  uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,STILL_W,STILL_H,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
- stillWait={i:stillNo++,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
+ stillWait={i:stillNo++,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height);gl.uniform2f(sizeAt,gpu.width,gpu.height)
 }
 // The three layer switches: when a layer is off, its switch says what comes back.
@@ -2566,7 +2568,7 @@ let layersShown='';
 function layerWords(){
  const key=[parts.tree,parts.orbs,back.on,scene,back.mode,airCircles().list.filter(Boolean).length].join();if(key===layersShown)return;layersShown=key;
  const n=airCircles().list.filter(Boolean).length;
- for(const [id,on,back_] of [['treeOnTxt',parts.tree,names[scene]],['orbsOnTxt',parts.orbs,kinds(n)],['backOnTxt',back.on,backNames[back.mode]]])$(id).textContent=on?'On':'Off → '+back_
+ for(const [id,on,back_] of [['treeOnTxt',parts.tree,names[scene]],['orbsOnTxt',parts.orbs,n],['backOnTxt',back.on,backNames[back.mode]]])$(id).textContent=$(id).title=on?'On':'Off → '+back_
 }
 // Everything but the Quick Mix, closed at first where there is little room.
 function showDetails(on){$('details').hidden=!on;$('detailsBtn').setAttribute('aria-expanded',on);$('detailsBtn').querySelector('.mark').textContent=on?'−':'+'}
@@ -2904,9 +2906,8 @@ function frame(now){
    uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,texture)
   }
  }
- stills(now);
- frameTotal++;if(orbEdit)orbRings();
- sendFrame(v,now);
+frameTotal++;if(orbEdit)orbRings();
+ sendFrame(v,now);stills(now);
  frames++;if(now-startTime>1000){$('fps').textContent=Math.round(frames*1000/(now-startTime))+' FPS';startTime=now;frames=0}
  }
  }

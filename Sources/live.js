@@ -137,8 +137,8 @@ $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textCon
 $('hit').onclick=()=>drop=1;
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
-// A tempo out of range goes to the nearest one, and an empty field back to the tempo that plays.
-$('tempo').onchange=()=>{const v=+$('tempo').value;setControl('tempo',v?Math.max(40,Math.min(260,v)):vals.tempo);$('tempo').blur()};
+// A field left empty or out of range goes back to the tempo that plays.
+$('tempo').onchange=()=>{setControl('tempo',vals.tempo);$('tempo').blur()};
 $('tap').onclick=()=>{
  let t=performance.now();if(t-taps.at(-1)>1600)taps=[];taps.push(t);taps=taps.slice(-9);
  let gaps=taps.slice(1).map((x,i)=>x-taps[i]).sort((x,y)=>x-y);
@@ -149,7 +149,7 @@ for(let id of ['speed','gain','hue','pulse','sense','fade']){
  let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
 // Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
-const heads=[...document.querySelectorAll('.accHead')];
+const heads=[...document.querySelectorAll('.accHead[data-pane]')];
 const paneOpen=id=>!$(id).hidden;
 // on: true opens, false closes, undefined flips.
 function showPane(id,on){
@@ -389,9 +389,8 @@ function frame(now){
    uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,texture)
   }
  }
- stills(now);
- frameTotal++;if(orbEdit)orbRings();
- sendFrame(v,now);
+frameTotal++;if(orbEdit)orbRings();
+ sendFrame(v,now);stills(now);
  frames++;if(now-startTime>1000){$('fps').textContent=Math.round(frames*1000/(now-startTime))+' FPS';startTime=now;frames=0}
  }
  }
