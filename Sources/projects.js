@@ -31,12 +31,11 @@ function snapshot(){
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
-// Why a snapshot failed: a number that is still being typed, or what the check says.
-const unsaved=e=>num('tempo')>=40&&num('tempo')<=260?'Part of the project cannot be saved: '+e.message.replace(/^This settings file is damaged: |\.$/g,'')+'.':'Finish typing the BPM first.';
+const unsaved=e=>'Part of the project cannot be saved: '+e.message.replace(/^This settings file is damaged: |\.$/g,'')+'.';
 function autosave(){
  let p,dirty=true;fault=blocked='';
  try{maskShape(projectMask(m),'mask')}catch{fault=blocked='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';unfiled=true;return showSaved()}
- try{p=snapshot()}catch(e){blocked=unsaved(e);if(!blocked.startsWith('Finish')){fault=blocked;showSaved()}unfiled=true;return}
+ try{p=snapshot()}catch(e){fault=blocked=unsaved(e);showSaved();unfiled=true;return}
  dirty=print(p)!==filed;
  const text=JSON.stringify({photo:photoAt,dirty,fresh:print(p)===untouched,project:p});
  if(text!==autosaved||keep.get(CURRENT)!==p.id)try{

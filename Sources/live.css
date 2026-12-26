@@ -47,7 +47,7 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 /* Picture and what is on air. */
 .stageRow{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px}
 .monitor{position:relative;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.monitor canvas{display:block;width:100%;max-height:max(200px,calc(100vh - 418px - var(--top,62px)));object-fit:contain;background:#000}
+.monitor canvas{display:block;width:100%;max-height:max(200px,calc(100vh - 472px - var(--top,62px)));object-fit:contain;background:#000}
 .tag{position:absolute;left:10px;top:8px;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#cfd8d6;background:#0b0e0f;padding:2px 7px;border-radius:4px}
 #warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#c6ff76;white-space:pre-wrap}
 .side{justify-content:space-between;gap:8px}
@@ -112,6 +112,10 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 #bank .num,#backBank .num{font:10.5px ui-monospace,Menlo,monospace;color:#a9b5b9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bank kbd{min-width:17px;text-align:center;padding:0;border:1px solid #3a474b;border-radius:4px}
 #bank button.next,#backBank button.next{border-color:#e9efec}
+#bank button{min-height:56px;align-items:flex-end;isolation:isolate;padding:4px 6px 4px 9px}#bank .bar{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:0}
+.still{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}#bank button::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b0e0f33,#0b0e0f22 30%,#0b0e0fd9 68%,#0b0e0ff2)}
+.cue{position:absolute;left:7px;top:4px;padding:0 5px;border-radius:4px;background:#e9efec;color:#0b0e0f;font:700 10px/15px ui-monospace,Menlo,monospace}#bank button.active .cue{background:#bdff57;color:#101a06}.cue[hidden]{display:none}
+#bank button.active{box-shadow:0 0 0 2px var(--c)}#bank button.next{box-shadow:0 0 0 1px #e9efec}#bank .q{top:4px;margin:0}
 #bank button.active,#backBank button.active{color:#e9efec;border-color:var(--c);background:#1d2620;background:color-mix(in srgb,var(--c) 20%,#12171a)}
 #bank button.active .num,#backBank button.active .num{color:#fff}
 #backBank{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}
@@ -122,7 +126,6 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 #bank button:has(.q:not([hidden])) kbd{display:none}
 #bank button:has(.q:not([hidden])) .txt,#backBank button:has(.q:not([hidden])) .txt{padding-right:19px}
 /* While a queue is being edited its banner takes the room from the picture, so the pads stay on screen. */
-#bank button.next kbd{display:none}
 
 /* Right column: an accordion. */
 #mixer{display:flex;flex-direction:column;gap:8px}
@@ -244,7 +247,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 .editing #msg:empty{display:block}
 
 @media(min-width:821px){aside{max-height:calc(100vh - var(--top,62px));overflow-y:auto;position:sticky;top:var(--top,62px);scrollbar-width:thin}}
-@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 578px - var(--top,62px)))}}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px - var(--top,62px)))}}
 @media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}
 /* The open project: its name, where it is saved, and the panels for a new one and for opening one. */
 .proj{position:relative;display:flex;align-items:center;gap:6px;border-left:1px solid #465251;padding-left:14px}
@@ -297,3 +300,11 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #sqBank .q{position:absolute;right:5px;top:auto;bottom:4px;min-width:18px;height:16px;line-height:16px;padding:0 4px;border-radius:9px;background:#bdff57;color:#101a06;margin:0;font:700 11px/16px ui-monospace,Menlo,monospace;text-align:center}#sqBank .q[hidden]{display:none}
 #seqTools .opt{display:grid;gap:6px}#seqTools .opt[hidden]{display:none}
 @media(max-width:820px){#sqBank{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Live: what is reached for all the time is on the panel; the rest is under Details, which gives way first. */
+.quick .look{margin-top:8px}#details{display:flex;flex-direction:column;gap:8px}#details[hidden]{display:none}
+@media(min-width:1181px) and (max-width:1300px){main{grid-template-columns:minmax(0,1fr) 300px}}
+@media(min-width:821px){.quick .look{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){body:not(.editing):not(.sequencing) article{display:flex;flex-direction:column}body:not(.editing):not(.sequencing) .stageRow{display:contents}body:not(.editing):not(.sequencing) .side{order:-2}body:not(.editing):not(.sequencing) .timeBar{order:-1}.side{display:grid;grid-template-columns:1fr 1fr}.side .hitRow{grid-column:1/-1}#bank button{min-height:64px}}
+/* A switch that says what comes back keeps its header on one line, so that the pads stay where they are. */
+#treeOnTxt,#backOnTxt{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layerHead .count{display:none}
+@media(min-width:1181px){.layerHead{flex-wrap:nowrap}.layerHead>*{flex:none}.layerHead .pill{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

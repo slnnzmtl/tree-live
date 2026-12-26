@@ -1,8 +1,9 @@
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
-let editing=false,gl,program,uniforms,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
+let editing=false,gl,program,uniforms,sizeAt,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
 let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,white=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
-const num=id=>+$(id).value,active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
+/*include:state.js*/
+const active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
@@ -21,7 +22,7 @@ function setup(){
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);
- gl.uniform2f(loc('resolution'),gpu.width,gpu.height);gl.uniform1i(loc('atlas'),0);
+ sizeAt=loc('resolution');stillReset();gl.uniform2f(sizeAt,gpu.width,gpu.height);gl.uniform1i(loc('atlas'),0);
  [draftTexture,texture]=[0,1].map(()=>{
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
   for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
@@ -110,13 +111,13 @@ const chipSets=[...document.querySelectorAll('.chips[data-for]')].map(box=>{
  const list=$(box.dataset.for);
  return {list,keys:[...list.options].map((o,i)=>{
   const b=document.createElement('button');b.textContent=o.textContent;
-  b.onclick=()=>{list.selectedIndex=i;list.onchange?.({target:list});b.blur();syncChips()};
+  b.onclick=()=>{list.selectedIndex=i;take(list.id);list.onchange?.({target:list});b.blur();syncChips()};
   box.append(b);return b
  })}
 });
 function syncChips(){for(const {list,keys} of chipSets)keys.forEach((b,i)=>{b.classList.toggle('active',i===list.selectedIndex);b.setAttribute('aria-pressed',i===list.selectedIndex)})}
 const buttons=names.map((s,i)=>{
- let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML='<i class="bar" style="background:#'+palette[i]+'"></i><span class="txt"><b>'+s+'</b><span class="meta"><span class="num">'+two(i+1)+'</span>'+(i<12?'<kbd>'+'1234567890−='[i]+'</kbd>':'')+'</span></span><i class="q" hidden></i>';
+ let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML='<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+palette[i]+'"></i><em class="cue" hidden></em><span class="txt"><b>'+s+'</b><span class="meta"><span class="num">'+two(i+1)+'</span>'+(i<12?'<kbd>'+'1234567890−='[i]+'</kbd>':'')+'</span></span><i class="q" hidden></i>';
  b.onclick=()=>{padTree(i);b.blur()};$('bank').append(b);return b
 });
 function select(i){
@@ -135,19 +136,20 @@ $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Resume · Space':'Pause · Space'};
 $('hit').onclick=()=>drop=1;
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
-for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{$('tempo').value=Math.max(40,Math.min(260,Math.round(((num('tempo')||150)+d)*10)/10))};
-$('tempo').onchange=()=>{$('tempo').value=Math.max(40,Math.min(260,num('tempo')||150));$('tempo').blur()};
+for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
+// A field left empty or out of range goes back to the tempo that plays.
+$('tempo').onchange=()=>{setControl('tempo',vals.tempo);$('tempo').blur()};
 $('tap').onclick=()=>{
  let t=performance.now();if(t-taps.at(-1)>1600)taps=[];taps.push(t);taps=taps.slice(-9);
  let gaps=taps.slice(1).map((x,i)=>x-taps[i]).sort((x,y)=>x-y);
- if(gaps.length)$('tempo').value=Math.min(260,Math.max(40,Math.round(600000/gaps[gaps.length>>1])/10));
+ if(gaps.length)setControl('tempo',Math.min(260,Math.max(40,Math.round(600000/gaps[gaps.length>>1])/10)));
  beat=Math.round(beat);phase=phrase=0
 };
 for(let id of ['speed','gain','hue','pulse','sense','fade']){
  let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
 // Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
-const heads=[...document.querySelectorAll('.accHead')];
+const heads=[...document.querySelectorAll('.accHead[data-pane]')];
 const paneOpen=id=>!$(id).hidden;
 // on: true opens, false closes, undefined flips.
 function showPane(id,on){
@@ -159,7 +161,7 @@ function showPane(id,on){
 // A pad of one layer brings up that layer's section in place of the other layer's, when only the other one is open.
 function swapPane(from,to){if(paneOpen(from)&&!paneOpen(to)){showPane(from,false);showPane(to,true)}}
 heads.forEach(b=>b.onclick=()=>{showPane(b.dataset.pane);b.blur()});
-let firstPanes=['treePane'];try{const p=JSON.parse(localStorage.getItem('treelive2.panes'));if(Array.isArray(p))firstPanes=p}catch{}
+let firstPanes=[];try{const p=JSON.parse(localStorage.getItem('treelive2.panes'));if(Array.isArray(p))firstPanes=p}catch{}
 for(const id of firstPanes)showPane(id,true);
 const lanes=['tMod','bMod'];
 function openLane(id,on){
@@ -171,7 +173,7 @@ for(const k of lanes)$(k+'Open').onclick=()=>{openLane(k);$(k+'Open').blur()};
 $('keysBtn').onclick=()=>{$('keysBtn').blur();$('keysCard').open?$('keysCard').close():$('keysCard').showModal()};$('keysClose').onclick=()=>$('keysCard').close();
 for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']){
  const s=$(id);s.title='Double-click to reset';
- s.ondblclick=()=>{s.value=s.dataset.def??s.defaultValue;s.oninput?.({target:s});s.onchange?.({target:s})}
+ s.ondblclick=()=>{s.value=s.dataset.def??s.defaultValue;take(id);s.oninput?.({target:s});s.onchange?.({target:s})}
 }
 const tint=i=>[0,2,4].map(k=>parseInt(palette[i].slice(k,k+2),16)/255);
 function shortcut(e){
@@ -279,7 +281,7 @@ function fft(dt){
  if(uiNow)bars.forEach((b,i)=>{const w=Math.round(levels[i]*100);if(w!==barShown[i]){barShown[i]=w;b.style.width=w+'%';chipBars[i].style.height=Math.round(3+levels[i]*11)+'px'}});
  // A bass hit that stands out from the running average fires the impulse wave, at most once a bar.
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
- if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/Math.max(40,Math.min(260,num('tempo')||150))}
+ if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
 }
 /*include:auto.js*/
 
@@ -293,11 +295,13 @@ function fft(dt){
 
 /*include:output.js*/
 
+/*include:stills.js*/
+
 /*include:projects.js*/
 /*include:documents.js*/
 
 // The line on each section header, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
-const kinds=n=>n+(n===1?' circle':' circles');
+function kinds(n){return n+(n===1?' circle':' circles')}
 const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane']].map(([name,pane])=>{
  const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);
  b.onclick=()=>{showPane(pane,true);b.blur()};$('listeners').append(b);return st
@@ -339,7 +343,7 @@ function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
  // The beat follows real time across a stall of up to two seconds, so the grid stays on the music; the pictures move by at most a quarter of a second a frame (dbc), so they do not jump.
- const bpm=Math.max(40,Math.min(260,num('tempo')||150)),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!white&&!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
+ const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!white&&!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
@@ -350,7 +354,7 @@ function frame(now){
   uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
   phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow)summaries();
+ showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();layerWords()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
@@ -386,7 +390,7 @@ function frame(now){
   }
  }
  frameTotal++;if(orbEdit)orbRings();
- sendFrame(v,now);
+ sendFrame(v,now);stills(now);
  frames++;if(now-startTime>1000){$('fps').textContent=Math.round(frames*1000/(now-startTime))+' FPS';startTime=now;frames=0}
  }
  }

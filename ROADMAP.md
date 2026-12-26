@@ -50,7 +50,7 @@ Use commit fb82fd0 as the baseline. The current engine already provides 24 scene
 - [x] Import existing mask and automation JSON files. Isolate autosave by project and restrict Tripfoundation-specific migrations to legacy data.
 - [x] Keep absolute path distance for texture detail and lightning. Use normalized root-to-tip progress for the impulse and Grow transition. Exclude empty space and disconnected fragments when finding the longest connected path. Flag broken branches for review.
 - [x] Provide English labels and error messages throughout the setup workflow. Ship Tripfoundation as a sample project.
-- [ ] Rebuild the console after projects work, in four steps: output states and blackout everywhere, a Map tab with a draft kept apart from the output, a Sequence tab that edits a copy of the queue, and a new Live tab.
+- [x] Rebuild the console after projects work, in four steps: output states and blackout everywhere, a Map tab with a draft kept apart from the output, a Sequence tab that edits a copy of the queue, and a new Live tab.
 
 **Project test.** Transfer a new project to a clean computer, open it offline, and check the physical alignment and show settings. Switch back to Tripfoundation and confirm its calibration is intact.
 

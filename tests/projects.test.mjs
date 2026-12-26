@@ -67,7 +67,7 @@ test("an edit shows as not in the file, taking it back shows Saved, and a new sc
 test("projects do not leak into each other, and each comes back after a new start", async () => {
   await open();
   await create("blank", "First");
-  await page.eval(BRANCH + "setControl('tempo',101);orbs.count=1;route=[2,5];$('order').value='set';back.auto.pairs[0]=9;autosave()");
+  await page.eval(BRANCH + "setControl('tempo',101);orbs.count=1;route=[2,5];setControl('order','set');back.auto.pairs[0]=9;autosave()");
   const first = await state();
   await create("blank", "Second");
   const second = await state();

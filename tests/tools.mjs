@@ -162,8 +162,8 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
         await mouse("mouseReleased", n);
       }
     },
-    /** Give the window another width, in CSS pixels. */
-    width: (width) => send("Emulation.setDeviceMetricsOverride", { width, height: 855, deviceScaleFactor: 1, mobile: false }),
+    /** Give the window another size, in CSS pixels. */
+    width: (width, height = 855) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }),
     /** Load the page again, as after a crash or a new start. */
     async reload() {
       await send("Page.reload");

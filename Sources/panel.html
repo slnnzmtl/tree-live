@@ -4,7 +4,6 @@
 <div class="airRow"><i class="stripe" id="nowBar"></i><div class="airTxt"><span class="eyebrow">TREE · <span id="nowNum">01</span></span><div class="now" id="current">Black Parasite</div><div id="nextWhen" class="note"></div></div></div>
 <div class="airRow" id="backNow"><i class="stripe" id="backBar"></i><div class="airTxt"><span class="eyebrow">BACKGROUND · <span id="backNum">01</span></span><div class="now small" id="backNowName"></div><div id="backNext" class="note"></div></div></div>
 <div class="hitRow"><button id="hit" class="accent big" title="A wave from the trunk to the branches">Impulse · D</button><button id="strobe" class="big" title="Strobe: S turns it on and off, F works while held">Strobe · S</button></div>
-<p class="note tiny">Hold F for a momentary strobe. Set up both in “Accents”.</p>
 </section>
 </div>
 <section class="card timeBar" aria-label="Time">
@@ -17,14 +16,15 @@
 </section>
 <section class="card layer" aria-label="Tree layer">
 <div class="layerHead"><h3>Tree</h3><span class="mono count">24 SCENES</span><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button>
-<button id="treeOn" class="switch push" role="switch" aria-checked="true" title="Turn the trunk and branches on or off. The background and circles stay · Q">On <kbd>Q</kbd><i class="tgl"></i></button>
+<button id="treeOn" class="switch push" role="switch" aria-checked="true" title="Turn the trunk and branches on or off. The background and circles stay · Q"><span id="treeOnTxt">On</span> <kbd>Q</kbd><i class="tgl"></i></button>
+<button id="orbsOn" class="switch" role="switch" aria-checked="true" title="Turn all circles on or off. The tree and background stay">Circles <span id="orbsOnTxt">On</span><i class="tgl"></i></button>
 <button id="arm" class="switch" role="switch" aria-checked="false" title="Turns both lanes of the tree’s auto on and off">Auto <kbd>A</kbd><i class="tgl"></i></button>
 <button id="tSeqPill" class="pill" title="The “Change” lane: click to turn it on or off"></button><button id="tModPill" class="pill" title="The “Motion” lane: click to turn it on or off"></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue</button></div>
 <div id="bank" role="group" aria-label="Scenes"></div>
 </section>
 <section class="card layer" aria-label="Background layer">
 <div class="layerHead"><h3>Background</h3><span class="mono count">11 BACKGROUNDS</span><button id="backPrev" class="sq" title="[" aria-label="Previous background">[</button><button id="backFwd" class="sq" title="]" aria-label="Next background">]</button>
-<button id="backOn" class="switch" role="switch" aria-checked="false" title="Turn the background layer on or off · G">On <kbd>G</kbd><i class="tgl"></i></button>
+<button id="backOn" class="switch" role="switch" aria-checked="false" title="Turn the background layer on or off · G"><span id="backOnTxt">On</span> <kbd>G</kbd><i class="tgl"></i></button>
 <button id="backArm" class="switch push" role="switch" aria-checked="false" title="Turns both lanes of the background’s auto on and off · Shift+A">Auto <kbd>⇧A</kbd><i class="tgl"></i></button>
 <button id="bSeqPill" class="pill" title="The “Change” lane: click to turn it on or off"></button><button id="bModPill" class="pill" title="The “Motion” lane: click to turn it on or off"></button><button id="bSetup" title="Edit the background’s queue, pairs and program in Sequence">Queue</button></div>
 <div id="backBank" role="group" aria-label="Backgrounds"></div>
