@@ -74,6 +74,79 @@ test("while drawing, Undo takes back one point; afterwards it takes back the con
   assert.equal(await page.eval("m.groups.length"), 1);
 });
 
+const slider = () => page.eval("(()=>{const b=$('radius').getBoundingClientRect();return [b.width*.4,b.height/2]})()").then(([x, y]) => page.click("#radius", x, y));
+const button = (id) => page.click(`#${id}`, 8, 8);
+const three = async () => { for (const p of [[400, 400], [500, 450], [600, 500]]) await at(...p); };
+
+test("with the thickness slider in focus, Enter finishes, Cmd+Z undoes once, and Space pans", async () => {
+  await fresh();
+  await button("drawBranch");
+  await three();
+  await slider();
+  assert.equal(await page.eval("document.activeElement.id"), "radius");
+  await page.press("ArrowRight");
+  const view = await page.eval("$('plus').click(),view.x");
+  await slider();
+  await page.down("Space");
+  await page.click("#stage", 900, 500, 1, [60, 0]);
+  await page.up("Space");
+  assert.deepEqual(await page.eval("[pen.p.length,historyStack.length]"), [3, 0]);
+  assert.ok((await page.eval("view.x")) > view + 50, "the view moved");
+  await slider();
+  await page.press("Enter");
+  assert.deepEqual(await page.eval("[m.groups.length,historyStack.length]"), [1, 1]);
+  await page.press("KeyZ", { meta: true });
+  assert.equal(await page.eval("m.groups.length"), 0);
+});
+
+test("Enter after the Undo button finishes the drawing", async () => {
+  await fresh();
+  await button("drawBranch");
+  await three();
+  await at(800, 700);
+  await page.eval("draw()");
+  await button("undo");
+  await page.press("Enter");
+  assert.deepEqual(await page.eval("[m.groups.length,m.groups[0]?.p.length,pen]"), [1, 3, null]);
+});
+
+test("a double-click on the first point of a trunk only closes it", async () => {
+  await fresh();
+  await button("drawTrunk");
+  for (const p of [[400, 400], [600, 400], [600, 700], [400, 700]]) await at(...p);
+  await at(400, 400, 2);
+  assert.deepEqual(await page.eval("[m.groups.length,m.groups[0].p.length,historyStack.length,pen]"), [1, 4, 1, null]);
+});
+
+test("a full mask refuses a new drawing before it is begun", async () => {
+  await fresh();
+  await page.eval("m.groups=Array.from({length:150},(_,i)=>({n:'B'+i,g:1,poly:false,p:[[900,500,9],[1000,400,5]]}));sync();$('msg').textContent='';0");
+  await button("drawBranch");
+  assert.deepEqual(await page.eval("[pen,$('msg').textContent]"), [null, "The mask is full: it holds 150 contours."]);
+});
+
+test("Escape for a panel of the header leaves the drawing alone, and B blacks out while drawing", async () => {
+  await fresh();
+  await button("drawBranch");
+  await three();
+  await button("projNew");
+  await page.press("Escape");
+  assert.deepEqual(await page.eval("[$('newPanel').hidden,pen?.p.length]"), [true, 3]);
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), true);
+  await page.press("KeyB");
+  await page.press("Escape");
+  assert.equal(await page.eval("pen"), null);
+});
+
+test("leaving the step also ends Set root", async () => {
+  await fresh();
+  await drawTrunk();
+  await button("setRoot");
+  await page.eval("setStep(2);setStep(3)");
+  assert.deepEqual(await page.eval("[rooting,$('setRoot').classList.contains('active')]"), [false, false]);
+});
+
 test("Escape leaves no trace; too few points make no contour; leaving the step keeps a usable one", async () => {
   await fresh();
   await press("drawTrunk");
