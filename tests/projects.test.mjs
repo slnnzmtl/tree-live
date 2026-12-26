@@ -349,6 +349,18 @@ test("the Mac app is told what is open, whether its file is up to date, and whic
     await app.until("sent.some(m=>m.kind==='ready')");
     // The sample of a first start, before any edit, is nothing to ask about.
     assert.deepEqual(await app.eval("quitState()"), { name: "Tripfoundation", dirty: false, fault: "" });
+    // Nor at the second start, or once it is opened again from the list.
+    await app.reload();
+    assert.equal(await app.eval("quitState().dirty"), false);
+    await app.eval("createProject('blank')");
+    await app.reload();
+    assert.deepEqual(await app.eval("[proj.name,quitState().dirty]"), ["Untitled", false]);
+    await app.eval("listProjects();[...$('projList').querySelectorAll('button')].find(b=>b.textContent.startsWith('Tripfoundation')).click()");
+    await app.until("proj.name==='Tripfoundation'");
+    assert.equal(await app.eval("quitState().dirty"), false);
+    await app.eval("m.dx+=3;sync();0");
+    assert.equal(await app.eval("quitState().dirty"), true);
+    await app.eval("m.dx-=3;sync();0");
     const text = JSON.stringify({ ...await app.eval("({...snapshot(),photo:null})"), id: "from-finder", name: "Garden" });
     const doc = { path: "/x/Garden.treelive", stamp: 12.5 };
     await app.eval(`openDocument(${JSON.stringify(text)},'Garden.treelive',${JSON.stringify(doc)})`);
@@ -378,7 +390,7 @@ test("a file the Mac app cannot use changes nothing, and a save that cannot begi
     const id = await app.eval("proj.id");
     for (const text of ["null", "'{'", "'{}'"]) {
       await app.eval(`openDocument(${text},'x.treelive',{path:'/x',stamp:1})`);
-      assert.equal(await app.eval("$('msg').textContent"), "“x.treelive” is not a Tree Live file.");
+      assert.equal(await app.eval("$('msg').textContent"), text === "null" ? "“x.treelive” could not be read." : "“x.treelive” is not a Tree Live file.");
     }
     assert.deepEqual(await app.eval("[proj.id,sent.some(m=>m.kind==='opened')]"), [id, false]);
     // A mask goes into the open project, which keeps its own file.

@@ -50,7 +50,7 @@ static Class sourceClass(){
  BOOL hasMap;
  id activity;
  BOOL outputWanted,audioWanted,restoring,asking,quitAfterSave,pageReady;
- NSString*projectId;NSURL*waiting;
+ NSString*projectId;NSURL*waiting;double keptAt;
  os_unfair_lock levelLock;float pend[4];BOOL pendFresh;std::atomic<double> lastAck;NSString*audioUid;
  dispatch_source_t tickTimer;
  @public int rendered;
@@ -234,7 +234,7 @@ static Class sourceClass(){
  if([m[@"kind"] isEqual:@"opened"]){
  NSDictionary*doc=m[@"doc"];if([doc isKindOfClass:NSDictionary.class]&&[m[@"id"] isKindOfClass:NSString.class])[self remember:doc for:m[@"id"]];
  return;}
- if([m[@"kind"] isEqual:@"ready"]){pageReady=YES;NSURL*u=waiting;waiting=nil;if(u)[self openDocument:u];return;}
+ if([m[@"kind"] isEqual:@"ready"]){pageReady=YES;[self openWaiting];return;}
  if([m[@"kind"] isEqual:@"open"]){[self openFile:nil];return;}
  if([m[@"kind"] isEqual:@"staying"]){if(quitAfterSave)[self quit:NO];return;}
  if([m[@"kind"] isEqual:@"atlas"]){[self readMap:m[@"data"]];return;}
@@ -270,16 +270,19 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
 // The page is told how the save went. After "Save" in the question before quitting, the app then quits, or stays when nothing was saved.
 -(void)saved:(NSString*)text ok:(BOOL)ok message:(NSDictionary*)m{
  [self send:@"exportState" args:@[text,@(ok),m[@"name"]?:@"",m[@"save"]?:@0]];
- // A moment for the page to note that everything is in the file.
- if(quitAfterSave)dispatch_after(dispatch_time(DISPATCH_TIME_NOW,300*NSEC_PER_MSEC),dispatch_get_main_queue(),^{[self quit:ok];});
+ // The page now notes that everything is in the file.
+ keptAt=CACurrentMediaTime();if(quitAfterSave)[self quit:ok];
 }
 -(void)openDocument:(NSURL*)url{
- if(!pageReady){waiting=url;return;}
+ // Another project must not take the place of the one a question on screen is about.
+ if(!pageReady||asking||window.attachedSheet){waiting=url;return;}
  if(window.miniaturized)[window deminiaturize:nil];[window makeKeyAndOrderFront:nil];
  NSNumber*stamp=stampOf(url.path),*size=nil;[url getResourceValue:&size forKey:NSURLFileSizeKey error:nil];
  NSData*d=size.longLongValue<64<<20?[NSData dataWithContentsOfURL:url]:nil;NSString*text=d?[[NSString alloc]initWithData:d encoding:NSUTF8StringEncoding]:nil;
  [self send:@"openDocument" args:@[text?:NSNull.null,url.lastPathComponent,@{@"path":url.path,@"stamp":stamp?:@0}]];
 }
+-(void)openWaiting{NSURL*u=waiting;if(!u||!pageReady||asking||window.attachedSheet)return;waiting=nil;[self openDocument:u];}
+-(void)windowDidEndSheet:(NSNotification*)n{dispatch_async(dispatch_get_main_queue(),^{[self openWaiting];});}
 -(void)application:(NSApplication*)a openURLs:(NSArray<NSURL*>*)urls{if(urls.firstObject.isFileURL)[self openDocument:urls.firstObject];}
 // The File menu.
 -(BOOL)validateMenuItem:(NSMenuItem*)i{return i.action==@selector(newFile:)||i.action==@selector(openFile:)||i.action==@selector(saveFile:)||i.action==@selector(saveFileAs:)?pageReady&&!window.attachedSheet:YES;}
@@ -294,7 +297,7 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
  op.allowedFileTypes=@[@"treelive",@"json"];
 #pragma clang diagnostic pop
- [op beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){if(r==NSModalResponseOK)[self openDocument:op.URL];}];
+ [op beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){if(r==NSModalResponseOK){self->waiting=op.URL;[self openWaiting];}}];
 }
 -(void)loadPage{
  pageReady=NO;
@@ -303,7 +306,7 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
 }
 // WebKit's page process died (crash or memory pressure). The page is loaded again; Syphon and the audio input come back on if they were on. The Syphon server stays up meanwhile, so Arena keeps the source and its last frame.
 -(void)webViewWebContentProcessDidTerminate:(WKWebView*)web{
- NSLog(@"Tree Live: page process ended, reloading");restoring=YES;[self stopAudio];[self loadPage];
+ NSLog(@"Tree Live: page process ended, reloading");restoring=YES;[self stopAudio];[self quit:NO];[self loadPage];
 }
 -(void)webView:(WKWebView*)web didFinishNavigation:(WKNavigation*)nav{
  if(!restoring)return;restoring=NO;NSLog(@"Tree Live: page reloaded, output %d audio %d",outputWanted,audioWanted);
@@ -373,7 +376,13 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)app{return YES;}
 // Closing the window or Cmd+Q asks first while Syphon is on, since one slip of the hand must not black out the projection, and when something is not in the project's file.
 -(BOOL)windowShouldClose:(NSWindow*)w{[NSApp terminate:nil];return NO;}
--(void)quit:(BOOL)yes{if(!asking)return;asking=quitAfterSave=NO;[NSApp replyToApplicationShouldTerminate:yes];}
+// WebKit writes what the page keeps to the disk half a second later. Until then the app stays, or the next start would miss the latest changes.
+-(void)quit:(BOOL)yes{
+ if(!asking)return;
+ double left=yes?keptAt+1-CACurrentMediaTime():0;
+ if(left>0){dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(left*NSEC_PER_SEC)),dispatch_get_main_queue(),^{[self quit:YES];});return;}
+ asking=quitAfterSave=NO;[NSApp replyToApplicationShouldTerminate:yes];if(!yes)[self openWaiting];
+}
 -(NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication*)a{
  if(getenv("TREELIVE_MINITEST"))return NSTerminateNow;
  if(asking)return NSTerminateCancel;
@@ -382,7 +391,7 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  void(^ask)(NSDictionary*)=^(NSDictionary*s){if(answered)return;answered=YES;[self askToQuit:s];};
  // A page that does not answer must not keep the app from quitting.
  dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{ask(nil);});
- [view evaluateJavaScript:@"quitState()" completionHandler:^(id r,NSError*e){ask([r isKindOfClass:NSDictionary.class]?r:nil);}];
+ [view evaluateJavaScript:@"quitState()" completionHandler:^(id r,NSError*e){if(r)self->keptAt=CACurrentMediaTime();ask([r isKindOfClass:NSDictionary.class]?r:nil);}];
  return NSTerminateLater;
 }
 -(void)askToQuit:(NSDictionary*)s{
