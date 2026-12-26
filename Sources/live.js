@@ -89,19 +89,7 @@ function softAlpha(c,sigma,hex){
 function saveNative(blob,name,more){
  let r=new FileReader();r.onload=()=>bridge.postMessage({...more,kind:'save',name,data:r.result.split(',')[1]});r.readAsDataURL(blob)
 }
-if(bridge){
- $('screen').hidden=true;$('syphon').hidden=false;
- $('syphon').onclick=()=>{$('syphon').disabled=true;bridge.postMessage({kind:syphon?'stop':'start'})};
- window.syphonState=(on,msg)=>{syphon=on;sending=false;$('syphon').disabled=false;active('syphon',on);$('nativeStatus').textContent=$('nativeStatus').title=msg;if(on)sendMap();else if(msg)say(msg)};
- // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
- window.frameAck=(lo,mid,hi,amp)=>{sending=false;if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)};
-}else $('screen').onclick=()=>{
- projection=window.open('','tripLive','width=960,height=540');if(!projection){say('Allow pop-up windows to use the projector output');return}
- let d=projection.document;d.title='TRIP · LIVE';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';
- let C=d.createElement('canvas');C.width=W;C.height=H;C.style='width:100vw;height:100vh;object-fit:contain';d.body.replaceChildren(C);
- screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
- projection.onkeyup=e=>{if(e.code==='KeyF')strobeHold=false};projection.onkeydown=e=>{if(!editing)shortcut(e);else if(!e.repeat&&e.code==='KeyB')$('black').click()};say('Double-click the projector window for full screen.')
-};
+if(bridge){$('screen').hidden=true;$('syphon').hidden=false}
 let stepNo=3;
 function setEditing(on){
  if(!on)penStop();
@@ -158,8 +146,6 @@ function select(i){
 $('prev').onclick=()=>select(scene-1);$('next').onclick=()=>select(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Resume · Space':'Pause · Space'};
 $('hit').onclick=()=>drop=1;
-$('black').onclick=()=>{black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B'};
-$('test').onclick=()=>{white=!white;active('test',white)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{$('tempo').value=Math.max(40,Math.min(260,Math.round(((num('tempo')||150)+d)*10)/10))};
 $('tempo').onchange=()=>{$('tempo').value=Math.max(40,Math.min(260,num('tempo')||150));$('tempo').blur()};
@@ -215,7 +201,7 @@ function shortcut(e){
  }
  if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();backSelect(back.mode+(e.code==='BracketLeft'?-1:1));return}
  let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
- if(e.code==='KeyF'){e.preventDefault();strobeHold=true;return}
+ if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
  let i='1234567890-='.indexOf(e.key);
  // While a queue is edited, a digit does what its pad does: puts it in the queue or takes it out.
@@ -317,6 +303,8 @@ function fft(dt){
 
 /*include:orbs.js*/
 
+/*include:output.js*/
+
 /*include:projects.js*/
 /*include:documents.js*/
 
@@ -349,7 +337,7 @@ function summaries(){
  for(const id of ['gain','speed','hue'])band(id,tMod,num('depth'));
  for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
 }
-let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,uiNow=true,uiTick=0,uiShown='';
+let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';
 const vf=new Float32Array(FRAME_SIZE);
 // One frame in the order of frame.json. Each uniform is given by its four field names, or as a list of four.
 function packFrame(uniforms){
@@ -375,7 +363,7 @@ function frame(now){
   uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
   phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
  }
- showNext();backShowNext();if(uiNow)summaries();
+ showNext();backShowNext();showOutput();if(uiNow)summaries();
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
@@ -405,8 +393,7 @@ function frame(now){
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0)
  }
  frameTotal++;if(orbEdit)orbRings();
- // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output.
- if(syphon&&(!sending||now-sentAt>250)){sending=true;sentAt=now;bridge.postMessage({kind:'frame',v})}
+ sendFrame(v,now);
  frames++;if(now-startTime>1000){$('fps').textContent=Math.round(frames*1000/(now-startTime))+' FPS';startTime=now;frames=0}
  }
  }
@@ -414,14 +401,16 @@ function frame(now){
 let rafAt=0;
 // An error in one frame must not end the loop: the next frame is asked for first, and the error is shown at most once every two seconds.
 function safeFrame(now){
- try{frame(now)}catch(e){if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
+ try{frame(now);if(frameFault&&now-errAt>5000){frameFault=false;$('nativeStatus').textContent=$('nativeStatus').title=''}}catch(e){frameFault=true;if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
 }
 function loop(now){rafAt=now;requestAnimationFrame(loop);safeFrame(now)}
 const tick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>(bridge?40:13))safeFrame(now)};
 window.nativeTick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>8)safeFrame(now)};
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · context lost')});
-gpu.addEventListener('webglcontextrestored',()=>{try{setup();$('nativeStatus').textContent=syphon?'Syphon · Tree Live · 1920 × 1080':''}catch(e){fail(e.message)}});
+gpu.addEventListener('webglcontextrestored',()=>{try{setup();warn.hidden=true;$('nativeStatus').textContent=''}catch(e){fail(e.message)}});
+// The header is as tall as its rows need; what sticks below it starts there.
+new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('top').offsetHeight+'px')).observe($('top'));
 setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});

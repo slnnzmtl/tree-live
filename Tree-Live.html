@@ -253,7 +253,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 .editing #msg{position:static;min-height:18px;max-width:none;padding:0;background:none;border:0}
 .editing #msg:empty{display:block}
 
-@media(min-width:821px){aside{max-height:calc(100vh - 62px);overflow-y:auto;position:sticky;top:0;scrollbar-width:thin}}
+@media(min-width:821px){aside{max-height:calc(100vh - var(--top,62px));overflow-y:auto;position:sticky;top:var(--top,62px);scrollbar-width:thin}}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px))}}
 @media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}
 /* The open project: its name, where it is saved, and the panels for a new one and for opening one. */
@@ -272,12 +272,23 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #projList button:first-child{flex:1;min-width:0}
 #projList b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .projPanel .note{margin:0}
-/* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
+/* Blackout and the state of the output stay in reach however far the page is scrolled. */
+header{position:sticky;top:0;z-index:6;background:#0d1012}
+.air{display:grid;gap:1px;padding:4px 10px;border:1px solid #2b363a;border-radius:7px;font-size:12px;line-height:1.35;white-space:nowrap}
+.air b{font-weight:600}.air small{color:#a9b5b9;font:11px ui-monospace,Menlo,monospace;min-width:16ch}
+.air i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5a676b}
+.air.on{border-color:#5b7a2a}.air.on i{background:#b8f34a}.air.hold{border-color:#8a6a2f}.air.hold i{background:#ffb454}.air.bad{border-color:#c8372c;background:#2a1513}.air.bad i{background:#ff5a4c}
+button.lost{color:#ff9d92;border-color:#c8372c}
+/* A fault gets a line of its own under the header, so that it can be read whole at any width. */
+#nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal}
 #mapStatus{min-width:9ch;white-space:nowrap}
-@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-end;overflow:hidden}#nativeStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
+@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
+@media(min-width:1181px) and (max-width:1340px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
-@media(min-width:1181px) and (max-width:1340px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}}
-</style><header><strong>TREE LIVE 2</strong>
+/* The name of the program gives way to the state of the output. */
+@media(max-width:1480px){header strong{font-size:0;letter-spacing:0}header strong::before{font-size:15px;margin:0}}
+</style><header id="top"><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" title="Click to rename" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
 <div class="projPanel card" id="newPanel" role="dialog" aria-label="New project" hidden><h3>New project</h3>
@@ -288,7 +299,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 <p class="note">The project open now stays on this Mac, under Open.</p><p class="note liveNote" hidden>The output is on. It shows the new project at once.</p></div>
 <div class="projPanel card" id="openPanel" role="dialog" aria-label="Open a project" hidden><h3>Open a project</h3>
 <label class="btn"><b>Open a file…</b><small>A .treelive project, or a mask or settings file (.json)</small><input type="file" id="openFile" accept=".treelive,.json" hidden></label>
-<span class="eyebrow">On this Mac</span><div id="projList"></div><p class="note liveNote" hidden>The output is on. It shows the project you open at once.</p></div></div><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="edit">Map</button></nav><div class="status push"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
+<span class="eyebrow">On this Mac</span><div id="projList"></div><p class="note liveNote" hidden>The output is on. It shows the project you open at once.</p></div></div><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="edit">Map</button></nav><div class="air push" id="air" role="group" aria-label="Output"><span><i></i><b id="airTo"></b> · <b id="airWhat"></b></span><small id="airPlay"></small></div><div class="status"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
 <main><article><div class="stageRow">
 <div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span></div>
 <section class="card side" aria-label="On air">
@@ -1091,7 +1102,7 @@ for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('cli
 $('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else if(confirm('Remove this whole contour?')){saveState();m.groups.splice(sel,1)}sync()};
 for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
 /* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
-window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
+function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
  // Keys in a name, a dialog or an open panel of the header are meant for that.
  const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
@@ -1100,8 +1111,7 @@ window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.meta
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
- if(e.key==='Delete'||e.key==='Backspace')$('remove').click()};
-window.onkeyup=e=>{if(e.code==='Space')space=false};window.onblur=()=>{space=false;drag=null};
+ if(e.key==='Delete'||e.key==='Backspace')$('remove').click()}
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
 $('save').onclick=()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),'Tree-Map.json');
 $('load').onchange=e=>openInput(e.target);
@@ -1393,19 +1403,7 @@ function softAlpha(c,sigma,hex){
 function saveNative(blob,name,more){
  let r=new FileReader();r.onload=()=>bridge.postMessage({...more,kind:'save',name,data:r.result.split(',')[1]});r.readAsDataURL(blob)
 }
-if(bridge){
- $('screen').hidden=true;$('syphon').hidden=false;
- $('syphon').onclick=()=>{$('syphon').disabled=true;bridge.postMessage({kind:syphon?'stop':'start'})};
- window.syphonState=(on,msg)=>{syphon=on;sending=false;$('syphon').disabled=false;active('syphon',on);$('nativeStatus').textContent=$('nativeStatus').title=msg;if(on)sendMap();else if(msg)say(msg)};
- // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
- window.frameAck=(lo,mid,hi,amp)=>{sending=false;if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)};
-}else $('screen').onclick=()=>{
- projection=window.open('','tripLive','width=960,height=540');if(!projection){say('Allow pop-up windows to use the projector output');return}
- let d=projection.document;d.title='TRIP · LIVE';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';
- let C=d.createElement('canvas');C.width=W;C.height=H;C.style='width:100vw;height:100vh;object-fit:contain';d.body.replaceChildren(C);
- screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
- projection.onkeyup=e=>{if(e.code==='KeyF')strobeHold=false};projection.onkeydown=e=>{if(!editing)shortcut(e);else if(!e.repeat&&e.code==='KeyB')$('black').click()};say('Double-click the projector window for full screen.')
-};
+if(bridge){$('screen').hidden=true;$('syphon').hidden=false}
 let stepNo=3;
 function setEditing(on){
  if(!on)penStop();
@@ -1462,8 +1460,6 @@ function select(i){
 $('prev').onclick=()=>select(scene-1);$('next').onclick=()=>select(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Resume · Space':'Pause · Space'};
 $('hit').onclick=()=>drop=1;
-$('black').onclick=()=>{black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B'};
-$('test').onclick=()=>{white=!white;active('test',white)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{$('tempo').value=Math.max(40,Math.min(260,Math.round(((num('tempo')||150)+d)*10)/10))};
 $('tempo').onchange=()=>{$('tempo').value=Math.max(40,Math.min(260,num('tempo')||150));$('tempo').blur()};
@@ -1519,7 +1515,7 @@ function shortcut(e){
  }
  if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();backSelect(back.mode+(e.code==='BracketLeft'?-1:1));return}
  let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
- if(e.code==='KeyF'){e.preventDefault();strobeHold=true;return}
+ if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
  let i='1234567890-='.indexOf(e.key);
  // While a queue is edited, a digit does what its pad does: puts it in the queue or takes it out.
@@ -2056,7 +2052,6 @@ for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
 // Each target is switched on its own; the last one stays on.
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
 for(const id of ['strobe','strobeArm'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
-addEventListener('keyup',e=>{if(e.code==='KeyF')strobeHold=false});addEventListener('blur',()=>{strobeHold=false});
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){
@@ -2207,6 +2202,70 @@ $('orbShade').oninput=()=>{orbs.shade=+$('orbShade').value;orbShow()};$('orbShad
 $('orbShade').title='Double-click to reset';$('orbShade').ondblclick=()=>{$('orbShade').value=0;$('orbShade').oninput();$('orbShade').onchange()};
 $('orbAuto').onclick=()=>{orbs.manual=orbs.manual.map(()=>null);placeOrbs();orbShow();$('orbAuto').blur()};
 placeOrbs();orbShow();
+
+// What the audience gets, in three parts that are never mixed: where the picture goes, what is in it, and whether it moves on by itself.
+// lost says why a connection that was on is gone. unanswered counts the frames in a row that Syphon did not take.
+let lost='',unanswered=0,airShown='';
+const projecting=()=>!!projection&&!projection.closed;
+function outputState(){
+ const next=treeNext(),left=Math.max(1,Math.ceil(num('auto')-phrase%num('auto')));
+ return {
+  to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
+  // Blackout comes before the mask test, and that before the program.
+  what:black?'Blackout':white?'Mask test':'Program',
+  play:paused?'Paused':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
+ }
+}
+function showOutput(){
+ // A projector window that was closed, or that its reload has emptied, shows nothing.
+ if(projection&&!lost){let gone=true;try{gone=projection.closed||!screenCtx.canvas.isConnected||projection.document!==screenCtx.canvas.ownerDocument}catch{}if(gone)loseOutput('The projector window was closed.')}
+ const s=outputState(),key=[s.to,s.what,s.play,lost].join();if(key===airShown)return;airShown=key;
+ $('airTo').textContent=s.to;$('airWhat').textContent=s.what;$('airPlay').textContent=s.play;
+ $('air').className='air '+(lost?'bad':s.what!=='Program'||paused?'hold':s.to==='Preview only'?'':'on');
+ $('air').title=lost?lost+' Press Reconnect.':s.to==='Syphon'?'Syphon · Tree Live · 1920 × 1080':s.to==='Projector'?'The projector window is open':'Nothing leaves this window yet';
+ const b=$(bridge?'syphon':'screen');b.textContent=lost?'Reconnect':bridge?'Syphon':'Projector ↗';b.classList.toggle('active',!lost&&s.to!=='Preview only');b.classList.toggle('lost',!!lost)
+}
+function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
+
+// Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
+$('black').onclick=()=>{
+ black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
+ if(black){if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
+ $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
+};
+$('test').onclick=()=>{white=!white;active('test',white)};
+
+// One place for the keys of both windows. In Map the arrows and Space belong to the drawing, everywhere else to the show; B is Blackout in both.
+function keyDown(e){if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)}
+function keyUp(e){if(e.code==='KeyF')strobeHold=false;if(e.code==='Space')space=false}
+// A key that is released while another window has the focus is never heard of.
+function keysLost(){strobeHold=space=false;drag=null}
+onkeydown=keyDown;onkeyup=keyUp;onblur=keysLost;
+
+if(bridge){
+ let stopping=false;
+ $('syphon').onclick=()=>{stopping=syphon&&!lost;$('syphon').disabled=true;bridge.postMessage({kind:stopping?'stop':'start'})};
+ window.syphonState=(on,msg)=>{
+  const was=syphon||!!lost;syphon=on;sending=false;unanswered=0;$('syphon').disabled=false;
+  if(on){lost='';sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
+  stopping=false
+ };
+ // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
+ window.frameAck=(lo,mid,hi,amp)=>{sending=false;unanswered=0;if(lost===SILENT)lost='';if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)}
+}else $('screen').onclick=()=>{
+ projection=window.open('','tripLive','width=960,height=540');if(!projection){say('Allow pop-up windows to use the projector output');return}
+ lost='';const d=projection.document;d.title='TRIP · LIVE';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';
+ const C=d.createElement('canvas');C.width=W;C.height=H;C.style='width:100vw;height:100vh;object-fit:contain';d.body.replaceChildren(C);
+ screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
+ projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
+};
+const SILENT='Syphon stopped answering.';
+// A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
+function sendFrame(v,now){
+ if(!syphon||sending&&now-sentAt<=250)return;
+ if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
+ sending=true;sentAt=now;bridge.postMessage({kind:'frame',v})
+}
 
 // The open project, its autosave on this Mac, and its file.
 // Everything that can be saved is read from the page once a second, so nothing else has to remember to save. Only a project that reads back replaces the last good autosave.
@@ -2404,7 +2463,7 @@ const panels=[['projNew','newPanel'],['projOpen','openPanel']];
 function closePanels(){for(const [b,p] of panels){if($(p).contains(document.activeElement))document.activeElement.blur();$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
 for(const [b,p] of panels)$(b).onclick=()=>{
  const on=$(p).hidden;closePanels();$(p).hidden=!on;$(b).setAttribute('aria-expanded',on);$(b).blur();if(!on)return;
- for(const n of document.querySelectorAll('.liveNote'))n.hidden=!(syphon||(projection&&!projection.closed));
+ for(const n of document.querySelectorAll('.liveNote'))n.hidden=!(syphon||projecting());
  if(p==='newPanel'){$('newName').value='';$('newName').focus()}else listProjects()
 };
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('.projPanel,#projNew,#projOpen'))closePanels()});
@@ -2480,7 +2539,7 @@ function summaries(){
  for(const id of ['gain','speed','hue'])band(id,tMod,num('depth'));
  for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
 }
-let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,uiNow=true,uiTick=0,uiShown='';
+let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';
 const vf=new Float32Array(FRAME_SIZE);
 // One frame in the order of frame.json. Each uniform is given by its four field names, or as a list of four.
 function packFrame(uniforms){
@@ -2506,7 +2565,7 @@ function frame(now){
   uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
   phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
  }
- showNext();backShowNext();if(uiNow)summaries();
+ showNext();backShowNext();showOutput();if(uiNow)summaries();
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
@@ -2536,8 +2595,7 @@ function frame(now){
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0)
  }
  frameTotal++;if(orbEdit)orbRings();
- // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output.
- if(syphon&&(!sending||now-sentAt>250)){sending=true;sentAt=now;bridge.postMessage({kind:'frame',v})}
+ sendFrame(v,now);
  frames++;if(now-startTime>1000){$('fps').textContent=Math.round(frames*1000/(now-startTime))+' FPS';startTime=now;frames=0}
  }
  }
@@ -2545,14 +2603,16 @@ function frame(now){
 let rafAt=0;
 // An error in one frame must not end the loop: the next frame is asked for first, and the error is shown at most once every two seconds.
 function safeFrame(now){
- try{frame(now)}catch(e){if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
+ try{frame(now);if(frameFault&&now-errAt>5000){frameFault=false;$('nativeStatus').textContent=$('nativeStatus').title=''}}catch(e){frameFault=true;if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
 }
 function loop(now){rafAt=now;requestAnimationFrame(loop);safeFrame(now)}
 const tick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>(bridge?40:13))safeFrame(now)};
 window.nativeTick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>8)safeFrame(now)};
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · context lost')});
-gpu.addEventListener('webglcontextrestored',()=>{try{setup();$('nativeStatus').textContent=syphon?'Syphon · Tree Live · 1920 × 1080':''}catch(e){fail(e.message)}});
+gpu.addEventListener('webglcontextrestored',()=>{try{setup();warn.hidden=true;$('nativeStatus').textContent=''}catch(e){fail(e.message)}});
+// The header is as tall as its rows need; what sticks below it starts there.
+new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('top').offsetHeight+'px')).observe($('top'));
 setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});

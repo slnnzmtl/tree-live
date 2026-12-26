@@ -250,7 +250,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 .editing #msg{position:static;min-height:18px;max-width:none;padding:0;background:none;border:0}
 .editing #msg:empty{display:block}
 
-@media(min-width:821px){aside{max-height:calc(100vh - 62px);overflow-y:auto;position:sticky;top:0;scrollbar-width:thin}}
+@media(min-width:821px){aside{max-height:calc(100vh - var(--top,62px));overflow-y:auto;position:sticky;top:var(--top,62px);scrollbar-width:thin}}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px))}}
 @media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}
 /* The open project: its name, where it is saved, and the panels for a new one and for opening one. */
@@ -269,8 +269,19 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #projList button:first-child{flex:1;min-width:0}
 #projList b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .projPanel .note{margin:0}
-/* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
+/* Blackout and the state of the output stay in reach however far the page is scrolled. */
+header{position:sticky;top:0;z-index:6;background:#0d1012}
+.air{display:grid;gap:1px;padding:4px 10px;border:1px solid #2b363a;border-radius:7px;font-size:12px;line-height:1.35;white-space:nowrap}
+.air b{font-weight:600}.air small{color:#a9b5b9;font:11px ui-monospace,Menlo,monospace;min-width:16ch}
+.air i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5a676b}
+.air.on{border-color:#5b7a2a}.air.on i{background:#b8f34a}.air.hold{border-color:#8a6a2f}.air.hold i{background:#ffb454}.air.bad{border-color:#c8372c;background:#2a1513}.air.bad i{background:#ff5a4c}
+button.lost{color:#ff9d92;border-color:#c8372c}
+/* A fault gets a line of its own under the header, so that it can be read whole at any width. */
+#nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal}
 #mapStatus{min-width:9ch;white-space:nowrap}
-@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-end;overflow:hidden}#nativeStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
+@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
+@media(min-width:1181px) and (max-width:1340px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
-@media(min-width:1181px) and (max-width:1340px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}}
+/* The name of the program gives way to the state of the output. */
+@media(max-width:1480px){header strong{font-size:0;letter-spacing:0}header strong::before{font-size:15px;margin:0}}

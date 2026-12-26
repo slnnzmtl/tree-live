@@ -1,0 +1,63 @@
+// What the audience gets, in three parts that are never mixed: where the picture goes, what is in it, and whether it moves on by itself.
+// lost says why a connection that was on is gone. unanswered counts the frames in a row that Syphon did not take.
+let lost='',unanswered=0,airShown='';
+const projecting=()=>!!projection&&!projection.closed;
+function outputState(){
+ const next=treeNext(),left=Math.max(1,Math.ceil(num('auto')-phrase%num('auto')));
+ return {
+  to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
+  // Blackout comes before the mask test, and that before the program.
+  what:black?'Blackout':white?'Mask test':'Program',
+  play:paused?'Paused':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
+ }
+}
+function showOutput(){
+ // A projector window that was closed, or that its reload has emptied, shows nothing.
+ if(projection&&!lost){let gone=true;try{gone=projection.closed||!screenCtx.canvas.isConnected||projection.document!==screenCtx.canvas.ownerDocument}catch{}if(gone)loseOutput('The projector window was closed.')}
+ const s=outputState(),key=[s.to,s.what,s.play,lost].join();if(key===airShown)return;airShown=key;
+ $('airTo').textContent=s.to;$('airWhat').textContent=s.what;$('airPlay').textContent=s.play;
+ $('air').className='air '+(lost?'bad':s.what!=='Program'||paused?'hold':s.to==='Preview only'?'':'on');
+ $('air').title=lost?lost+' Press Reconnect.':s.to==='Syphon'?'Syphon · Tree Live · 1920 × 1080':s.to==='Projector'?'The projector window is open':'Nothing leaves this window yet';
+ const b=$(bridge?'syphon':'screen');b.textContent=lost?'Reconnect':bridge?'Syphon':'Projector ↗';b.classList.toggle('active',!lost&&s.to!=='Preview only');b.classList.toggle('lost',!!lost)
+}
+function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
+
+// Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
+$('black').onclick=()=>{
+ black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
+ if(black){if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
+ $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
+};
+$('test').onclick=()=>{white=!white;active('test',white)};
+
+// One place for the keys of both windows. In Map the arrows and Space belong to the drawing, everywhere else to the show; B is Blackout in both.
+function keyDown(e){if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)}
+function keyUp(e){if(e.code==='KeyF')strobeHold=false;if(e.code==='Space')space=false}
+// A key that is released while another window has the focus is never heard of.
+function keysLost(){strobeHold=space=false;drag=null}
+onkeydown=keyDown;onkeyup=keyUp;onblur=keysLost;
+
+if(bridge){
+ let stopping=false;
+ $('syphon').onclick=()=>{stopping=syphon&&!lost;$('syphon').disabled=true;bridge.postMessage({kind:stopping?'stop':'start'})};
+ window.syphonState=(on,msg)=>{
+  const was=syphon||!!lost;syphon=on;sending=false;unanswered=0;$('syphon').disabled=false;
+  if(on){lost='';sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
+  stopping=false
+ };
+ // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
+ window.frameAck=(lo,mid,hi,amp)=>{sending=false;unanswered=0;if(lost===SILENT)lost='';if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)}
+}else $('screen').onclick=()=>{
+ projection=window.open('','tripLive','width=960,height=540');if(!projection){say('Allow pop-up windows to use the projector output');return}
+ lost='';const d=projection.document;d.title='TRIP · LIVE';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';
+ const C=d.createElement('canvas');C.width=W;C.height=H;C.style='width:100vw;height:100vh;object-fit:contain';d.body.replaceChildren(C);
+ screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
+ projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
+};
+const SILENT='Syphon stopped answering.';
+// A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
+function sendFrame(v,now){
+ if(!syphon||sending&&now-sentAt<=250)return;
+ if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
+ sending=true;sentAt=now;bridge.postMessage({kind:'frame',v})
+}
