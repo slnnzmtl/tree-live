@@ -59,7 +59,11 @@ function showAir(){
  mapData=testing?draftMap:air.map;if(!mapData)return;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
 }
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
-const publish=()=>{air={mask:projectMask(JSON.parse(draftText)),circles:circlesOf(orbs),list:copy(orbList),map:draftMap};showAir()};
+// A mask out of bounds could not be saved, so it stays an edit.
+const publish=()=>{
+ let mask;try{mask=maskShape(projectMask(JSON.parse(draftText)),'mask')}catch{return}
+ air={mask,circles:circlesOf(orbs),list:copy(orbList),map:draftMap};showAir()
+};
 // True when the computed map is the one of the last edit.
 const drafted=()=>{queueField();return !!draftMap&&draftText===latest};
 function applyMap(){
@@ -79,7 +83,7 @@ function takeBack(){
 }
 function setFollow(on){
  if(on===follow)return;penStop();testing=false;wantApply='';
- if(on){airBefore=air.map?air:null;follow=true;if(drafted())publish()}
+ if(on){airBefore=air.map?air:null;follow=true;if(draftMap)publish();queueField()}
  // What the output shows stays there. An edit that is still being computed becomes the draft.
  else{if(draftMap)publish();follow=false}
  showDraft();displayAuto()
@@ -95,7 +99,9 @@ function test(on){
  testing=on;showAir();showDraft()
 }
 $('holdTest').onpointerdown=e=>{if(e.button)return;penStop();try{$('holdTest').setPointerCapture(e.pointerId)}catch{}test(true)};
-for(const type of ['pointerup','pointercancel','lostpointercapture'])$('holdTest').addEventListener(type,()=>test(false));
+// The mouse leaves no focus on it: Space and Enter hold it only for somebody who came to it with Tab.
+$('holdTest').onmousedown=e=>e.preventDefault();
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('holdTest').addEventListener(type,()=>{$('holdTest').blur();test(false)});
 for(const type of ['pointerup','blur'])addEventListener(type,()=>test(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)test(false)});
 addEventListener('keydown',e=>{if(e.code==='Escape')test(false)},true);

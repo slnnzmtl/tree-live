@@ -58,7 +58,7 @@ function sendMap(){
  if(mapData.png){bridge.postMessage({kind:'atlas',data:mapData.png});return}
  const c=make();c.height=1620;
  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
- bridge.postMessage({kind:'atlas',data:c.toDataURL().split(',')[1]})
+ mapData.png=c.toDataURL().split(',')[1];bridge.postMessage({kind:'atlas',data:mapData.png})
 }
 /*include:draft.js*/
 

@@ -186,3 +186,50 @@ test("a settings file changes the circles on the output and leaves a draft of th
   assert.deepEqual(await page.eval("[air.circles.manual[0],airCircles().list[0],orbs.manual[0],orbs.shade]"), [[200, 200, 50, 50], [200, 200, 50, 50], [600, 300, 70, 70], 33]);
   assert.deepEqual(page.errors, []);
 });
+
+test("the draft reaches the output only by “Hold”, never by a key pressed after it or by an old settings file", async () => {
+  await fresh();
+  await page.eval(BRANCH);
+  await page.until(IDLE);
+  await page.eval("showDraft()");
+  await page.click("#holdTest", 20, 8);
+  for (const key of ["Space", "Enter"]) {
+    await page.down(key);
+    assert.deepEqual(await page.eval("[testing,mapData===draftMap]"), [false, false], key);
+    await page.up(key);
+  }
+  // A file from before the six circles takes over the two on the output, not the ones of the draft.
+  const was = await page.eval("airCircles().list.slice(0,2)");
+  await page.eval("orbs.manual[0]=[600,300,70,70];placeOrbs();orbShow();0");
+  await page.eval("(()=>{const o=config();delete o.orbs.six;o.orbs.count=3;o.orbs.manual=[null,null,null,null];return openText(JSON.stringify(o),'old.json')})()");
+  assert.deepEqual(await page.eval("airCircles().list.slice(0,2)"), was);
+  assert.deepEqual(await page.eval("orbs.manual[0]"), [600, 300, 70, 70]);
+  assert.equal((await bar())[0], "draft");
+});
+
+test("a mask out of bounds never becomes the one on the output, so saving goes on after Undo", async () => {
+  await fresh();
+  await page.eval("$('followOn').click()");
+  const was = await page.eval("JSON.stringify(air.mask)");
+  await page.eval("saveState();m.groups[1].p[0][0]=20000;sync();0");
+  await page.until(IDLE);
+  assert.equal(await page.eval("JSON.stringify(air.mask)"), was);
+  await page.eval("$('followOff').click();draw();$('undo').click()");
+  await page.until(IDLE);
+  await page.eval("m.dx=33;sync();autosave()");
+  assert.deepEqual(await page.eval("[blocked,JSON.parse(keep.get(SAVED+proj.id)).project.draft.mask.dx]"), ["", 33]);
+  await page.until(IDLE);
+  assert.equal(await page.eval("JSON.stringify(air.mask)"), was);
+});
+
+test("leaving Setup at once puts nothing on the output that was not there", async () => {
+  await fresh();
+  await page.eval("window.held=[];window.realPost=worker.postMessage.bind(worker);worker.postMessage=x=>{held.push(x)};window.answer=()=>accept(field(held.shift().m));0");
+  await page.eval("m.dx=50;sync();draw();answer();m.dx=70;sync();draw();0");
+  const seen = await page.eval("$('followOn').click(),[air.mask.dx,mapData===draftMap]");
+  assert.deepEqual(seen, [50, true], "Setup shows the latest computed edit at once");
+  await page.eval("$('followOff').click()");
+  assert.equal(await page.eval("air.mask.dx"), 50);
+  await page.eval("while(held.length)answer();worker.postMessage=realPost;0");
+  assert.deepEqual(await page.eval("[air.mask.dx,m.dx]"), [50, 70]);
+});

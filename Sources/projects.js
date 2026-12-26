@@ -31,11 +31,12 @@ function snapshot(){
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
+// Why a snapshot failed: a number that is still being typed, or what the check says.
+const unsaved=e=>num('tempo')>=40&&num('tempo')<=260?'Part of the project cannot be saved: '+e.message+'.':'Finish typing the BPM first.';
 function autosave(){
  let p,dirty=true;fault=blocked='';
  try{maskShape(projectMask(m),'mask')}catch{fault=blocked='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';unfiled=true;return showSaved()}
- // A number that is still being typed.
- try{p=snapshot()}catch{blocked='Finish typing the BPM first.';unfiled=true;return}
+ try{p=snapshot()}catch(e){blocked=unsaved(e);if(!blocked.startsWith('Finish')){fault=blocked;showSaved()}unfiled=true;return}
  dirty=print(p)!==filed;
  const text=JSON.stringify({photo:photoAt,dirty,fresh:print(p)===untouched,project:p});
  if(text!==autosaved||keep.get(CURRENT)!==p.id)try{
@@ -162,7 +163,7 @@ async function openInput(input){
 async function saveProject(as){
  document.activeElement?.blur();autosave();if(fault&&fault===blocked&&fault.startsWith('This edit')){say(fault);return}
  const was=proj.id;await photoReady;if(proj.id!==was)return;
- let p;try{p=snapshot()}catch{say('Not saved: finish typing the BPM first.');return}
+ let p;try{p=snapshot()}catch(e){say('Not saved. '+unsaved(e));return}
  // Without its photo the file does not hold everything, and must not take the place of one that does.
  const lost=!!photoAt&&!proj.photo,name=p.name.replace(/[\\/:*?"<>|]/g,'-')+(lost?' (no photo)':'')+'.treelive',mark=print(p);let to=null;
  if(!bridge&&window.showSaveFilePicker)try{to=!as&&!lost&&handle||await showSaveFilePicker({suggestedName:name,types:[{description:'Tree Live project',accept:{'application/json':['.treelive']}}]})}catch(e){if(e.name==='AbortError')return}

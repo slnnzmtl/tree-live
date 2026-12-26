@@ -1383,7 +1383,7 @@ function sendMap(){
  if(mapData.png){bridge.postMessage({kind:'atlas',data:mapData.png});return}
  const c=make();c.height=1620;
  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
- bridge.postMessage({kind:'atlas',data:c.toDataURL().split(',')[1]})
+ mapData.png=c.toDataURL().split(',')[1];bridge.postMessage({kind:'atlas',data:mapData.png})
 }
 // Two maps: the one on the output (air) and the one being edited (m and orbs, with draftMap as its computed map).
 // Setup (follow): the output takes every edit at once, for aligning on the tree. Show: edits stay here until “Apply map to output”, and the show runs on.
@@ -1446,7 +1446,11 @@ function showAir(){
  mapData=testing?draftMap:air.map;if(!mapData)return;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
 }
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
-const publish=()=>{air={mask:projectMask(JSON.parse(draftText)),circles:circlesOf(orbs),list:copy(orbList),map:draftMap};showAir()};
+// A mask out of bounds could not be saved, so it stays an edit.
+const publish=()=>{
+ let mask;try{mask=maskShape(projectMask(JSON.parse(draftText)),'mask')}catch{return}
+ air={mask,circles:circlesOf(orbs),list:copy(orbList),map:draftMap};showAir()
+};
 // True when the computed map is the one of the last edit.
 const drafted=()=>{queueField();return !!draftMap&&draftText===latest};
 function applyMap(){
@@ -1466,7 +1470,7 @@ function takeBack(){
 }
 function setFollow(on){
  if(on===follow)return;penStop();testing=false;wantApply='';
- if(on){airBefore=air.map?air:null;follow=true;if(drafted())publish()}
+ if(on){airBefore=air.map?air:null;follow=true;if(draftMap)publish();queueField()}
  // What the output shows stays there. An edit that is still being computed becomes the draft.
  else{if(draftMap)publish();follow=false}
  showDraft();displayAuto()
@@ -1482,7 +1486,9 @@ function test(on){
  testing=on;showAir();showDraft()
 }
 $('holdTest').onpointerdown=e=>{if(e.button)return;penStop();try{$('holdTest').setPointerCapture(e.pointerId)}catch{}test(true)};
-for(const type of ['pointerup','pointercancel','lostpointercapture'])$('holdTest').addEventListener(type,()=>test(false));
+// The mouse leaves no focus on it: Space and Enter hold it only for somebody who came to it with Tab.
+$('holdTest').onmousedown=e=>e.preventDefault();
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('holdTest').addEventListener(type,()=>{$('holdTest').blur();test(false)});
 for(const type of ['pointerup','blur'])addEventListener(type,()=>test(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)test(false)});
 addEventListener('keydown',e=>{if(e.code==='Escape')test(false)},true);
@@ -2209,8 +2215,9 @@ let orbs={count:5,size:100,move:40,shade:0,manual:new Array(ORBMAX).fill(null),s
 function orbConfig(){return JSON.parse(JSON.stringify(orbs))}
 function applyOrbs(o){
  if(!validOrbs(o))return false;o=orbUpgrade(JSON.parse(JSON.stringify(o)));
- // A settings file from before the six circles keeps the two first circles that are on screen now.
- if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>i<orbs.count&&orbList[i]?orbList[i].slice():null));
+ // A settings file from before the six circles keeps the two first circles that are on the output now.
+ const shown=follow&&draftMap?orbList:air.list;
+ if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>shown[i]?shown[i].slice():null));
  // Circles from a file go to the output, and into the draft unless it has moved its own.
  const own=!follow&&JSON.stringify(circlesOf(orbs))!==JSON.stringify(air.circles)?circlesOf(orbs):null;
  orbs=own?{...o,...own}:o;placeOrbs();air.circles=circlesOf(o);if(air.map){air.list=placeCircles(o,air.map);strikePoints()}orbShow();return true
@@ -2239,7 +2246,7 @@ function placeCircles(orbs,map){
   let best=0;for(let j=1;j<gw*gh;j++)if(dist[j]>dist[best])best=j;
   // A place smaller than 70 px across the radius is not worth a circle.
   if(dist[best]<70){orbList[i]=null;continue}
-  const [x,y]=at(best),r=Math.round(Math.min(dist[best]-14,130)*orbs.size/100);orbList[i]=[x,y,r,r];cut(orbList[i])
+  const [x,y]=at(best),r=Math.max(30,Math.round(Math.min(dist[best]-14,130)*orbs.size/100));orbList[i]=[x,y,r,r];cut(orbList[i])
  }
  return orbList
 }
@@ -2419,11 +2426,12 @@ function snapshot(){
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
+// Why a snapshot failed: a number that is still being typed, or what the check says.
+const unsaved=e=>num('tempo')>=40&&num('tempo')<=260?'Part of the project cannot be saved: '+e.message+'.':'Finish typing the BPM first.';
 function autosave(){
  let p,dirty=true;fault=blocked='';
  try{maskShape(projectMask(m),'mask')}catch{fault=blocked='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';unfiled=true;return showSaved()}
- // A number that is still being typed.
- try{p=snapshot()}catch{blocked='Finish typing the BPM first.';unfiled=true;return}
+ try{p=snapshot()}catch(e){blocked=unsaved(e);if(!blocked.startsWith('Finish')){fault=blocked;showSaved()}unfiled=true;return}
  dirty=print(p)!==filed;
  const text=JSON.stringify({photo:photoAt,dirty,fresh:print(p)===untouched,project:p});
  if(text!==autosaved||keep.get(CURRENT)!==p.id)try{
@@ -2550,7 +2558,7 @@ async function openInput(input){
 async function saveProject(as){
  document.activeElement?.blur();autosave();if(fault&&fault===blocked&&fault.startsWith('This edit')){say(fault);return}
  const was=proj.id;await photoReady;if(proj.id!==was)return;
- let p;try{p=snapshot()}catch{say('Not saved: finish typing the BPM first.');return}
+ let p;try{p=snapshot()}catch(e){say('Not saved. '+unsaved(e));return}
  // Without its photo the file does not hold everything, and must not take the place of one that does.
  const lost=!!photoAt&&!proj.photo,name=p.name.replace(/[\\/:*?"<>|]/g,'-')+(lost?' (no photo)':'')+'.treelive',mark=print(p);let to=null;
  if(!bridge&&window.showSaveFilePicker)try{to=!as&&!lost&&handle||await showSaveFilePicker({suggestedName:name,types:[{description:'Tree Live project',accept:{'application/json':['.treelive']}}]})}catch(e){if(e.name==='AbortError')return}

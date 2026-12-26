@@ -4,8 +4,9 @@ let orbs={count:5,size:100,move:40,shade:0,manual:new Array(ORBMAX).fill(null),s
 function orbConfig(){return JSON.parse(JSON.stringify(orbs))}
 function applyOrbs(o){
  if(!validOrbs(o))return false;o=orbUpgrade(JSON.parse(JSON.stringify(o)));
- // A settings file from before the six circles keeps the two first circles that are on screen now.
- if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>i<orbs.count&&orbList[i]?orbList[i].slice():null));
+ // A settings file from before the six circles keeps the two first circles that are on the output now.
+ const shown=follow&&draftMap?orbList:air.list;
+ if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>shown[i]?shown[i].slice():null));
  // Circles from a file go to the output, and into the draft unless it has moved its own.
  const own=!follow&&JSON.stringify(circlesOf(orbs))!==JSON.stringify(air.circles)?circlesOf(orbs):null;
  orbs=own?{...o,...own}:o;placeOrbs();air.circles=circlesOf(o);if(air.map){air.list=placeCircles(o,air.map);strikePoints()}orbShow();return true
@@ -34,7 +35,7 @@ function placeCircles(orbs,map){
   let best=0;for(let j=1;j<gw*gh;j++)if(dist[j]>dist[best])best=j;
   // A place smaller than 70 px across the radius is not worth a circle.
   if(dist[best]<70){orbList[i]=null;continue}
-  const [x,y]=at(best),r=Math.round(Math.min(dist[best]-14,130)*orbs.size/100);orbList[i]=[x,y,r,r];cut(orbList[i])
+  const [x,y]=at(best),r=Math.max(30,Math.round(Math.min(dist[best]-14,130)*orbs.size/100));orbList[i]=[x,y,r,r];cut(orbList[i])
  }
  return orbList
 }
