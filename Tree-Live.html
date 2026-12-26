@@ -675,7 +675,7 @@ const PROJECT_VERSION=1,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x)
 const isObject=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 
 // The shape of the file. Each checker takes a value and its place in the file, and returns a clean copy without unknown fields or throws an Error that names the place.
-const is=(what,ok)=>(v,at)=>{if(!ok(v))throw Error('This project is damaged: '+(at||'it')+' must be '+what+'.');return v};
+const is=(what,ok)=>(v,at)=>{if(!ok(v))throw Error((at||'it')+' must be '+what+'.');return v};
 const yesNo=is('true or false',v=>typeof v==='boolean');
 const inRange=(lo,hi)=>is('a number from '+lo+' to '+hi,v=>typeof v==='number'&&v>=lo&&v<=hi);
 const whole=(lo,hi)=>is('a whole number from '+lo+' to '+hi,v=>Number.isInteger(v)&&v>=lo&&v<=hi);
@@ -703,7 +703,7 @@ function jpegSize(b64){
  }
  return null
 }
-const photoShape=is('null or a JPEG of up to '+OUTPUT.join(' × ')+' in base64',v=>{
+const photoShape=is('null or a JPEG of up to '+OUTPUT.join(' × ')+' and 9 MB, in base64',v=>{
  const s=typeof v==='string'&&v.length<=12e6&&jpegSize(v);return !!s&&s.every((n,i)=>n>0&&n<=OUTPUT[i])
 });
 const contourShape=(v,at)=>{
@@ -736,12 +736,14 @@ const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
  output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(maskShape),circles:circlesShape,show:fields(showShape)
 });
+// The same check, with a message that says which file is at fault.
+function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
 // A parsed .treelive file as a project of this version. Throws an Error whose message can be shown to the user.
 function upgradeProject(o){
  if(!isObject(o)||o.format!=='treelive')throw Error('This is not a Tree Live project.');
  if(!Number.isInteger(o.version)||o.version<1)throw Error('This project is damaged: version must be a whole number from 1.');
  if(o.version>PROJECT_VERSION)throw Error('This project was made in a newer version of Tree Live. Update Tree Live to open it.');
- return projectShape(o,'')
+ return readShape(o,'project')
 }
 // What is wrong with a project, in words; empty when nothing is.
 function projectProblem(o){try{upgradeProject(o);return ''}catch(e){return e.message}}
@@ -811,7 +813,7 @@ function importLegacySettings(file,project){
   if(!c.six)c=orbSix(c,[0,1].map(i=>i<p.circles.count?p.circles.manual[i]:null));
   p.circles={count:c.count,size:c.size,move:c.move,shade:c.shade,manual:c.manual}
  });
- return projectShape(p,'')
+ return readShape(p,'settings file')
 }
 // The project with the wood and the cutouts of an old mask. The periphery lit nothing and is left out; crowns become the first two circles.
 // nudge is for a mask saved in the page before 2.0 moved the right crown (see nudgeCrown), never for a file.
@@ -821,7 +823,7 @@ function importLegacyMask(file,project,{nudge=false}={}){
  crownOvals(m).forEach((o,i)=>{if(o){p.circles.manual[i]=o;p.circles.count=Math.max(p.circles.count,i+1)}});
  const groups=m.groups.filter(s=>s.g<2||(s.g===2&&s.cut)).map((s,i)=>({n:typeof s.n==='string'?s.n.slice(0,200):'Contour '+(i+1),g:s.g,poly:!!s.poly,p:s.poly?s.p:s.p.map(([x,y,r])=>[x,y,Math.abs(r)])}));
  p.mask={groups,width:m.width.slice(0,3),edge:m.edge.slice(0,3),on:m.on.slice(0,3).map(Boolean),dx:m.dx,dy:m.dy,zoom:m.zoom,root:null};
- return projectShape(p,'')
+ return readShape(p,'mask file')
 }
 const isCrown=s=>s.g===2&&!s.cut,crownSlot=s=>s.slot??(s.p[0][0]<900?0:1);
 // The two crowns of an old mask as circles [x, y, half-width, half-height] in output pixels, null where there is none. The numbers are those field() and orbAdopt() arrive at.

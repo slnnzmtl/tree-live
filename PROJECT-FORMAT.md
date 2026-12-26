@@ -18,9 +18,9 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | `format` | always `"treelive"` |
 | `version` | `1` |
 | `id` | 8 to 64 letters, digits or dashes. Stays the same for the life of the project; the autosave is kept under it |
-| `name` | 1 to 200 characters |
+| `name` | 1 to 200 characters, not only spaces |
 | `output` | `width` 1920 and `height` 1080, the only size in version 1 |
-| `photo` | the reference photo, or `null`. A JPEG of at most 1920 × 1080 in base64, without the `data:` prefix. It is stretched over the whole output |
+| `photo` | the reference photo, or `null`. A JPEG of at most 1920 × 1080 and 9 MB (12,000,000 characters in base64), without the `data:` prefix. It is stretched over the whole output |
 | `mask` | the mask in use |
 | `draft` | a mask being worked on that is not on the output yet, in the same shape, or `null` |
 | `circles` | the circles around the tree |
@@ -36,9 +36,9 @@ Three zones, always in this order: 0 trunk, 1 branches, 2 cutouts (where the bac
 | `width` | three numbers, 0 to 10: how much each zone is widened. 1 leaves it as drawn; the panel offers 0.45 to 1.7 |
 | `edge` | three numbers, 0 to 100: the soft edge of each zone in output pixels. The map uses at most 20 |
 | `on` | three of `true` or `false`: which zones are drawn |
-| `dx`, `dy` | shift of the whole mask in output pixels |
+| `dx`, `dy` | shift of the whole mask in output pixels, −9000 to 9000 |
 | `zoom` | 0.1 to 4 |
-| `root` | `[x, y]` where the tree grows from, in mask coordinates, or `null` for the base of the first trunk contour |
+| `root` | `[x, y]` where the tree grows from, in mask coordinates, −9000 to 9000, or `null` for the base of the first trunk contour |
 
 A contour:
 
@@ -50,7 +50,7 @@ A contour:
 | `p` | for an outline, 3 to 799 points `[x, y]`. For a branch, 2 to 799 points `[x, y, radius]` from the thick end to the tip |
 | `cut` | `true` on every contour of zone 2. Written for programs that read mask files of 2.0; not needed when reading a project |
 
-Both kinds are drawn as a smooth curve through their points (Catmull-Rom). Coordinates run from −9000 to 9000, a radius from 0 to 9000.
+Both kinds are drawn as a smooth curve through their points (Catmull-Rom). Point coordinates run from −9000 to 9000, a radius from 0 to 9000.
 
 **Mask coordinates** are those of 2.0. They become output pixels, counted from the top left corner, like this:
 
@@ -68,7 +68,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `size` | size of the circles placed automatically, 50 to 150 percent |
 | `move` | how far they float, 0 to 100 |
 | `shade` | dark disc under them, 0 to 100 |
-| `manual` | six entries: `[x, y, half width, half height]` in output pixels, halves from 30 to 500, or `null` for a circle placed automatically |
+| `manual` | six entries: `[x, y, half width, half height]` in output pixels, the centre from −9000 to 9000 and the halves from 30 to 500, or `null` for a circle placed automatically |
 
 ## `show`
 
@@ -124,7 +124,7 @@ Both kinds are read into a project that exists already. They are never written i
 
 **Mask** (`Tree-Map.json`, `"version": 1` without `format`). The trunk, branches, cutouts and alignment come in unchanged. Its fourth zone, the periphery, lit nothing and is left out. A contour of zone 2 without `cut` is an old crown: the first two circles take its place and size. The root is `null`.
 
-**Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles or parts leaves that part of the project as it was. If anything else is wrong, the whole file is refused.
+**Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles or parts leaves that part of the project as it was, and so does a missing vignette; one outside its range is brought to the nearest limit. An unknown program counts as none, and damaged "No program" settings become the default ones. If anything else is wrong, the whole file is refused.
 
 ## Example
 

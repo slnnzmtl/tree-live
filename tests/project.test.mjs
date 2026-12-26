@@ -106,6 +106,17 @@ test("a photo larger than the output is refused", () => {
   for (let n = 0; n < at + 9; n++) assert.equal(P.jpegSize(bytes.subarray(0, n).toString("base64")), null);
 });
 
+test("a photo of more than 9 MB is refused, and the message gives that limit", () => {
+  const padded = (bytes) => { const b = Buffer.alloc(bytes); Buffer.from(full.photo, "base64").copy(b); return { ...full, photo: b.toString("base64") }; };
+  assert.equal(P.projectProblem(padded(9_000_000)), "");
+  assert.match(P.projectProblem(padded(9_000_003)), /photo must be .* 9 MB/);
+});
+
+test("a mask file beyond the limits of a project is refused as a mask file", () => {
+  assert.throws(() => P.importLegacyMask({ ...mask, dx: 8999.5, edge: [2, -1, 10, 14] }, blank), /^Error: This mask file is damaged: mask\.edge\[1\] must be/);
+  assert.throws(() => P.importLegacySettings(change(settings, "orbs.manual.0", [1e5, 0, 50, 50]), blank), /^Error: This settings file is damaged: circles\.manual/);
+});
+
 test("a project from a newer version is refused in its own words", () => {
   assert.match(P.projectProblem({ ...full, version: 2, show: "something new" }), /newer version of Tree Live/);
   for (const version of [undefined, 0, 1.5, "1"]) assert.match(P.projectProblem({ ...full, version }), /version must be/);
