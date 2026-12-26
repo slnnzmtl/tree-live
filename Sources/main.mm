@@ -49,7 +49,8 @@ static Class sourceClass(){
  LiveServer *server;
  BOOL hasMap;
  id activity;
- BOOL outputWanted,audioWanted,restoring,asking;
+ BOOL outputWanted,audioWanted,restoring,asking,quitAfterSave,pageReady;
+ NSString*projectId;NSURL*waiting;double keptAt;
  os_unfair_lock levelLock;float pend[4];BOOL pendFresh;std::atomic<double> lastAck;NSString*audioUid;
  dispatch_source_t tickTimer;
  @public int rendered;
@@ -220,22 +221,92 @@ static Class sourceClass(){
  if(audioWanted)[self startAudio:audioUid];else [self stopAudio];
  return;}
  if([m[@"kind"] isEqual:@"save"]){
- NSSavePanel*p=[NSSavePanel savePanel];p.nameFieldStringValue=[m[@"name"] lastPathComponent];
+ NSData*d=[m[@"data"] isKindOfClass:NSString.class]?[[NSData alloc]initWithBase64EncodedString:m[@"data"] options:0]:nil;
+ NSURL*own=[self fileOf:m[@"id"]];
+ if(own&&![m[@"as"] boolValue]&&[self unchanged:m[@"id"]]){[self write:d to:own message:m];return;}
+ if(window.attachedSheet){[self saved:@"Not saved: finish the open dialog first." ok:NO message:m];return;}
+ NSSavePanel*p=[NSSavePanel savePanel];p.nameFieldStringValue=own&&[m[@"own"] boolValue]?own.lastPathComponent:[m[@"name"] lastPathComponent];if(own)p.directoryURL=own.URLByDeletingLastPathComponent;
  [p beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){
- if(r==NSModalResponseOK){NSData*d=[[NSData alloc]initWithBase64EncodedString:m[@"data"] options:0];BOOL ok=[d writeToURL:p.URL atomically:YES];
- [self send:@"exportState" args:ok?@[@"Saved",@YES,m[@"name"]]:@[@"The file could not be written",@NO,m[@"name"]]];}
+ if(r==NSModalResponseOK)[self write:d to:p.URL message:m];else [self saved:@"" ok:NO message:m];
  }];return;}
+ if([m[@"kind"] isEqual:@"project"]){
+ projectId=[m[@"id"] isKindOfClass:NSString.class]?m[@"id"]:nil;window.title=[NSString stringWithFormat:@"%@  /  Tree Live",m[@"name"]];window.documentEdited=[m[@"dirty"] boolValue];window.representedURL=[self fileOf:projectId];return;}
+ if([m[@"kind"] isEqual:@"opened"]){
+ NSDictionary*doc=m[@"doc"];if([doc isKindOfClass:NSDictionary.class]&&[m[@"id"] isKindOfClass:NSString.class])[self remember:doc for:m[@"id"]];
+ return;}
+ if([m[@"kind"] isEqual:@"ready"]){pageReady=YES;[self openWaiting];return;}
+ if([m[@"kind"] isEqual:@"open"]){[self openFile:nil];return;}
+ if([m[@"kind"] isEqual:@"staying"]){if(quitAfterSave)[self quit:NO];return;}
  if([m[@"kind"] isEqual:@"atlas"]){[self readMap:m[@"data"]];return;}
  if([m[@"kind"] isEqual:@"start"])outputWanted=YES;else if([m[@"kind"] isEqual:@"stop"])outputWanted=NO;
  dispatch_async(renderQueue,^{[self render:m];});
 }
+// Which file each project belongs to: {project id: {path, stamp}}. The stamp is the file's time when the app last read or wrote it.
+-(NSDictionary*)files{NSDictionary*d=[NSUserDefaults.standardUserDefaults dictionaryForKey:@"projectFiles"];return d?:@{};}
+static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager attributesOfItemAtPath:path error:nil].fileModificationDate;return t?@(t.timeIntervalSince1970):nil;}
+-(NSURL*)fileOf:(id)pid{
+ NSDictionary*f=[pid isKindOfClass:NSString.class]?self.files[pid]:nil;NSString*path=[f isKindOfClass:NSDictionary.class]?f[@"path"]:nil;
+ return [path isKindOfClass:NSString.class]?[NSURL fileURLWithPath:path]:nil;
+}
+// A file that is gone, or that something else has written since, is not overwritten without asking.
+-(BOOL)unchanged:(NSString*)pid{
+ NSNumber*was=self.files[pid][@"stamp"],*now=stampOf([self fileOf:pid].path);
+ return now&&[was isKindOfClass:NSNumber.class]&&fabs(now.doubleValue-was.doubleValue)<.001;
+}
+-(void)remember:(NSDictionary*)doc for:(NSString*)pid{
+ NSMutableDictionary*d=[self.files mutableCopy];
+ // One file holds one project: another project that was kept there no longer is.
+ for(NSString*k in d.allKeys)if([d[k] isKindOfClass:NSDictionary.class]&&[d[k][@"path"] isEqual:doc[@"path"]])[d removeObjectForKey:k];
+ d[pid]=doc;[NSUserDefaults.standardUserDefaults setObject:d forKey:@"projectFiles"];
+ if([pid isEqual:projectId])window.representedURL=[self fileOf:pid];
+ if([doc[@"path"] hasSuffix:@".treelive"])[NSDocumentController.sharedDocumentController noteNewRecentDocumentURL:[NSURL fileURLWithPath:doc[@"path"]]];
+}
+-(void)write:(NSData*)d to:(NSURL*)url message:(NSDictionary*)m{
+ NSError*err=nil;BOOL ok=d.length&&[d writeToURL:url options:NSDataWritingAtomic error:&err];
+ NSNumber*stamp=ok?stampOf(url.path):nil;
+ if(stamp&&[m[@"own"] boolValue]&&[m[@"id"] isKindOfClass:NSString.class])[self remember:@{@"path":url.path,@"stamp":stamp} for:m[@"id"]];
+ [self saved:ok?[@"Saved · " stringByAppendingString:url.lastPathComponent]:[NSString stringWithFormat:@"The file could not be written. %@",err.localizedDescription?:@""] ok:ok message:m];
+}
+// The page is told how the save went. After "Save" in the question before quitting, the app then quits, or stays when nothing was saved.
+-(void)saved:(NSString*)text ok:(BOOL)ok message:(NSDictionary*)m{
+ [self send:@"exportState" args:@[text,@(ok),m[@"name"]?:@"",m[@"save"]?:@0]];
+ // The page now notes that everything is in the file.
+ keptAt=CACurrentMediaTime();if(quitAfterSave)[self quit:ok];
+}
+-(void)openDocument:(NSURL*)url{
+ // Another project must not take the place of the one a question on screen is about.
+ if(!pageReady||asking||window.attachedSheet){waiting=url;return;}
+ if(window.miniaturized)[window deminiaturize:nil];[window makeKeyAndOrderFront:nil];
+ NSNumber*stamp=stampOf(url.path),*size=nil;[url getResourceValue:&size forKey:NSURLFileSizeKey error:nil];
+ NSData*d=size.longLongValue<64<<20?[NSData dataWithContentsOfURL:url]:nil;NSString*text=d?[[NSString alloc]initWithData:d encoding:NSUTF8StringEncoding]:nil;
+ [self send:@"openDocument" args:@[text?:NSNull.null,url.lastPathComponent,@{@"path":url.path,@"stamp":stamp?:@0}]];
+}
+-(void)openWaiting{NSURL*u=waiting;if(!u||!pageReady||asking||window.attachedSheet)return;waiting=nil;[self openDocument:u];}
+-(void)windowDidEndSheet:(NSNotification*)n{dispatch_async(dispatch_get_main_queue(),^{[self openWaiting];});}
+-(void)application:(NSApplication*)a openURLs:(NSArray<NSURL*>*)urls{if(urls.firstObject.isFileURL)[self openDocument:urls.firstObject];}
+// The File menu.
+-(BOOL)validateMenuItem:(NSMenuItem*)i{return i.action==@selector(newFile:)||i.action==@selector(openFile:)||i.action==@selector(saveFile:)||i.action==@selector(saveFileAs:)?pageReady&&!window.attachedSheet:YES;}
+-(void)command:(NSString*)what{if(window.miniaturized)[window deminiaturize:nil];[self send:@"menuCommand" args:@[what]];}
+-(void)newFile:(id)s{[self command:@"new"];}
+-(void)saveFile:(id)s{[self command:@"save"];}
+-(void)saveFileAs:(id)s{[self command:@"saveAs"];}
+-(void)openFile:(id)s{
+ if(window.attachedSheet)return;if(window.miniaturized)[window deminiaturize:nil];
+ NSOpenPanel*op=[NSOpenPanel openPanel];op.allowsMultipleSelection=NO;op.canChooseDirectories=NO;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ op.allowedFileTypes=@[@"treelive",@"json"];
+#pragma clang diagnostic pop
+ [op beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){if(r==NSModalResponseOK){self->waiting=op.URL;[self openWaiting];}}];
+}
 -(void)loadPage{
+ pageReady=NO;
  NSURL*file=[NSBundle.mainBundle URLForResource:@"Tree-Live" withExtension:@"html"];
  [view loadFileURL:file allowingReadAccessToURL:file.URLByDeletingLastPathComponent];
 }
 // WebKit's page process died (crash or memory pressure). The page is loaded again; Syphon and the audio input come back on if they were on. The Syphon server stays up meanwhile, so Arena keeps the source and its last frame.
 -(void)webViewWebContentProcessDidTerminate:(WKWebView*)web{
- NSLog(@"Tree Live: page process ended, reloading");restoring=YES;[self stopAudio];[self loadPage];
+ NSLog(@"Tree Live: page process ended, reloading");restoring=YES;[self stopAudio];[self quit:NO];[self loadPage];
 }
 -(void)webView:(WKWebView*)web didFinishNavigation:(WKNavigation*)nav{
  if(!restoring)return;restoring=NO;NSLog(@"Tree Live: page reloaded, output %d audio %d",outputWanted,audioWanted);
@@ -264,6 +335,10 @@ static Class sourceClass(){
  renderQueue=dispatch_queue_create("live.tree.gl",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INTERACTIVE,0));
  NSMenu*menu=[NSMenu new];NSMenu*app=[NSMenu new];[menu addItemWithTitle:@"Tree Live" action:nil keyEquivalent:@""].submenu=app;
  [app addItemWithTitle:@"Quit Tree Live" action:@selector(terminate:) keyEquivalent:@"q"];
+ NSMenu*file=[[NSMenu alloc]initWithTitle:@"File"];[menu addItemWithTitle:@"File" action:nil keyEquivalent:@""].submenu=file;
+ [file addItemWithTitle:@"New…" action:@selector(newFile:) keyEquivalent:@"n"];[file addItemWithTitle:@"Open…" action:@selector(openFile:) keyEquivalent:@"o"];[file addItem:NSMenuItem.separatorItem];
+ [file addItemWithTitle:@"Save" action:@selector(saveFile:) keyEquivalent:@"s"];[file addItemWithTitle:@"Save As…" action:@selector(saveFileAs:) keyEquivalent:@"S"];
+ for(NSMenuItem*i in file.itemArray)i.target=self;
  NSMenu*edit=[[NSMenu alloc]initWithTitle:@"Edit"];[menu addItemWithTitle:@"Edit" action:nil keyEquivalent:@""].submenu=edit;
  [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];[edit addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];[edit addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];NSApp.mainMenu=menu;
  // The panel always opens on the laptop's own screen. With a projector attached, the screen that has focus can be the projector,
@@ -299,15 +374,43 @@ static Class sourceClass(){
  }
 }
 -(BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)app{return YES;}
-// Closing the window or Cmd+Q while Syphon is on asks first: one slip of the hand must not black out the projection.
+// Closing the window or Cmd+Q asks first while Syphon is on, since one slip of the hand must not black out the projection, and when something is not in the project's file.
 -(BOOL)windowShouldClose:(NSWindow*)w{[NSApp terminate:nil];return NO;}
+// WebKit writes what the page keeps to the disk half a second later. Until then the app stays, or the next start would miss the latest changes.
+-(void)quit:(BOOL)yes{
+ if(!asking)return;
+ double left=yes?keptAt+1-CACurrentMediaTime():0;
+ if(left>0){dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(left*NSEC_PER_SEC)),dispatch_get_main_queue(),^{[self quit:YES];});return;}
+ asking=quitAfterSave=NO;[NSApp replyToApplicationShouldTerminate:yes];if(!yes)[self openWaiting];
+}
 -(NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication*)a{
- if(!outputWanted||getenv("TREELIVE_MINITEST"))return NSTerminateNow;
+ if(getenv("TREELIVE_MINITEST"))return NSTerminateNow;
  if(asking)return NSTerminateCancel;
- asking=YES;if(window.miniaturized)[window deminiaturize:nil];
- NSAlert*al=[NSAlert new];al.messageText=@"Syphon is on. Quit Tree Live?";al.informativeText=@"The output to the projector will stop.";[al addButtonWithTitle:@"Quit"];[al addButtonWithTitle:@"Cancel"];
- [al beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){self->asking=NO;[NSApp replyToApplicationShouldTerminate:r==NSAlertFirstButtonReturn];}];
+ if(window.attachedSheet){[window makeKeyAndOrderFront:nil];NSBeep();return NSTerminateCancel;}
+ asking=YES;__block BOOL answered=NO;
+ void(^ask)(NSDictionary*)=^(NSDictionary*s){if(answered)return;answered=YES;[self askToQuit:s];};
+ // A page that does not answer must not keep the app from quitting.
+ dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{ask(nil);});
+ [view evaluateJavaScript:@"quitState()" completionHandler:^(id r,NSError*e){if(r)self->keptAt=CACurrentMediaTime();ask([r isKindOfClass:NSDictionary.class]?r:nil);}];
  return NSTerminateLater;
+}
+-(void)askToQuit:(NSDictionary*)s{
+ BOOL dirty=[s[@"dirty"] boolValue];if(!dirty&&!outputWanted){[self quit:YES];return;}
+ if(window.miniaturized)[window deminiaturize:nil];
+ NSAlert*al=[NSAlert new];NSString*stop=@"The output to the projector will stop.";
+ if(!dirty){al.messageText=@"Syphon is on. Quit Tree Live?";al.informativeText=stop;[al addButtonWithTitle:@"Quit"];[al addButtonWithTitle:@"Cancel"];}
+ else{
+ NSString*fault=s[@"fault"];
+ al.messageText=[NSString stringWithFormat:@"Save “%@” to its file before you quit?",s[@"name"]];
+ al.informativeText=[[fault.length?[@"If you quit without saving, the latest changes are lost. " stringByAppendingString:fault]:@"The latest changes are kept on this Mac and come back at the next start, but they are not in the project’s file." stringByAppendingString:outputWanted?@"\n\nSyphon is on. ":@""] stringByAppendingString:outputWanted?stop:@""];
+ [al addButtonWithTitle:@"Save and Quit"];[al addButtonWithTitle:@"Cancel"];[al addButtonWithTitle:@"Quit Without Saving"];
+ }
+ [al beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){
+ if(r==NSAlertSecondButtonReturn)[self quit:NO];
+ else if(!dirty||r==NSAlertThirdButtonReturn)[self quit:YES];
+ // The question has to be gone before the save panel can take its place.
+ else dispatch_async(dispatch_get_main_queue(),^{self->quitAfterSave=YES;[self->view evaluateJavaScript:@"saveForQuit();0" completionHandler:^(id x,NSError*e){if(e)[self quit:NO];}];});
+ }];
 }
 -(void)applicationWillTerminate:(NSNotification*)n{[self stopAudio];dispatch_sync(renderQueue,^{[self shutdown];});}
 @end

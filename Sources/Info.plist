@@ -8,6 +8,18 @@
 <key>CFBundleShortVersionString</key><string>2.0</string>
 <key>CFBundleVersion</key><string>2</string>
 <key>CFBundleExecutable</key><string>TreeLive</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>Tree Live project</string>
+<key>CFBundleTypeRole</key><string>Editor</string>
+<key>LSHandlerRank</key><string>Owner</string>
+<key>LSItemContentTypes</key><array><string>com.raptom.treelive.project</string></array>
+</dict></array>
+<key>UTExportedTypeDeclarations</key><array><dict>
+<key>UTTypeIdentifier</key><string>com.raptom.treelive.project</string>
+<key>UTTypeDescription</key><string>Tree Live project</string>
+<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>treelive</string></array></dict>
+</dict></array>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSMicrophoneUsageDescription</key><string>Analyses frequencies so that the scenes react to music. Sound is not recorded.</string>
 <key>NSCameraUsageDescription</key><string>Measures brightness on request. Video is not recorded.</string>

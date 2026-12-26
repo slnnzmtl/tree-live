@@ -329,11 +329,78 @@ test("in the Mac app a project counts as saved only when the app says the file w
     const [name, project] = await app.eval("(()=>{const s=sent.find(m=>m.kind==='save');return [s.name,JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.data),c=>c.charCodeAt(0))))]})()");
     assert.deepEqual([name, project.name, project.photo.length > 1e6], ["Tripfoundation.treelive", "Tripfoundation", true]);
     const label = () => app.eval("$('projState').textContent");
-    await app.eval("exportState('The file could not be written',false,'Tripfoundation.treelive')");
+    await app.eval("exportState('The file could not be written',false,'Tripfoundation.treelive',saveNo)");
     assert.equal(await label(), "Autosaved");
     await app.eval("exportState('Saved',true,'mask_all.png')");
     assert.equal(await label(), "Autosaved");
-    await app.eval("exportState('Saved',true,'Tripfoundation.treelive')");
+    // The answer has to name the save it belongs to.
+    await app.eval("saveProject()");
+    await app.eval("exportState('Saved',true,'Tripfoundation.treelive',saveNo-1)");
+    assert.equal(await label(), "Autosaved");
+    await app.eval("exportState('Saved',true,'Tripfoundation.treelive',saveNo)");
     assert.equal(await label(), "Saved");
+  } finally { app.close(); }
+});
+
+test("the Mac app is told what is open, whether its file is up to date, and which file it came from", async () => {
+  const app = await openPage({ still: true, dir, native: true });
+  const last = (kind) => app.eval(`sent.filter(m=>m.kind==='${kind}').at(-1)`);
+  try {
+    await app.until("sent.some(m=>m.kind==='ready')");
+    // The sample of a first start, before any edit, is nothing to ask about.
+    assert.deepEqual(await app.eval("quitState()"), { name: "Tripfoundation", dirty: false, fault: "" });
+    // Nor at the second start, or once it is opened again from the list.
+    await app.reload();
+    assert.equal(await app.eval("quitState().dirty"), false);
+    await app.eval("createProject('blank')");
+    await app.reload();
+    assert.deepEqual(await app.eval("[proj.name,quitState().dirty]"), ["Untitled", false]);
+    await app.eval("listProjects();[...$('projList').querySelectorAll('button')].find(b=>b.textContent.startsWith('Tripfoundation')).click()");
+    await app.until("proj.name==='Tripfoundation'");
+    assert.equal(await app.eval("quitState().dirty"), false);
+    await app.eval("m.dx+=3;sync();0");
+    assert.equal(await app.eval("quitState().dirty"), true);
+    await app.eval("m.dx-=3;sync();0");
+    const text = JSON.stringify({ ...await app.eval("({...snapshot(),photo:null})"), id: "from-finder", name: "Garden" });
+    const doc = { path: "/x/Garden.treelive", stamp: 12.5 };
+    await app.eval(`openDocument(${JSON.stringify(text)},'Garden.treelive',${JSON.stringify(doc)})`);
+    assert.deepEqual(await last("opened"), { kind: "opened", id: "from-finder", doc });
+    assert.deepEqual(await last("project"), { kind: "project", id: "from-finder", name: "Garden", dirty: false });
+    // An edit, and what the question before quitting is based on.
+    await app.eval("m.groups.pop();sync();autosave()");
+    assert.equal((await last("project")).dirty, true);
+    assert.deepEqual(await app.eval("quitState()"), { name: "Garden", dirty: true, fault: "" });
+    // Save writes into that file, Save As asks.
+    for (const [command, as] of [["save", false], ["saveAs", true]]) {
+      await app.eval("sent.length=0;0");
+      await app.eval(`menuCommand('${command}')`);
+      await app.until("sent.some(m=>m.kind==='save')");
+      const { id, as: asks, own } = await last("save");
+      assert.deepEqual([id, asks, own], ["from-finder", as, true]);
+    }
+    // Cancelled: nothing is said and nothing counts as saved.
+    await app.eval("$('msg').textContent='';exportState('',false,'Garden.treelive',saveNo)");
+    assert.deepEqual(await app.eval("[$('msg').textContent,$('projState').textContent]"), ["", "Autosaved"]);
+  } finally { app.close(); }
+});
+
+test("a file the Mac app cannot use changes nothing, and a save that cannot begin lets the app stay open", async () => {
+  const app = await openPage({ still: true, dir, native: true });
+  try {
+    const id = await app.eval("proj.id");
+    for (const text of ["null", "'{'", "'{}'"]) {
+      await app.eval(`openDocument(${text},'x.treelive',{path:'/x',stamp:1})`);
+      assert.equal(await app.eval("$('msg').textContent"), text === "null" ? "“x.treelive” could not be read." : "“x.treelive” is not a Tree Live file.");
+    }
+    assert.deepEqual(await app.eval("[proj.id,sent.some(m=>m.kind==='opened')]"), [id, false]);
+    // A mask goes into the open project, which keeps its own file.
+    await app.eval("openDocument(JSON.stringify({...m,version:1}),'mask.json',{path:'/m',stamp:1})");
+    assert.deepEqual(await app.eval("[proj.id,sent.some(m=>m.kind==='opened')]"), [id, false]);
+    await app.eval("m.groups[0].p[0][0]=1e6;sent.length=0;0");
+    assert.match(await app.eval("quitState().fault"), /out of bounds/);
+    await app.eval("saveForQuit()");
+    assert.deepEqual(await app.eval("sent.filter(m=>m.kind==='save'||m.kind==='staying').map(m=>m.kind)"), ["staying"]);
+    await app.eval("$('openFile').click()");
+    assert.equal(await app.eval("sent.at(-1).kind"), "open");
   } finally { app.close(); }
 });
