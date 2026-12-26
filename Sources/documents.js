@@ -7,7 +7,7 @@ window.menuCommand=what=>{
 // A file from the app: a double-click in the Finder, or its open panel. The project's id goes back, so that Save writes into this file.
 window.openDocument=async(text,name,doc)=>{
  closePanels();
- try{if(typeof text!=='string')throw Error('“'+name+'” is not a Tree Live file.');if(await openText(text,name)==='project')bridge.postMessage({kind:'opened',id:proj.id,doc})}catch(e){say(e.message)}
+ try{if(typeof text!=='string')throw Error('“'+name+'” could not be read.');if(await openText(text,name)==='project')bridge.postMessage({kind:'opened',id:proj.id,doc})}catch(e){say(e.message)}
 };
 // Before quitting: is anything not in the project's file, and is it at least kept on this Mac?
 window.quitState=()=>{document.activeElement?.blur();penStop();autosave();return {name:proj.name,dirty:unfiled,fault:blocked}};
