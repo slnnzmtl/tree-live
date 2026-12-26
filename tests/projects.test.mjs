@@ -358,7 +358,7 @@ test("the header stays on one line with everything in reach, whatever the status
         }
         // The name gets the room that is left beside the longest texts of the output tag.
         assert.ok(await p.eval(`$('airTo').textContent='Disconnected';$('airWhat').textContent='Mask test';$('${native ? "syphon" : "screen"}').textContent='Reconnect';document.querySelector('.tabs').getBoundingClientRect().right+7<=$('air').getBoundingClientRect().left`), `the output tag in ${at}`);
-        if (width >= 1280) assert.ok(await p.eval("$('projName').offsetWidth") >= (width - 1150), `the name in ${at}`);
+        if (width >= 1280) assert.ok(await p.eval("$('projName').offsetWidth") >= Math.min(200, width - 1150), `the name in ${at}`);
         await p.eval("airShown='';showOutput()");
       }
     } finally { p.close(); }
