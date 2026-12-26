@@ -211,3 +211,27 @@ test("choosing an edited program again brings it back as it was", async () => {
   await page.eval("$('sqPrograms').children[5].click();seqShow();$('seqNow').click()");
   assert.deepEqual(await page.eval("[profile,tDirty,num('depth'),seq.tree.draft]"), await page.eval("[4,false,programs[4][3],null]"));
 });
+
+test("a queue edit never touches the motion set by hand, whenever that was", async () => {
+  // Tree: the depth is changed while the queue waits; then the lane is off and a later draft is applied.
+  await fresh();
+  await page.eval("$('sqPrograms').children[5].click();applyNow();seqEdit(d=>d.route=[7,8]);applyNext();$('depth').value=10;$('depth').oninput();setLanes(true,false);phase=20;phrase=num('auto')");
+  await beats(0);
+  assert.deepEqual(await page.eval("[route,num('depth'),tMod,phase]"), [[7, 8], 10, false, 20]);
+  await page.eval("seqEdit(d=>d.route=[7,8,9]);applyNow()");
+  assert.deepEqual(await page.eval("[route,num('depth'),tMod,phase]"), [[7, 8, 9], 10, false, 20]);
+  // Motion changed by hand is no draft of the queue.
+  await page.eval("seqEdit(d=>d.route=[1]);$('depth').value=30;$('depth').oninput();$('sqUndo').click()");
+  assert.equal(await page.eval("seq.tree.draft"), null);
+  // A program chosen again is applied once; what is edited after it does not bring its motion back again.
+  await page.eval("$('sqPrograms').children[5].click();applyNext();seqEdit(d=>d.route=[3,4]);phrase=num('auto')");
+  await beats(0);
+  assert.equal(await page.eval("num('depth')"), await page.eval("programs[4][3]"));
+  await page.eval("$('depth').value=20;$('depth').oninput();applyNow()");
+  assert.deepEqual(await page.eval("[route,num('depth')]"), [[3, 4], 20]);
+  // Background.
+  await page.eval("openSequence('back');$('sqPrograms').children[1].click();applyNow();seqEdit(d=>{d.link='queue';d.route=[1,2];d.order='set'});applyNext();$('backDepth').value=5;$('backDepth').oninput();back.on=true;0");
+  await page.eval("if(seqWithTree())phrase=num('auto');else backPhrase=back.auto.span");
+  await beats(0);
+  assert.deepEqual(await page.eval("[back.auto.route,back.auto.depth]"), [[1, 2], 5]);
+});

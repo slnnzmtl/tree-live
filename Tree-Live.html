@@ -2086,8 +2086,8 @@ backShow();
 // The Sequence tab edits a copy of what changes by itself: a layer's program, queue, order and length. The show takes the copy only when it is applied, at once or at its next change, so nothing here touches the scene on the output or the countdown.
 // seq[layer]: draft (null: as the show has it), what waits for the next change (pend), and the steps back and forward.
 const seqLayers={
- tree:{names,colors:palette,one:'scene',many:'scenes',full:allScenes,programs,live:()=>({profile,edited:profile>=0&&tDirty,route:route.slice(),order:$('order').value,span:num('auto')})},
- back:{names:backNames,colors:backColors,one:'background',many:'backgrounds',full:backAll,programs:backPrograms,live:()=>{const a=back.auto;return {profile:a.profile,edited:a.profile>=0&&a.dirty,route:a.route.slice(),order:a.order,span:a.span,link:a.seq?a.link:'manual',pairs:a.pairs.slice(),shifts:a.shifts.slice()}}}
+ tree:{names,colors:palette,one:'scene',many:'scenes',full:allScenes,programs,live:()=>({profile,route:route.slice(),order:$('order').value,span:num('auto')})},
+ back:{names:backNames,colors:backColors,one:'background',many:'backgrounds',full:backAll,programs:backPrograms,live:()=>{const a=back.auto;return {profile:a.profile,route:a.route.slice(),order:a.order,span:a.span,link:a.seq?a.link:'manual',pairs:a.pairs.slice(),shifts:a.shifts.slice()}}}
 };
 const seq={tree:{draft:null,pend:null,past:[],future:[]},back:{draft:null,pend:null,past:[],future:[]}};
 let sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
@@ -2104,20 +2104,21 @@ function seqForget(){for(const s of Object.values(seq))Object.assign(s,{draft:nu
 function seqProgram(l,i){
  if(l==='tree'){
   const p=programs[i],man=profile<0?seqLayers.tree.live():{route:tMan.route,order:tMan.order,span:+tMan.auto};
-  return p?{profile:i,edited:false,route:p[7].map(x=>x-1),order:p[9]||'set',span:p[4]}:{profile:-1,edited:false,route:man.route.slice(),order:man.order,span:man.span}
+  return p?{profile:i,route:p[7].map(x=>x-1),order:p[9]||'set',span:p[4]}:{profile:-1,route:man.route.slice(),order:man.order,span:man.span}
  }
  const a=back.auto,p=backPrograms[i],o=a.profile<0?seqLayers.back.live():{...a.man},own={pairs:seqNow('back').pairs,shifts:seqNow('back').shifts};
- return p?{profile:i,edited:false,route:p[7].length?p[7].map(x=>x-1):seqNow('back').route,order:p[8],span:p[5],link:p[4],...own}:{profile:-1,edited:false,route:o.route.slice(),order:o.order,span:o.span,link:o.link,...own}
+ return p?{profile:i,route:p[7].length?p[7].map(x=>x-1):seqNow('back').route,order:p[8],span:p[5],link:p[4],...own}:{profile:-1,route:o.route.slice(),order:o.order,span:o.span,link:o.link,...own}
 }
-const seqEdited=(l,d)=>{if(d.profile<0)return false;if(d.edited)return true;const p=seqProgram(l,d.profile);return !sameSeq({...d,pairs:0,shifts:0},{...p,...(p.link==='scene'?{route:d.route,order:d.order,span:d.span}:{}),pairs:0,shifts:0})};
+const seqEdited=(l,d)=>{if(d.profile<0)return false;const p=seqProgram(l,d.profile);return !sameSeq({...d,again:undefined,pairs:0,shifts:0},{...p,...(p.link==='scene'?{route:d.route,order:d.order,span:d.span}:{}),pairs:0,shifts:0})};
+// The motion belongs to the program on air, not to its queue: a program is “edited” when either was changed. again marks one that was chosen once more, to bring its motion back.
+const progEdited=(l,d)=>seqEdited(l,d)||!d.again&&d.profile>=0&&d.profile===seqLayers[l].live().profile&&(l==='tree'?tDirty:back.auto.dirty);
 // Whose queue it is not says nothing about it: a queue is only used in an order that goes by it.
 const seqUses=d=>d.order!=='all'&&d.link!=='scene'&&d.link!=='manual';
 const seqEmpty=d=>seqUses(d)&&!d.route.length;
 
 // Into the show. The scene, the background and both countdowns stay as they are; the caller goes on from there.
 function runTree(d){
- // The same program again, when its motion was changed by hand, brings that back too.
- if(d.profile!==profile||tDirty&&!d.edited){
+ if(d.profile!==profile||d.again){
   if(profile<0)tMan=grabManual();
   const p=programs[d.profile];phase=0;
   if(p){const [,motion,period,depth,,fade,punch]=p;for(const [k,v] of Object.entries({motion,period,depth,fade,punch}))setControl(k,v);tMod=true}
@@ -2129,7 +2130,7 @@ function runTree(d){
 }
 function runBack(d){
  const a=back.auto;
- if(d.profile!==a.profile||a.profile>=0&&a.dirty&&!d.edited){
+ if(d.profile!==a.profile||d.again){
   if(a.profile<0)a.man=backGrab();
   const p=backPrograms[d.profile];backPhase=0;
   if(p){const [,motion,period,depth,,,fade]=p;Object.assign(a,{motion,period,depth,fade,mod:true})}else Object.assign(a,copy(a.man));
@@ -2143,6 +2144,7 @@ function seqRun(l,d){
  const s=seq[l],all=s.draft&&sameSeq(s.draft,d);(l==='tree'?runTree:runBack)(d);s.pend=null;
  // What was edited after “Apply” stays a draft.
  if(all){s.draft=null;s.past=[];s.future=[]}
+ else for(const x of [s.draft,...s.past,...s.future])if(x)delete x.again
 }
 // Is there a next change for this layer to wait for, and in how many beats?
 const seqWithTree=()=>back.auto.link==='scene';
@@ -2196,7 +2198,7 @@ function seqDraw(){
  $('sqTitle').textContent=l==='tree'?'Tree queue':'Background queue';$('sqCount').textContent=uses?d.route.length+' '+(d.route.length===1?L.one:L.many):'';
  if(seqBankOf!==l){
   seqBankOf=l;$('sqBank').replaceChildren(...L.names.map((n,i)=>{const b=document.createElement('button');b.style.setProperty('--c',hex(i));b.innerHTML='<i class="bar"></i><span class="txt"><b></b><span class="num">'+two(i+1)+'</span></span><i class="q" hidden></i>';b.querySelector('b').textContent=n;b.onclick=()=>{seqPick(i);b.blur()};return b}));
-  $('sqPrograms').replaceChildren();[null,...L.programs].forEach((p,i)=>button('sqPrograms',p?p[0]:'No program',e=>{const now=seqNow(l),to=now.profile===i-1&&!seqEdited(l,now)?-1:i-1;seqEdit(d=>{for(const k in d)delete d[k];Object.assign(d,seqProgram(l,to))});e.currentTarget?.blur()}))
+  $('sqPrograms').replaceChildren();[null,...L.programs].forEach((p,i)=>button('sqPrograms',p?p[0]:'No program',e=>{const now=seqNow(l),same=now.profile===i-1,edited=progEdited(l,now),to=same&&!edited?-1:i-1;seqEdit(d=>{for(const k in d)delete d[k];Object.assign(d,seqProgram(l,to),same&&edited?{again:true}:{})});e.currentTarget?.blur()}))
  }
  [...$('sqBank').children].forEach((b,i)=>{const n=uses?d.route.indexOf(i):-1,q=b.querySelector('.q');q.hidden=n<0;q.textContent=n+1;b.setAttribute('aria-pressed',n>=0);b.title=n<0?'Add to the queue':'Take out of the queue'});
  if(!uses)seqAt=-1;seqAt=Math.min(seqAt,d.route.length-1);
@@ -2210,11 +2212,11 @@ function seqDraw(){
  $('sqEarlier').disabled=seqAt<1;$('sqLater').disabled=seqAt<0||seqAt>=d.route.length-1;$('sqRemove').disabled=seqAt<0;$('sqClear').disabled=!uses||!d.route.length;
  $('sqUndo').disabled=!s.past.length;$('sqRedo').disabled=!s.future.length;
  [...$('sqPrograms').children].forEach((b,i)=>{b.classList.toggle('active',d.profile===i-1);b.setAttribute('aria-pressed',d.profile===i-1)});
- $('sqProgState').textContent=d.profile<0?'':L.programs[d.profile][0]+(seqEdited(l,d)?' · edited':'');
+ $('sqProgState').textContent=d.profile<0?'':L.programs[d.profile][0]+(progEdited(l,d)?' · edited':'');
  $('sqExplain').textContent=d.profile<0?'Your own queue. By default, every '+L.one+' in order.':L.programs[d.profile][l==='tree'?8:9]+' It brings its own motion and transition length.';
  $('sqAuto').value=String(d.span);$('sqSpan').value=String(d.span);$('sqOrder').value=d.order;$('sqLink').value=d.link||'queue';
  $('sqLinkRow').hidden=l==='tree';const own=l==='tree'||d.link==='queue';$('sqAutoRow').hidden=l!=='tree';$('sqSpanRow').hidden=l==='tree'||!own;$('sqOrderRow').hidden=!own;$('sqPairs').hidden=l==='tree'||d.link!=='scene';
- if(l==='back')seqPairs.forEach(([a,h],i)=>{a.selectedIndex=d.pairs[i];h.value=d.shifts[i]});
+ if(l==='back')seqPairs.forEach(([a,h],i)=>{a.selectedIndex=d.pairs[i];if(h!==document.activeElement)h.value=d.shifts[i]});
  syncChips()
 }
 // The bar under the header, and the state of the show in the tab. Once a frame.
@@ -2240,7 +2242,7 @@ const seqPairs=names.map((n,i)=>{
  t.textContent=two(i+1)+' '+n;s.setAttribute('aria-label','Background for scene '+n);s.append(...backNames.map(x=>new Option(x)));
  s.onchange=()=>{const v=s.selectedIndex;seqEdit(d=>d.pairs[i]=v,'back');s.blur()};
  h.type='number';h.min=-180;h.max=180;h.step=5;h.title='Colour shift of the background in this pair, from −180° to 180°';h.setAttribute('aria-label','Background colour shift for scene '+n+', degrees');
- h.onchange=()=>{const v=Math.max(-180,Math.min(180,Math.round(+h.value||0)));seqEdit(d=>d.shifts[i]=v,'back');seqDraw();h.blur()};
+ h.onchange=()=>{const v=Math.max(-180,Math.min(180,Math.round(+h.value||0)));h.value=v;seqEdit(d=>d.shifts[i]=v,'back');h.blur()};
  l.append(t,s,h);$('sqPairRows').append(l);return [s,h]
 });
 // The keys of this tab. Digits, brackets and arrows never launch anything here; the ones for time, impulse, strobe and Blackout work as in Live.
