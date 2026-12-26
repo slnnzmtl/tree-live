@@ -4,14 +4,16 @@ const SAVED='treelive.project.',CURRENT='treelive.current';
 // proj is the project as it was opened, with its photo in base64. photoAt says where the photo is kept: 'sample' comes with the page, 'kept' is in the browser's database, 'file' is only in the project's file, null is none.
 let proj=newProject(),photoAt=null,photoReady=Promise.resolve();
 // autosaved is the text saved last, filed what the project's file holds (null: something is not in a file), fault why the last save failed.
-// blocked says why leaving the project now would lose something, photoStored settles when the photo is in the database, photoFailed is set when it could not go there.
-let autosaved='',filed=null,fault='',blocked='',savedAt=0,handle=null,saving=null,photoStored=Promise.resolve(),photoFailed=false;
+// blocked says why leaving the project now would lose something, photoStored settles when the photo is in the database, photoFailed is set when it could not go there. untouched is a new project before its first edit.
+let autosaved='',filed=null,fault='',blocked='',savedAt=0,handle=null,saving=null,photoStored=Promise.resolve(),photoFailed=false,untouched='';
 const sampleProject=()=>importLegacyMask(initial,newProject('Tripfoundation'));
 const keep={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>localStorage.setItem(k,v)};
 
 // Photos are too large for localStorage. One table, by project id.
 function photoTable(mode,run){
  return new Promise((done,fail)=>{
+  // A database that never answers must not hold up the show.
+  setTimeout(()=>fail(Error('no answer')),8000);
   const q=indexedDB.open('treelive',1);
   q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onerror=()=>fail(q.error);
   q.onsuccess=()=>{const db=q.result;try{const t=db.transaction('photos',mode),r=run(t.objectStore('photos'));t.oncomplete=()=>{db.close();done(r.result)};t.onerror=t.onabort=()=>{db.close();fail(t.error)}}catch(e){db.close();fail(e)}}
@@ -37,10 +39,10 @@ function autosave(){
  const text=JSON.stringify({photo:photoAt,dirty,project:p});
  if(text!==autosaved||keep.get(CURRENT)!==p.id)try{
   const now=Date.now();keep.set(SAVED+p.id,JSON.stringify({time:now,...JSON.parse(text)}));keep.set(CURRENT,p.id);autosaved=text;savedAt=now
- }catch{fault='Autosave is not available. Save the project to a file before you close it.'}
+ }catch{fault='Autosave is not available. Save the project to a file before you close it, or make room: remove a project under Open.'}
  if(photoFailed&&dirty&&!fault)fault='There is no room to keep the photo on this Mac. Save the project to a file before you close it.';
  // What is in the file can be opened again.
- if(dirty)blocked=fault;
+ if(dirty&&print(p)!==untouched)blocked=fault;
  showSaved(dirty)
 }
 // Before another project takes the place of this one: everything is kept here or in its file, or this throws.
@@ -62,7 +64,7 @@ function showSaved(dirty=true){
 function showProject(p,at,dirty){
  if(white)$('test').click();
  pen=null;rooting=false;
- drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();
+ drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=saving=null;
  m=pageMask(p.mask);historyStack=[];future=[];sel=vertex=0;zoom(.01);
  applyConfig(projectSettings(p));bassHit=p.show.tree.bassImpulse;showBassHit();
@@ -87,6 +89,7 @@ function savedProjects(){
  const list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(SAVED)){const r=savedProject(k.slice(SAVED.length));if(r)list.push(r)}}}catch{}
  return list.sort((a,b)=>b.time-a.time)
 }
+const OLD_KEYS=['mask.grid0468','back','fx','orbs','parts','vignette','tSnd','bassHit'].map(k=>'treelive2.'+k);
 // At the start: the project that was open, or what 2.0 saved, or the sample.
 function openFirst(){
  const id=keep.get(CURRENT),r=id&&savedProject(id);
@@ -94,6 +97,7 @@ function openFirst(){
  else if(id){showProject(sampleProject(),'sample',true);say('The last project could not be read, so the sample is open. The unreadable save is left as it was.')}
  else{
   const {project,lost}=importSaved(keep.get,sampleProject());showProject(project,'sample',true);
+  if(OLD_KEYS.every(k=>keep.get(k)===null))untouched=print(snapshot());
   if(lost)say('The mask saved by the earlier version could not be read, so the original is open. That save is left as it was.')
  }
  setInterval(autosave,1000);
@@ -114,7 +118,7 @@ async function createProject(kind,file){
  const picture=file?await readPhoto(file):null;
  await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
- showProject(p,kind==='sample'?'sample':picture?'file':null,true);if(picture)storePhoto();
+ showProject(p,kind==='sample'?'sample':picture?'file':null,true);if(picture)storePhoto();else untouched=print(snapshot());
  closePanels();if(kind!=='sample'){setEditing(true);setStep(3)}
  say('New project “'+name+'”')
 }
@@ -205,12 +209,12 @@ function listProjects(){
   return row
  }))
 }
-$('newBlank').onclick=()=>createProject('blank');$('newSample').onclick=()=>createProject('sample');
-$('newPhoto').onchange=async e=>{const f=e.target.files[0];if(f)try{await createProject('photo',f)}catch(x){say(x.message)}e.target.value=''};
+for(const [id,kind] of [['newBlank','blank'],['newSample','sample']])$(id).onclick=()=>createProject(kind).catch(e=>{closePanels();say(e.message)});
+$('newPhoto').onchange=async e=>{const f=e.target.files[0];if(f)try{await createProject('photo',f)}catch(x){closePanels();say(x.message)}e.target.value=''};
 // Another photo for the open project. The mask stays where it is. The photo is not in the project's file yet.
 $('photoFile').onchange=async e=>{
  const f=e.target.files[0],id=proj.id;e.target.value='';if(!f)return;
- try{const b64=await readPhoto(f);if(proj.id!==id)return;setPhoto(b64);photoAt='file';filed=null;$('reset').textContent='Clear mask';$('prior').hidden=true;autosave();storePhoto()}catch(x){say(x.message)}
+ try{const b64=await readPhoto(f);if(proj.id!==id)return;setPhoto(b64);photoAt='file';filed=null;untouched='';$('reset').textContent='Clear mask';$('prior').hidden=true;autosave();storePhoto()}catch(x){say(x.message)}
 };
 $('openFile').onchange=e=>openInput(e.target);
 $('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{$('projSaveAs').blur();saveProject(true)};

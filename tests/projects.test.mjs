@@ -158,12 +158,21 @@ test("a project whose latest edits are kept nowhere is not left, and nothing of 
   assert.equal(await label(), "Not saved");
   assert.match(await page.eval("createProject('blank').catch(e=>e.message)"), /“Work” stays open\. Autosave is not available/);
   assert.match(await openFile(full), /“Work” stays open/);
+  for (const id of ["newBlank", "newSample"]) {
+    assert.match(await page.eval(`(async()=>{$('msg').textContent='';$('projNew').click();$('${id}').click();await new Promise(r=>setTimeout(r,50));return $('msg').textContent})()`), /“Work” stays open/, id);
+  }
   await page.eval("listProjects();[...$('projList').children].find(d=>!d.textContent.startsWith('Work')).firstChild.click()");
   assert.deepEqual(await page.eval("[proj.name,num('tempo')]"), ["Work", 99]);
   // Once everything is in a file, the project can be left.
   await page.eval("saveProject()");
   await create("blank", "Next");
   assert.equal(await page.eval("proj.name"), "Next");
+  await page.eval("keep.set=realSet;0");
+  // A project that was never touched holds nothing to lose.
+  await page.eval("keep.set=()=>{throw Error('full')};0");
+  await create("blank", "Untouched");
+  await create("blank", "Bare");
+  assert.equal(await page.eval("proj.name"), "Bare");
   await page.eval("keep.set=realSet;0");
   // The mask is out of bounds.
   await create("blank", "Bent");
