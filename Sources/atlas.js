@@ -27,7 +27,7 @@ function field(m){
     let j=Math.max(0,Math.ceil(Math.min(y,v)-.5)),stop=Math.min(H,Math.ceil(Math.max(y,v)-.5));
     for(;j<stop;j++){let l=cuts[j]||(cuts[j]=[]);l.push(x+(j+.5-y)*(u-x)/(v-y))}
    }
-   // Group 2 is now «Без фона»: contours marked cut hide the background inside them (green channel). Crown contours from older masks, without the mark, are not drawn: they only say where the first two circles go when such a mask is first opened.
+   // Group 2 is now “Cutout”: contours marked cut hide the background inside them (green channel). Crown contours from older masks, without the mark, are not drawn: they only say where the first two circles go when such a mask is first opened.
    if(g===2&&!s.cut){const n=s.slot??(s.p[0][0]<900?0:1);crowns[n]=true;let a=zones[n];a[0]=(left+right)/2;a[1]=(top+end)/2;a[2]=Math.max(10,(right-left)*.448);a[3]=Math.max(10,(end-top)*.471)}
    if(g===0)marks.push([(left+right)*.5,end,(right-left)*.5]);
    if(!m.on[g]||(g===2&&!s.cut))continue;

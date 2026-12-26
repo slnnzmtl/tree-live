@@ -1,135 +1,135 @@
 <div id="mixer">
-<button class="accHead" data-pane="treePane" aria-expanded="false"><b>Дерево</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
+<button class="accHead" data-pane="treePane" aria-expanded="false"><b>Tree</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
 <section id="treePane" class="accBody" hidden>
-<div class="blk"><div class="blkHead"><h3>Вид</h3><span class="note">общий для всех сцен</span></div>
+<div class="blk"><div class="blkHead"><h3>Look</h3><span class="note">shared by all scenes</span></div>
 <div class="look">
-<div><label>Яркость<em class="autoTag" id="gainTag" hidden>авто</em><output id="gainO"></output></label><div class="rng"><input id="gain" type="range" min="0" max="175" value="175"><i class="band" id="gainBand"></i></div></div>
-<div><label>Скорость<em class="autoTag" id="speedTag" hidden>авто</em><output id="speedO"></output></label><div class="rng"><input id="speed" type="range" min="0" max="200" step="5" value="100"><i class="band" id="speedBand"></i></div></div>
-<div><label>Оттенок<em class="autoTag" id="hueTag" hidden>авто</em><output id="hueO"></output></label><div class="rng"><input id="hue" type="range" min="-180" max="180" value="0"><i class="band" id="hueBand"></i></div></div>
+<div><label>Brightness<em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output></label><div class="rng"><input id="gain" type="range" min="0" max="175" value="175"><i class="band" id="gainBand"></i></div></div>
+<div><label>Speed<em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output></label><div class="rng"><input id="speed" type="range" min="0" max="200" step="5" value="100"><i class="band" id="speedBand"></i></div></div>
+<div><label>Hue<em class="autoTag" id="hueTag" hidden>auto</em><output id="hueO"></output></label><div class="rng"><input id="hue" type="range" min="-180" max="180" value="0"><i class="band" id="hueBand"></i></div></div>
 </div></div>
-<div class="blk"><h3>Переход между сценами</h3>
-<div class="chips" data-for="fxEntry" role="group" aria-label="Как входит новая сцена"></div><select id="fxEntry" hidden><option value="fade">Плавно</option><option value="fill">Снизу</option><option value="grow">Рост</option><option value="flash">Вспышка</option></select>
+<div class="blk"><h3>Scene transition</h3>
+<div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select>
 <p id="entryNote" class="note" hidden></p>
-<div><label>Длительность<output id="fadeO"></output></label><input id="fade" type="range" min="0" max="8" step=".5" value="2"></div>
+<div><label>Length<output id="fadeO"></output></label><input id="fade" type="range" min="0" max="8" step=".5" value="2"></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Реакция на звук</h3><button id="tSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Реакция дерева на звук"><i class="tgl"></i></button></div>
-<div><label>Сила<output id="pulseO"></output></label><input id="pulse" type="range" min="0" max="180" value="72"></div>
-<p class="note">Бас толкает скорость и яркость, середина сдвигает оттенок. От авто не зависит.</p>
-<div class="warnRow" id="tNoSound" hidden><span>Вход звука выключен: остаётся только пульс по долям темпа.</span><button data-act="listen">Включить вход</button><button data-act="demo">Демо</button></div>
+<div class="blk"><div class="blkHead"><h3>Audio reactive</h3><button id="tSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Tree reacts to sound"><i class="tgl"></i></button></div>
+<div><label>Strength<output id="pulseO"></output></label><input id="pulse" type="range" min="0" max="180" value="72"></div>
+<p class="note">Bass pushes speed and brightness, mids shift the hue. Works without auto.</p>
+<div class="warnRow" id="tNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Авто</h3><span class="note" id="tProgState"></span></div>
-<div id="programs" class="progs" role="group" aria-label="Программа дерева"></div>
+<div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="tProgState"></span></div>
+<div id="programs" class="progs" role="group" aria-label="Tree program"></div>
 <div id="explain" class="note"></div>
 <div class="lane">
-<div class="laneHead"><button class="laneOpen" id="tSeqOpen" aria-expanded="false" aria-controls="tSeqBody"><b>Смена сцен</b><span class="laneSum" id="tSeqSum"></span></button><button id="tSeq" class="switch bare" role="switch" aria-checked="false" aria-label="Смена сцен"><i class="tgl"></i></button></div>
+<div class="laneHead"><button class="laneOpen" id="tSeqOpen" aria-expanded="false" aria-controls="tSeqBody"><b>Change</b><span class="laneSum" id="tSeqSum"></span></button><button id="tSeq" class="switch bare" role="switch" aria-checked="false" aria-label="Scene change"><i class="tgl"></i></button></div>
 <div class="laneBody" id="tSeqBody" hidden>
-<div class="opt inline"><span title="Сколько долей идёт одна сцена">Каждые, дол.</span><div class="chips" data-for="auto" role="group" aria-label="Смена сцены каждые, долей"></div><select id="auto" hidden><option>8</option><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select></div>
-<div class="chips" data-for="order" role="group" aria-label="Порядок сцен"></div><select id="order" hidden><option value="set">Очередь</option><option value="all" selected>Подряд</option><option value="bounce">Туда-сюда</option><option value="random">Вразброс</option><option value="contrast">Контраст</option><option value="hue">По кругу цвета</option><option value="anchor">Якорь</option><option value="skip">Через одну</option></select>
-<div class="qRow" id="tQRow"><span id="setStatus" class="note"></span><button id="tQEdit" class="mini" aria-pressed="false">Править на пэдах</button></div>
+<div class="opt inline"><span title="How many beats one scene lasts">Every, beats</span><div class="chips" data-for="auto" role="group" aria-label="Change the scene every, beats"></div><select id="auto" hidden><option>8</option><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select></div>
+<div class="chips" data-for="order" role="group" aria-label="Scene order"></div><select id="order" hidden><option value="set">Queue</option><option value="all" selected>In order</option><option value="bounce">Back and forth</option><option value="random">Shuffle</option><option value="contrast">Contrast</option><option value="hue">Colour wheel</option><option value="anchor">Anchor</option><option value="skip">Every other</option></select>
+<div class="qRow" id="tQRow"><span id="setStatus" class="note"></span><button id="tQEdit" class="mini" aria-pressed="false">Edit on pads</button></div>
 </div></div>
 <div class="lane">
-<div class="laneHead"><button class="laneOpen" id="tModOpen" aria-expanded="false" aria-controls="tModBody"><span class="laneTxt"><b>Движение</b><span class="laneSum" id="tModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="tWave" fill="none" stroke-width="1.6"/></svg></button><button id="tMod" class="switch bare" role="switch" aria-checked="false" aria-label="Движение дерева"><i class="tgl"></i></button></div>
+<div class="laneHead"><button class="laneOpen" id="tModOpen" aria-expanded="false" aria-controls="tModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="tModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="tWave" fill="none" stroke-width="1.6"/></svg></button><button id="tMod" class="switch bare" role="switch" aria-checked="false" aria-label="Tree motion"><i class="tgl"></i></button></div>
 <div class="laneBody" id="tModBody" hidden>
-<div class="chips" data-for="motion" role="group" aria-label="Форма движения"></div><select id="motion" hidden><option value="breath">Дыхание</option><option value="tide">Прилив</option><option value="reverse">Реверс</option><option value="step">Секвенсор</option><option value="build">Разгон</option><option value="drift">Дрейф</option><option value="pump">Насос</option><option value="drop">Обрыв</option><option value="gate">Гейт</option><option value="heart">Сердце</option><option value="bounce">Отскок</option><option value="ratchet">Трещотка</option><option value="acid">Кислота</option><option value="glitch">Глитч</option><option value="spiral">Спираль</option><option value="triplet">Триоль</option></select>
-<div class="opt inline"><span title="Период изменения яркости, скорости и оттенка внутри сцены">Цикл, дол.</span><div class="chips" data-for="period" role="group" aria-label="Цикл движения, долей"></div><select id="period" hidden><option>4</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></div>
-<div><label>Глубина: насколько сильно<output id="depthO">70%</output></label><input id="depth" type="range" min="0" max="100" value="70"></div>
+<div class="chips" data-for="motion" role="group" aria-label="Motion shape"></div><select id="motion" hidden><option value="breath">Breath</option><option value="tide">Tide</option><option value="reverse">Reverse</option><option value="step">Sequencer</option><option value="build">Build</option><option value="drift">Drift</option><option value="pump">Pump</option><option value="drop">Drop</option><option value="gate">Gate</option><option value="heart">Heart</option><option value="bounce">Bounce</option><option value="ratchet">Ratchet</option><option value="acid">Acid</option><option value="glitch">Glitch</option><option value="spiral">Spiral</option><option value="triplet">Triplet</option></select>
+<div class="opt inline"><span title="The period in which brightness, speed and hue change within a scene">Cycle, beats</span><div class="chips" data-for="period" role="group" aria-label="Motion cycle, beats"></div><select id="period" hidden><option>4</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></div>
+<div><label>Depth<output id="depthO">70%</output></label><input id="depth" type="range" min="0" max="100" value="70"></div>
 </div></div>
 </div>
 </section>
 
-<button class="accHead" data-pane="backPane" aria-expanded="false"><b>Фон</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
+<button class="accHead" data-pane="backPane" aria-expanded="false"><b>Background</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
 <section id="backPane" class="accBody" hidden>
-<div class="blk"><div class="blkHead"><h3>Вид · <span id="deckBackName"></span></h3><button id="backReset" class="mini push" title="Вернуть исходные значения этого фона">↺ Сброс</button></div>
-<p class="note">У каждого фона свои значения.</p>
+<div class="blk"><div class="blkHead"><h3>Look · <span id="deckBackName"></span></h3><button id="backReset" class="mini push" title="Reset this background to its original values">↺ Reset</button></div>
+<p class="note">Each background keeps its own values.</p>
 <div class="look">
-<div><label>Яркость<em class="autoTag" id="backGainTag" hidden>авто</em><output id="backGainO"></output></label><div class="rng"><input id="backGain" type="range" min="0" max="150" value="45"><i class="band" id="backGainBand"></i></div></div>
-<div><label>Скорость<em class="autoTag" id="backSpeedTag" hidden>авто</em><output id="backSpeedO"></output></label><div class="rng"><input id="backSpeed" type="range" min="0" max="300" step="5" value="100"><i class="band" id="backSpeedBand"></i></div></div>
-<div><label>Оттенок<em class="autoTag" id="backHueTag" hidden>авто</em><output id="backHueO"></output></label><div class="rng"><input id="backHue" type="range" min="-180" max="180" value="0"><i class="band" id="backHueBand"></i></div></div>
-<div><label>Масштаб<output id="backScaleO"></output></label><input id="backScale" type="range" min="40" max="250" step="5" value="100"></div>
-<div><label title="Тёмная кайма между деревом и фоном">Отступ от дерева<output id="backGapO"></output></label><input id="backGap" type="range" min="0" max="120" step="2" value="36"></div>
-<div><label title="Постоянный угол поворота фона">Поворот<output id="backRotO"></output></label><input id="backRot" type="range" min="-180" max="180" step="5" value="0"></div>
-<div><label title="Фон медленно вращается; знак задаёт направление">Вращение<output id="backSpinO"></output></label><input id="backSpin" type="range" min="-100" max="100" step="5" value="0"></div>
-<div><label title="Движение на зрителя: сетки и звёзды летят быстрее, плоские узоры наплывают из центра. 0 — фон стоит на месте по глубине">Полёт на зрителя<output id="backFlyO"></output></label><input id="backFly" type="range" min="0" max="200" step="5" value="100"></div>
+<div><label>Brightness<em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output></label><div class="rng"><input id="backGain" type="range" min="0" max="150" value="45"><i class="band" id="backGainBand"></i></div></div>
+<div><label>Speed<em class="autoTag" id="backSpeedTag" hidden>auto</em><output id="backSpeedO"></output></label><div class="rng"><input id="backSpeed" type="range" min="0" max="300" step="5" value="100"><i class="band" id="backSpeedBand"></i></div></div>
+<div><label>Hue<em class="autoTag" id="backHueTag" hidden>auto</em><output id="backHueO"></output></label><div class="rng"><input id="backHue" type="range" min="-180" max="180" value="0"><i class="band" id="backHueBand"></i></div></div>
+<div><label>Scale<output id="backScaleO"></output></label><input id="backScale" type="range" min="40" max="250" step="5" value="100"></div>
+<div><label title="A dark margin between the tree and the background">Gap around the tree<output id="backGapO"></output></label><input id="backGap" type="range" min="0" max="120" step="2" value="36"></div>
+<div><label title="A fixed angle for the background">Angle<output id="backRotO"></output></label><input id="backRot" type="range" min="-180" max="180" step="5" value="0"></div>
+<div><label title="The background turns slowly; the sign sets the direction">Spin<output id="backSpinO"></output></label><input id="backSpin" type="range" min="-100" max="100" step="5" value="0"></div>
+<div><label title="Movement towards the viewer: grids and stars fly faster, flat patterns grow out of the centre. 0 keeps the background at one depth">Flight to the viewer<output id="backFlyO"></output></label><input id="backFly" type="range" min="0" max="200" step="5" value="100"></div>
 </div>
-<button id="backFollow" class="switch wide" role="switch" aria-checked="false" title="Фон берёт цвет текущей сцены дерева">Цвет от сцены дерева<i class="tgl"></i></button>
+<button id="backFollow" class="switch wide" role="switch" aria-checked="false" title="The background takes the colour of the current tree scene">Colour from the tree scene<i class="tgl"></i></button>
 </div>
-<div class="blk"><h3>Переход между фонами</h3>
-<div class="opt inline"><span title="За сколько долей новый фон проявляется поверх старого">Длительность, дол.</span><div class="chips" data-for="backFade" role="group" aria-label="Переход фона, долей"></div><select id="backFade" hidden><option>0</option><option>1</option><option>2</option><option>4</option><option>8</option></select></div>
+<div class="blk"><h3>Background transition</h3>
+<div class="opt inline"><span title="How many beats the new background takes to fade in over the old one">Length, beats</span><div class="chips" data-for="backFade" role="group" aria-label="Background transition, beats"></div><select id="backFade" hidden><option>0</option><option>1</option><option>2</option><option>4</option><option>8</option></select></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Реакция на звук</h3><button id="bSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Реакция фона на звук"><i class="tgl"></i></button></div>
-<div><label>Сила<output id="backReactO"></output></label><input id="backReact" type="range" min="0" max="200" step="5" value="60"></div>
-<p class="note">Бас толкает скорость и яркость, середина сдвигает оттенок. От авто не зависит. Сила у каждого фона своя.</p>
-<div class="warnRow" id="bNoSound" hidden><span>Вход звука выключен: остаётся только пульс по долям темпа.</span><button data-act="listen">Включить вход</button><button data-act="demo">Демо</button></div>
+<div class="blk"><div class="blkHead"><h3>Audio reactive</h3><button id="bSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Background reacts to sound"><i class="tgl"></i></button></div>
+<div><label>Strength<output id="backReactO"></output></label><input id="backReact" type="range" min="0" max="200" step="5" value="60"></div>
+<p class="note">Bass pushes speed and brightness, mids shift the hue. Works without auto. Each background has its own strength.</p>
+<div class="warnRow" id="bNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Авто</h3><span class="note" id="bProgState"></span></div>
-<div id="backPrograms" class="progs" role="group" aria-label="Программа фона"></div>
+<div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="bProgState"></span></div>
+<div id="backPrograms" class="progs" role="group" aria-label="Background program"></div>
 <div id="backExplain" class="note"></div>
 <div class="lane">
-<div class="laneHead"><button class="laneOpen" id="bSeqOpen" aria-expanded="false" aria-controls="bSeqBody"><b>Смена фона</b><span class="laneSum" id="bSeqSum"></span></button><button id="bSeq" class="switch bare" role="switch" aria-checked="false" aria-label="Смена фона"><i class="tgl"></i></button></div>
+<div class="laneHead"><button class="laneOpen" id="bSeqOpen" aria-expanded="false" aria-controls="bSeqBody"><b>Change</b><span class="laneSum" id="bSeqSum"></span></button><button id="bSeq" class="switch bare" role="switch" aria-checked="false" aria-label="Background change"><i class="tgl"></i></button></div>
 <div class="laneBody" id="bSeqBody" hidden>
-<div class="chips" data-for="backLink" role="group" aria-label="Когда меняется фон"></div><select id="backLink" hidden><option value="scene">Вместе с деревом</option><option value="queue">Свой счёт</option></select>
-<div id="backPairsBox"><p class="note">Каждой сцене дерева назначен свой фон и сдвиг его цвета в градусах, от −180 до 180.</p><details><summary>Пары сцена → фон</summary><div id="backPairs"></div><button id="backPairsReset" class="mini" title="Вернуть пары и сдвиги цвета, с которыми программа поставляется">Вернуть исходные пары</button></details></div>
-<div class="opt inline" id="backSpanRow"><span title="Сколько долей идёт один фон">Каждые, дол.</span><div class="chips" data-for="backSpan" role="group" aria-label="Смена фона каждые, долей"></div><select id="backSpan" hidden><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option></select></div>
-<div id="backOrderRow"><div class="chips" data-for="backOrder" role="group" aria-label="Порядок фонов"></div><select id="backOrder" hidden><option value="set">Очередь</option><option value="all">Подряд</option><option value="bounce">Туда-сюда</option><option value="random">Вразброс</option><option value="contrast">Контраст</option><option value="hue">По кругу цвета</option><option value="anchor">Якорь</option><option value="skip">Через одну</option></select></div>
-<div class="qRow" id="bQRow"><span id="backSetStatus" class="note"></span><button id="bQEdit" class="mini" aria-pressed="false">Править на пэдах</button></div>
+<div class="chips" data-for="backLink" role="group" aria-label="When the background changes"></div><select id="backLink" hidden><option value="scene">With the tree</option><option value="queue">Own count</option></select>
+<div id="backPairsBox"><p class="note">Each tree scene has its own background and a shift of its colour in degrees, from −180 to 180.</p><details><summary>Scene → background pairs</summary><div id="backPairs"></div><button id="backPairsReset" class="mini" title="Reset the pairs and colour shifts to the ones Tree Live comes with">Reset pairs</button></details></div>
+<div class="opt inline" id="backSpanRow"><span title="How many beats one background lasts">Every, beats</span><div class="chips" data-for="backSpan" role="group" aria-label="Change the background every, beats"></div><select id="backSpan" hidden><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option></select></div>
+<div id="backOrderRow"><div class="chips" data-for="backOrder" role="group" aria-label="Background order"></div><select id="backOrder" hidden><option value="set">Queue</option><option value="all">In order</option><option value="bounce">Back and forth</option><option value="random">Shuffle</option><option value="contrast">Contrast</option><option value="hue">Colour wheel</option><option value="anchor">Anchor</option><option value="skip">Every other</option></select></div>
+<div class="qRow" id="bQRow"><span id="backSetStatus" class="note"></span><button id="bQEdit" class="mini" aria-pressed="false">Edit on pads</button></div>
 </div></div>
 <div class="lane">
-<div class="laneHead"><button class="laneOpen" id="bModOpen" aria-expanded="false" aria-controls="bModBody"><span class="laneTxt"><b>Движение</b><span class="laneSum" id="bModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="bWave" fill="none" stroke-width="1.6"/></svg></button><button id="bMod" class="switch bare" role="switch" aria-checked="false" aria-label="Движение фона"><i class="tgl"></i></button></div>
+<div class="laneHead"><button class="laneOpen" id="bModOpen" aria-expanded="false" aria-controls="bModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="bModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="bWave" fill="none" stroke-width="1.6"/></svg></button><button id="bMod" class="switch bare" role="switch" aria-checked="false" aria-label="Background motion"><i class="tgl"></i></button></div>
 <div class="laneBody" id="bModBody" hidden>
-<div class="chips" data-for="backMotion" role="group" aria-label="Форма движения фона"></div><select id="backMotion" hidden><option value="breath">Дыхание</option><option value="tide">Прилив</option><option value="reverse">Реверс</option><option value="step">Секвенсор</option><option value="build">Разгон</option><option value="drift">Дрейф</option><option value="pump">Насос</option><option value="drop">Обрыв</option><option value="gate">Гейт</option><option value="heart">Сердце</option><option value="bounce">Отскок</option><option value="ratchet">Трещотка</option><option value="acid">Кислота</option><option value="glitch">Глитч</option><option value="spiral">Спираль</option><option value="triplet">Триоль</option></select>
-<div class="opt inline"><span title="Период изменения яркости, скорости и оттенка фона">Цикл, дол.</span><div class="chips" data-for="backPeriod" role="group" aria-label="Цикл движения фона, долей"></div><select id="backPeriod" hidden><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></div>
-<div><label>Глубина: насколько сильно<output id="backDepthO"></output></label><input id="backDepth" type="range" min="0" max="100" value="60" aria-label="Глубина движения фона"></div>
+<div class="chips" data-for="backMotion" role="group" aria-label="Background motion shape"></div><select id="backMotion" hidden><option value="breath">Breath</option><option value="tide">Tide</option><option value="reverse">Reverse</option><option value="step">Sequencer</option><option value="build">Build</option><option value="drift">Drift</option><option value="pump">Pump</option><option value="drop">Drop</option><option value="gate">Gate</option><option value="heart">Heart</option><option value="bounce">Bounce</option><option value="ratchet">Ratchet</option><option value="acid">Acid</option><option value="glitch">Glitch</option><option value="spiral">Spiral</option><option value="triplet">Triplet</option></select>
+<div class="opt inline"><span title="The period in which the background’s brightness, speed and hue change">Cycle, beats</span><div class="chips" data-for="backPeriod" role="group" aria-label="Background motion cycle, beats"></div><select id="backPeriod" hidden><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></div>
+<div><label>Depth<output id="backDepthO"></output></label><input id="backDepth" type="range" min="0" max="100" value="60" aria-label="Background motion depth"></div>
 </div></div>
 </div>
 </section>
 
-<button class="accHead" data-pane="fxPane" aria-expanded="false"><b>Акценты</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
+<button class="accHead" data-pane="fxPane" aria-expanded="false"><b>Accents</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
 <section id="fxPane" class="accBody" hidden>
-<div class="blk"><div class="blkHead"><h3>Импульс</h3><span class="note">волна от ствола к ветвям · D</span></div>
-<div class="opt inline"><span title="Импульс сам каждые N долей">Сам, каждые</span><div class="chips" data-for="punch" role="group" aria-label="Импульс каждые, долей"></div><select id="punch" hidden><option value="0">Нет</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
-<button id="bassHit" class="switch wide" role="switch" aria-checked="false">От удара баса<i class="tgl"></i></button>
-<p class="note">От баса — не чаще раза в такт, нужен вход звука или «Демо». Программа авто дерева тоже задаёт «каждые».</p>
+<div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note">a wave from the trunk to the branches · D</span></div>
+<div class="opt inline"><span title="An automatic impulse every N beats">Auto, every</span><div class="chips" data-for="punch" role="group" aria-label="Impulse every, beats"></div><select id="punch" hidden><option value="0">Off</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
+<button id="bassHit" class="switch wide" role="switch" aria-checked="false">On a bass hit<i class="tgl"></i></button>
+<p class="note">From bass: at most once a bar, needs the sound input or “Demo”. A tree program also sets “every”.</p>
 </div>
-<div class="blk"><div class="blkHead"><h3>Строб</h3><span class="note">S — вкл / выкл · F — пока держишь</span><button id="strobeArm" class="switch bare push" role="switch" aria-checked="false" aria-label="Стробоскоп"><i class="tgl"></i></button></div>
-<div class="opt inline"><span title="Сколько вспышек приходится на одну долю темпа. «Бас» — вспышка на каждый удар баса">Вспышек на долю</span><div class="chips" data-for="strobeRate" role="group" aria-label="Вспышек на долю"></div><select id="strobeRate" hidden><option value="0.5">½</option><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="bass">Бас</option></select></div>
-<div class="opt inline"><span title="«Цвет сцены» — вспышка в цвет текущей сцены. «Картинка» — мигает сама сцена, без заливки">Цвет вспышки</span><div class="chips" data-for="strobeColor" role="group" aria-label="Цвет вспышки"></div><select id="strobeColor" hidden><option value="white">Белый</option><option value="tint">Цвет сцены</option><option value="scene">Картинка</option></select></div>
-<div class="opt inline"><span title="Можно включить несколько. Фон мигает, только когда он включён">Что мигает</span><div class="chips" id="strobeTargets" role="group" aria-label="Что мигает"><button data-t="t">Дерево</button><button data-t="o">Круги</button><button data-t="b">Фон</button></div></div>
+<div class="blk"><div class="blkHead"><h3>Strobe</h3><span class="note">S on / off · F while held</span><button id="strobeArm" class="switch bare push" role="switch" aria-checked="false" aria-label="Strobe"><i class="tgl"></i></button></div>
+<div class="opt inline"><span title="How many flashes there are in one beat. “Bass” flashes on every bass hit">Flashes per beat</span><div class="chips" data-for="strobeRate" role="group" aria-label="Flashes per beat"></div><select id="strobeRate" hidden><option value="0.5">½</option><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="bass">Bass</option></select></div>
+<div class="opt inline"><span title="“Tint” flashes in the colour of the current scene. “Picture” flashes the scene itself, without a fill">Flash colour</span><div class="chips" data-for="strobeColor" role="group" aria-label="Flash colour"></div><select id="strobeColor" hidden><option value="white">White</option><option value="tint">Tint</option><option value="scene">Picture</option></select></div>
+<div class="opt inline"><span title="You can turn on several. The background flashes only while it is on">What flashes</span><div class="chips" id="strobeTargets" role="group" aria-label="What flashes"><button data-t="t">Tree</button><button data-t="o">Circles</button><button data-t="b">Background</button></div></div>
 <div class="look">
-<div><label title="Какую часть периода горит вспышка">Длина вспышки<output id="strobeDutyO"></output></label><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Длина вспышки"></div>
-<div><label title="100% — между вспышками полная темнота, 0% — картинка не гаснет">Темнота между<output id="strobeDarkO"></output></label><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Темнота между вспышками"></div>
+<div><label title="How much of the period the flash is lit">Flash length<output id="strobeDutyO"></output></label><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></div>
+<div><label title="100%: full darkness between flashes, 0%: the picture does not go dark">Darkness between<output id="strobeDarkO"></output></label><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Darkness between flashes"></div>
 </div>
-<p class="note">Частые вспышки опасны при фоточувствительной эпилепсии: предупреди зрителей.</p>
+<p class="note">Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.</p>
 </div>
 </section>
 
-<button class="accHead" data-pane="soundPane" aria-expanded="false"><b>Звук</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
+<button class="accHead" data-pane="soundPane" aria-expanded="false"><b>Sound</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
 <section id="soundPane" class="accBody" hidden>
-<div class="blk"><div class="blkHead"><h3>Вход звука</h3><button class="push" id="demo" aria-pressed="false" title="Симуляция уровней без звука">Демо</button><button id="listen" class="switch" role="switch" aria-checked="false">Слушать<i class="tgl"></i></button></div>
-<select id="device" class="full" aria-label="Аудиоустройство"><option value="">Системный вход</option></select>
+<div class="blk"><div class="blkHead"><h3>Sound input</h3><button class="push" id="demo" aria-pressed="false" title="Simulated levels, no sound">Demo</button><button id="listen" class="switch" role="switch" aria-checked="false">Listen<i class="tgl"></i></button></div>
+<select id="device" class="full" aria-label="Audio device"><option value="">System input</option></select>
 <div id="meters"></div>
-<div id="audioStatus" class="note">Вход выключен. Ритм от BPM.</div>
-<div><label>Чувствительность<output id="senseO"></output></label><input id="sense" type="range" min="10" max="300" value="120"></div>
+<div id="audioStatus" class="note">Input is off. The beat follows the BPM.</div>
+<div><label>Sensitivity<output id="senseO"></output></label><input id="sense" type="range" min="10" max="300" value="120"></div>
 </div>
-<div class="blk"><h3>Кто слушает звук</h3>
+<div class="blk"><h3>What listens to sound</h3>
 <div id="listeners"></div>
-<p class="note">Нажми строку, чтобы перейти к настройке. Реакция на звук не зависит от авто.</p>
+<p class="note">Click a row to go to its settings. Audio reaction works without auto.</p>
 </div>
 </section>
 
-<button class="accHead" data-pane="outPane" aria-expanded="false"><b>Круги и выход</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
+<button class="accHead" data-pane="outPane" aria-expanded="false"><b>Circles and output</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
 <section id="outPane" class="accBody" hidden>
-<div class="blk"><div class="blkHead"><h3 title="До шести кругов вокруг дерева: глаза, кольца, снежинки">Круги</h3><button id="orbsOn" class="switch push" role="switch" aria-checked="true" title="Включить или выключить все круги. Дерево и фон остаются">Включены<i class="tgl"></i></button><button id="orbGo" title="Добавить, убрать, передвинуть и изменить размер кругов — на вкладке «Маска», шаг 4">Расставить</button></div>
-<p class="note"><span id="orbCountO2"></span>. Расстановка — в «Маске», шаг 4.</p>
+<div class="blk"><div class="blkHead"><h3 title="Up to six circles around the tree: eyes, rings, snowflakes">Circles</h3><button id="orbsOn" class="switch push" role="switch" aria-checked="true" title="Turn all circles on or off. The tree and background stay">On<i class="tgl"></i></button><button id="orbGo" title="Add, remove, move and resize circles: the “Map” tab, step 4">Arrange</button></div>
+<p class="note"><span id="orbCountO2"></span>. Arrange them in “Map”, step 4.</p>
 <div class="look">
-<div><label title="Насколько далеко все круги плавают вокруг своего места. 0 — стоят">Плавание<output id="orbMoveO"></output></label><input id="orbMove" type="range" min="0" max="100" step="5" value="40" aria-label="Движение кругов"></div>
-<div><label title="Тёмный диск фона под кругом. 0 — фон виден везде, где круг не светится. 100 — фон скрыт под всем кругом, размер диска равен размеру круга">Тень под кругом<output id="orbShadeO"></output></label><input id="orbShade" type="range" min="0" max="100" step="5" value="0" aria-label="Тёмный диск под кругом"></div>
+<div><label title="How far all circles float around their place. 0 keeps them still">Float<output id="orbMoveO"></output></label><input id="orbMove" type="range" min="0" max="100" step="5" value="40" aria-label="Circle motion"></div>
+<div><label title="A dark disc under a circle. 0: the background shows wherever the circle is not lit. 100: the background is hidden under the whole circle, and the disc is as big as the circle">Shadow under circles<output id="orbShadeO"></output></label><input id="orbShade" type="range" min="0" max="100" step="5" value="0" aria-label="Dark disc under circles"></div>
 </div></div>
-<div class="blk"><h3>Выход</h3>
-<div><label title="Плавное затемнение по краям всей проекции">Виньетка по краям<output id="vignetteO"></output></label><input id="vignette" type="range" min="0" max="100" step="5" value="40"></div>
+<div class="blk"><h3>Output</h3>
+<div><label title="A soft fade to black at the edges of the whole projection">Edge vignette<output id="vignetteO"></output></label><input id="vignette" type="range" min="0" max="100" step="5" value="40"></div>
 </div>
-<div class="blk"><h3>Файл настроек</h3>
-<p class="note">Сцены, фоны, авто, акценты, круги и темп одним файлом. Маска сохраняется отдельно. Строб и вход звука после загрузки всегда выключены.</p>
-<div class="row"><button id="saveSet">Сохранить</button><label class="btn">Загрузить<input id="readSet" hidden type="file" accept=".json"></label><span id="fileStatus" class="note"></span></div>
+<div class="blk"><h3>Settings file</h3>
+<p class="note">Scenes, backgrounds, auto, accents, circles and tempo in one file. The mask is saved separately. The strobe and the sound input are always off after loading.</p>
+<div class="row"><button id="saveSet">Save</button><label class="btn">Load<input id="readSet" hidden type="file" accept=".json"></label><span id="fileStatus" class="note"></span></div>
 </div>
 </section>
 </div>

@@ -27,7 +27,7 @@ As the skill says. For every change:
 - One frame is 92 numbers in one order, named in `Sources/frame.json` (after an edit: `node gen-frame.cjs`). The page and the app take the order from the generated files; `packFrame({…})` in `live.js` and the uniform line in `tree.glsl` are still written by hand, so change them together with it.
 - `tests/baseline/` holds the approved pictures. When a change is meant to be seen, look at `tests/out/report.html`, approve with `node tests/update.mjs "<fixture/case>"`, and say in the pull request which pictures changed and why. Never update them to make a red test green.
 - The shader compiles as GLSL 4.10 in the app and GLSL ES 3.00 in the page.
-- `README.txt` (Russian) describes every control, key and behaviour. Update it in the same change.
+- `README.txt` describes every control, key and behaviour. Update it in the same change.
 - The version number changes only in `/release`.
 - Untracked files and `*-before-*` backups are the user's. Leave them alone, and stage files by name.
 

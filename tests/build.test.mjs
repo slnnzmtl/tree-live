@@ -43,6 +43,12 @@ test("a build with a wrong include marker stops and says which", () => {
   run(process.execPath, ["build.cjs", out], { cwd: dir });
 });
 
+test("the page and the app speak English only", () => {
+  const texts = { "Tree-Live.html": read(buildPage(), "Tree-Live.html"), ...Object.fromEntries(["main.mm", "Info.plist"].map((f) => [f, read(SOURCES, f)])) };
+  for (const [name, text] of Object.entries(texts)) assert.equal(/.{0,40}[\u0400-\u04ff].{0,40}/.exec(text)?.[0], undefined, name);
+  assert.match(texts["Tree-Live.html"], /<html lang="en">/);
+});
+
 test("the version is the same in the app, the README and the page", () => {
   const version = plist("CFBundleShortVersionString");
   assert.equal(/TREE LIVE\s+(\S+)/.exec(read(ROOT, "README.txt"))[1], version);

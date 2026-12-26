@@ -77,7 +77,7 @@ static Class sourceClass(){
  AVCaptureSession*s=self->capture;if(!s)return;
  if([n.name isEqualToString:AVCaptureSessionRuntimeErrorNotification]){if(n.object!=s)return;}
  else{BOOL mine=NO;for(AVCaptureInput*i in s.inputs)if([i isKindOfClass:AVCaptureDeviceInput.class]&&((AVCaptureDeviceInput*)i).device==n.object)mine=YES;if(!mine)return;}
- [self stopAudio];self->audioWanted=NO;[self audioFail:@"Аудиовход отключился. Включи вход заново или выбери другой."];});
+ [self stopAudio];self->audioWanted=NO;[self audioFail:@"The audio input was disconnected. Turn it on again or choose another."];});
 }
 -(void)audioFail:(NSString*)text{[self send:@"audioState" args:@[@NO,text]];}
 -(void)stopAudio{AVCaptureSession*s=capture;capture=nil;if(s)dispatch_async(audioQueue,^{[s stopRunning];});}
@@ -86,15 +86,15 @@ static Class sourceClass(){
  AVAuthorizationStatus st=[AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio];
  if(st==AVAuthorizationStatusNotDetermined){
  [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio completionHandler:^(BOOL ok){dispatch_async(dispatch_get_main_queue(),^{
- if(ok)[self startAudio:uid];else [self audioFail:@"Нет доступа к микрофону. Разреши Tree Live в Системных настройках → Конфиденциальность и безопасность → Микрофон."];});}];
+ if(ok)[self startAudio:uid];else [self audioFail:@"No microphone access. Allow Tree Live in System Settings → Privacy & Security → Microphone."];});}];
  return;}
- if(st!=AVAuthorizationStatusAuthorized){[self audioFail:@"Нет доступа к микрофону. Разреши Tree Live в Системных настройках → Конфиденциальность и безопасность → Микрофон."];return;}
+ if(st!=AVAuthorizationStatusAuthorized){[self audioFail:@"No microphone access. Allow Tree Live in System Settings → Privacy & Security → Microphone."];return;}
  AVCaptureDevice*dev=uid.length?[AVCaptureDevice deviceWithUniqueID:uid]:[AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeAudio];
- if(!dev){[self audioFail:@"Аудиовход не найден."];return;}
+ if(!dev){[self audioFail:@"Audio input not found."];return;}
  NSError*err=nil;AVCaptureDeviceInput*input=[AVCaptureDeviceInput deviceInputWithDevice:dev error:&err];
  AVCaptureSession*s=[AVCaptureSession new];AVCaptureAudioDataOutput*out=[AVCaptureAudioDataOutput new];
  out.audioSettings=@{AVFormatIDKey:@(kAudioFormatLinearPCM),AVLinearPCMBitDepthKey:@32,AVLinearPCMIsFloatKey:@YES,AVLinearPCMIsNonInterleaved:@NO,AVLinearPCMIsBigEndianKey:@NO};
- if(!input||![s canAddInput:input]||![s canAddOutput:out]){[self audioFail:[NSString stringWithFormat:@"Вход не открылся: %@",err.localizedDescription?:dev.localizedName]];return;}
+ if(!input||![s canAddInput:input]||![s canAddOutput:out]){[self audioFail:[NSString stringWithFormat:@"The input could not be opened: %@",err.localizedDescription?:dev.localizedName]];return;}
  [s addInput:input];[s addOutput:out];[out setSampleBufferDelegate:self queue:audioQueue];
  capture=s;dispatch_async(audioQueue,^{self->ringPos=0;self->ampHold=0;std::fill(self->ring.begin(),self->ring.end(),0.f);[s startRunning];});
  NSMutableArray*list=[NSMutableArray new];
@@ -152,20 +152,20 @@ static Class sourceClass(){
 }
 -(void)startOutput{
  Class cls=sourceClass();
- if(!cls){[self state:NO text:@"Не найден Syphon.framework (в самом приложении, в rekordbox 7 или в /Library/Frameworks). Для прямой проекции открой HTML."];return;}
+ if(!cls){[self state:NO text:@"Syphon.framework was not found (in the app, in rekordbox 7 or in /Library/Frameworks). To project directly, open the HTML version."];return;}
  [self shutdown];
  CGLPixelFormatAttribute att[]={kCGLPFAOpenGLProfile,(CGLPixelFormatAttribute)kCGLOGLPVersion_3_2_Core,kCGLPFAAccelerated,(CGLPixelFormatAttribute)0};
  CGLPixelFormatObj pix=nullptr;GLint num=0;
  CGLChoosePixelFormat(att,&pix,&num);
  if(pix){CGLCreateContext(pix,NULL,&context);CGLReleasePixelFormat(pix);}
- if(!context||CGLSetCurrentContext(context)!=kCGLNoError){[self shutdown];[self state:NO text:@"Нет аппаратного контекста OpenGL."];return;}
+ if(!context||CGLSetCurrentContext(context)!=kCGLNoError){[self shutdown];[self state:NO text:@"No hardware OpenGL context."];return;}
  std::ifstream file([NSBundle.mainBundle pathForResource:@"tree" ofType:@"glsl"].fileSystemRepresentation);
  std::string src((std::istreambuf_iterator<char>(file)),{});
  try{engine.start(1920,1080,src);}catch(const std::exception&e){
  [self shutdown];[self state:NO text:[NSString stringWithUTF8String:e.what()]];return;}
  glBindFramebuffer(GL_FRAMEBUFFER,0);
  server=[(LiveServer*)[cls alloc] initWithName:@"Tree Live" context:context options:nil];
- if(!server){[self shutdown];[self state:NO text:@"Syphon не запустился."];return;}
+ if(!server){[self shutdown];[self state:NO text:@"Syphon did not start."];return;}
  [self state:YES text:@"Syphon · Tree Live · 1920 × 1080"];
 }
 // The map arrives as a PNG. It is unpacked on its own queue, so the render queue gives up only the few milliseconds of the texture upload and the output keeps its rate while the mask is being edited.
@@ -174,13 +174,13 @@ static Class sourceClass(){
  NSString*fault=nil;auto bytes=std::make_shared<std::vector<unsigned char>>();
  NSData*d=[data isKindOfClass:NSString.class]?[[NSData alloc]initWithBase64EncodedString:data options:0]:nil;
  NSBitmapImageRep*img=d?[NSBitmapImageRep imageRepWithData:d]:nil;
- if(!img||img.pixelsWide!=1920||img.pixelsHigh!=1620)fault=@"Ошибка загрузки карты.";
+ if(!img||img.pixelsWide!=1920||img.pixelsHigh!=1620)fault=@"The map could not be loaded.";
  else{
   bytes->resize(1920*1620*4);
   CGColorSpaceRef cs=CGColorSpaceCreateDeviceRGB();
   CGContextRef b=CGBitmapContextCreate(bytes->data(),1920,1620,8,1920*4,cs,kCGImageAlphaPremultipliedLast|(uint32_t)kCGBitmapByteOrder32Big);
   CGColorSpaceRelease(cs);
-  if(!b)fault=@"Ошибка буфера маски.";else{CGContextDrawImage(b,CGRectMake(0,0,1920,1620),img.CGImage);CGContextRelease(b);}
+  if(!b)fault=@"Mask buffer error.";else{CGContextDrawImage(b,CGRectMake(0,0,1920,1620),img.CGImage);CGContextRelease(b);}
  }
  dispatch_async(self->renderQueue,^{
   if(!self->server)return;
@@ -194,7 +194,7 @@ static Class sourceClass(){
  NSString*kind=msg[@"kind"];
  @try{
  if([kind isEqual:@"start"]){[self startOutput];}
- else if([kind isEqual:@"stop"]){[self shutdown];[self state:NO text:@"Syphon выключен"];}
+ else if([kind isEqual:@"stop"]){[self shutdown];[self state:NO text:@"Syphon is off"];}
  else if(server){
  CGLSetCurrentContext(context);
  if([kind isEqual:@"frame"]&&hasMap&&[msg[@"v"] count]==FRAME_SIZE){
@@ -203,7 +203,7 @@ static Class sourceClass(){
  [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,1920,1080) textureDimensions:NSMakeSize(1920,1080) flipped:NO];glFlush();
  }
  }
- }@catch(NSException*e){[self shutdown];[self state:NO text:e.reason?:@"Ошибка Syphon"];}
+ }@catch(NSException*e){[self shutdown];[self state:NO text:e.reason?:@"Syphon error"];}
  CGLSetCurrentContext(NULL);
  if([kind isEqual:@"frame"]){
   float l[4];lastAck.store(CACurrentMediaTime());
@@ -223,7 +223,7 @@ static Class sourceClass(){
  NSSavePanel*p=[NSSavePanel savePanel];p.nameFieldStringValue=[m[@"name"] lastPathComponent];
  [p beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){
  if(r==NSModalResponseOK){NSData*d=[[NSData alloc]initWithBase64EncodedString:m[@"data"] options:0];
- [self send:@"exportState" args:@[[d writeToURL:p.URL atomically:YES]?@"Сохранено":@"Ошибка записи"]];}
+ [self send:@"exportState" args:@[[d writeToURL:p.URL atomically:YES]?@"Saved":@"The file could not be written"]];}
  }];return;}
  if([m[@"kind"] isEqual:@"atlas"]){[self readMap:m[@"data"]];return;}
  if([m[@"kind"] isEqual:@"start"])outputWanted=YES;else if([m[@"kind"] isEqual:@"stop"])outputWanted=NO;
@@ -247,7 +247,7 @@ static Class sourceClass(){
  [op beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){cb(r==NSModalResponseOK?op.URLs:nil);}];
 }
 -(void)webView:(WKWebView*)web runJavaScriptConfirmPanelWithMessage:(NSString*)msg initiatedByFrame:(WKFrameInfo*)f completionHandler:(void(^)(BOOL))cb{
- NSAlert*a=[NSAlert new];a.messageText=msg;[a addButtonWithTitle:@"Убрать"];[a addButtonWithTitle:@"Отмена"];[a beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){cb(r==NSAlertFirstButtonReturn);}];
+ NSAlert*a=[NSAlert new];a.messageText=msg;[a addButtonWithTitle:@"Remove"];[a addButtonWithTitle:@"Cancel"];[a beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){cb(r==NSAlertFirstButtonReturn);}];
 }
 -(void)webView:(WKWebView*)web requestMediaCapturePermissionForOrigin:(WKSecurityOrigin*)origin initiatedByFrame:(WKFrameInfo*)frame type:(WKMediaCaptureType)type decisionHandler:(void(^)(WKPermissionDecision))cb{
  cb(frame.mainFrame&&(type==WKMediaCaptureTypeMicrophone||type==WKMediaCaptureTypeCamera)?WKPermissionDecisionPrompt:WKPermissionDecisionDeny);
@@ -263,9 +263,9 @@ static Class sourceClass(){
  decodeQueue=dispatch_queue_create("live.tree.map",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));
  renderQueue=dispatch_queue_create("live.tree.gl",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INTERACTIVE,0));
  NSMenu*menu=[NSMenu new];NSMenu*app=[NSMenu new];[menu addItemWithTitle:@"Tree Live" action:nil keyEquivalent:@""].submenu=app;
- [app addItemWithTitle:@"Закрыть Tree Live" action:@selector(terminate:) keyEquivalent:@"q"];
- NSMenu*edit=[[NSMenu alloc]initWithTitle:@"Правка"];[menu addItemWithTitle:@"Правка" action:nil keyEquivalent:@""].submenu=edit;
- [edit addItemWithTitle:@"Копировать" action:@selector(copy:) keyEquivalent:@"c"];[edit addItemWithTitle:@"Вставить" action:@selector(paste:) keyEquivalent:@"v"];[edit addItemWithTitle:@"Выбрать всё" action:@selector(selectAll:) keyEquivalent:@"a"];NSApp.mainMenu=menu;
+ [app addItemWithTitle:@"Quit Tree Live" action:@selector(terminate:) keyEquivalent:@"q"];
+ NSMenu*edit=[[NSMenu alloc]initWithTitle:@"Edit"];[menu addItemWithTitle:@"Edit" action:nil keyEquivalent:@""].submenu=edit;
+ [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];[edit addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];[edit addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];NSApp.mainMenu=menu;
  // The panel always opens on the laptop's own screen. With a projector attached, the screen that has focus can be the projector,
  // and the window would land there, under the fullscreen output.
  NSScreen*home=NSScreen.screens.firstObject;
@@ -305,7 +305,7 @@ static Class sourceClass(){
  if(!outputWanted||getenv("TREELIVE_MINITEST"))return NSTerminateNow;
  if(asking)return NSTerminateCancel;
  asking=YES;if(window.miniaturized)[window deminiaturize:nil];
- NSAlert*al=[NSAlert new];al.messageText=@"Syphon включён. Закрыть Tree Live?";al.informativeText=@"Вывод на проектор остановится.";[al addButtonWithTitle:@"Закрыть"];[al addButtonWithTitle:@"Отмена"];
+ NSAlert*al=[NSAlert new];al.messageText=@"Syphon is on. Quit Tree Live?";al.informativeText=@"The output to the projector will stop.";[al addButtonWithTitle:@"Quit"];[al addButtonWithTitle:@"Cancel"];
  [al beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){self->asking=NO;[NSApp replyToApplicationShouldTerminate:r==NSAlertFirstButtonReturn];}];
  return NSTerminateLater;
 }
