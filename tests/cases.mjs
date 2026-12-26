@@ -52,6 +52,10 @@ const all = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 export const scenes = all(24, (i) => [`scene-${two(i + 1)}`, { "show.scene": i }]);
 export const backgrounds = all(11, (i) => [`background-${two(i + 1)}`, back(i + 1, i === 10 ? { "backA.gain": 1, "backA.time": 2.96 } : {})]);
 
+// Turned by 45 degrees with the flight on, and one background fading into another.
+const turned = all(11, (i) => [`background-${two(i + 1)}-turned`, back(i + 1, { "backD.angle": 0.125, "fly.currentOn": 1, ...(i === 10 ? { "backA.gain": 1, "backA.time": 2.96 } : {}) })]);
+const change = [[1, 4, 20], [8, 2, 50], [5, 11, 80]].map(([to, from, p]) => [`background-change-${two(from)}-${two(to)}-${p}`, back(to, { "backD.previous": from, "backD.mix": 1 - p / 100, "clk.back": 2.5, "fly.previous": 3.1 })]);
+
 // A second moment, on a strong bass hit.
 const loud = { ...put("audio", 0.95, 0.6, 0.5), ...put("clockData", 61.7, 40.04, 0.31) };
 const bass = all(24, (i) => [`scene-${two(i + 1)}-bass`, { ...loud, "show.scene": i }]);
@@ -79,7 +83,13 @@ const strobe = [
   ["strobe-all-picture-dark", { ...put("fx", 0, 0, 0, 0.1), "audio.strobe": 7 }],
 ].map(([n, v]) => [n, { ...back(2), "show.scene": 3, ...v }]);
 
-const everything = [...scenes, ...bass, ...backgrounds, ...bolts, ...entry, ...impulse, ...strobe];
+// Everything on, so that whatever escapes the switch shows.
+const full = { ...back(2), ...put("fx", 0, 1, 1, 0), "audio.strobe": 7, "clockData.drop": 0.5, "backD.previous": 11, "backD.mix": 0.5 };
+/** Blackout during every scene and every background. */
+export const blackouts = all(24, (i) => [`blackout-${two(i + 1)}`, { ...full, "show.scene": i, "backA.id": (i % 11) + 1, "show.master": 0 }]);
+const switches = [["white-mask", { ...full, "show.white": 1 }]];
+
+const everything = [...scenes, ...bass, ...backgrounds, ...turned, ...change, ...switches, ...bolts, ...entry, ...impulse, ...strobe];
 // Scenes and moments that use the distance from the root.
 const distance = ["scene-01", "scene-03", "scene-13", "scene-20", "lightning-strike", "entry-grow-50", "impulse-50"];
 

@@ -50,14 +50,14 @@ export function difference(a, b) {
   return { share, mean, most, ok: share >= TOLERANCE.share && mean < TOLERANCE.mean };
 }
 
-/** Compare one picture with its baseline. Returns "" or what is wrong. */
-export function compare(name, picture, gpu, saved = manifest()) {
+/** Compare one picture with its baseline. Returns "" or what is wrong, and puts it in the report unless told not to. */
+export function compare(name, picture, gpu, saved = manifest(), show = true) {
   if (!saved.frames[name]) return `${name} has no baseline. Look at the picture, then: node tests/update.mjs "${name}"`;
   if (sha(picture) === saved.frames[name]) return "";
   const { rgb: before } = decodePng(fs.readFileSync(pngFile(name))), d = difference(before, picture), same = gpu === saved.gpu;
   if (d.ok && !same) return "";
-  report(name, before, picture);
-  return `${name} changed: ${((1 - d.share) * 100).toFixed(2)}% of pixels differ by more than ${TOLERANCE.level}, the most by ${d.most}, ${d.mean.toFixed(2)} on average` +
+  if (show) report(name, before, picture);
+  return `${name} changed${d.ok ? ", within rounding only" : ""}: ${((1 - d.share) * 100).toFixed(2)}% of pixels differ by more than ${TOLERANCE.level}, the most by ${d.most}, ${d.mean.toFixed(2)} on average` +
     `${same ? "" : ` (baseline from ${saved.gpu}, drawn on ${gpu})`}. See tests/out/report.html. If it was meant: node tests/update.mjs "${name}"`;
 }
 

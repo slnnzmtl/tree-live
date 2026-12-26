@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 // Approve the pictures and maps as they are now. Look at tests/out/report.html first.
 //   node tests/update.mjs              everything
+//   node tests/update.mjs "<fixture/case>"  that picture and no other
 //   node tests/update.mjs "<pattern>"  the pictures whose fixture/case matches, and
 //                                      the maps of the fixtures whose name does
 //   node tests/update.mjs frame-vectors  what live.js sends for the states of vectors.mjs
 import fs from "node:fs";
 import path from "node:path";
 import { DIR, HEIGHT, WIDTH, atlasHash, manifest, pictures, pngFile, save, sha } from "./baseline.mjs";
-import { fixtures } from "./cases.mjs";
+import { fixtures, frames } from "./cases.mjs";
 import { encodePng } from "./png.mjs";
 import { FILE as VECTORS, capture } from "./vectors.mjs";
 
-const wanted = new RegExp(process.argv[2] ?? "");
+const arg = process.argv[2] ?? "";
+const [, fixtureOf, caseOf] = /^([^/]+)\/(.+)$/.exec(arg) ?? [];
+const exact = fixtures[fixtureOf] && Object.hasOwn(frames(fixtureOf), caseOf);
+const wanted = exact ? { test: (name) => name === arg } : new RegExp(arg);
 const old = fs.existsSync(path.join(DIR, "manifest.json")) ? manifest() : { gpu: "", atlas: {}, frames: {} };
 const next = { gpu: old.gpu, atlas: {}, frames: {} };
 const log = (what, name, before, now) => { if (before !== now) console.log(`${before ? "changed" : "new"}  ${what} ${name}`); };

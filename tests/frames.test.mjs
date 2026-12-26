@@ -43,5 +43,7 @@ test("the comparison allows rounding on another GPU and nothing on the same one"
   const spoilt = Buffer.from(rgb).fill(255, 0, rgb.length / 50);
   assert.equal(difference(rgb, nudged).ok, true);
   assert.equal(difference(rgb, spoilt).ok, false);
-  assert.equal(compare(name, nudged, "another GPU", saved), "");
+  assert.equal(compare(name, nudged, "another GPU", saved, false), "");
+  assert.match(compare(name, nudged, saved.gpu, saved, false), /changed, within rounding only/);
+  assert.match(compare(name, spoilt, "another GPU", saved, false), /changed: /);
 });

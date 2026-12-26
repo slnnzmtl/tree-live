@@ -24,6 +24,23 @@ test("a build with a wrong include marker stops and says which", () => {
     assert.throws(() => run(process.execPath, ["build.cjs", out], { cwd: dir }), message);
     assert.deepEqual(fs.readdirSync(out), []);
   }
+  fs.writeFileSync(css, before);
+  fs.writeFileSync(path.join(dir, "extra.css"), "");
+  // A lost or misspelt marker would only be a comment in the page.
+  for (const [file, marker, instead, message] of [
+    ["page.template.html", "/*include:live.css*/", "", /no include marker for live\.css/],
+    ["page.template.html", "/*include:paths.js*/", "/*inlcude:paths.js*/", /no include marker for paths\.js/],
+    ["live.js", "/*include:orbs.js*/", "/* include:orbs.js*/", /no include marker for orbs\.js/],
+    ["page.template.html", "/*include:live.css*/", "/*include:live.css*//*include:extra.css*/", /extra\.css is included but not listed/],
+  ]) {
+    const f = path.join(dir, file), text = read(f);
+    assert.ok(text.includes(marker), marker);
+    fs.writeFileSync(f, text.replace(marker, instead));
+    assert.throws(() => run(process.execPath, ["build.cjs", out], { cwd: dir }), message);
+    assert.deepEqual(fs.readdirSync(out), []);
+    fs.writeFileSync(f, text);
+  }
+  run(process.execPath, ["build.cjs", out], { cwd: dir });
 });
 
 test("the version is the same in the app, the README and the page", () => {

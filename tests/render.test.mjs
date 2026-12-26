@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import test from "node:test";
-import { backgrounds, fixtures, frames, scenes } from "./cases.mjs";
+import { backgrounds, blackouts, fixtures, frames, scenes } from "./cases.mjs";
 import { draw } from "./tools.mjs";
 
 const light = (img) => { let n = 0; for (let i = 0; i < img.length; i += 4) if (img[i] + img[i + 1] + img[i + 2] > 60) n++; return n / (img.length / 4); };
@@ -19,3 +19,12 @@ for (const [what, count, list] of [["scene", 24, scenes], ["background", 11, bac
     assert.equal(unique(all), count);
   });
 }
+
+test("blackout leaves no light in any scene or background", () => {
+  const list = Object.entries(frames("built-in", blackouts));
+  draw(fixtures["built-in"].map, list.map(([, f]) => f), 640).pictures.forEach((img, n) => {
+    let most = 0;
+    for (let i = 0; i < img.length; i += 4) most = Math.max(most, img[i], img[i + 1], img[i + 2]);
+    assert.equal(most, 0, list[n][0]);
+  });
+});
