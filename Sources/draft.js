@@ -59,10 +59,10 @@ function showAir(){
  mapData=testing?draftMap:air.map;if(!mapData)return;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
 }
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
-// A mask out of bounds could not be saved, so it stays an edit.
+// A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
 const publish=()=>{
- let mask;try{mask=maskShape(projectMask(JSON.parse(draftText)),'mask')}catch{return}
- air={mask,circles:circlesOf(orbs),list:copy(orbList),map:draftMap};showAir()
+ let mask=projectMask(JSON.parse(draftText)),map=draftMap;try{maskShape(mask,'mask')}catch{({mask,map}=air)}
+ air={mask,circles:circlesOf(orbs),list:copy(orbList),map};showAir()
 };
 // True when the computed map is the one of the last edit.
 const drafted=()=>{queueField();return !!draftMap&&draftText===latest};

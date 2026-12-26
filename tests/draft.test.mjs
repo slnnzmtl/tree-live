@@ -233,3 +233,21 @@ test("leaving Setup at once puts nothing on the output that was not there", asyn
   await page.eval("while(held.length)answer();worker.postMessage=realPost;0");
   assert.deepEqual(await page.eval("[air.mask.dx,m.dx]"), [50, 70]);
 });
+
+test("a map with a cutout is applied whole, and leaves no draft behind", async () => {
+  await fresh();
+  await page.eval("saveState();m.groups.push({n:'Leaves',g:2,poly:true,p:[[100,100],[300,100],[200,300]]});sync();0");
+  await page.until(IDLE);
+  await page.eval("showDraft();$('applyMap').click()");
+  assert.equal((await bar())[0], "same");
+  assert.equal(await page.eval("snapshot().draft"), null);
+  // The same when Setup ends; a circle moved there stays, even with a mask out of bounds.
+  await page.eval("$('followOn').click();saveState();m.groups.at(-1).p[0][0]=120;sync();0");
+  await page.until(IDLE);
+  await page.eval("$('followOff').click()");
+  assert.equal((await bar())[0], "same");
+  await page.eval("$('followOn').click();orbs.manual[0]=[600,300,70,70];placeOrbs();orbShow();m.groups[1].p[0][0]=20000;sync();0");
+  await page.until(IDLE);
+  await page.eval("$('followOff').click()");
+  assert.deepEqual(await page.eval("airCircles().list[0]"), [600, 300, 70, 70]);
+});
