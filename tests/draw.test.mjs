@@ -138,6 +138,30 @@ test("Escape for a panel of the header leaves the drawing alone, and B blacks ou
   assert.equal(await page.eval("pen"), null);
 });
 
+test("Enter after a click on Blackout finishes the drawing and leaves the output dark", async () => {
+  await fresh();
+  await button("drawBranch");
+  await three();
+  await button("black");
+  await page.press("Enter");
+  assert.deepEqual(await page.eval("[black,m.groups.length,pen]"), [true, 1, null]);
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), false);
+});
+
+test("Escape and Enter in the Keys dialog leave the drawing alone", async () => {
+  await fresh();
+  await button("drawBranch");
+  await three();
+  for (const key of ["Escape", "Enter"]) {
+    await button("keysBtn");
+    assert.equal(await page.eval("$('keysCard').open"), true);
+    await page.press(key);
+    assert.deepEqual(await page.eval("[m.groups.length,pen?.p.length]"), [0, 3], key);
+    await page.eval("$('keysCard').close()");
+  }
+});
+
 test("leaving the step also ends Set root", async () => {
   await fresh();
   await drawTrunk();
