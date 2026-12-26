@@ -32,9 +32,18 @@ test("the version is the same in the app, the README and the page", () => {
   assert.equal(/TREE LIVE (\d+)/.exec(read(ROOT, "Tree-Live.html"))[1], version.split(".")[0]);
 });
 
+test("nothing is packaged when the checks fail", () => {
+  const dir = copySources(), out = path.join(tempDir(), "dist");
+  fs.writeFileSync(path.join(dir, "check.sh"), "echo checked; exit 1\n");
+  const env = { ...process.env };
+  delete env.SKIP_CHECK;
+  assert.throws(() => run("bash", ["package.sh", out], { cwd: dir, env }), /Not packaged: the checks failed/);
+  assert.ok(!fs.existsSync(out));
+});
+
 test("the Mac app builds, is signed, and finds Syphon", () => {
   const out = tempDir();
-  const log = run("bash", ["package.sh", out], { cwd: copySources() });
+  const log = run("bash", ["package.sh", out], { cwd: copySources(), env: { ...process.env, SKIP_CHECK: "1" } });
   assert.match(log, /OK: SyphonOpenGLServer|OK: Syphon/);
   for (const f of ["tree.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
 });
