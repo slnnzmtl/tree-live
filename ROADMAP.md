@@ -34,10 +34,10 @@ The first month should produce a second working installation and a measured setu
 
 Use commit fb82fd0 as the baseline. The current engine already provides 24 scenes, 11 backgrounds, independent automation, audio response, and up to six circles.
 
-- [ ] Extend the existing check harness beyond its 12-image contact sheet. Capture all 24 scenes, 11 backgrounds, four transitions, impulse, and strobe at fixed times and audio levels.
-- [ ] Keep the built-in and exported Tripfoundation masks as separate fixtures. Add short, long, and forked synthetic trees.
-- [ ] Replace line-number slicing in `Sources/build.cjs` with explicit modules and template boundaries. Keep the standalone HTML build.
-- [ ] Define a frame-parameter contract shared by the browser and native rendering paths.
+- [x] Extend the existing check harness beyond its 12-image contact sheet. Capture all 24 scenes, 11 backgrounds, four transitions, impulse, and strobe at fixed times and audio levels.
+- [x] Keep the built-in and exported Tripfoundation masks as separate fixtures. Add short, long, and forked synthetic trees.
+- [x] Replace line-number slicing in `Sources/build.cjs` with explicit modules and template boundaries. Keep the standalone HTML build.
+- [x] Define a frame-parameter contract shared by the browser and native rendering paths.
 
 **Release test.** Rebuild from a clean checkout. Compare frames against the baseline with a documented tolerance for GPU differences. Review intentional visual changes separately and preserve the original fixtures.
 

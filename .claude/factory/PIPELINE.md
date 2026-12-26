@@ -14,7 +14,7 @@ Done when: it printed a folder.
 
 ## 2. Brief
 
-Write the **brief** in the conversation: what changes, for whom, and numbered criteria, each checkable by someone who has only the brief. Read what bears on it first: `README.txt`, open pull requests that touch the same files, and `ROADMAP.md`. The roadmap may exist only in the main checkout, uncommitted, and it holds business plans: read it there, and don't commit it or quote those parts in this public repository. If one of these conflicts with the request, ask before building.
+Write the **brief** in the conversation: what changes, for whom, and numbered criteria, each checkable by someone who has only the brief. Read what bears on it first: `README.txt`, open pull requests that touch the same files, and `ROADMAP.md`. The roadmap is public with the rest of the repository. If one of these conflicts with the request, ask before building.
 
 Done when: every wish in the request is a criterion or is named as left out.
 
