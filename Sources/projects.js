@@ -47,7 +47,7 @@ function autosave(){
 }
 // Before another project takes the place of this one: everything is kept here or in its file, or this throws.
 async function leave(){
- document.activeElement?.blur();penStop();await photoStored;autosave();
+ document.activeElement?.blur();penStop();await photoStored;penStop();autosave();
  if(blocked)throw Error('“'+proj.name+'” stays open. '+blocked)
 }
 let stateShown='';
@@ -131,7 +131,7 @@ async function openText(text,file){
  if(o?.version===1&&Array.isArray(o.groups)){
   // The mask that is replaced may be the one that cannot be saved; everything else comes from the page.
   let base;try{base=snapshot(proj.mask)}catch{throw Error('Finish typing the BPM first.')}
-  const p=importLegacyMask(o,base);saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
+  const p=importLegacyMask(o,base);penStop();saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
   say('Mask loaded into “'+proj.name+'”. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
