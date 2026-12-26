@@ -217,7 +217,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #orbBar button{min-height:28px;padding:2px 10px;font-size:12px}
 
 /* Mask editor. */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .steps button{display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;border-radius:8px;background:#12171a;border-color:#263034;white-space:normal}
 .steps b{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px ui-monospace,Menlo,monospace;background:#263034}
 .steps .t{display:block;font-weight:700}

@@ -55,6 +55,10 @@ export function chromium() {
   return found;
 }
 
+// Nothing of the show is drawn, nor copied into the small "Output now" picture. Photos are still drawn.
+const STILL = `WebGL2RenderingContext.prototype.drawArrays=()=>{};{const real=CanvasRenderingContext2D.prototype.drawImage;
+CanvasRenderingContext2D.prototype.drawImage=function(from,...a){if(!(from instanceof HTMLCanvasElement&&from.getContext("webgl2")))real.call(this,from,...a)}}`;
+
 // What the Mac app answers, for tests of the code path that feeds Syphon.
 // Messages are kept in window.sent.
 const BRIDGE = `window.sent=[];window.webkit={messageHandlers:{tree:{postMessage(m){
@@ -69,10 +73,12 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  * Open the page in headless Chromium, in a new profile. WebGL runs in software
  * at a few frames a second, so wait for a state with until(), never for a time.
  *   native: true       pretend to be the Mac app
+ *   still: true        does not draw the show. This browser draws in software, which takes several cores
+ *                      and holds up everything else; for tests that do not look at the picture
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
   const html = fs.readFileSync(path.join(dir, "Tree-Live.html"));
   const server = http.createServer((q, r) => {
     if (q.url !== "/") return r.writeHead(204).end();
@@ -81,6 +87,9 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
 
   const child = spawn(chromium(), [
+    // Without a graphics card, 2D canvases and the page itself are drawn many times faster directly than through the
+    // emulated one. Only without the show: copying that into a 2D canvas then stalls the page.
+    ...(still ? ["--disable-accelerated-2d-canvas", "--disable-gpu-rasterization"] : []),
     "--remote-debugging-port=0", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio",
     `--user-data-dir=${tempDir()}`, `--window-size=${width},${height}`, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
@@ -118,7 +127,10 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     ws.send(JSON.stringify({ id, method, params }));
   });
 
-  const keyOf = (code) => code.replace(/^(Key|Digit)/, "").toLowerCase();
+  const keyOf = (code) => (/^(Key|Digit)/.test(code) ? code.replace(/^(Key|Digit)/, "").toLowerCase() : code === "Space" ? " " : code);
+// What the browser itself needs to act on a key: close a dialog, press the button in focus.
+const ACTING = { Escape: [27], Enter: [13, "\r"], Space: [32, " "] };
+const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n && { windowsVirtualKeyCode: n }), ...(text && { type: "keyDown", text }) }; };
   const page = {
     /** Errors the page threw or logged so far. */
     errors,
@@ -136,8 +148,20 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     },
     /** Press a key by its event.code, e.g. press("KeyG") or press("Digit3", { shift: true }). down() holds it, up() lets go. */
     async press(code, options) { await page.down(code, options); await page.up(code, options); },
-    down: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
-    up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
+    down: (code, { shift = false, meta = false, repeat = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", autoRepeat: repeat, code, key: keyOf(code), modifiers: (shift ? 8 : 0) + (meta ? 4 : 0), ...acting(code) }),
+    up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), windowsVirtualKeyCode: ACTING[code]?.[0], modifiers: shift ? 8 : 0 }),
+    /** Click at x, y of an element (CSS pixels from its corner, after its own scale: canvas pixels for a canvas). count 2 is a double-click. */
+    async click(selector, x, y, count = 1, to) {
+      const [X, Y] = await page.eval(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),b=e.getBoundingClientRect();return [b.x+${x}*b.width/(e.width||b.width),b.y+${y}*b.height/(e.height||b.height)]})()`);
+      const mouse = (type, clickCount) => send("Input.dispatchMouseEvent", { type, x: X, y: Y, button: type === "mouseMoved" ? "none" : "left", clickCount });
+      await mouse("mouseMoved", 0);
+      for (let n = 1; n <= count; n++) {
+        await mouse("mousePressed", n);
+        // to: drag by this much, in CSS pixels, before letting go.
+        if (to) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: X + to[0], y: Y + to[1], button: "left", buttons: 1 });
+        await mouse("mouseReleased", n);
+      }
+    },
     /** Give the window another width, in CSS pixels. */
     width: (width) => send("Emulation.setDeviceMetricsOverride", { width, height: 855, deviceScaleFactor: 1, mobile: false }),
     /** Load the page again, as after a crash or a new start. */
@@ -159,7 +183,7 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     await send("Runtime.enable");
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
     await page.until(READY);
   } catch (e) { page.close(); throw e; }

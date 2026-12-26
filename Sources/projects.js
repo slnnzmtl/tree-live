@@ -21,7 +21,7 @@ function photoTable(mode,run){
 }
 const loadPhoto=id=>photoTable('readonly',s=>s.get(id)).catch(()=>null);
 const keepPhoto=(id,b64)=>photoTable('readwrite',s=>s.put(b64,id));
-function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'+b64;else photo.removeAttribute('src');refresh()}
+function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'+b64;else photo.removeAttribute('src');$('photoWord').textContent=b64?'Replace the photo…':'Choose a photo…';refresh()}
 
 // The page as a project, without the photo. Throws when a value cannot be saved.
 function snapshot(mask=maskShape(projectMask(m),'mask')){
@@ -47,7 +47,7 @@ function autosave(){
 }
 // Before another project takes the place of this one: everything is kept here or in its file, or this throws.
 async function leave(){
- document.activeElement?.blur();await photoStored;autosave();
+ document.activeElement?.blur();penStop();await photoStored;penStop();autosave();
  if(blocked)throw Error('“'+proj.name+'” stays open. '+blocked)
 }
 let stateShown='';
@@ -63,6 +63,7 @@ function showSaved(dirty=true){
 // Puts a checked project on the page, and so on the output. dirty: it holds something its file does not.
 function showProject(p,at,dirty){
  if(white)$('test').click();
+ pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=saving=null;
  m=pageMask(p.mask);historyStack=[];future=[];sel=vertex=0;zoom(.01);
@@ -78,7 +79,7 @@ function showProject(p,at,dirty){
 // Keeps the photo of the open project in the database. Until that is done, or when it fails, the photo is only in memory and in the file.
 function storePhoto(){
  const {id,photo:b64}=proj;
- return photoStored=Promise.resolve().then(()=>keepPhoto(id,b64)).then(()=>{if(proj.id===id&&proj.photo===b64){photoAt='kept';autosave()}},()=>{if(proj.id===id){photoFailed=true;autosave();if(fault)say(fault)}})
+ return photoStored=Promise.resolve().then(()=>keepPhoto(id,b64)).then(()=>{if(proj.id===id&&proj.photo===b64){photoAt='kept';photoFailed=false;autosave()}},()=>{if(proj.id===id){photoFailed=true;autosave();if(fault)say(fault)}})
 }
 // An autosave that reads, or null.
 function savedProject(id){
@@ -118,7 +119,7 @@ async function createProject(kind,file){
  await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
  showProject(p,kind==='sample'?'sample':picture?'file':null,true);if(picture)storePhoto();else untouched=print(snapshot());
- closePanels();if(kind!=='sample'){setEditing(true);setStep(2)}
+ closePanels();if(kind!=='sample'){setEditing(true);setStep(3)}
  say('New project “'+name+'”')
 }
 
@@ -130,7 +131,7 @@ async function openText(text,file){
  if(o?.version===1&&Array.isArray(o.groups)){
   // The mask that is replaced may be the one that cannot be saved; everything else comes from the page.
   let base;try{base=snapshot(proj.mask)}catch{throw Error('Finish typing the BPM first.')}
-  const p=importLegacyMask(o,base);saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
+  const p=importLegacyMask(o,base);penStop();saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
   say('Mask loaded into “'+proj.name+'”. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
@@ -179,7 +180,7 @@ function exported(text,ok,name){
 }
 
 // The mask alone: back to the sample's own, or no wood at all.
-$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[]};sel=vertex=0;zoom(.01);sync()};
+$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};sel=vertex=0;zoom(.01);sync()};
 const priorMask=()=>{try{const t=JSON.parse(keep.get('treelive2.mask'));return validMap(t)?t:null}catch{return null}};
 $('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);sel=vertex=0;sync()}};
 
@@ -210,6 +211,11 @@ function listProjects(){
 }
 for(const [id,kind] of [['newBlank','blank'],['newSample','sample']])$(id).onclick=()=>createProject(kind).catch(e=>{closePanels();say(e.message)});
 $('newPhoto').onchange=async e=>{const f=e.target.files[0];if(f)try{await createProject('photo',f)}catch(x){closePanels();say(x.message)}e.target.value=''};
+// Another photo for the open project. The mask stays where it is. The photo is not in the project's file yet.
+$('photoFile').onchange=async e=>{
+ const f=e.target.files[0],id=proj.id;e.target.value='';if(!f)return;
+ try{const b64=await readPhoto(f);if(proj.id!==id)return;setPhoto(b64);photoAt='file';filed=null;untouched='';$('reset').textContent='Clear mask';$('prior').hidden=true;autosave();storePhoto()}catch(x){say(x.message)}
+};
 $('openFile').onchange=e=>openInput(e.target);
 $('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{$('projSaveAs').blur();saveProject(true)};
 $('projSaveAs').hidden=!!bridge||!window.showSaveFilePicker;

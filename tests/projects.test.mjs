@@ -10,18 +10,19 @@ const read = (f) => fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f
 const full = JSON.parse(read("full.treelive"));
 const dir = buildPage();
 let page;
-// A save dialog that always says yes and keeps what was written in window.files. The show itself is not
-// drawn: nothing here looks at it, and in software it would hold up everything else for many seconds.
-const DIALOG = "uniforms=null;window.files=[];window.showSaveFilePicker=async()=>{const n=files.push('')-1;return {name:'test.treelive',createWritable:async()=>({write:async b=>{files[n]=await b.text()},close:async()=>{}})}};0";
+// A save dialog that always says yes and keeps what was written in window.files.
+const DIALOG = "window.files=[];window.showSaveFilePicker=async()=>{const n=files.push('')-1;return {name:'test.treelive',createWritable:async()=>({write:async b=>{files[n]=await b.text()},close:async()=>{}})}};0";
 const open = async () => {
   if (page) return;
-  page = await openPage({ dir });
+  page = await openPage({ still: true, dir });
   await page.eval(DIALOG);
 };
 after(() => page?.close());
 
 const state = () => page.eval("snapshot()");
 const openFile = (o) => page.eval(`openText(${JSON.stringify(typeof o === "string" ? o : JSON.stringify(o))},'x.treelive').then(()=>'',e=>e.message)`);
+// Page code that draws a branch.
+const BRANCH = "penStart('branch');penAdd([900,500]);penAdd([1100,420]);penEnd();";
 const create = (kind, name) => page.eval(`$('newName').value=${JSON.stringify(name)};createProject('${kind}')`);
 const label = () => page.eval("$('projState').textContent");
 // The editor draws its labels and buttons on the next animation frame, which may be
@@ -39,7 +40,7 @@ test("a new project is edited, saved, and opens again exactly as it was", async 
   await create("blank", "Oak");
   await drawn();
   assert.deepEqual(await page.eval("[m.groups.length,photo.naturalWidth,editing,$('branchNo').textContent]"), [0, 0, true, "NO WOOD DRAWN YET"]);
-  await page.eval("$('newB').click();$('newB').click();m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);preset(4);back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
+  await page.eval(BRANCH + BRANCH + "m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);preset(4);back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
   await page.eval("saveProject()");
   const before = await state(), file = await page.eval("files.at(-1)");
   assert.equal(await label(), "Saved");
@@ -66,7 +67,7 @@ test("an edit shows as not in the file, taking it back shows Saved, and a new sc
 test("projects do not leak into each other, and each comes back after a new start", async () => {
   await open();
   await create("blank", "First");
-  await page.eval("$('newB').click();setControl('tempo',101);orbs.count=1;route=[2,5];$('order').value='set';back.auto.pairs[0]=9;autosave()");
+  await page.eval(BRANCH + "setControl('tempo',101);orbs.count=1;route=[2,5];$('order').value='set';back.auto.pairs[0]=9;autosave()");
   const first = await state();
   await create("blank", "Second");
   const second = await state();
@@ -174,7 +175,7 @@ test("a project whose latest edits are kept nowhere is not left, and nothing of 
   await page.eval("keep.set=realSet;0");
   // The mask is out of bounds.
   await create("blank", "Bent");
-  await page.eval(`$('newB').click();setControl('tempo',88);m.groups[0].p[0][0]=1e6;0`);
+  await page.eval(BRANCH + `setControl('tempo',88);m.groups[0].p[0][0]=1e6;0`);
   assert.match(await openFile(full), /“Bent” stays open.*out of bounds/);
   assert.equal(await page.eval("num('tempo')"), 88);
   // A good mask may take its place, and the circles stay as they are.
@@ -251,7 +252,7 @@ test("the editor works without any wood, and Clear mask can be undone", async ()
   await create("blank", "Empty");
   await page.eval("for(const id of ['remove','branchPrev','branchNext','fit','undo'])$(id).click();stage.dispatchEvent(new MouseEvent('dblclick'));setStep(4);setStep(3);setStep(2);document.activeElement?.blur()");
   for (const key of ["ArrowLeft", "Delete"]) await page.press(key);
-  await page.eval("$('newB').click();$('reset').click()");
+  await page.eval(BRANCH + "$('reset').click()");
   assert.deepEqual(await page.eval("[m.groups.length,$('reset').textContent]"), [0, "Clear mask"]);
   await drawn();
   await page.eval("$('undo').click()");
@@ -297,9 +298,8 @@ test("the header stays on one line with everything in reach, whatever the status
   const look = `(()=>{const h=document.querySelector('header'),s=document.querySelector('header .status').getBoundingClientRect(),x=e=>e.getBoundingClientRect();
     return [h.offsetHeight,Math.round(x($('black')).x),document.documentElement.scrollWidth<=innerWidth,x($('black')).right<=innerWidth,x($('mapStatus')).left>=s.left-1]})()`;
   for (const native of [false, true]) {
-    const p = await openPage({ dir, native });
+    const p = await openPage({ still: true, dir, native });
     try {
-      await p.eval("uniforms=null;0");
       for (const width of [1181, 1240, 1280, 1360]) {
         await p.width(width);
         await p.eval("$('mapStatus').textContent='Map ready';$('nativeStatus').textContent=''");
@@ -322,7 +322,7 @@ test("an error in a frame is told where it can be read", async () => {
 });
 
 test("in the Mac app a project counts as saved only when the app says the file was written", async () => {
-  const app = await openPage({ dir, native: true });
+  const app = await openPage({ still: true, dir, native: true });
   try {
     await app.eval("saveProject()");
     await app.until("sent.some(m=>m.kind==='save')");

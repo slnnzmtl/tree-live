@@ -220,7 +220,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #orbBar button{min-height:28px;padding:2px 10px;font-size:12px}
 
 /* Mask editor. */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .steps button{display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;border-radius:8px;background:#12171a;border-color:#263034;white-space:normal}
 .steps b{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px ui-monospace,Menlo,monospace;background:#263034}
 .steps .t{display:block;font-weight:700}
@@ -324,10 +324,11 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
 <div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div></dialog>
 <div id="editBox" hidden><div class="steps" role="group" aria-label="Mapping steps">
-<button id="step1"><b>1</b><span><span class="t">Align</span><small>Trunk and fork: X, Y, scale</small></span></button>
-<button id="step2"><b>2</b><span><span class="t">Branches</span><small>Points, width and edges</small></span></button>
-<button id="step3"><b>3</b><span><span class="t">Verify</span><small>White mask on the tree, file</small></span></button>
+<button id="step1"><b>1</b><span><span class="t">Capture</span><small>Photo of the tree</small></span></button>
+<button id="step2"><b>2</b><span><span class="t">Align</span><small>X, Y and scale</small></span></button>
+<button id="step3"><b>3</b><span><span class="t">Branches</span><small>Draw, move, root</small></span></button>
 <button id="step4"><b>4</b><span><span class="t">Circles</span><small>Add, arrange, resize</small></span></button>
+<button id="step5"><b>5</b><span><span class="t">Verify</span><small>On the tree</small></span></button>
 </div>
 <div class="bar"><div class="chips" data-for="mode" role="group" aria-label="View"></div><select id="mode" hidden><option>Photo + mask</option><option>White on black</option><option>Outlines</option><option>Original photo</option></select><label class="btn"><input type="checkbox" id="nodes" checked>Points</label><button class="push" id="undo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="redo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset the view zoom">100%</button><button id="plus" aria-label="Zoom in">+</button></div>
 <canvas width="1920" height="1080" id="stage" tabindex="0"></canvas>
@@ -471,35 +472,42 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 <canvas width="480" height="270" id="livePreview"></canvas>
 <p class="note">Scenes do not change while Map is open. The photo, points and controls never reach the output.</p></section>
 
-<section class="card" data-step="1"><h3>Position of the whole mask</h3>
+<section class="card" data-step="1"><h3>Photo of the tree</h3>
+<p class="note">Put the camera where the projector stands, with the whole tree in the frame. JPEG or PNG; it is fitted into 1920 × 1080. A new photo leaves the mask as it is.</p>
+<div class="row"><label class="btn"><span id="photoWord">Choose a photo…</span><input type="file" id="photoFile" accept="image/*" hidden></label></div>
+<div><label>Overlay on the photo<output id="opacityO"></output></label><input id="opacity" type="range" min="0" max="100" value="58"></div></section>
+
+<section class="card" data-step="2"><h3>Position of the whole mask</h3>
 <p class="note">With the projector fixed, line up the base of the trunk and the main fork. The branches can wait.</p>
 <div class="pair"><div><label>X<output id="dxO"></output></label><input type="range" min="-360" max="360" id="dx"></div><div><label>Y<output id="dyO"></output></label><input type="range" min="-280" max="280" id="dy"></div></div>
 <div><label>Mask scale<output id="zoomO"></output></label><input id="zoom" type="range" min="60" max="140" step=".1"></div>
-<div><label>Overlay on the photo<output id="opacityO"></output></label><input id="opacity" type="range" min="0" max="100" value="58"></div>
 <div class="row"><button id="centerMask">Back to the centre</button></div></section>
 
-<section class="card" data-step="2"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
-<section class="card sel" data-step="2"><span class="eyebrow" id="branchNo">CONTOUR</span>
+<section class="card" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk</button><button id="drawBranch">Draw branch</button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout</button></div>
+<div class="row" id="penTools" hidden><button id="penDone">Finish <kbd>Enter</kbd></button><button id="penDrop">Cancel <kbd>Esc</kbd></button><span class="note tiny">Undo takes back one point. “Radius at the point” sets how thick the branch starts.</span></div>
+<div class="row"><button id="setRoot" title="Click the wood where the tree grows from. Impulses and scenes run from there to the tips">Set root</button><button id="rootAuto" title="Back to the base of the first trunk" hidden>Root at the base</button></div></section>
+<section class="card" data-step="3" id="zonesCard"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
+<section class="card sel" data-step="3"><span class="eyebrow" id="branchNo">CONTOUR</span>
 <div class="row"><select id="branch" class="grow" aria-label="Contour"></select><button id="branchPrev" aria-label="Previous contour">←</button><button id="branchNext" aria-label="Next contour">→</button></div>
 <div><label>Zone width<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
 <div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div>
 <div><label>Radius at the point<output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"></div>
-<div class="row"><button id="remove">Remove point</button><button id="newB">+ Branch</button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout</button></div></section>
-<section class="card" data-step="2"><div class="keysGrid"><kbd>Drag</kbd><span>moves a point</span><kbd>Shift + drag</kbd><span>moves the whole branch</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves by one pixel, faster with Shift</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span></div></section>
+<div class="row"><button id="remove">Remove point</button></div></section>
+<section class="card" data-step="3"><div class="keysGrid"><kbd>Drag</kbd><span>moves a point</span><kbd>Shift + drag</kbd><span>moves the whole branch</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves by one pixel, faster with Shift</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span></div></section>
 
 <section class="card" data-step="4"><div class="row"><h3>Circles</h3><span class="note push" id="orbCountO"></span></div>
 <p class="note">On the left is the output picture. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
 <div class="row orbRow"><button id="orbAdd" title="A new circle goes into the largest free space">+ Add circle</button><button id="orbDel" title="Removes the circle you clicked, or the last one if none is selected">Remove</button><button class="push" id="orbAuto" title="Place all circles again in the largest free spaces">Arrange again</button></div>
 <div><label title="Size of the circles placed automatically">Auto size<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Circle size"></div>
 <p class="note">“Float” and “Shadow under circles” are in Live, under “Circles and output”. The strobe for circles is in “Accents”.</p></section>
-<section class="card" data-step="3"><h3>Verify on the tree</h3>
+<section class="card" data-step="5"><h3>Verify on the tree</h3>
 <p class="note">Send the white mask to the output and walk around the tree. It shows the trunk, branches and circles, not the cutouts.</p></section>
-<section class="card" data-step="3"><h3>Mask file</h3><p class="note" id="saveStatus"></p>
+<section class="card" data-step="5"><h3>Mask file</h3><p class="note" id="saveStatus"></p>
 <div class="row"><button id="save">Save JSON</button><label class="btn">Load<input type="file" hidden id="load" accept=".json"></label><button id="reset" class="push">Reset mask</button></div>
 <button id="prior" hidden>Bring back the earlier mask</button><select id="what" class="full" aria-label="What to export"><option>All visible zones</option><option>Trunk</option><option>Branches</option><option>Cutout</option></select>
 <div class="row"><button id="png">PNG α</button><button id="bw">Black and white PNG</button><button id="svg">SVG</button></div>
 <p class="note">SVG keeps sharp vector edges. View zoom and preview opacity do not affect the export.</p></section>
-<button class="accent big" data-step="3" id="doneMask">Done, back to Live</button>
+<button class="accent big" data-step="5" id="doneMask">Done, back to Live</button>
 </div></aside></main><script>
 function sample(p,loop){
  const q=[],N=p.length,at=i=>p[loop?(i+N)%N:Math.max(0,Math.min(N-1,i))];
@@ -573,7 +581,8 @@ function field(m){
   for(let i=0;i<N;i++){let j=i*4+(g===2?1:0);if(alpha[i]>buf[j])buf[j]=alpha[i]}
  }
  const D=new Float32Array(M),R=new Float32Array(M),L=new Float32Array(M);
- let [bx,by]=marks[0]||[1040,830];let best=Infinity,start=0;
+ // The root is the point the operator chose, else the base of the first trunk.
+ let [bx,by]=m.root?[X(m.root[0]),Y(m.root[1])+13]:marks[0]||[1040,830];let best=Infinity,start=0;
  for(let j=0;j<M;j++){
   let x=j%w,y=j/w|0,k=(y*2*W+x*2)*4;
   const solid=buf[k]>100;
@@ -852,7 +861,7 @@ function importLegacyMask(file,project,{nudge=false}={}){
  if(!validMap(file))throw Error('This is not a Tree Live mask file.');
  const m=clone(file),p=clone(project);if(nudge)nudgeCrown(m);
  crownOvals(m).forEach((o,i)=>{if(o){p.circles.manual[i]=o;p.circles.count=Math.max(p.circles.count,i+1)}});
- p.mask={...projectMask(m),root:null};
+ p.mask=projectMask(m);
  return readShape(p,'mask file')
 }
 // The page works on a mask in the shape of 2.0, with four zones and a version. These two turn it into a project's mask, not checked, and back.
@@ -950,6 +959,9 @@ const samplePhoto='/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAxAP/bAEMACAQEB
 const initial={"version":1,"groups":[{"g":0,"n":"Trunk · central fork","poly":true,"p":[[898.6,674.1],[931.4,714.7],[957.9,739.2],[961.2,757.8],[955.7,780.9],[965.6,808.5],[989.9,819.1],[1005.3,860.5],[1018.5,905.2],[1034.8,933.3],[1063,921.4],[1099.7,900.5],[1089,859.3],[1069.5,820.5],[1047.8,798],[1043.5,758.7],[1055.4,720.9],[1083.6,681.3],[1124.3,642.9],[1115.5,597.2],[1088.2,575.2],[1039.2,589.9],[1035.3,619.9],[1010.8,656.1],[983.3,677.2],[956.8,682.7],[928.2,658.7]]},{"g":1,"n":"Left main branch","poly":false,"p":[[942,691.2,30.9],[902.8,651,26.7],[868.4,611,26.7],[831.8,585.7,24.5],[793.9,581.2,21.3],[759.1,590.2,22.4],[706.1,620.3,21.3],[650.1,639,20.3],[594.4,640,20.3],[542.1,626.6,21.3],[504.9,596.9,18.1],[479.1,564.5,10.7]]},{"g":1,"n":"Left fork","poly":false,"p":[[567.2,632.8,18.1],[522.2,635.9,16],[469,646.6,13.9],[425.2,660.9,9.6],[386.5,669.7,5.3]]},{"g":1,"n":"Left riser","poly":false,"p":[[701.9,618.3,13.9],[699.3,576.8,12.8],[695.8,530,10.7],[693.4,478,8.5],[681.2,441.4,4.3]]},{"g":1,"n":"Left crossbar","poly":false,"p":[[694.3,560,8.5],[661.9,547.7,7.5],[624,542.1,5.3],[591.3,556.6,5.3],[574.2,579,3.2]]},{"g":1,"n":"Top of the trunk","poly":false,"p":[[1066.6,625.9,26.7],[1063.4,569.7,25.6],[1052.7,514.8,24.5],[1032.1,464.9,24.5],[1015.6,415.6,25.6],[1005.6,364.7,27.7],[980.8,331.7,25.6],[995.1,283.3,18.1],[1012.9,227.7,16],[1039.1,185.3,16],[1078.4,163.2,14.9],[1119.2,140.1,13.9],[1159.7,113.7,9.6],[1188.8,82.8,4.3]]},{"g":1,"n":"Upper fork","poly":false,"p":[[1033.5,193,8.5],[1026.5,159.9,9.6],[1025.1,124.7,6.4],[1014.7,88.3,4.3]]},{"g":1,"n":"Upper left","poly":false,"p":[[989.8,326.2,19.2],[947,319.6,16],[911.2,299.8,14.9],[886.1,273.3,13.9],[878.3,232,12.8],[858.4,210.4,12.8],[826.6,197.4,11.7],[809.9,178.6,11.7],[817.7,155.5,9.6],[835.1,135.7,5.3]]},{"g":1,"n":"Arc above the crown","poly":false,"p":[[828.7,134.6,10.7],[788.1,147.8,10.7],[758,174.2,10.7],[732,211.4,11.7],[692.5,232,9.6],[646.7,253.7,9.6],[603.3,259.1,9.6],[544,262.4,8.5],[493.7,250.4,8.5],[446.5,243.9,8.5],[410.9,227.7,7.5],[376.1,202.8,6.4],[323.3,180.9,5.3],[252.8,146.7,3.2]]},{"g":1,"n":"Left · upper slingshot","poly":false,"p":[[442.3,243.9,6.4],[412.1,207.1,6.4],[382.6,188.6,5.3],[348.8,168.7,4.3],[308.7,135.7,3.2]]},{"g":1,"n":"Upper right","poly":false,"p":[[1007.8,363.6,20.3],[1054,349.3,19.2],[1096.1,342.7,18.1],[1137.2,355.9,16],[1196.3,369.1,14.9],[1235.4,384.6,13.9],[1288.4,398.9,13.9],[1337.3,401.1,12.8],[1383.9,407.8,11.7],[1439.1,425.7,11.7],[1483.5,448.1,11.7],[1510.3,475.8,10.7],[1554.9,480.2,9.6],[1600.7,469.3,9.6],[1636.9,441.4,8.5],[1682.9,403.3,6.4],[1723.3,377.9,4.3]]},{"g":1,"n":"Upper right fork","poly":false,"p":[[1297.1,398.9,9.6],[1342,377.9,6.4],[1369.5,351.5,5.3],[1411.6,291,3.2]]},{"g":1,"n":"Right main branch","poly":false,"p":[[1072.1,618.6,26.7],[1127.1,607,24.5],[1174.2,595.8,22.4],[1221.5,571.3,22.4],[1249.3,526.7,20.3],[1282.6,491,19.2],[1323.2,470.4,18.1],[1364.6,468.2,18.1],[1416.7,476.9,17.1],[1456,470.4,12.8],[1481.1,459.3,6.4]]},{"g":1,"n":"Lower right","poly":false,"p":[[1225.6,575.7,14.9],[1270.4,570.1,13.9],[1313.9,578.6,13.9],[1353.7,612.6,12.8],[1400.5,620.2,11.7],[1446.2,629.9,11.7],[1484.4,650,10.7],[1527,668.4,8.5],[1568.5,679.3,4.3]]},{"g":1,"n":"Lower long branch","poly":false,"p":[[962.3,797.5,13.9],[917.6,818.4,12.8],[873.2,808.5,12.8],[838.3,810.7,12.8],[802.4,828.3,12.8],[785.6,860.2,12.8],[766.7,906.5,12.8],[740.4,948.3,12.8],[715.2,1000.1,12.8],[676.4,1036.8,12.8],[643.8,1069.9,11.7],[610.2,1086.9,9.6],[570.3,1094.4,8.5],[527.4,1108.3,6.4],[476.3,1131.7,3.2]]},{"g":1,"n":"Inner arc","poly":false,"p":[[820.7,614.1,8.5],[792.9,666.4,8.5],[764.6,716.8,7.5],[723.6,745.7,5.3],[707.9,795.3,4.3],[706.8,840.4,3.2]]},{"g":1,"n":"Inner shoot","poly":false,"p":[[766.7,712.5,5.3],[718.4,728.5,5.3],[668,739.2,4.3],[628.1,762.2,3.2]]},{"g":1,"n":"Above the left main branch","poly":false,"p":[[828.7,582.4,6.4],[830.6,530,6.4],[858.5,509.4,6.4],[892.4,512.7,6.4],[913.8,506.2,6.4],[949.7,514.8,6.4],[988.4,501.8,5.3],[1015.1,489.9,4.3]]},{"g":1,"n":"Second fork inside","poly":false,"p":[[956.8,679.5,17.1],[974.6,631.7,19.2],[988.9,582.3,17.1],[958.6,553.3,14.9],[915.1,546.6,11.7],[894.1,536.5,6.4]]},{"g":1,"n":"Right edge","poly":false,"p":[[1718.7,553.8,12.8],[1775.4,565.4,11.7],[1829.2,569.7,12.8],[1891.6,561.2,13.9],[1937.6,582.3,12.8],[1984.1,594,10.7],[2045.8,598.2,7.5]]},{"g":1,"n":"Horn above the break","poly":false,"p":[[1914.5,330.6,8.5],[1968.4,319.6,8.5],[1998.5,316.3,7.5],[2042.6,335,4.3]]},{"g":1,"n":"Far left","poly":false,"p":[[48.5,485.6,6.4],[108.5,508.3,7.5],[169,510.5,9.6],[216.8,494.3,8.5],[282.6,440.2,10.7],[345.9,444.7,11.7],[409.1,445.8,7.5]]},{"g":1,"n":"Left crown · support","poly":false,"p":[[302.6,441.4,12.8],[264,396.7,12.8],[223.6,355.9,11.7],[195.8,302,10.7],[183.4,264.5,6.4]]},{"g":1,"n":"Right crown · wrist","poly":false,"p":[[1478.9,642.6,8.5],[1545.6,688.7,8.5],[1592.5,736.7,8.5],[1619.8,781.9,6.4],[1653.7,816.5,4.3]]},{"g":1,"n":"Small arc","poly":false,"p":[[1016.4,326.2,6.4],[1048.3,313,6.4],[1066.4,272.2,5.3],[1049.4,262.4,5.3],[1032.8,225.5,3.2]]},{"g":1,"n":"Left · lower slingshot","poly":false,"p":[[601.8,1090.1,6.4],[575.5,1073.1,6.4],[546.1,1086.9,5.3],[510.7,1102.9,3.2]]},{"g":2,"n":"Left crown · focus","poly":true,"p":[[108.8,372.4],[148.9,307.5],[238.6,277.7],[330.1,281],[421.7,315.2],[490.3,381.2],[508.2,476.9],[478,567.8],[410.8,620.3],[300.4,652.1],[203.8,633.8],[127.2,591.3],[85.3,495.3]],"slot":0},{"g":2,"n":"Right crown · focus","poly":true,"p":[[1237.5,1088.7],[1278,1031.3],[1407.9,980.6],[1515,934.4],[1650.4,944.5],[1734.5,1005.3],[1762.9,1096.7],[1710.5,1172.5],[1579.4,1199.4],[1378.4,1216],[1279,1182.6]],"slot":1},{"g":3,"n":"Left · outer leaves","poly":true,"p":[[-8.5,56.3],[221.9,50.8],[390.9,72.8],[601.4,64],[603.9,114.8],[503.7,193],[445.1,285.5],[473.7,364.7],[577,425.7],[666.3,449.2],[676.1,508.3],[577.4,573.4],[535.7,680.5],[553.5,773.2],[471.1,874.5],[378.1,930.7],[275.2,847],[222.4,930.7],[139.6,1005.6],[77.7,960.4],[-9.5,992.3],[-8.4,771],[9.5,600.3],[-13.7,404.4]]},{"g":3,"n":"Left · lower tier","poly":true,"p":[[-5.3,943.9],[110.3,913.1],[185.1,946.1],[295.1,831.6],[462.8,789.7],[531.5,838.2],[586,917.5],[719.4,950.5],[782.4,918.6],[856.2,951.6],[921.9,1086.9],[867.9,1235],[645.9,1249],[345.5,1237],[200.7,1247],[-8.4,1237]]},{"g":3,"n":"Top · vault","poly":true,"p":[[374,57.4],[765.1,54.1],[948.7,64],[1267.2,50.8],[1525.9,60.7],[1773,55.2],[1905.6,109.2],[1906.5,186.4],[1705.1,191.9],[1634.6,216.9],[1565.1,335],[1475.5,384.6],[1300.8,307.5],[1234,219],[1134,191.9],[1081,243.9],[949,270],[876,182],[784.5,172],[704.3,220.1],[634.7,285.5],[576,235.3],[452.3,180.9]]},{"g":3,"n":"Between the forks · left","poly":true,"p":[[429.6,249.4],[592.5,270],[706.1,246.1],[772.8,242.9],[865,322.9],[919.7,415.6],[962.1,491],[883.4,541],[790.6,522.4],[710.8,508.3],[598.6,558.9],[519.6,482.3],[468.5,358.1]]},{"g":3,"n":"Between the forks · right","poly":true,"p":[[1076.5,250.4],[1229.6,221.2],[1393.6,265.6],[1574.8,241.8],[1632.8,292.1],[1631,489.9],[1586.4,592.3],[1455.7,575.8],[1347.5,522.4],[1254.2,557],[1183.4,553.9],[1099.5,489.9],[1077.5,413.4]]},{"g":3,"n":"Right · edge","poly":true,"p":[[1894.3,59.6],[2057.6,55.2],[2059.8,246.1],[2055.6,555.9],[2031.7,757.1],[1985.2,795.6],[1898.8,706.3],[1817.3,696.2],[1740,730.5],[1649.3,686.3],[1539,703.1],[1454.9,677.7],[1427,604],[1522.8,527.8],[1658.2,491],[1784.1,521.3],[1870.5,544.3],[1920.7,449.2],[1924.4,251.5]]},{"g":3,"n":"Right · lower shoots","poly":true,"p":[[855.2,1241],[924,1142.4],[974.5,1043.2],[991,968.8],[1085.8,883.4],[1193.6,850.9],[1328.2,870.8],[1448.3,822.8],[1533.5,764.9],[1690.8,775.8],[1786.6,819.5],[1906.2,902.1],[2050.2,878.9],[2055.6,1036.8],[2058.8,1218],[1783.4,1229],[1449.4,1228.8],[1185.1,1235.1]]},{"g":3,"n":"Palms behind the trunk","poly":true,"p":[[1084.7,860.5],[1106.1,737],[1185.1,662.9],[1273.1,605],[1362.1,635.6],[1472.4,685.6],[1519.3,793.6],[1377.3,854.4],[1247.4,841.9],[1159.5,874.6]]},{"g":1,"n":"Right · continues behind the leaves","poly":false,"p":[[1714.5,381.2,5.3],[1759.2,369.1,6.4],[1813.4,353.7,6.4],[1883.9,340.5,6.4],[1928.5,326.2,6.4]]},{"g":3,"n":"Left · under the lower branch","poly":true,"p":[[395.9,790.8],[499.2,692.3],[576.6,680.5],[685.8,665.3],[801.3,653.2],[769.8,745.7],[693.2,805.2],[746.7,829.4],[852,845.9],[896.5,906.5],[812.9,945],[727.8,1034.7],[624.9,1011.1],[477.3,970.3]]},{"g":3,"n":"Right · behind the upper branch","poly":true,"p":[[1614.5,164.3],[1750.7,173.1],[1909.6,178.6],[1941.4,337.2],[1904.6,470.4],[1851.6,520.3],[1707.2,494.3],[1601,440.2],[1640.2,317.4]]},{"g":3,"n":"Left · lower edge of the fork","poly":true,"p":[[640.3,509.4],[741.7,487.8],[836.3,509.4],[883.3,548.8],[913.9,612.1],[829.3,605.9],[704.7,639],[627.4,607.9]]}],"width":[1,1,1,1],"edge":[2,1,10,14],"on":[true,true,true,true],"dx":0,"dy":0,"zoom":1}, $=id=>document.getElementById(id), W=1920,H=1080,stage=$('stage'),ctx=stage.getContext('2d'),photo=new Image,colors=['#ff7167','#bdff57','#4cdfff','#c493ff'],labels=['Trunk','Branches','Cutout','Periphery'],copy=x=>JSON.parse(JSON.stringify(x));
 let m=copy(initial),sel=1,vertex=4,historyStack=[],future=[],drag=null,space=false,projection=null,view={x:0,y:0,k:1},busy=false;
 const choose=()=>m.groups[sel],k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+m.dx,(y-640)*k()+540+m.dy],inv=([x,y])=>[(x-960-m.dx)/k()+1024,(y-540-m.dy)/k()+640];
+// A contour being drawn: its kind and the points so far, in mask coordinates. It joins the mask, and with it the output, when it is finished. penR is the thickness of a branch where it starts. rooting: the next click sets the root.
+let pen=null,penR=18,rooting=false,penClosed={at:-1e9,p:[0,0]};
+const MAXGROUPS=150,sameClick=p=>performance.now()-penClosed.at<600&&dist(penClosed.p,p)<20;
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
 function saveState(){historyStack.push(copy(m));if(historyStack.length>70)historyStack.shift();future=[]}
 function restore(a,b){if(!a.length)return;b.push(copy(m));m=a.pop();sync()}
@@ -968,28 +980,61 @@ function draw(){
  ctx.save();ctx.fillStyle='#050607';ctx.fillRect(0,0,W,H);ctx.translate(view.x,view.y);ctx.scale(view.k,view.k);
  if(proj.photo&&photo.complete&&photo.naturalWidth&&mode!==1)ctx.drawImage(photo,0,0,W,H);
  if(mode!==3){render(mask,-1,mode!==1,mode===1,mode===2);ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
- if(choose()&&$('nodes').checked&&mode!==3&&m.on[choose().g]){
+ if(!pen&&choose()&&$('nodes').checked&&mode!==3&&m.on[choose().g]){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
  p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===vertex?6.4:4)*u,0,7);ctx.fillStyle=i===vertex?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
+ drawPen();
  ctx.restore();
 queueField();
- $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!historyStack.length;$('redo').disabled=!future.length;
+ $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
+ $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!pen&&!historyStack.length;$('redo').disabled=!!pen||!future.length;
 }
+// The contour a drawing makes. A branch gets thinner along its length, down to a quarter at the tip.
+function penShape(p=pen.p){
+ if(pen.kind==='trunk')return {poly:true,g:0,p};
+ const far=[0];for(let i=1;i<p.length;i++)far.push(far[i-1]+dist(p[i-1],p[i]));
+ return {poly:false,g:1,p:p.map(([x,y],i)=>[x,y,Math.max(1,penR*(1-.75*far[i]/(far.at(-1)||1)))])}
+}
+function drawPen(){
+ const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
+ if(stepNo===3&&m.root){const [x,y]=xy(m.root);ctx.lineWidth=u*2;ctx.strokeStyle='#ff7a32';ctx.beginPath();ctx.arc(x,y,9*u,0,7);ctx.moveTo(x-15*u,y);ctx.lineTo(x+15*u,y);ctx.moveTo(x,y-15*u);ctx.lineTo(x,y+15*u);ctx.stroke()}
+ if(!pen)return;
+ const p=pen.at?[...pen.p,pen.at]:pen.p,line=q=>{ctx.beginPath();for(const z of q)ctx.lineTo(...xy(z))};
+ ctx.lineWidth=u*1.5;ctx.strokeStyle='#fff';
+ if(p.length>1){
+  if(pen.kind==='branch'){const s=penShape(p);line(polygon(s,m.width[1]));ctx.closePath();ctx.globalAlpha=.4;ctx.fillStyle=colors[1];ctx.fill();ctx.globalAlpha=1}
+  line(sample(p,false));ctx.stroke()
+ }
+ pen.p.map(xy).forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===0&&pen.kind==='trunk'&&pen.p.length>2?8:4)*u,0,7);ctx.fillStyle=i?'white':'#ff7a32';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})
+}
+function penStart(kind){penStop();penClosed.at=-1e9;if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}rooting=false;pen={kind,p:[],at:null};if($('mode').selectedIndex===1||$('mode').selectedIndex===3){$('mode').selectedIndex=0;syncChips()}sync()}
+function penAdd(q){if(pen.p.length>=300)return say('This contour has as many points as it can hold. Finish it with Enter.');pen.p.push(q);refresh()}
+function penEnd(){
+ const least=pen.kind==='trunk'?3:2;
+ if(pen.p.length<least){say(pen.kind==='trunk'?'A trunk needs at least three points.':'A branch needs at least two points.');return}
+ if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}
+ saveState();const s=penShape(),base=pen.kind==='trunk'?'Trunk':'Branch',names=new Set(m.groups.map(s=>s.n));
+ let n=1;while(names.has(base+' '+n)||(n===1&&names.has(base)))n++;
+ m.groups.push({n:n===1&&base==='Trunk'?base:base+' '+n,...s});m.on[s.g]=true;sel=m.groups.length-1;vertex=0;pen=null;sync()
+}
+// Leaving the step keeps what can be kept.
+function penStop(){if(!pen&&!rooting)return;rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
+function penCancel(){pen=null;rooting=false;sync()}
 function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
 function sync(){
- sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=s?Math.max(0,Math.min(s.p.length-1,vertex)):0;const z=s?s.g:1;
+ sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=s?Math.max(0,Math.min(s.p.length-1,vertex)):0;const z=s?s.g:1,thick=pen?.kind==='branch';
  $('branch').replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));$('branch').selectedIndex=sel;
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
- for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',s?.p[vertex][2]||0,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
- $(n).value=v;$(n+'O').textContent=n==='radius'&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
- $('radius').disabled=!s||s.poly;$('width').disabled=$('edge').disabled=$('remove').disabled=!s;
+ for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',thick?penR:s?.p[vertex][2]||0,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
+ $(n).value=v;$(n+'O').textContent=n==='radius'&&!thick&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
+ $('radius').disabled=!thick&&(!s||s.poly||!!pen);$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('zonesCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
 for(let n of ['width','edge','radius','dx','dy','zoom','opacity']){
- let a=$(n);a.onpointerdown=()=>{if(n!=='opacity')saveState()};a.onkeydown=()=>{if(n!=='opacity')saveState()};
- a.oninput=()=>{let s=choose(),v=+a.value;if(n==='width')m.width[s.g]=v/100;else if(n==='edge')m.edge[s.g]=v;else if(n==='radius')s.p[vertex][2]=v;else if(n!=='opacity')m[n]=n==='zoom'?v/100:v;sync()}
+ let a=$(n);const keep=()=>{if(n!=='opacity'&&!(pen&&n==='radius'))saveState()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
+ a.oninput=()=>{let s=choose(),v=+a.value;if(n==='width')m.width[s.g]=v/100;else if(n==='edge')m.edge[s.g]=v;else if(n==='radius'){if(pen)penR=v;else s.p[vertex][2]=v}else if(n!=='opacity')m[n]=n==='zoom'?v/100:v;sync()}
 }
 $('branch').onchange=e=>{sel=+e.target.value;vertex=0;sync()};$('mode').onchange=$('nodes').onchange=refresh;
 function pointer(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
@@ -998,32 +1043,50 @@ function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
 function closest(p){
  let best=Infinity,q={};m.groups.forEach((s,i)=>{if(!m.on[s.g])return;s.p.forEach((v,j)=>{let d=dist(xy(v),p)*(sel===i?.77:1);if(d<best){best=d;q={i,j,d}}})});return q
 }
+// The contour under a point in mask coordinates, or −1.
+function hitContour(z,zones=[0,1,2,3]){for(const g of zones)for(const [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z))return i;return -1}
 stage.onpointerdown=e=>{
  stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
- if(e.button!==0||$('mode').selectedIndex===3)return;
+ // The second press of a double-click that closed a trunk is not an edit of it.
+ if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
  let q=closest(p),limit=14*W/(stage.clientWidth||960)/view.k;
+ if(pen){
+  if(pen.kind==='trunk'&&pen.p.length>2&&dist(xy(pen.p[0]),p)<limit){penEnd();penClosed={at:performance.now(),p}}
+  else if(!pen.p.length||dist(xy(pen.p.at(-1)),p)>limit/3)penAdd(inv(p));
+  return
+ }
+ if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
  if(q.d<limit){sel=q.i;vertex=q.j;saveState();drag={a:inv(p),old:copy(choose().p),all:e.shiftKey};sync();return}
- let z=inv(p);for(let g of [0,1,2,3])for(let [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z)){sel=i;vertex=0;sync();return}
+ const i=hitContour(inv(p));if(i>=0){sel=i;vertex=0;sync()}
 };
 stage.onpointermove=e=>{
- let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(!drag)return;
+ let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag?null:inv(p);refresh()}if(!drag)return;
  if(drag.view){let a=pointer(e);view.x=drag.view.x+a[0]-drag.a[0];view.y=drag.view.y+a[1]-drag.a[1]}
  else{let q=inv(p);choose().p.forEach((v,i)=>{if(i===vertex||drag.all){for(let j of [0,1])v[j]=drag.old[i][j]+q[j]-drag.a[j]}})}
  refresh()
 };
-stage.onpointerup=stage.onpointercancel=()=>drag=null;
-stage.ondblclick=e=>{let q=inv(pos(e)),s=choose(),best=Infinity,j=0;if(!s)return;
+stage.onpointerup=stage.onpointercancel=()=>drag=null;stage.onpointerleave=()=>{if(pen){pen.at=null;refresh()}};
+stage.ondblclick=e=>{if(pen){penEnd();return}if(sameClick(pos(e)))return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;if(!s)return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
  if(best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);vertex=j+1;sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
-$('undo').onclick=()=>restore(historyStack,future);$('redo').onclick=()=>restore(future,historyStack);
+$('undo').onclick=()=>{if(!pen)return restore(historyStack,future);if(pen.p.length)pen.p.pop();else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
+document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
+for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
 $('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else if(confirm('Remove this whole contour?')){saveState();m.groups.splice(sel,1)}sync()};
-$('newB').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Branch '+m.groups.length,poly:false,g:1,p:[[x-110,y,18],[x,y-23,12],[x+103,y-12,6]]});m.on[1]=true;sel=m.groups.length-1;vertex=1;sync()};/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
+for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
+/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
 window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
+ // Keys in a name, a dialog or an open panel of the header are meant for that.
+ const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
+ if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
+ if(pen&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
+ if(e.code==='Space'&&e.target.type==='range'){e.preventDefault();space=true;return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
- if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
+ if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
+ if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
  if(e.key==='Delete'||e.key==='Backspace')$('remove').click()};
 window.onkeyup=e=>{if(e.code==='Space')space=false};window.onblur=()=>{space=false;drag=null};
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
@@ -1330,24 +1393,25 @@ if(bridge){
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
  projection.onkeyup=e=>{if(e.code==='KeyF')strobeHold=false};projection.onkeydown=e=>{if(!editing)shortcut(e);else if(!e.repeat&&e.code==='KeyB')$('black').click()};say('Double-click the projector window for full screen.')
 };
-let stepNo=2;
+let stepNo=3;
 function setEditing(on){
+ if(!on)penStop();
  editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;$('mixer').hidden=on;
  document.body.classList.toggle('editing',on);active('edit',on);active('tabLive',!on);
  if(!on&&white)$('test').click();
  refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
-const hints=['Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','This is how the mask looks on the output.','The output picture: drag circles to move them, scroll to resize.'];
+const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The output picture: drag circles to move them, scroll to resize.','This is how the mask looks on the output.'];
 function setStep(n){
+ if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
  for(const el of document.querySelectorAll('[data-step]'))el.hidden=+el.dataset.step!==n;
- [1,2,3,4].forEach(i=>{active('step'+i,i===n);$('step'+i).setAttribute('aria-pressed',i===n)});
- $('stepHint').textContent=hints[n-1];
- if(n===3)$('mode').selectedIndex=1;else if($('mode').selectedIndex===1)$('mode').selectedIndex=0;
+ [1,2,3,4,5].forEach(i=>{active('step'+i,i===n);$('step'+i).setAttribute('aria-pressed',i===n)});
+ if(n===5)$('mode').selectedIndex=1;else if($('mode').selectedIndex===1)$('mode').selectedIndex=0;
  syncChips();refresh()
 }
-[1,2,3,4].forEach(i=>$('step'+i).onclick=()=>setStep(i));
+[1,2,3,4,5].forEach(i=>$('step'+i).onclick=()=>setStep(i));
 $('orbGo').onclick=()=>{setEditing(true);setStep(4)};
 for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{if(!m.groups.length)return;sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
 $('centerMask').onclick=()=>{saveState();m.dx=m.dy=0;m.zoom=1;sync()};
@@ -1415,7 +1479,8 @@ function openLane(id,on){
  $(id+'Body').hidden=!on;$(id+'Open').setAttribute('aria-expanded',on)
 }
 for(const k of lanes)$(k+'Open').onclick=()=>{openLane(k);$(k+'Open').blur()};
-$('keysBtn').onclick=()=>{$('keysCard').open?$('keysCard').close():$('keysCard').showModal();$('keysBtn').blur()};$('keysClose').onclick=()=>$('keysCard').close();
+// Blurred first: a closing dialog gives the focus back to what had it.
+$('keysBtn').onclick=()=>{$('keysBtn').blur();$('keysCard').open?$('keysCard').close():$('keysCard').showModal()};$('keysClose').onclick=()=>$('keysCard').close();
 for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']){
  const s=$(id);s.title='Double-click to reset';
  s.ondblclick=()=>{s.value=s.dataset.def??s.defaultValue;s.oninput?.({target:s});s.onchange?.({target:s})}
@@ -2147,7 +2212,7 @@ function photoTable(mode,run){
 }
 const loadPhoto=id=>photoTable('readonly',s=>s.get(id)).catch(()=>null);
 const keepPhoto=(id,b64)=>photoTable('readwrite',s=>s.put(b64,id));
-function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'+b64;else photo.removeAttribute('src');refresh()}
+function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'+b64;else photo.removeAttribute('src');$('photoWord').textContent=b64?'Replace the photo…':'Choose a photo…';refresh()}
 
 // The page as a project, without the photo. Throws when a value cannot be saved.
 function snapshot(mask=maskShape(projectMask(m),'mask')){
@@ -2173,7 +2238,7 @@ function autosave(){
 }
 // Before another project takes the place of this one: everything is kept here or in its file, or this throws.
 async function leave(){
- document.activeElement?.blur();await photoStored;autosave();
+ document.activeElement?.blur();penStop();await photoStored;penStop();autosave();
  if(blocked)throw Error('“'+proj.name+'” stays open. '+blocked)
 }
 let stateShown='';
@@ -2189,6 +2254,7 @@ function showSaved(dirty=true){
 // Puts a checked project on the page, and so on the output. dirty: it holds something its file does not.
 function showProject(p,at,dirty){
  if(white)$('test').click();
+ pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=saving=null;
  m=pageMask(p.mask);historyStack=[];future=[];sel=vertex=0;zoom(.01);
@@ -2204,7 +2270,7 @@ function showProject(p,at,dirty){
 // Keeps the photo of the open project in the database. Until that is done, or when it fails, the photo is only in memory and in the file.
 function storePhoto(){
  const {id,photo:b64}=proj;
- return photoStored=Promise.resolve().then(()=>keepPhoto(id,b64)).then(()=>{if(proj.id===id&&proj.photo===b64){photoAt='kept';autosave()}},()=>{if(proj.id===id){photoFailed=true;autosave();if(fault)say(fault)}})
+ return photoStored=Promise.resolve().then(()=>keepPhoto(id,b64)).then(()=>{if(proj.id===id&&proj.photo===b64){photoAt='kept';photoFailed=false;autosave()}},()=>{if(proj.id===id){photoFailed=true;autosave();if(fault)say(fault)}})
 }
 // An autosave that reads, or null.
 function savedProject(id){
@@ -2244,7 +2310,7 @@ async function createProject(kind,file){
  await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
  showProject(p,kind==='sample'?'sample':picture?'file':null,true);if(picture)storePhoto();else untouched=print(snapshot());
- closePanels();if(kind!=='sample'){setEditing(true);setStep(2)}
+ closePanels();if(kind!=='sample'){setEditing(true);setStep(3)}
  say('New project “'+name+'”')
 }
 
@@ -2256,7 +2322,7 @@ async function openText(text,file){
  if(o?.version===1&&Array.isArray(o.groups)){
   // The mask that is replaced may be the one that cannot be saved; everything else comes from the page.
   let base;try{base=snapshot(proj.mask)}catch{throw Error('Finish typing the BPM first.')}
-  const p=importLegacyMask(o,base);saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
+  const p=importLegacyMask(o,base);penStop();saveState();m=pageMask(p.mask);sel=vertex=0;applyOrbs({...p.circles,six:true});sync();
   say('Mask loaded into “'+proj.name+'”. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
@@ -2305,7 +2371,7 @@ function exported(text,ok,name){
 }
 
 // The mask alone: back to the sample's own, or no wood at all.
-$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[]};sel=vertex=0;zoom(.01);sync()};
+$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};sel=vertex=0;zoom(.01);sync()};
 const priorMask=()=>{try{const t=JSON.parse(keep.get('treelive2.mask'));return validMap(t)?t:null}catch{return null}};
 $('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);sel=vertex=0;sync()}};
 
@@ -2336,6 +2402,11 @@ function listProjects(){
 }
 for(const [id,kind] of [['newBlank','blank'],['newSample','sample']])$(id).onclick=()=>createProject(kind).catch(e=>{closePanels();say(e.message)});
 $('newPhoto').onchange=async e=>{const f=e.target.files[0];if(f)try{await createProject('photo',f)}catch(x){closePanels();say(x.message)}e.target.value=''};
+// Another photo for the open project. The mask stays where it is. The photo is not in the project's file yet.
+$('photoFile').onchange=async e=>{
+ const f=e.target.files[0],id=proj.id;e.target.value='';if(!f)return;
+ try{const b64=await readPhoto(f);if(proj.id!==id)return;setPhoto(b64);photoAt='file';filed=null;untouched='';$('reset').textContent='Clear mask';$('prior').hidden=true;autosave();storePhoto()}catch(x){say(x.message)}
+};
 $('openFile').onchange=e=>openInput(e.target);
 $('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{$('projSaveAs').blur();saveProject(true)};
 $('projSaveAs').hidden=!!bridge||!window.showSaveFilePicker;
@@ -2444,7 +2515,7 @@ window.nativeTick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>8)
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · context lost')});
 gpu.addEventListener('webglcontextrestored',()=>{try{setup();$('nativeStatus').textContent=syphon?'Syphon · Tree Live · 1920 × 1080':''}catch(e){fail(e.message)}});
-setStep(2);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
+setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 window.exportState=exported;

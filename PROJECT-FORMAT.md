@@ -122,7 +122,7 @@ Not in the file, because they belong to the computer: the sound input, open pane
 
 Both kinds are read into a project that exists already. They are never written into a `.treelive` file as they are.
 
-**Mask** (`Tree-Map.json`, `"version": 1` without `format`). The trunk, branches, cutouts and alignment come in unchanged. Its fourth zone, the periphery, lit nothing and is left out. A contour of zone 2 without `cut` is an old crown: the first two circles take its place and size. The root is `null`.
+**Mask** (`Tree-Map.json`, `"version": 1` without `format`). The trunk, branches, cutouts and alignment come in unchanged. Its fourth zone, the periphery, lit nothing and is left out. A contour of zone 2 without `cut` is an old crown: the first two circles take its place and size. The root is `null`, unless the file was saved by 2.1 with one.
 
 **Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles or parts leaves that part of the project as it was, and so does a missing vignette; one outside its range is brought to the nearest limit. An unknown program counts as none, and damaged "No program" settings become the default ones. If anything else is wrong, the whole file is refused.
 
