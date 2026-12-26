@@ -1,0 +1,255 @@
+:root{color-scheme:dark}[hidden]{display:none!important}
+body{background:#0b0e0f;color:#e9efec;font-size:14px}
+header{padding:9px 18px;gap:8px 14px;border-bottom:1px solid #263034}
+.brand{border-left:1px solid #465251;padding-left:14px}
+main{grid-template-columns:minmax(0,1fr) 380px;min-height:calc(100vh - 62px);align-items:start}
+article{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+aside{padding:14px 16px 14px 0;border:0;background:none}
+#mappingTools{display:flex;flex-direction:column;gap:10px}
+section{padding:0;border:0}
+h3{margin:0;font-size:14px;letter-spacing:0;text-transform:none;color:#e9efec;font-weight:700}
+.card{background:#12171a;border:1px solid #263034;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+button,select,.btn{background:#161c1f;border-color:#2a3438;color:#e9efec;min-height:36px;padding:6px 12px;white-space:nowrap;transition:background .14s}
+.btn{display:inline-flex;align-items:center;gap:6px}
+button:hover,select:hover,.btn:hover{background:#222b2f}
+button:active{transform:translateY(1px)}
+/* Lime means "running / switched on"; a white chip means "this option is chosen". */
+button.active{background:#bdff57;color:#101a06;border-color:#bdff57;font-weight:650}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mono,.eyebrow{font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#a9b5b9}
+.note{font-size:13px;margin:0}.top{margin-top:8px}.grow{flex:1;min-width:0}
+.note.tiny{font-size:12px;line-height:1.4}
+input[type=range]{margin:4px 0 0;accent-color:#bdff57}
+summary{font-size:13px;cursor:pointer}details{margin:0}
+kbd{font:11px ui-monospace,Menlo,monospace;color:#cfd8d6}
+button kbd{border:1px solid #3a474b;border-radius:4px;padding:0 4px}
+label{font-size:13px}
+
+.tabs{display:flex;gap:4px;padding:3px;background:#12171a;border:1px solid #263034;border-radius:9px}
+.tabs button{border:0;background:none;min-height:34px;padding:0 18px;font-weight:500}
+.tabs button:hover{background:#222b2f}
+.tabs button.active{background:#e9efec;color:#0b0e0f;font-weight:650}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font:12px ui-monospace,Menlo,monospace;color:#a9b5b9}
+#nativeStatus{color:#e9efec}#fps{white-space:nowrap}
+#syphon{color:#baff56}#syphon.active{color:#101a06}
+button.alarm{min-height:42px;padding:0 18px;font-weight:700;color:#ff9d92;border-color:#c8372c;background:#0b0e0f}
+button.alarm:hover{background:#2a1513}
+button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
+
+/* Switch: a button with role=switch and a small track inside. */
+.switch{display:inline-flex;align-items:center;gap:8px}
+.tgl{position:relative;flex-shrink:0;width:30px;height:16px;border-radius:9px;background:#3a474b;transition:background .14s}
+.tgl:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#e9efec;transition:left .14s}
+[aria-checked=true]>.tgl{background:#bdff57}[aria-checked=true]>.tgl:after{left:16px;background:#101a06}
+.switch.bare{border:0;background:none;min-height:30px;padding:6px 4px}
+.switch.wide{justify-content:space-between;width:100%}
+
+/* Picture and what is on air. */
+.stageRow{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px}
+.monitor{position:relative;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.monitor canvas{display:block;width:100%;max-height:max(200px,calc(100vh - 480px));object-fit:contain;background:#000}
+.tag{position:absolute;left:10px;top:8px;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#cfd8d6;background:#0b0e0f;padding:2px 7px;border-radius:4px}
+#warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#c6ff76;white-space:pre-wrap}
+.side{justify-content:space-between;gap:8px}
+.airRow{display:flex;gap:10px;min-width:0}
+.stripe{width:5px;border-radius:2px;flex-shrink:0;background:#3a474b}
+.airTxt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.airTxt .note{color:#cfd8d6;line-height:1.35}
+.now{font-size:21px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.now.small{font-size:16px}
+#backNow.off .stripe{opacity:.3}#backNow.off .now{color:#a9b5b9}
+.hitRow{display:grid;grid-template-columns:3fr 2fr;gap:8px}.hitRow button{padding:0 4px;min-width:0}
+.big{min-height:46px;font-size:15px}
+#strobe.active{background:#fff;color:#101a06;border-color:#fff}
+
+/* Time: tempo, phrase, sound input, pause. */
+.timeBar{position:relative;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 12px 12px;overflow:hidden}
+.bpm{display:flex;align-items:center;gap:8px}
+#tempo{width:98px;font:700 28px ui-monospace,Menlo,monospace;background:transparent;border:0;border-bottom:1px solid #3a474b;border-radius:0;color:#fff;padding:0}
+.bpmSide{display:flex;flex-direction:column;gap:5px}
+#ticks{display:grid;grid-template-columns:repeat(8,5px);gap:2px}
+#ticks i{height:5px;background:#354145;border-radius:1px}
+#ticks i:nth-child(4n+1){background:#617277}
+#ticks i.on{background:#bdff57}
+.tempoKeys{display:flex;gap:5px}
+.tempoKeys button{min-height:34px;padding:0 10px;font-weight:600}
+#bpmDown,#bpmUp{font-size:17px;min-width:34px;padding:0}
+.phraseBox{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.phraseHead{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+#beatNo{color:#e9efec;font-size:12px}
+.phraseHead .note{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+#phraseBars{display:flex;gap:3px}
+#phraseBars i{flex:1;height:10px;border-radius:2px;background:#263034}
+#phraseBars i:nth-child(4n+1){background:#3a474b}
+#phraseBars i.on{background:#bdff57}
+#phaseTrack{position:absolute;left:0;right:0;bottom:0;height:3px;background:#1c2427}
+#phaseTrack i{display:block;background:#8fbf45;height:100%;width:0}
+#soundChip{min-height:34px;color:#a9b5b9}
+#soundChip[aria-checked=true],#soundChip.fed{color:#e9efec}
+#soundChip.warn{border-color:#ffb454}
+#soundState{font:11px ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.lv{display:flex;align-items:flex-end;gap:2px;height:14px}
+.lv i{width:3px;height:3px;border-radius:1px;background:#3a474b}
+#soundChip[aria-checked=true] .lv i,#soundChip.fed .lv i{background:#bdff57}
+#pause{min-height:34px}
+
+/* The two layers: a header with the layer's own automation, then its pads. */
+.layer{gap:8px;padding:10px 12px 12px}
+.layerHead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.layerHead h3{font-size:15px}
+.layerHead .count{margin-right:4px}
+.layerHead button{min-height:30px;padding:3px 10px;font-size:13px}
+.layerHead .sq{min-width:32px;padding:0;font-size:15px}
+.layerHead .push{margin-left:auto}
+.pill.active{font-weight:600}
+.qBanner{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border:1px solid #bdff57;border-radius:7px;background:#172014;font-size:13px}
+.qBanner span{flex:1;min-width:0}
+.qBanner button{min-height:28px;padding:2px 10px;font-size:13px}
+#bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#bank button,#backBank button{position:relative;display:flex;align-items:center;text-align:left;gap:7px;min-height:40px;padding:4px 6px;border-radius:8px;background:#12171a;border:1px solid #263034;font-weight:400;font-size:12px;overflow:hidden}
+#bank button:hover,#backBank button:hover{background:#1c2427}
+#bank .bar,#backBank .bar{width:5px;align-self:stretch;border-radius:2px;flex-shrink:0}
+#bank .txt,#backBank .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+#bank .txt b,#backBank .txt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bank .meta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#bank .num,#backBank .num{font:10.5px ui-monospace,Menlo,monospace;color:#a9b5b9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bank kbd{min-width:17px;text-align:center;padding:0;border:1px solid #3a474b;border-radius:4px}
+#bank button.next,#backBank button.next{border-color:#e9efec}
+#bank button.active,#backBank button.active{color:#e9efec;border-color:var(--c);background:#1d2620;background:color-mix(in srgb,var(--c) 20%,#12171a)}
+#bank button.active .num,#backBank button.active .num{color:#fff}
+#backBank{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}
+#backBank button{gap:5px;padding:4px 5px}#backBank .bar{width:4px}
+#backBank.off button{opacity:.55}#backBank.off button.active{border-color:#a9b5b9;background:#12171a}
+/* Place in the queue. */
+.q{position:absolute;right:4px;top:50%;margin-top:-8px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#bdff57;color:#101a06;font:700 10.5px/16px ui-monospace,Menlo,monospace;text-align:center}
+#bank.picking button,#backBank.picking button{border-style:dashed}
+#bank button:has(.q:not([hidden])) kbd{display:none}
+#bank button:has(.q:not([hidden])) .txt,#backBank button:has(.q:not([hidden])) .txt{padding-right:19px}
+/* While a queue is being edited its banner takes the room from the picture, so the pads stay on screen. */
+body.qedit .monitor canvas{max-height:max(200px,calc(100vh - 532px))}
+#bank button.next kbd{display:none}
+
+/* Right column: an accordion. */
+#mixer{display:flex;flex-direction:column;gap:8px}
+.accHead{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;text-align:left;border-radius:8px;background:#12171a;border:1px solid #263034}
+.accHead[aria-expanded=true]{border-color:#e9efec;border-radius:8px 8px 0 0}
+.accHead b{font-size:14px}
+.accHead .live{width:7px;height:7px;border-radius:50%;background:#bdff57;flex-shrink:0;visibility:hidden}
+.accHead.lit .live{visibility:visible}
+.accHead .sum{flex:1;min-width:0;text-align:right;font-size:12px;color:#a9b5b9;overflow:hidden;text-overflow:ellipsis}
+.accHead .mark{width:12px;text-align:center;color:#a9b5b9;font:15px ui-monospace,Menlo,monospace}
+.accBody{display:flex;flex-direction:column;margin-top:-8px;margin-bottom:2px;border:1px solid #e9efec;border-top:0;border-radius:0 0 8px 8px;background:#12171a}
+.blk{display:flex;flex-direction:column;gap:8px;padding:11px 12px}
+.blk+.blk{border-top:1px solid #263034}
+.blkHead{display:flex;align-items:center;gap:8px;min-height:22px}
+.blkHead .note{font-size:12px}
+.blkHead button:not(.bare){min-height:28px;padding:2px 10px;font-size:13px}
+.blk .note{font-size:12px;line-height:1.45}
+.look{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.look label{font-size:12.5px;gap:5px;white-space:nowrap}
+output{color:#bdff57}
+.autoTag{font:10px ui-monospace,Menlo,monospace;font-style:normal;color:#101a06;background:#bdff57;border-radius:3px;padding:0 4px}
+/* The range a motion lane moves a slider through. */
+.rng{position:relative;padding-bottom:5px}
+.rng .band{position:absolute;bottom:0;height:3px;border-radius:2px;background:#bdff57}
+.opt{display:flex;flex-direction:column;gap:5px}
+.opt>span{font-size:12px;color:#a9b5b9}
+.opt.inline{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{min-height:28px;min-width:34px;padding:2px 8px;font-size:12.5px}
+#mixer .chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#mixer .chips button{min-width:0;padding:2px;overflow:hidden;text-overflow:ellipsis}
+#mixer .chips[data-for=motion],#mixer .chips[data-for=backMotion]{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+#mixer .chips[data-for=order],#mixer .chips[data-for=backOrder]{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips button.active,.progs button.active{background:#e9efec;color:#0b0e0f;border-color:#e9efec}
+.progs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.progs button{min-height:28px;padding:2px 6px;font-size:12.5px;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.progs button:first-child{grid-column:1/-1;text-align:center;font-weight:500}
+#explain,#backExplain{min-height:34px}
+.lane{border:1px solid #263034;border-radius:7px;background:#0f1416}
+.laneHead{display:flex;align-items:center;gap:4px;padding-right:6px}
+.laneOpen{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;border:0;background:none;text-align:left}
+.laneOpen b{font-size:13px;white-space:nowrap}
+.laneSum{flex:1;min-width:0;font-size:12px;color:#a9b5b9;overflow:hidden;text-overflow:ellipsis}
+.laneTxt{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.wave{width:52px;height:17px;flex-shrink:0}
+.laneBody{display:flex;flex-direction:column;gap:8px;padding:2px 10px 10px}
+.laneBody .opt.inline{grid-template-columns:84px minmax(0,1fr)}
+#fxPane .opt.inline{grid-template-columns:92px minmax(0,1fr)}
+.qRow{display:flex;align-items:center;gap:8px}
+.qRow .note{flex:1;min-width:0;overflow-wrap:anywhere}
+button.mini{min-height:26px;padding:1px 10px;font-size:12px}
+.warnRow{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 9px;border:1px solid #6b5327;border-radius:7px;color:#ffd9a0;font-size:12px;line-height:1.35}
+.warnRow span{flex:1;min-width:0}
+.warnRow button{min-height:26px;padding:1px 8px;font-size:12px}
+#meters label{font:11px ui-monospace,Menlo,monospace;color:#b3c2c6;margin:5px 0;display:grid;grid-template-columns:70px 1fr;align-items:center}
+#meters div{height:6px;background:#273135;border-radius:3px;overflow:hidden}
+#meters i{display:block;width:0;height:100%;background:#abf260}
+#meters label:nth-child(2) i{background:#45dacc}
+#meters label:nth-child(3) i{background:#db9bf2}
+#audioStatus{min-height:20px}
+#listeners{display:flex;flex-direction:column;gap:4px}
+#listeners button{display:flex;justify-content:space-between;gap:8px;min-height:30px;padding:3px 10px;font-size:13px}
+#listeners span+span{font:12px ui-monospace,Menlo,monospace;color:#a9b5b9}
+#listeners .on{color:#bdff57}#listeners .wait{color:#ffb454}
+#backPairs{display:grid;gap:5px;margin:9px 0;max-height:216px;overflow:auto}
+#backPairs div{display:flex;align-items:center;font-size:12px;gap:6px;min-width:0}
+#backPairs span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#backPairs select{min-height:26px;padding:1px 4px;font-size:12px;width:96px}
+#backPairs input{min-height:26px;padding:1px 4px;font:12px ui-monospace,Menlo,monospace;width:58px;box-sizing:border-box;background:#161c1f;border:1px solid #2a3438;border-radius:6px;color:#e9efec}
+.treeOff #bank{opacity:.45}
+.orbRow button{min-height:30px;padding:3px 10px;font-size:13px}
+#orbEdit.active{background:#bdff57;color:#101a06;border-color:#bdff57}
+.keysGrid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;color:#b9c5c3;align-items:baseline}
+#keysCard{width:min(440px,90vw);padding:16px;border:1px solid #3a474b;border-radius:10px;background:#12171a;color:#e9efec}
+#keysCard::backdrop{background:rgba(5,7,8,.6)}
+#keysCard .keysGrid{margin-top:14px}
+
+/* Circles being placed over the picture. */
+#orbRings{position:absolute;inset:0;pointer-events:none}
+#orbRings i{position:absolute;border:1.5px dashed #e9efec;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px ui-monospace,Menlo,monospace;color:#e9efec;font-style:normal;text-shadow:0 0 4px #000}
+#orbRings i.own{border-color:#bdff57;color:#bdff57}
+#orbRings i.pick{border-style:solid;border-width:2px}
+#orbBar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:12px;padding:6px 10px;background:rgba(13,17,19,.9);border:1px solid #3a474b;border-radius:8px;font-size:12px}
+#orbBar[hidden]{display:none}#orbBar b{white-space:nowrap;min-width:96px}
+#orbBar label{flex:1;display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}#orbBar input{flex:1;min-width:0}
+#orbBar output{font:12px ui-monospace,Menlo,monospace;color:#bdff57;min-width:52px;text-align:right}
+#orbBar button{min-height:28px;padding:2px 10px;font-size:12px}
+
+/* Mask editor. */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps button{display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;border-radius:8px;background:#12171a;border-color:#263034;white-space:normal}
+.steps b{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px ui-monospace,Menlo,monospace;background:#263034}
+.steps .t{display:block;font-weight:700}
+.steps small{display:block;font:12px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#b9c5c3}
+.steps button.active{background:#1b2320;color:#e9efec;border-color:#bdff57;font-weight:400}
+.steps button.active b{background:#bdff57;color:#101a06}
+.bar{margin:0}
+#editBox:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#stage{border:1px solid #263034;border-radius:8px}
+.hint{padding:0}
+#livePreview{background:#000;width:100%;display:block;border-radius:5px}
+.sw{flex:1;justify-content:center;min-height:36px;border:1px solid #2a3438;border-radius:6px;background:#161c1f;cursor:pointer;font-size:13px}
+.sel{border-top:3px solid #bdff57}
+.pair{gap:14px}
+#test.active{background:#fff;border-color:#fff;color:#0b0e0f}
+#groups{flex-wrap:wrap}
+#groups label{font-size:12px;white-space:nowrap}
+.editing .stageRow{height:0;margin-bottom:-10px}
+.editing .monitor{position:absolute;left:-9999px;width:182px;pointer-events:none;opacity:0}
+.editing .side,.editing .timeBar,.editing .layer,.editing #orbRings,.editing #orbBar{display:none}
+#msg{position:fixed;left:16px;bottom:12px;z-index:5;min-height:0;max-width:60vw;margin:0;padding:6px 10px;white-space:pre-wrap;background:#12171a;border:1px solid #3a474b;border-radius:6px}
+#msg:empty{display:none}
+/* Step 4 of the mask: the output picture takes the place of the mask canvas, so circles are placed on what the projector shows. */
+.editing.orbstep .stageRow{height:auto;margin-bottom:0;grid-template-columns:minmax(0,1fr);order:2}
+.editing.orbstep .monitor{position:relative;left:0;width:auto;pointer-events:auto;opacity:1}
+.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 250px))}
+.editing.orbstep #orbRings{display:block}.editing.orbstep #orbBar:not([hidden]){display:flex}
+.editing.orbstep #editBox{order:1}.editing.orbstep #msg{order:3}
+.editing.orbstep #editBox .bar,.editing.orbstep #stage,.editing.orbstep #loc{display:none}
+.editing #msg{position:static;min-height:18px;max-width:none;padding:0;background:none;border:0}
+.editing #msg:empty{display:block}
+
+@media(min-width:821px){aside{max-height:calc(100vh - 62px);overflow-y:auto;position:sticky;top:0;scrollbar-width:thin}}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px))}}
+@media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}

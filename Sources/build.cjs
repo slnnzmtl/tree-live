@@ -1,0 +1,9 @@
+const fs=require('fs'),f=n=>fs.readFileSync(n,'utf8');
+let x=f('editor.html').split('\n'),b=(a,z)=>x.slice(a-1,z).join('\n');
+const title='RAPTOM · Tree Live';
+let text=b(1,4).replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')+f('live.css')+'</style>'+
+`<header><strong>TRIPFOUNDATION</strong><small class="brand">TREE LIVE 2 &nbsp; / &nbsp; 1080p</small><nav class="tabs" aria-label="Режим"><button id="tabLive">Эфир</button><button id="edit">Маска</button></nav><div class="status push"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="Список клавиш">Клавиши <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Проектор ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
+<main><article>`+f('panel.html')+'<div id="editBox" hidden>'+f('mask-stage.html')+'</div>'+b(12,12)+'</article><aside>'+f('mixer.html')+'<div id="mappingTools" hidden>'+f('mask-tools.html')+'</div></aside></main><script>\n'+f('paths.js')+'\n'+f('atlas.js')+'\n'+b(29,54)+'\nqueueField();\n'+b(56,116).replace('function download(blob,name){','function download(blob,name){if(bridge){saveNative(blob,name);return;}').replace('if((e.metaKey','if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey')+'\nconst fragment='+JSON.stringify(f('tree.glsl'))+';\n'+f('live.js').replace('/*AUTOMATE*/',()=>f('auto.js')).replace('/*BACKDROP*/',()=>f('back.js')+'\n'+f('fx.js')+'\n'+f('orbs.js'))+'\n'+b(119,120);
+text=text.replace('/*GEOMETRY*/',()=>f('geometry.json').trim()).replace('/*PHOTO*/',()=>fs.readFileSync('ref.jpg').toString('base64'));
+if(!text.includes('const initial=')||text.match(/<script>/g)?.length!==1)throw Error('template');
+new Function(text.split('<script>')[1].split('</script>')[0]);fs.writeFileSync((process.argv[2]||'../../outputs')+'/Tree-Live.html',text);
