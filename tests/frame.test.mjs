@@ -1,6 +1,6 @@
 // frame.json names the numbers of a frame. The app still lists the uniforms by
 // hand in three places, so these hold them to it. What live.js puts in each
-// slot is checked in page.test.mjs, against baseline/frame-vectors.json.
+// slot is checked in vectors.test.mjs, against baseline/frame-vectors.json.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";

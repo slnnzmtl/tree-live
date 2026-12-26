@@ -3,11 +3,13 @@
 //   node tests/update.mjs              everything
 //   node tests/update.mjs "<pattern>"  the pictures whose fixture/case matches, and
 //                                      the maps of the fixtures whose name does
+//   node tests/update.mjs frame-vectors  what live.js sends for the states of vectors.mjs
 import fs from "node:fs";
 import path from "node:path";
 import { DIR, HEIGHT, WIDTH, atlasHash, manifest, pictures, pngFile, save, sha } from "./baseline.mjs";
 import { fixtures } from "./cases.mjs";
 import { encodePng } from "./png.mjs";
+import { FILE as VECTORS, capture } from "./vectors.mjs";
 
 const wanted = new RegExp(process.argv[2] ?? "");
 const old = fs.existsSync(path.join(DIR, "manifest.json")) ? manifest() : { gpu: "", atlas: {}, frames: {} };
@@ -34,3 +36,8 @@ for (const fixture of Object.keys(fixtures)) {
 for (const name of Object.keys(old.frames)) if (!next.frames[name]) { fs.rmSync(pngFile(name), { force: true }); console.log(`removed  picture ${name}`); }
 save(next);
 console.log(`${Object.keys(next.frames).length} pictures, ${Object.keys(next.atlas).length} maps, ${next.gpu}`);
+if (wanted.test("frame-vectors")) {
+  const text = JSON.stringify(await capture(), null, 1) + "\n";
+  log("file", "frame-vectors", fs.existsSync(VECTORS) ? fs.readFileSync(VECTORS, "utf8") : undefined, text);
+  fs.writeFileSync(VECTORS, text);
+}

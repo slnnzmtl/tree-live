@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
+import { fixtures } from "./cases.mjs";
 import { buildPage, openPage } from "./tools.mjs";
 
 // One page for the tests below, opened by the first that runs: a before() hook
@@ -37,6 +38,11 @@ test("a settings file loads back as it was saved, with the strobe off", async ()
   await page.eval(`applyConfig(${saved})`);
   assert.deepEqual(JSON.parse(await page.eval("JSON.stringify(config())")), JSON.parse(saved));
   assert.equal(await page.eval("fxs.strobe"), false);
+});
+
+test("the page accepts every mask the picture tests use", async () => {
+  await open();
+  for (const [name, { map }] of Object.entries(fixtures)) assert.equal(await page.eval(`validMap(${JSON.stringify(map)})`), true, name);
 });
 
 test("in the Mac app every frame carries the 92 numbers the renderer reads", async () => {

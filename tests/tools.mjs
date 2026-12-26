@@ -116,6 +116,7 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
     ws.send(JSON.stringify({ id, method, params }));
   });
 
+  const keyOf = (code) => code.replace(/^(Key|Digit)/, "").toLowerCase();
   const page = {
     /** Errors the page threw or logged so far. */
     errors,
@@ -131,13 +132,10 @@ export async function openPage({ native = false, storage = {}, width = 1360, hei
         await new Promise((r) => setTimeout(r, 100));
       }
     },
-    /** Press a key by its event.code, e.g. press("KeyG") or press("Digit3", { shift: true }). */
-    async press(code, { shift = false } = {}) {
-      const key = code.replace(/^(Key|Digit)/, "").toLowerCase();
-      const event = { code, key, modifiers: shift ? 8 : 0 };
-      await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...event });
-      await send("Input.dispatchKeyEvent", { type: "keyUp", ...event });
-    },
+    /** Press a key by its event.code, e.g. press("KeyG") or press("Digit3", { shift: true }). down() holds it, up() lets go. */
+    async press(code, options) { await page.down(code, options); await page.up(code, options); },
+    down: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
+    up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
     async shot(file) {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(file, Buffer.from(data, "base64"));
