@@ -1,0 +1,339 @@
+// Projects in the panel: new, open, save, the autosave, and what must never be lost.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import test, { after } from "node:test";
+import { ROOT, SOURCES, buildPage, openPage, tempDir } from "./tools.mjs";
+
+const read = (f) => fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8");
+const full = JSON.parse(read("full.treelive"));
+const dir = buildPage();
+let page;
+// A save dialog that always says yes and keeps what was written in window.files. The show itself is not
+// drawn: nothing here looks at it, and in software it would hold up everything else for many seconds.
+const DIALOG = "uniforms=null;window.files=[];window.showSaveFilePicker=async()=>{const n=files.push('')-1;return {name:'test.treelive',createWritable:async()=>({write:async b=>{files[n]=await b.text()},close:async()=>{}})}};0";
+const open = async () => {
+  if (page) return;
+  page = await openPage({ dir });
+  await page.eval(DIALOG);
+};
+after(() => page?.close());
+
+const state = () => page.eval("snapshot()");
+const openFile = (o) => page.eval(`openText(${JSON.stringify(typeof o === "string" ? o : JSON.stringify(o))},'x.treelive').then(()=>'',e=>e.message)`);
+const create = (kind, name) => page.eval(`$('newName').value=${JSON.stringify(name)};createProject('${kind}')`);
+const label = () => page.eval("$('projState').textContent");
+// The editor draws its labels and buttons on the next animation frame, which may be
+// seconds away here: this browser draws the show in software, and that comes first.
+const drawn = () => page.eval("draw()");
+
+test("the first start opens the sample as a project of its own", async () => {
+  await open();
+  assert.deepEqual(await page.eval("[proj.name,photoAt,$('projName').value,$('projState').textContent,savedProjects().length]"), ["Tripfoundation", "sample", "Tripfoundation", "Autosaved", 1]);
+  assert.ok(await page.eval("m.groups.length>20&&photo.src.length>1e6"));
+});
+
+test("a new project is edited, saved, and opens again exactly as it was", async () => {
+  await open();
+  await create("blank", "Oak");
+  await drawn();
+  assert.deepEqual(await page.eval("[m.groups.length,photo.naturalWidth,editing,$('branchNo').textContent]"), [0, 0, true, "NO WOOD DRAWN YET"]);
+  await page.eval("$('newB').click();$('newB').click();m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);preset(4);back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
+  await page.eval("saveProject()");
+  const before = await state(), file = await page.eval("files.at(-1)");
+  assert.equal(await label(), "Saved");
+  await create("sample", "");
+  assert.notDeepEqual((await state()).mask, before.mask);
+  assert.equal(await openFile(file), "");
+  assert.deepEqual(await state(), before);
+  assert.equal(await label(), "Saved");
+});
+
+test("an edit shows as not in the file, taking it back shows Saved, and a new scene is no edit", async () => {
+  await open();
+  assert.equal(await openFile(full), "");
+  assert.equal(await label(), "Saved");
+  await page.eval("select(3);autosave()");
+  assert.equal(await label(), "Saved");
+  await page.eval("saveState();m.dx+=5;sync();autosave()");
+  await drawn();
+  assert.equal(await label(), "Autosaved");
+  await page.eval("$('undo').click();autosave()");
+  assert.equal(await label(), "Saved");
+});
+
+test("projects do not leak into each other, and each comes back after a new start", async () => {
+  await open();
+  await create("blank", "First");
+  await page.eval("$('newB').click();setControl('tempo',101);orbs.count=1;route=[2,5];$('order').value='set';back.auto.pairs[0]=9;autosave()");
+  const first = await state();
+  await create("blank", "Second");
+  const second = await state();
+  assert.deepEqual([second.mask.groups, second.show.sliders.tempo, second.circles.count, second.show.background.pairs[0]], [[], 150, 5, 4]);
+  await page.eval("setControl('tempo',77);tMod=true;autosave()");
+  await page.reload();
+  await page.eval(DIALOG);
+  assert.deepEqual(await page.eval("[proj.name,num('tempo'),tMod]"), ["Second", 77, true]);
+  await page.eval("listProjects();[...$('projList').children].find(d=>d.textContent.startsWith('First')).firstChild.click()");
+  await page.until("proj.name==='First'");
+  assert.deepEqual(await state(), first);
+  assert.deepEqual(page.errors, []);
+});
+
+test("a file that is damaged, newer or something else changes nothing", async () => {
+  await open();
+  const before = await state();
+  const count = await page.eval("localStorage.length");
+  for (const [file, message] of [
+    ["{", /“x.treelive” is not a Tree Live file/],
+    ["null", /not a Tree Live file/],
+    [{ hello: 1 }, /not a Tree Live file/],
+    [{ ...full, circles: { ...full.circles, count: 9 } }, /circles\.count must be/],
+    [{ ...full, version: 2 }, /newer version/],
+    [{ version: 1, groups: [] }, /not a Tree Live mask file/],
+    [{ version: "TreeLive-2" }, /not a Tree Live settings file/],
+  ]) assert.match(await openFile(file), message);
+  assert.deepEqual(await state(), before);
+  assert.equal(await page.eval("localStorage.length"), count);
+});
+
+test("opening a project turns the strobe off", async () => {
+  await open();
+  await page.eval("if(!fxs.strobe)$('strobe').click()");
+  await openFile(full);
+  assert.equal(await page.eval("fxs.strobe"), false);
+});
+
+test("opening a file keeps newer edits of the same project that are in no file", async () => {
+  await open();
+  await openFile(full);
+  await page.eval("setControl('tempo',99);autosave()");
+  assert.equal(await openFile(full), "");
+  assert.equal(await page.eval("num('tempo')"), full.show.sliders.tempo);
+  const kept = await page.eval("savedProjects().filter(r=>r.project.name.endsWith(' · earlier')).map(r=>[r.project.show.sliders.tempo,r.photo,r.dirty,r.project.id!==proj.id])");
+  assert.deepEqual(kept, [[99, "kept", true, true]]);
+  assert.equal(await page.eval(`loadPhoto(savedProjects().find(r=>r.project.name.endsWith(' · earlier')).project.id)`), full.photo);
+  await openFile(full);
+  assert.equal(await page.eval("savedProjects().filter(r=>r.project.name.endsWith(' · earlier')).length"), 1);
+});
+
+test("a photo is fitted into the output, comes back after a new start, and goes into the file", async () => {
+  await open();
+  await page.eval(`(async()=>{const c=document.createElement('canvas');c.width=300;c.height=600;const x=c.getContext('2d');x.fillStyle='#f00';x.fillRect(0,0,300,600);
+    $('newName').value='';await createProject('photo',new File([await new Promise(r=>c.toBlob(r))],'By the lake.png'))})()`);
+  await page.until("photoAt==='kept'&&photo.complete&&photo.naturalWidth");
+  const look = `(()=>{const c=make(),x=c.getContext('2d');x.drawImage(photo,0,0);return [proj.name,photo.naturalWidth,photo.naturalHeight,...[100,960].map(X=>x.getImageData(X,540,1,1).data[0]>200)]})()`;
+  assert.deepEqual(await page.eval(look), ["By the lake", 1920, 1080, false, true]);
+  await page.eval("autosave()");
+  await page.reload();
+  await page.eval(DIALOG);
+  await page.eval("saveProject()");
+  assert.deepEqual(await page.eval(look), ["By the lake", 1920, 1080, false, true]);
+  assert.equal(await page.eval("files.at(-1).includes(proj.photo)&&projectProblem(JSON.parse(files.at(-1)))"), "");
+  assert.match(await page.eval("createProject('photo',new File(['x'],'x.png')).catch(e=>e.message)"), /could not be read/);
+  assert.equal(await page.eval("proj.name"), "By the lake");
+});
+
+test("a mask that went out of bounds never replaces the last good save", async () => {
+  await open();
+  await openFile(full);
+  await page.until("photoAt==='kept'");
+  const at = "localStorage.getItem(SAVED+proj.id)";
+  const good = await page.eval(at);
+  await page.eval("saveState();m.groups[0].p[0][0]=1e6;sync();autosave()");
+  await drawn();
+  assert.deepEqual([await label(), await page.eval(at)], ["Not saved", good]);
+  await page.eval("$('undo').click();autosave()");
+  assert.equal(await label(), "Saved");
+});
+
+test("a project whose latest edits are kept nowhere is not left, and nothing of it is lost", async () => {
+  await open();
+  await create("blank", "Work");
+  // Storage is full.
+  await page.eval("window.realSet=keep.set;keep.set=()=>{throw Error('full')};setControl('tempo',99);autosave();0");
+  assert.equal(await label(), "Not saved");
+  assert.match(await page.eval("createProject('blank').catch(e=>e.message)"), /“Work” stays open\. Autosave is not available/);
+  assert.match(await openFile(full), /“Work” stays open/);
+  for (const id of ["newBlank", "newSample"]) {
+    assert.match(await page.eval(`(async()=>{$('msg').textContent='';$('projNew').click();$('${id}').click();await new Promise(r=>setTimeout(r,50));return $('msg').textContent})()`), /“Work” stays open/, id);
+  }
+  await page.eval("listProjects();[...$('projList').children].find(d=>!d.textContent.startsWith('Work')).firstChild.click()");
+  assert.deepEqual(await page.eval("[proj.name,num('tempo')]"), ["Work", 99]);
+  // Once everything is in a file, the project can be left.
+  await page.eval("saveProject()");
+  await create("blank", "Next");
+  assert.equal(await page.eval("proj.name"), "Next");
+  await page.eval("keep.set=realSet;0");
+  // A project that was never touched holds nothing to lose.
+  await page.eval("keep.set=()=>{throw Error('full')};0");
+  await create("blank", "Untouched");
+  await create("blank", "Bare");
+  assert.equal(await page.eval("proj.name"), "Bare");
+  await page.eval("keep.set=realSet;0");
+  // The mask is out of bounds.
+  await create("blank", "Bent");
+  await page.eval(`$('newB').click();setControl('tempo',88);m.groups[0].p[0][0]=1e6;0`);
+  assert.match(await openFile(full), /“Bent” stays open.*out of bounds/);
+  assert.equal(await page.eval("num('tempo')"), 88);
+  // A good mask may take its place, and the circles stay as they are.
+  await page.eval("orbs.count=2;orbs.shade=70;0");
+  assert.equal(await openFile({ version: 1, ...JSON.parse(read("legacy-mask.json")), groups: [{ g: 1, poly: false, p: [[900, 500, 9], [1000, 400, 5]] }] }), "");
+  assert.deepEqual(await page.eval("[orbs.count,orbs.shade,num('tempo'),projectProblem(snapshot())]"), [2, 70, 88, ""]);
+});
+
+test("a photo that is gone or cannot be kept is never called saved", async () => {
+  await open();
+  await openFile(full);
+  await page.until("photoAt==='kept'");
+  await page.eval("photoTable('readwrite',s=>s.delete(proj.id))");
+  await page.reload();
+  await page.eval(DIALOG);
+  await page.eval("setControl('tempo',91);autosave();saveProject()");
+  assert.equal(await label(), "Autosaved");
+  assert.equal(await page.eval("JSON.parse(files.at(-1)).photo"), null);
+  assert.match(await page.eval("$('msg').textContent"), /without its photo/);
+  // No room in the database: only the file can hold the photo.
+  await page.eval(`(async()=>{window.realPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=()=>{throw Error('full')};
+    const c=document.createElement('canvas');c.width=c.height=64;await createProject('photo',new File([await new Promise(r=>c.toBlob(r))],'Beech.png'));await photoStored})()`);
+  assert.equal(await label(), "Not saved");
+  assert.match(await page.eval("createProject('blank').catch(e=>e.message)"), /“Beech” stays open.*photo/);
+  await page.eval("saveProject()");
+  assert.equal(await label(), "Saved");
+  await page.eval("IDBObjectStore.prototype.put=realPut;createProject('blank')");
+});
+
+test("an edit by hand is kept at once, not at the next second", async () => {
+  await open();
+  await create("blank", "Quick");
+  const seen = await page.eval(`new Promise(r=>{$('backOn').click();const on=back.on;setTimeout(()=>r([on,savedProject(proj.id).project.show.background.on]),30)})`);
+  assert.equal(seen[1], seen[0]);
+});
+
+test("Auto of a new project does not remember the lanes of the last one", async () => {
+  await open();
+  await create("blank", "One");
+  await page.eval("setLanes(true,false)");
+  await page.press("KeyA");
+  await create("blank", "Two");
+  await page.eval("setEditing(false)");
+  await page.press("KeyA");
+  assert.deepEqual(await page.eval("[tSeq,tMod]"), [true, true]);
+});
+
+test("an autosave that cannot be read is left as it is, and the sample opens", async () => {
+  await open();
+  await openFile(full);
+  const key = await page.eval("SAVED+proj.id");
+  // As the page leaves, it saves once more; the damage comes after that.
+  await page.eval("addEventListener('pagehide',()=>localStorage.setItem(SAVED+proj.id,'{broken'))");
+  await page.reload();
+  await page.eval(DIALOG);
+  assert.deepEqual(await page.eval(`[proj.name,localStorage.getItem('${key}')]`), ["Tripfoundation", "{broken"]);
+});
+
+test("2.0 mask and settings files go into the open project, and Undo brings the mask back", async () => {
+  await open();
+  await create("blank", "Import");
+  const id = await page.eval("proj.id");
+  assert.equal(await openFile(read("legacy-mask.json")), "");
+  assert.deepEqual(await page.eval("[proj.id,m.groups.length,m.groups.at(-1).n,!!orbs.manual[0]]"), [id, 5, "Cutout 1", true]);
+  await drawn();
+  await page.eval("$('undo').click()");
+  assert.equal(await page.eval("m.groups.length"), 0);
+  assert.equal(await openFile(read("legacy-settings.json")), "");
+  assert.deepEqual(await page.eval("[proj.id,num('tempo'),scene]"), [id, 128.5, 18]);
+});
+
+test("the editor works without any wood, and Clear mask can be undone", async () => {
+  await open();
+  await create("blank", "Empty");
+  await page.eval("for(const id of ['remove','branchPrev','branchNext','fit','undo'])$(id).click();stage.dispatchEvent(new MouseEvent('dblclick'));setStep(4);setStep(3);setStep(2);document.activeElement?.blur()");
+  for (const key of ["ArrowLeft", "Delete"]) await page.press(key);
+  await page.eval("$('newB').click();$('reset').click()");
+  assert.deepEqual(await page.eval("[m.groups.length,$('reset').textContent]"), [0, "Clear mask"]);
+  await drawn();
+  await page.eval("$('undo').click()");
+  assert.equal(await page.eval("m.groups.length"), 1);
+  assert.deepEqual(page.errors, []);
+});
+
+test("in a name B is a letter; Blackout can be clicked while a panel is open", async () => {
+  await open();
+  await page.eval("setEditing(false);$('projNew').click()");
+  assert.equal(await page.eval("document.activeElement.id"), "newName");
+  for (const key of ["KeyB", "Digit5", "KeyS"]) await page.press(key);
+  assert.deepEqual(await page.eval("[black,fxs.strobe]"), [false, false]);
+  const hit = await page.eval("(()=>{const b=$('black').getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2).id})()");
+  assert.equal(hit, "black");
+  await page.press("Escape");
+  assert.equal(await page.eval("$('newPanel').hidden"), true);
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), true);
+  await page.press("KeyB");
+});
+
+test("the sample file is the sample of the page, photo included", async () => {
+  await open();
+  const file = path.join(tempDir(), "Tripfoundation.treelive");
+  execFileSync("node", [path.join(SOURCES, "sample.cjs"), file]);
+  await create("sample", "");
+  const sample = await state();
+  assert.equal(await openFile(fs.readFileSync(file, "utf8")), "");
+  assert.deepEqual({ ...(await state()), id: "" }, { ...sample, id: "" });
+  assert.equal(await page.eval("photoAt"), "sample");
+});
+
+test("a project can be renamed, but not to nothing", async () => {
+  await open();
+  await page.eval("$('projName').value='  Birch ';$('projName').onchange()");
+  assert.deepEqual(await page.eval("[proj.name,savedProject(proj.id).project.name,document.title]"), ["Birch", "Birch", "Birch · Tree Live"]);
+  await page.eval("$('projName').value='  ';$('projName').onchange()");
+  assert.equal(await page.eval("$('projName').value"), "Birch");
+});
+
+test("the header stays on one line with everything in reach, whatever the status says", async () => {
+  const look = `(()=>{const h=document.querySelector('header'),s=document.querySelector('header .status').getBoundingClientRect(),x=e=>e.getBoundingClientRect();
+    return [h.offsetHeight,Math.round(x($('black')).x),document.documentElement.scrollWidth<=innerWidth,x($('black')).right<=innerWidth,x($('mapStatus')).left>=s.left-1]})()`;
+  for (const native of [false, true]) {
+    const p = await openPage({ dir, native });
+    try {
+      await p.eval("uniforms=null;0");
+      for (const width of [1181, 1240, 1280, 1360]) {
+        await p.width(width);
+        await p.eval("$('mapStatus').textContent='Map ready';$('nativeStatus').textContent=''");
+        const before = await p.eval(look), at = `${native ? "the Mac app" : "the browser"} at ${width}`;
+        assert.deepEqual(before.slice(2), [true, true, true], at);
+        assert.ok(await p.eval("$('fps').getBoundingClientRect().left>=document.querySelector('header .status').getBoundingClientRect().left-1"), `FPS in ${at}`);
+        for (const [id, text] of [["mapStatus", "Map busy…"], ["fps", "60 FPS"], ["projState", "Not saved"], ["nativeStatus", "Syphon · Tree Live · 1920 × 1080"]]) {
+          assert.deepEqual((await p.eval(`$('${id}').textContent='${text}';${look}`)).slice(0, 4), before.slice(0, 4), `${id} in ${at}`);
+        }
+      }
+    } finally { p.close(); }
+  }
+});
+
+test("an error in a frame is told where it can be read", async () => {
+  await open();
+  await page.eval("window.realNext=showNext;showNext=()=>{throw Error('no beat')};safeFrame(performance.now());showNext=realNext;0");
+  assert.equal(await page.eval("$('msg').textContent"), "Frame error: no beat");
+  page.errors.length = 0;
+});
+
+test("in the Mac app a project counts as saved only when the app says the file was written", async () => {
+  const app = await openPage({ dir, native: true });
+  try {
+    await app.eval("saveProject()");
+    await app.until("sent.some(m=>m.kind==='save')");
+    const [name, project] = await app.eval("(()=>{const s=sent.find(m=>m.kind==='save');return [s.name,JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.data),c=>c.charCodeAt(0))))]})()");
+    assert.deepEqual([name, project.name, project.photo.length > 1e6], ["Tripfoundation.treelive", "Tripfoundation", true]);
+    const label = () => app.eval("$('projState').textContent");
+    await app.eval("exportState('The file could not be written',false,'Tripfoundation.treelive')");
+    assert.equal(await label(), "Autosaved");
+    await app.eval("exportState('Saved',true,'mask_all.png')");
+    assert.equal(await label(), "Autosaved");
+    await app.eval("exportState('Saved',true,'Tripfoundation.treelive')");
+    assert.equal(await label(), "Saved");
+  } finally { app.close(); }
+});

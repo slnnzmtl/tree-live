@@ -222,8 +222,8 @@ static Class sourceClass(){
  if([m[@"kind"] isEqual:@"save"]){
  NSSavePanel*p=[NSSavePanel savePanel];p.nameFieldStringValue=[m[@"name"] lastPathComponent];
  [p beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){
- if(r==NSModalResponseOK){NSData*d=[[NSData alloc]initWithBase64EncodedString:m[@"data"] options:0];
- [self send:@"exportState" args:@[[d writeToURL:p.URL atomically:YES]?@"Saved":@"The file could not be written"]];}
+ if(r==NSModalResponseOK){NSData*d=[[NSData alloc]initWithBase64EncodedString:m[@"data"] options:0];BOOL ok=[d writeToURL:p.URL atomically:YES];
+ [self send:@"exportState" args:ok?@[@"Saved",@YES,m[@"name"]]:@[@"The file could not be written",@NO,m[@"name"]]];}
  }];return;}
  if([m[@"kind"] isEqual:@"atlas"]){[self readMap:m[@"data"]];return;}
  if([m[@"kind"] isEqual:@"start"])outputWanted=YES;else if([m[@"kind"] isEqual:@"stop"])outputWanted=NO;

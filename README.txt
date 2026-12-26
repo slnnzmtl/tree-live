@@ -1,9 +1,19 @@
 TRIPFOUNDATION   /   TREE LIVE   2.0
 RAPTOM · 24 scenes · 1920 × 1080
 
+PROJECTS
+A project is one tree with everything that belongs to it: its photo, mask, circles, scenes, queues, sliders and tempo. The project that is open is named at the top left; click the name to change it.
+“New” starts from a blank canvas, from a photo, or from the Tripfoundation sample. Take the photo from the place of the projector. It is fitted into 1920 × 1080; black bars fill the rest.
+“Save” writes the whole project, photo included, into one .treelive file. That file is all another Mac needs. In the Mac app and in some browsers every save asks for a place or makes a new download; in Chrome “Save” writes into the same file again and “Save As” asks for a new one.
+“Open” takes a .treelive file and lists the projects kept on this Mac. A new or opened project goes to the output at once, so switch between shows, or turn Blackout on first. The strobe is always off after opening.
+Every edit is kept on this Mac by itself and comes back at the next start. “Autosaved” means the latest edits are not in a file yet; “Saved” means the file has everything. “Not saved” is a fault: point at it to read why. If you open a file while this Mac has newer edits of the same project, those edits stay as a project of their own, with “earlier” in its name.
+“Remove” in the list deletes the copy on this Mac, never your file.
+Mask and settings files (.json) of earlier versions open too. They go into the open project. At the first start, this version puts the mask and settings of 2.0 into the project “Tripfoundation”. What 2.0 saved is left as it was.
+Tripfoundation.treelive, next to the app, is the sample as a file.
+
 MASK
 The mask is aligned to the 1920 × 1080 projector grid with IMG_0468 and checked against IMG_0469–0473. Step 2 of the Map tab has three groups: “Trunk”, “Branches” and “Cutout” (zones where the background is not drawn). The mask no longer has crowns or a periphery: the first time this version starts, their contours are removed and the crowns become circles. The white mask on the output shows the trunk, the branches and the circles, not the cutouts. To fine-tune the trunk, turn off “Branches” for a while.
-The autosave of the new mask is kept separately. If there is an older mask, step 3 shows a button that brings it back. Reset restores the contours aligned to the grid. Old JSON files still load, without the periphery.
+If this Mac has a mask from before 2.0, step 3 shows a button in the sample project that brings it back. “Reset mask” restores the sample’s own contours; in any other project the button is “Clear mask” and removes all contours. Undo takes both back. Old JSON files still load, without the periphery.
 
 AUTOMATION
 Each layer has its own auto with two lanes, and each lane turns on separately. “Change” changes the scene every 8–256 beats. “Motion” smoothly changes speed, brightness and hue within a scene. At the start both lanes of the tree are off; the background returns to the way you left it.
@@ -23,8 +33,8 @@ If only “Background” of the two layer sections is open, clicking a scene swi
 A layer section has, from the top: “Look” (sliders), the transition, “Audio reactive”, “Auto”. Green means “working”; a white button means “this option is chosen”.
 “Keys ?” in the header and the ? key open the list of keys.
 Double-click a slider to reset it. Messages appear at the bottom left and fade after a few seconds.
-“Edge vignette” in “Circles and output” softly darkens the whole projection towards the edges of the frame, so that the rectangle does not show. It does not darken the circles. 0% turns it off. There is no vignette on the white mask. The value is kept on this Mac and is part of the settings file.
-“Settings file” in the same section saves and loads JSON: scenes, queues, the auto of both layers, sliders, accents, circles, tempo. The mask is saved separately. The strobe is always off after loading; the sound input stays as it was.
+“Edge vignette” in “Circles and output” softly darkens the whole projection towards the edges of the frame, so that the rectangle does not show. It does not darken the circles. 0% turns it off. There is no vignette on the white mask. The value is part of the project and of the settings file.
+“Settings file” in the same section saves and loads JSON: scenes, queues, the auto of both layers, sliders, accents, circles, tempo. The mask is not in it; a project file holds both. The strobe is always off after loading; the sound input stays as it was.
 In a 1360 × 855 window the left side fits without scrolling; a long section on the right scrolls by itself.
 
 SOUND
@@ -40,7 +50,7 @@ Lightning: the bolt strikes the end of one of the upper branches and runs down i
 
 HOW A SCENE ENTERS
 “Scene transition” in the “Tree” section sets how a new scene appears over the old one. “Fade” is a plain crossfade. “Fill”: the scene fills the tree from the ground to the tips. “Grow”: light runs along the branches from the base of the trunk, then the circles open. “Flash”: the tree flashes white and cools down to the colours of the scene.
-The “Length” slider below these buttons sets how long the entrance takes. At zero the scene changes at once and no entrance is seen. The choice is kept on this Mac and is part of the settings file.
+The “Length” slider below these buttons sets how long the entrance takes. At zero the scene changes at once and no entrance is seen. The choice is part of the project and of the settings file.
 
 CIRCLES IN THE FREE SPACES
 Up to six circles can stand around the tree. They show a round picture of the current scene: eyes, rings, snowflakes, honeycombs. All circles are alike: plain circles and ovals.
@@ -49,7 +59,7 @@ Arrange them on the “Map” tab, step 4 “Circles” (the “Arrange” butto
 Drag a circle to move it, scroll to resize it. A click opens “Width” and “Height” at the bottom of the picture, which stretch it into an oval. “Round” makes the width equal to the height. A circle you moved or resized stays as it is and has a green outline; “Arrange again” returns all circles to the automatic arrangement, and “Auto size” affects only those.
 “Shadow under circles” is a dark disc in the background under a circle. 0 (the default): no disc, the background shows wherever the circle is not lit. 100: the background is hidden under the whole circle and around it, for the width set by “Gap around the tree” in the “Background” section; the disc is always as big as the circle.
 “Float” makes all circles drift gently around their place. The scene speed sets the pace, and bass pushes it. 0: the circles stand still. They do not float while “Map” is open or on the white mask.
-The circles are visible on the white mask, so you can aim them on site. Their positions are kept on this Mac and are part of the settings file.
+The circles are visible on the white mask, so you can aim them on site. Their positions are part of the project and of the settings file.
 
 CUTOUT
 “+ Cutout” in step 2 of the Map tab adds a closed contour inside which the background is not drawn, for example over leaves, so that the background does not light the crown. The tree and the circles stay inside it. Edit it like any other contour: drag points, double-click to add one, “Edge softness” blurs the edge. There can be several. The “Cutout” tick in “Projection zones” turns them all on or off. “Remove point” on a contour with three points removes the whole contour. Cutouts are saved with the mask; a strobe flash of the background does not enter them either.
@@ -72,7 +82,7 @@ The background has its own settings, which do not depend on the scene sliders: b
 “Colour from the tree scene” paints the background in the colour of the current scene and changes it together with the transition. Without it each preset has its own colour.
 The background is centred in the frame. It is drawn only outside the trunk and branches and outside the cutouts. Blackout darkens the background too. The white mask does not show it.
 The Storm background is lightning that strikes from above at the branch tips and at the top of the first two circles. First a dim leader with side branches creeps down, then a bright discharge runs along the channel. The tree is lit from the point of the strike. The strike points come from the mask and move with it. “Scale”, “Angle” and “Spin” have no effect on Storm; its gap is 0 by default, or the lightning would not reach the branch. Storm has no Shift+digit key: click it or use ].
-The settings of the background and its auto are kept on this Mac and are part of the settings file. Old files and saves without background auto load as before.
+The settings of the background and its auto are part of the project and of the settings file. Old files and saves without background auto load as before.
 
 BACKGROUND AUTOMATION
 The auto of the background works like the auto of the tree and does not depend on it: the “Auto · ⇧A” switch above the backgrounds (Shift+A), two lanes, programs and “No program” in the “Background” section.
@@ -93,9 +103,9 @@ The app is built for Apple Silicon, macOS 13+. It is signed locally, without App
 Open Tree-Live.html in Chrome on a Mac with WebGL 2. Press “Projector ↗”. Move the new window to a free second screen and double-click it. To control the show, return the focus to the console. The HTML version has no Syphon output. Do not use one screen for it and for a full-screen Arena output at the same time.
 
 ALIGNMENT
-Fix the projector in place. Open the “Map” tab and press “White mask to output”. Step 1 “Align”: line up the base of the trunk and the main fork with the X, Y and mask scale sliders. Step 2 “Branches”: adjust the branches. Step 3 “Verify”: look at the mask on the tree and save the file. Scenes do not change while the “Map” tab is open. The photo, points and controls stay on the console. The map updates with a short delay when you move points.
+Fix the projector in place. Open the “Map” tab and press “White mask to output”. Step 1 “Align”: line up the base of the trunk and the main fork with the X, Y and mask scale sliders. Step 2 “Branches”: adjust the branches. Step 3 “Verify”: look at the mask on the tree, then save the project at the top. Scenes do not change while the “Map” tab is open. The photo, points and controls stay on the console. The map updates with a short delay when you move points.
 Click to select a contour, drag to move a point; with Shift you move the whole branch. Double-click a line to add a point. Branches have a radius at each point. Scroll to zoom the view for precise work; the projection does not change. The arrow keys move a point, faster with Shift. Cmd+Z undoes.
-Mask edits are saved automatically on this Mac and come back at the next start. To move them to another Mac, save a JSON file in step 3 and load it there. “Reset mask” in step 3 brings back the original outline. PNG and SVG are for export to other software.
+Mask edits are saved automatically on this Mac and come back at the next start. To move them to another Mac, save the project and open its file there. PNG and SVG are for export to other software.
 Go back to the “Live” tab. The white mask turns off by itself. The changes apply to all 24 live scenes. Separate ready-made clips in your composition do not change.
 
 KEYS
@@ -122,7 +132,7 @@ In the Sources folder run bash package.sh ./dist on a Mac with Node.js 22+ and X
 The checks alone: bash check.sh, about 15 seconds. They need a git copy of the project (not the ZIP from GitHub) and Chromium for tests: npx playwright install chromium-headless-shell. They build the page and the app, compare scenes, backgrounds, entrances and flashes with approved pictures, and press keys in a real browser. They do not check sound, the Syphon frame rate or the projector.
 If a picture changed on purpose, look at tests/out/report.html and approve it from the project root: node tests/update.mjs "<name from the report>". The approved pictures are in tests/baseline.
 Sources/frame.json describes the order and meaning of the 92 numbers of a frame. After editing it run node gen-frame.cjs, then node build.cjs .. in the Sources folder.
-PROJECT-FORMAT.md describes the .treelive project file: one tree with its photo, mask and show. This version does not open or save such files yet. Scenes, backgrounds and programs are listed in Sources/lists.js; saved files refer to them by number, so add new ones only at the end.
+PROJECT-FORMAT.md describes the .treelive project file: one tree with its photo, mask and show. Scenes, backgrounds and programs are listed in Sources/lists.js; saved files refer to them by number, so add new ones only at the end.
 
 RELIABILITY AND LONG RUNS (24.12)
 If the sound input disconnects, the levels fade and the “Sound” section shows a message. The Syphon output does not depend on the preview and carries on by itself after a page failure: the app reloads the panel and turns Syphon and the input on again. The mask, backgrounds with their auto, circles and accents come back from the autosave; the scene, the tempo and the tree’s auto return to their starting values.

@@ -150,9 +150,26 @@ function importLegacyMask(file,project,{nudge=false}={}){
  if(!validMap(file))throw Error('This is not a Tree Live mask file.');
  const m=clone(file),p=clone(project);if(nudge)nudgeCrown(m);
  crownOvals(m).forEach((o,i)=>{if(o){p.circles.manual[i]=o;p.circles.count=Math.max(p.circles.count,i+1)}});
- const groups=m.groups.filter(s=>s.g<2||(s.g===2&&s.cut)).map((s,i)=>({n:typeof s.n==='string'?s.n.slice(0,200):'Contour '+(i+1),g:s.g,poly:!!s.poly,p:s.poly?s.p:s.p.map(([x,y,r])=>[x,y,Math.abs(r)])}));
- p.mask={groups,width:m.width.slice(0,3),edge:m.edge.slice(0,3),on:m.on.slice(0,3).map(Boolean),dx:m.dx,dy:m.dy,zoom:m.zoom,root:null};
+ p.mask={...projectMask(m),root:null};
  return readShape(p,'mask file')
+}
+// The page works on a mask in the shape of 2.0, with four zones and a version. These two turn it into a project's mask, not checked, and back.
+function projectMask(m){
+ const groups=m.groups.filter(s=>s.g<2||(s.g===2&&s.cut)).map((s,i)=>({n:typeof s.n==='string'?s.n.slice(0,200):'Contour '+(i+1),g:s.g,poly:!!s.poly,p:s.poly?s.p:s.p.map(([x,y,r])=>[x,y,Math.abs(r)])}));
+ return {groups,width:m.width.slice(0,3),edge:m.edge.slice(0,3),on:m.on.slice(0,3).map(Boolean),dx:m.dx,dy:m.dy,zoom:m.zoom,root:m.root??null}
+}
+const pageMask=mask=>({version:1,...clone(mask),width:[...mask.width,1],edge:[...mask.edge,14],on:[...mask.on,false]});
+// What the page of 2.0 kept between starts, put into the sample project. get reads one key of its storage; nothing is written, so 2.0 still finds its own. lost: there was a mask, but it does not read.
+function importSaved(get,sample){
+ const read=k=>{try{return JSON.parse(get('treelive2.'+k))}catch{return null}},mask='mask.grid0468';
+ let project=sample,lost=false;
+ if(get('treelive2.'+mask))try{project=importLegacyMask(read(mask),{...sample,circles:newProject().circles},{nudge:!get('treelive2.nudge.crownB2')})}catch{lost=true}
+ const s=projectSettings(project),v=get('treelive2.vignette');
+ for(const k of ['back','fx','orbs','parts'])s[k]=read(k);
+ if(v!==null&&+v>=0&&+v<=100)s.vignette=+v;
+ s.auto.sound=get('treelive2.tSnd')!=='0';
+ try{project=importLegacySettings(s,project)}catch{}
+ return {project:{...project,show:{...project.show,tree:{...project.show.tree,bassImpulse:get('treelive2.bassHit')==='1'}}},lost}
 }
 const isCrown=s=>s.g===2&&!s.cut,crownSlot=s=>s.slot??(s.p[0][0]<900?0:1);
 // The two crowns of an old mask as circles [x, y, half-width, half-height] in output pixels, null where there is none. The numbers are those field() and orbAdopt() arrive at.

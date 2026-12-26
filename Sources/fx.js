@@ -1,12 +1,10 @@
 // Scene entrances, the strobe and the storm's strike points.
-const FXKEY='treelive2.fx';
 const entryNotes={fade:'The new scene fades in over the old one.',fill:'The scene fills the tree from the ground to the tips.',grow:'Light runs from the base of the trunk to the branch tips.',flash:'The tree flashes white and cools down to the colours of the scene.'};
 let fxs={entry:'fade',strobe:false,rate:'2',duty:25,dark:100,color:'white',layer:'to'};
 let strobeHold=false,strobeLeft=0,strobeWait=0,strikes=new Array(16).fill(0),tipLen=[0,0,0,0,0,0];
 // The strobe never comes back switched on from a saved state.
 function fxConfig(){return {...fxs,strobe:false}}
-function fxStore(){try{localStorage.setItem(FXKEY,JSON.stringify(fxConfig()))}catch{}}
-function applyFx(o){if(!validFx(o))return false;fxs={...fxs,...Object.fromEntries(Object.keys(fxConfig()).map(k=>[k,o[k]])),strobe:false};fxStore();fxShow();return true}
+function applyFx(o){if(!validFx(o))return false;fxs={...fxs,...Object.fromEntries(Object.keys(fxConfig()).map(k=>[k,o[k]])),strobe:false};fxShow();return true}
 function fxShow(){
  $('fxEntry').value=fxs.entry;$('strobeRate').value=fxs.rate;$('strobeColor').value=fxs.color;for(const b of $('strobeTargets').children){const on=fxs.layer.includes(b.dataset.t);b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
  $('strobeDuty').value=fxs.duty;$('strobeDutyO').textContent=fxs.duty+'%';$('strobeDark').value=fxs.dark;$('strobeDarkO').textContent=fxs.dark+'%';
@@ -14,16 +12,15 @@ function fxShow(){
  $('strobe').classList.toggle('active',fxs.strobe);$('strobe').setAttribute('aria-pressed',fxs.strobe);sw('strobeArm',fxs.strobe);
  syncChips()
 }
-for(const [id,key] of [['fxEntry','entry'],['strobeRate','rate'],['strobeColor','color']])$(id).onchange=()=>{fxs[key]=$(id).value;fxStore();fxShow()};
+for(const [id,key] of [['fxEntry','entry'],['strobeRate','rate'],['strobeColor','color']])$(id).onchange=()=>{fxs[key]=$(id).value;fxShow()};
 for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
- const s=$(id);s.oninput=()=>{fxs[key]=+s.value;fxShow()};s.onchange=()=>{fxStore();s.blur()};
+ const s=$(id);s.oninput=()=>{fxs[key]=+s.value;fxShow()};s.onchange=()=>{s.blur()};
  s.title='Double-click to reset';s.ondblclick=()=>{s.value=s.defaultValue;s.oninput();s.onchange()}
 }
 // Each target is switched on its own; the last one stays on.
-for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxStore();fxShow()}b.blur()};
+for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
 for(const id of ['strobe','strobeArm'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
 addEventListener('keyup',e=>{if(e.code==='KeyF')strobeHold=false});addEventListener('blur',()=>{strobeHold=false});
-try{const o=JSON.parse(localStorage.getItem(FXKEY));if(o&&validFx(o))fxs={...fxs,...o,strobe:false}}catch{}
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){
@@ -52,10 +49,8 @@ function strikePoints(){
  }catch{}
 }
 // The wood and the circles can each be switched off, leaving the background (or the other one) on its own. Both fade over about a quarter of a second.
-const PARTS='treelive2.parts';
 let parts={tree:true,orbs:true},treeLevel=1,orbLevel=1;
 function partsShow(){sw('treeOn',parts.tree);sw('orbsOn',parts.orbs);document.body.classList.toggle('treeOff',!parts.tree)}
-function applyParts(o){if(!validParts(o))return false;parts={tree:o.tree,orbs:o.orbs};try{localStorage.setItem(PARTS,JSON.stringify(parts))}catch{}partsShow();return true}
+function applyParts(o){if(!validParts(o))return false;parts={tree:o.tree,orbs:o.orbs};partsShow();return true}
 for(const [id,k] of [['treeOn','tree'],['orbsOn','orbs']])$(id).onclick=()=>{applyParts({...parts,[k]:!parts[k]});$(id).blur()};
-try{const o=JSON.parse(localStorage.getItem(PARTS));if(validParts(o))parts={tree:o.tree,orbs:o.orbs}}catch{}
 treeLevel=+parts.tree;orbLevel=+parts.orbs;partsShow();

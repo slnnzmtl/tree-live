@@ -231,14 +231,22 @@ test("the page shows a project's settings exactly as the project has them", asyn
   assert.deepEqual({ show, circles }, { show: { ...full.show, tree: { ...full.show.tree, bassImpulse: false } }, circles: full.circles });
 });
 
-test("old crowns become the same circles in a project as in the page, moved down or not", async () => {
-  for (const nudged of [false, true]) {
-    const old = await openPage({ dir, storage: { "treelive2.mask.grid0468": JSON.stringify(mask), ...(nudged ? {} : { "treelive2.nudge.crownB2": "1" }) } });
+test("what the 2.0 page saved opens as the project Tripfoundation, looking as it did in 2.0", async () => {
+  // Written by the released 2.0 page: its storage, and what it showed at the next start.
+  for (const { name, storage, config, mask: shown, bassHit } of read("saved-by-2.0.json")) {
+    const now = await openPage({ dir, storage });
     try {
-      await old.until("orbs.six&&!m.groups.some(s=>s.g===3)");
-      const { circles, mask: made } = P.importLegacyMask(mask, blank, { nudge: nudged });
-      assert.deepEqual(await old.eval("orbs.manual.slice(0,2)"), circles.manual.slice(0, 2), `nudge ${nudged}`);
-      assert.deepEqual(await old.eval("m.groups"), made.groups);
-    } finally { old.close(); }
+      const got = await now.eval("({config:config(),mask:projectMask(m),bassHit,name:proj.name,photo:photoAt,left:Object.fromEntries(Object.entries(localStorage))})");
+      // The names of the sample's own contours are English since 2.1.
+      // Without its own mark, 2.0 also moved a cutout on the right down with the crown; that was a fault.
+      const cutoutMoved = config.orbs.manual[1] && !storage["treelive2.nudge.crownB2"];
+      const bare = (groups) => groups.filter((s) => s.g < 2 || !cutoutMoved).map(({ n, slot, cut, ...s }) => s);
+      assert.deepEqual(got.config, config, name);
+      assert.deepEqual(bare(got.mask.groups), bare(shown.groups), name);
+      assert.deepEqual([got.mask.dx, got.mask.dy, got.mask.zoom, got.mask.width, got.mask.edge, got.mask.on], [shown.dx, shown.dy, shown.zoom, shown.width.slice(0, 3), shown.edge.slice(0, 3), shown.on.slice(0, 3)], name);
+      assert.deepEqual([got.bassHit, got.name, got.photo], [bassHit, "Tripfoundation", "sample"], name);
+      for (const k in storage) assert.equal(got.left[k], storage[k], `${name}: ${k} of 2.0 was changed`);
+      assert.deepEqual(now.errors, []);
+    } finally { now.close(); }
   }
 });

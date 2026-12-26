@@ -1,6 +1,6 @@
 # The `.treelive` file, version 1
 
-One tree and its show in one file: the photo, the mask, the circles and every setting that travels with the show. It is JSON in UTF-8. `Sources/project.js` reads and checks it; `tests/fixtures/projects/` holds a blank and a full example. The panel does not open or save these files yet: that is the next step of 2.1.
+One tree and its show in one file: the photo, the mask, the circles and every setting that travels with the show. It is JSON in UTF-8. `Sources/project.js` reads and checks it; `tests/fixtures/projects/` holds a blank and a full example.
 
 ## Rules
 

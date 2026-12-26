@@ -17,9 +17,9 @@ function render(target,g=-1,colored=false,black=false,lines=false,soft=false){
 function draw(){
  busy=false;let mode=$('mode').selectedIndex;
  ctx.save();ctx.fillStyle='#050607';ctx.fillRect(0,0,W,H);ctx.translate(view.x,view.y);ctx.scale(view.k,view.k);
- if(photo.naturalWidth&&mode!==1)ctx.drawImage(photo,0,0,W,H);
+ if(proj.photo&&photo.complete&&photo.naturalWidth&&mode!==1)ctx.drawImage(photo,0,0,W,H);
  if(mode!==3){render(mask,-1,mode!==1,mode===1,mode===2);ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
- if($('nodes').checked&&mode!==3&&m.on[choose().g]){
+ if(choose()&&$('nodes').checked&&mode!==3&&m.on[choose().g]){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
  p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===vertex?6.4:4)*u,0,7);ctx.fillStyle=i===vertex?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
@@ -29,12 +29,12 @@ queueField();
 }
 function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
 function sync(){
- sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=Math.max(0,Math.min(s.p.length-1,vertex));
+ sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=s?Math.max(0,Math.min(s.p.length-1,vertex)):0;const z=s?s.g:1;
  $('branch').replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));$('branch').selectedIndex=sel;
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
- for(let [n,v,unit] of [['width',m.width[s.g]*100,'%'],['edge',m.edge[s.g],' px'],['radius',s.p[vertex][2]||0,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
- $(n).value=v;$(n+'O').textContent=n==='radius'&&s.poly?'—':+v.toFixed(1)+unit}
- $('radius').disabled=s.poly;$('remove').disabled=s.p.length<=(s.poly?3:2)&&m.groups.length===1;
+ for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',s?.p[vertex][2]||0,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
+ $(n).value=v;$(n+'O').textContent=n==='radius'&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
+ $('radius').disabled=!s||s.poly;$('width').disabled=$('edge').disabled=$('remove').disabled=!s;
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
@@ -64,25 +64,22 @@ stage.onpointermove=e=>{
  refresh()
 };
 stage.onpointerup=stage.onpointercancel=()=>drag=null;
-stage.ondblclick=e=>{let q=inv(pos(e)),s=choose(),best=Infinity,j=0;
+stage.ondblclick=e=>{let q=inv(pos(e)),s=choose(),best=Infinity,j=0;if(!s)return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
  if(best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);vertex=j+1;sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
 $('undo').onclick=()=>restore(historyStack,future);$('redo').onclick=()=>restore(future,historyStack);
-$('reset').onclick=()=>{saveState();m=copy(initial);sel=1;vertex=4;zoom(.01);sync()};
-$('remove').onclick=()=>{let s=choose();saveState();if(s.p.length>(s.poly?3:2))s.p.splice(vertex,1);else if(m.groups.length>1&&confirm('Remove this whole contour?'))m.groups.splice(sel,1);sync()};
+$('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else if(confirm('Remove this whole contour?')){saveState();m.groups.splice(sel,1)}sync()};
 $('newB').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Branch '+m.groups.length,poly:false,g:1,p:[[x-110,y,18],[x,y-23,12],[x+103,y-12,6]]});m.on[1]=true;sel=m.groups.length-1;vertex=1;sync()};/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
-window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
+window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
- if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
+ if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
  if(e.key==='Delete'||e.key==='Backspace')$('remove').click()};
 window.onkeyup=e=>{if(e.code==='Space')space=false};window.onblur=()=>{space=false;drag=null};
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
 $('save').onclick=()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),'Tree-Map.json');
-$('load').onchange=async e=>{try{let t=JSON.parse(await e.target.files[0].text());
- if(!validMap(t))throw 0;t=upgradeMask(t);if(t.version!==1||!Array.isArray(t.groups)||!t.groups.length||t.groups.length>150||!t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))||![t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)||t.zoom<.1||t.zoom>4||t.on.length!==4)throw 0;
- saveState();m=t;sync();say('Loaded · '+e.target.files[0].name)}catch{say('This mask file could not be read')}e.target.value=''};
+$('load').onchange=e=>openInput(e.target);
 for(let id of ['png','bw','svg'])$(id).onclick=()=>{let g=$('what').selectedIndex-1,n='mask_'+['all','trunk','branches','crown','fringe'][g+1];
  if(id==='svg'){let t=copy(m);if(g>=0)t.on[g]=true;download(new Blob([svg(t,g)],{type:'image/svg+xml'}),n+'.svg');return}
  let out=make();render(out,g,false,id==='bw',false,true);out.toBlob(b=>download(b,n+(id==='bw'?'_bw':'')+'.png'))};

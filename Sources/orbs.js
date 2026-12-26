@@ -1,27 +1,12 @@
 // Circles around the tree, up to six. They show the scene's round picture: eyes, rings, snowflakes. All are plain ovals; the first two used to be “crowns” drawn in the mask.
-const ORBS='treelive2.orbs';
-// manual[i] is [x, y, half-width, half-height] in output pixels once a circle was moved or reshaped; null means it is placed automatically. six marks the six-circle layout; saves from before it have four extra circles and the two crowns in the mask.
-let orbs={count:3,size:100,move:40,shade:0,manual:[null,null,null,null]},orbList=[],orbEdit=false,orbDrag=-3,orbGrab=[0,0],orbPick=-3;
+// manual[i] is [x, y, half-width, half-height] in output pixels once a circle was moved or reshaped; null means it is placed automatically. six marks the six-circle layout; files from before it have four.
+let orbs={count:5,size:100,move:40,shade:0,manual:new Array(ORBMAX).fill(null),six:true},orbList=[],orbEdit=false,orbDrag=-3,orbGrab=[0,0],orbPick=-3;
 function orbConfig(){return JSON.parse(JSON.stringify(orbs))}
-function orbStore(){try{localStorage.setItem(ORBS,JSON.stringify(orbs))}catch{}}
 function applyOrbs(o){
  if(!validOrbs(o))return false;o=orbUpgrade(JSON.parse(JSON.stringify(o)));
  // A settings file from before the six circles keeps the two first circles that are on screen now.
  if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>i<orbs.count&&orbList[i]?orbList[i].slice():null));
- orbs=o;orbStore();placeOrbs();orbShow();return true
-}
-// First map after the update: the crown contours of the mask become the first two circles, at the same place and size, and leave the mask.
-function orbAdopt(data){
- if(!orbs.six){
-  const r=v=>Math.max(30,Math.min(500,Math.round(v/.9)));
-  orbs=orbSix(orbs,[0,1].map(n=>data.crowns&&data.crowns[n]?[Math.round(data.zones[n][0]),Math.round(data.zones[n][1]),r(data.zones[n][2]),r(data.zones[n][3])]:null));
-  orbStore();orbShow()
- }
- try{
-  // “Periphery” (group 3) lit nothing since its scene was removed, so its contours leave the mask as well.
-  const gone=s=>(s.g===2&&!s.cut)||s.g===3;
-  if(m.groups.some(gone)&&m.groups.some(s=>!gone(s))){m.groups=m.groups.filter(s=>!gone(s));sel=Math.min(sel,m.groups.length-1);vertex=0;sync()}
- }catch{}
+ orbs=o;placeOrbs();orbShow();return true
 }
 // Automatic circles go to the largest empty places: far from the trunk, branches, frame edges and each other.
 function placeOrbs(){
@@ -85,11 +70,11 @@ function orbBar(){
 for(const [id,axis] of [['orbW',0],['orbH',1]]){
  const el=$(id);
  el.oninput=()=>{$(id+'O').textContent=el.value*2+' px';if(orbPick>=0&&orbList[orbPick]){orbList[orbPick][2+axis]=+el.value;orbKeep(orbPick)}};
- el.onchange=()=>{orbStore();el.blur()}
+ el.onchange=()=>{el.blur()}
 }
 $('orbRound').onclick=()=>{
  const o=orbPick>=0?orbList[orbPick]:null;if(!o)return;
- o[2]=o[3]=Math.round((o[2]+o[3])/2);orbKeep(orbPick);orbStore();orbBar();$('orbRound').blur()
+ o[2]=o[3]=Math.round((o[2]+o[3])/2);orbKeep(orbPick);orbBar();$('orbRound').blur()
 };
 gpu.addEventListener('pointerdown',e=>{
  if(!orbEdit)return;const [x,y]=orbPoint(e),i=orbAt(x,y);if(i<0)return;
@@ -99,16 +84,16 @@ gpu.addEventListener('pointermove',e=>{
  if(orbDrag<0)return;const [x,y]=orbPoint(e),o=orbList[orbDrag];
  o[0]=Math.round(Math.max(0,Math.min(1920,x-orbGrab[0])));o[1]=Math.round(Math.max(0,Math.min(1080,y-orbGrab[1])));orbKeep(orbDrag)
 });
-for(const type of ['pointerup','pointercancel'])gpu.addEventListener(type,()=>{if(orbDrag<0)return;orbDrag=-3;orbStore()});
+for(const type of ['pointerup','pointercancel'])gpu.addEventListener(type,()=>{if(orbDrag<0)return;orbDrag=-3;});
 gpu.addEventListener('wheel',e=>{
  if(!orbEdit)return;const [x,y]=orbPoint(e),i=orbAt(x,y);if(i<0)return;e.preventDefault();
- const f=Math.exp(-e.deltaY*.002),o=orbList[i],g=Math.max(40/Math.min(o[2],o[3]),Math.min(500/Math.max(o[2],o[3]),f));o[2]=Math.round(o[2]*g);o[3]=Math.round(o[3]*g);orbKeep(i);orbStore();orbBar()
+ const f=Math.exp(-e.deltaY*.002),o=orbList[i],g=Math.max(40/Math.min(o[2],o[3]),Math.min(500/Math.max(o[2],o[3]),f));o[2]=Math.round(o[2]*g);o[3]=Math.round(o[3]*g);orbKeep(i);orbBar()
 },{passive:false});
 // Circles are added one at a time, up to six; a new one goes to the largest free place.
 $('orbAdd').onclick=()=>{
  if(orbs.count>=ORBMAX||!orbs.six)return;
- orbs.manual[orbs.count]=null;orbs.count++;orbStore();placeOrbs();
- if(!orbList[orbs.count-1]){orbs.count--;orbStore();placeOrbs();say('There is no free space for another circle. Make “Auto size” smaller or move the circles.')}
+ orbs.manual[orbs.count]=null;orbs.count++;placeOrbs();
+ if(!orbList[orbs.count-1]){orbs.count--;placeOrbs();say('There is no free space for another circle. Make “Auto size” smaller or move the circles.')}
  else if(orbEdit)orbPick=orbs.count-1;
  orbShow();$('orbAdd').blur()
 };
@@ -118,15 +103,14 @@ function orbRemove(){
  const i=orbPick>=0&&orbPick<orbs.count?orbPick:orbs.count-1;
  for(let j=i+1;j<orbs.count;j++)if(!orbs.manual[j]&&orbList[j])orbs.manual[j]=orbList[j].slice();
  orbs.manual.splice(i,1);orbs.manual.push(null);orbs.count--;orbPick=-3;orbDrag=-3;
- orbStore();placeOrbs();orbShow()
+ placeOrbs();orbShow()
 }
 $('orbDel').onclick=()=>{orbRemove();$('orbDel').blur()};$('orbBarDel').onclick=orbRemove;
-$('orbSize').oninput=()=>{orbs.size=+$('orbSize').value;placeOrbs();orbShow()};$('orbSize').onchange=()=>{orbStore();$('orbSize').blur()};
+$('orbSize').oninput=()=>{orbs.size=+$('orbSize').value;placeOrbs();orbShow()};$('orbSize').onchange=()=>{$('orbSize').blur()};
 $('orbSize').title='Double-click to reset';$('orbSize').ondblclick=()=>{$('orbSize').value=100;$('orbSize').oninput();$('orbSize').onchange()};
-$('orbMove').oninput=()=>{orbs.move=+$('orbMove').value;orbShow()};$('orbMove').onchange=()=>{orbStore();$('orbMove').blur()};
+$('orbMove').oninput=()=>{orbs.move=+$('orbMove').value;orbShow()};$('orbMove').onchange=()=>{$('orbMove').blur()};
 $('orbMove').title='Double-click to reset';$('orbMove').ondblclick=()=>{$('orbMove').value=40;$('orbMove').oninput();$('orbMove').onchange()};
-$('orbShade').oninput=()=>{orbs.shade=+$('orbShade').value;orbShow()};$('orbShade').onchange=()=>{orbStore();$('orbShade').blur()};
+$('orbShade').oninput=()=>{orbs.shade=+$('orbShade').value;orbShow()};$('orbShade').onchange=()=>{$('orbShade').blur()};
 $('orbShade').title='Double-click to reset';$('orbShade').ondblclick=()=>{$('orbShade').value=0;$('orbShade').oninput();$('orbShade').onchange()};
-$('orbAuto').onclick=()=>{orbs.manual=orbs.manual.map(()=>null);orbStore();placeOrbs();orbShow();$('orbAuto').blur()};
-try{const o=JSON.parse(localStorage.getItem(ORBS));if(o&&validOrbs(o))orbs=orbUpgrade(o)}catch{}
+$('orbAuto').onclick=()=>{orbs.manual=orbs.manual.map(()=>null);placeOrbs();orbShow();$('orbAuto').blur()};
 placeOrbs();orbShow();
