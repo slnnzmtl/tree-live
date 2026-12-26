@@ -69,7 +69,7 @@ function displayAuto(){
  buttons.forEach((b,i)=>{const q=b.querySelector('.q'),n=route.indexOf(i);q.hidden=!showQ||n<0;q.textContent=n+1});
  shown='';syncChips()
 }
-function setControl(id,v){vals[id]=valOf(id,v);if($(id))$(id).value=String(v);if(id==='fade')$('fadeO').textContent=dol(v)}
+function setControl(id,v){const s=$(id);if(s){s.value=String(v);v=s.value}vals[id]=valOf(id,v);if(id==='fade')$('fadeO').textContent=dol(v)}
 const grabManual=()=>({route:route.slice(),order:vals.order,auto:vals.auto,motion:vals.motion,period:vals.period,punch:vals.punch,depth:num('depth'),fade:num('fade')});
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
 const touch=()=>{if(profile>=0)tDirty=true};
