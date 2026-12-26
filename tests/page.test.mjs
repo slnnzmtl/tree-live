@@ -40,6 +40,15 @@ test("a settings file loads back as it was saved, with the strobe off", async ()
   assert.equal(await page.eval("fxs.strobe"), false);
 });
 
+test("a settings file with missing or damaged accents still turns a running strobe off", async () => {
+  await open();
+  const left = await page.eval(`["missing","null","damaged","whole"].map(kind=>{
+    const o=config();o.fx=kind==="whole"?o.fx:kind==="damaged"?{...o.fx,rate:"3"}:null;if(kind==="missing")delete o.fx;
+    fxs.strobe=strobeHold=true;fxShow();applyConfig(o);
+    return kind+":"+fxs.strobe+strobeHold+$("strobe").getAttribute("aria-pressed")})`);
+  assert.deepEqual(left, ["missing", "null", "damaged", "whole"].map((kind) => kind + ":falsefalsefalse"));
+});
+
 test("one beat is singular", async () => {
   await open();
   const length = (v) => page.eval(`$('fade').value=${v};$('fade').oninput();[$('fadeO').textContent,(setControl('fade',${v}),0)||$('fadeO').textContent]`);
