@@ -42,7 +42,7 @@ test("a settings file loads back as it was saved, with the strobe off", async ()
 
 test("one beat is singular", async () => {
   await open();
-  const length = (v) => page.eval(`$('fade').value=${v};$('fade').oninput();var shown=$('fadeO').textContent;setControl('fade',${v});[shown,$('fadeO').textContent]`);
+  const length = (v) => page.eval(`$('fade').value=${v};$('fade').oninput();[$('fadeO').textContent,(setControl('fade',${v}),0)||$('fadeO').textContent]`);
   assert.deepEqual(await length(1), ["1 beat", "1 beat"]);
   assert.deepEqual(await length(2), ["2 beats", "2 beats"]);
 });
