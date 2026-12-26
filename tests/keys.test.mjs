@@ -7,7 +7,7 @@ import { openPage } from "./tools.mjs";
 let page;
 const open = async () => {
   page ??= await openPage({ still: true });
-  await page.eval("document.activeElement?.blur();editQueue('tree',false);if(black)$('black').click();strobeHold=false;select(0)");
+  await page.eval("document.activeElement?.blur();setEditing(false);if(black)$('black').click();strobeHold=false;select(0)");
 };
 after(() => page?.close());
 
@@ -59,36 +59,6 @@ test("F holds the strobe, and letting go or leaving the window ends it", async (
   assert.equal(await page.eval("strobeHold"), false);
   await page.up("KeyF");
   assert.equal(await page.eval("fxs.strobe"), false);
-});
-
-test("while the scene queue is edited, a digit works like its pad and the scene stays", async () => {
-  await open();
-  await page.eval("editQueue('tree',true)");
-  const had = await page.eval("route.includes(4)");
-  await page.press("Digit5");
-  assert.deepEqual(await page.eval("[scene,route.includes(4)]"), [0, !had]);
-  await page.press("Digit5");
-  assert.deepEqual(await page.eval("[scene,route.includes(4)]"), [0, had]);
-  await page.eval("editQueue('tree',false)");
-  await page.press("Digit5");
-  assert.deepEqual(await page.eval("[scene,route.includes(4)]"), [4, had]);
-});
-
-test("while the background queue is edited, Shift and a digit works like its pad and the background stays", async () => {
-  await open();
-  const [mode, on, had] = await page.eval("editQueue('back',true);[back.mode,back.on,back.auto.route.includes(6)]");
-  assert.notEqual(mode, 6);
-  await page.press("Digit7", { shift: true });
-  assert.deepEqual(await page.eval("[back.mode,back.on,back.auto.route.includes(6)]"), [mode, on, !had]);
-  await page.press("Digit7", { shift: true });
-  await page.eval("editQueue('back',false)");
-  await page.press("Digit7", { shift: true });
-  assert.deepEqual(await page.eval("[back.mode,back.on,back.auto.route.includes(6)]"), [6, true, had]);
-});
-
-test("today a pad pressed while the queue is edited restarts the phrase", async () => {
-  await open();
-  assert.equal(await page.eval("(()=>{editQueue('tree',true);phrase=9;padTree(7);const r=phrase;padTree(7);return r})()"), 0);
 });
 
 test("in the mask editor digits and arrows leave the scene alone, and B still works", async () => {

@@ -17,16 +17,8 @@
 <p class="note">Bass pushes speed and brightness, mids shift the hue. Works without auto.</p>
 <div class="warnRow" id="tNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
+<select id="auto" hidden><option>8</option><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select><select id="order" hidden><option value="set"></option><option value="all" selected></option><option value="bounce"></option><option value="random"></option><option value="contrast"></option><option value="hue"></option><option value="anchor"></option><option value="skip"></option></select>
 <div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="tProgState"></span></div>
-<div id="programs" class="progs" role="group" aria-label="Tree program"></div>
-<div id="explain" class="note"></div>
-<div class="lane">
-<div class="laneHead"><button class="laneOpen" id="tSeqOpen" aria-expanded="false" aria-controls="tSeqBody"><b>Change</b><span class="laneSum" id="tSeqSum"></span></button><button id="tSeq" class="switch bare" role="switch" aria-checked="false" aria-label="Scene change"><i class="tgl"></i></button></div>
-<div class="laneBody" id="tSeqBody" hidden>
-<div class="opt inline"><span title="How many beats one scene lasts">Every, beats</span><div class="chips" data-for="auto" role="group" aria-label="Change the scene every, beats"></div><select id="auto" hidden><option>8</option><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select></div>
-<div class="chips" data-for="order" role="group" aria-label="Scene order"></div><select id="order" hidden><option value="set">Queue</option><option value="all" selected>In order</option><option value="bounce">Back and forth</option><option value="random">Shuffle</option><option value="contrast">Contrast</option><option value="hue">Colour wheel</option><option value="anchor">Anchor</option><option value="skip">Every other</option></select>
-<div class="qRow" id="tQRow"><span id="setStatus" class="note"></span><button id="tQEdit" class="mini" aria-pressed="false">Edit on pads</button></div>
-</div></div>
 <div class="lane">
 <div class="laneHead"><button class="laneOpen" id="tModOpen" aria-expanded="false" aria-controls="tModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="tModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="tWave" fill="none" stroke-width="1.6"/></svg></button><button id="tMod" class="switch bare" role="switch" aria-checked="false" aria-label="Tree motion"><i class="tgl"></i></button></div>
 <div class="laneBody" id="tModBody" hidden>
@@ -62,17 +54,6 @@
 <div class="warnRow" id="bNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
 <div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="bProgState"></span></div>
-<div id="backPrograms" class="progs" role="group" aria-label="Background program"></div>
-<div id="backExplain" class="note"></div>
-<div class="lane">
-<div class="laneHead"><button class="laneOpen" id="bSeqOpen" aria-expanded="false" aria-controls="bSeqBody"><b>Change</b><span class="laneSum" id="bSeqSum"></span></button><button id="bSeq" class="switch bare" role="switch" aria-checked="false" aria-label="Background change"><i class="tgl"></i></button></div>
-<div class="laneBody" id="bSeqBody" hidden>
-<div class="chips" data-for="backLink" role="group" aria-label="When the background changes"></div><select id="backLink" hidden><option value="scene">With the tree</option><option value="queue">Own count</option></select>
-<div id="backPairsBox"><p class="note">Each tree scene has its own background and a shift of its colour in degrees, from −180 to 180.</p><details><summary>Scene → background pairs</summary><div id="backPairs"></div><button id="backPairsReset" class="mini" title="Reset the pairs and colour shifts to the ones Tree Live comes with">Reset pairs</button></details></div>
-<div class="opt inline" id="backSpanRow"><span title="How many beats one background lasts">Every, beats</span><div class="chips" data-for="backSpan" role="group" aria-label="Change the background every, beats"></div><select id="backSpan" hidden><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option></select></div>
-<div id="backOrderRow"><div class="chips" data-for="backOrder" role="group" aria-label="Background order"></div><select id="backOrder" hidden><option value="set">Queue</option><option value="all">In order</option><option value="bounce">Back and forth</option><option value="random">Shuffle</option><option value="contrast">Contrast</option><option value="hue">Colour wheel</option><option value="anchor">Anchor</option><option value="skip">Every other</option></select></div>
-<div class="qRow" id="bQRow"><span id="backSetStatus" class="note"></span><button id="bQEdit" class="mini" aria-pressed="false">Edit on pads</button></div>
-</div></div>
 <div class="lane">
 <div class="laneHead"><button class="laneOpen" id="bModOpen" aria-expanded="false" aria-controls="bModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="bModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="bWave" fill="none" stroke-width="1.6"/></svg></button><button id="bMod" class="switch bare" role="switch" aria-checked="false" aria-label="Background motion"><i class="tgl"></i></button></div>
 <div class="laneBody" id="bModBody" hidden>

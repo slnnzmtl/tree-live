@@ -36,7 +36,7 @@ function orderPick(order,q,cur,hues,st,commit){
  if(commit){st.left=left.filter(x=>x!==pick);st.was=cur}
  return pick
 }
-let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tQEdit=false,tMan=manual0(),tSnd=true;
+let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tMan=manual0(),tSnd=true;
 let phase=0,modGain=1,modHue=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
 function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
@@ -51,79 +51,48 @@ function wavePath(mode,depth){
  for(let i=0;i<=128;i++)d+=(i?'L':'M')+i/2+' '+(10-f(Math.min(i/128,.999))*amp).toFixed(1);
  return d
 }
-const presetKeys=[button('programs','No program',()=>leaveProgram()),...programs.map((p,i)=>button('programs',p[0],()=>profile===i?leaveProgram():preset(i)))];
 function resetRoute(){
- direction=1;bag=[];ord={left:[],at:0};phrase=0;
- $('setStatus').textContent=route.length?route.map(i=>two(i+1)).join(' → '):'The queue is empty';displayAuto()
+ direction=1;bag=[];ord={left:[],at:0};phrase=0;displayAuto()
 }
 const usesQueue=()=>$('order').value!=='all';
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
- sw('arm',any);sw('tSeq',tSeq);sw('tMod',tMod);sw('tSnd',tSnd);
+ sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
  active('tSeqPill',tSeq);$('tSeqPill').textContent='Change · '+(tSeq?'every '+span:'manual');$('tSeqPill').setAttribute('aria-pressed',tSeq);
  active('tModPill',tMod);$('tModPill').textContent='Motion · '+(tMod?optText('motion'):'off');$('tModPill').setAttribute('aria-pressed',tMod);
- presetKeys.forEach((b,i)=>{b.classList.toggle('active',profile===i-1);b.setAttribute('aria-pressed',profile===i-1)});
  $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
- $('explain').textContent=profile<0?'Your own queue and settings. By default, every scene in order.':programs[profile][8];
- $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?', '+route.length+(route.length===1?' scene':' scenes'):''):'manual: pads, arrows, digits';
  $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
  $('tWave').setAttribute('d',wavePath($('motion').value,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
- $('tQRow').hidden=!usesQueue()&&!tQEdit;$('tQBanner').hidden=!tQEdit;
- active('tQEdit',tQEdit);$('tQEdit').textContent=tQEdit?'Done':'Edit on pads';$('tQEdit').setAttribute('aria-pressed',tQEdit);
- // Queue numbers on the pads while the queue is in use or being edited.
- const showQ=tQEdit||(tSeq&&usesQueue());
+ // Queue numbers on the pads while the queue is in use.
+ const showQ=tSeq&&usesQueue();
  buttons.forEach((b,i)=>{const q=b.querySelector('.q'),n=route.indexOf(i);q.hidden=!showQ||n<0;q.textContent=n+1});
- $('bank').classList.toggle('picking',tQEdit);
  shown='';syncChips()
 }
 function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=dol(v)}
 const grabManual=()=>({route:route.slice(),order:$('order').value,auto:$('auto').value,motion:$('motion').value,period:$('period').value,punch:$('punch').value,depth:num('depth'),fade:num('fade')});
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
-function preset(i){
- const [,mode,period,depth,span,fadeBeats,hit,list,,order='set']=programs[i];
- if(profile<0)tMan=grabManual();
- profile=i;tSeq=tMod=true;tDirty=tQEdit=false;phase=0;
- putSettings({motion:mode,period,depth,auto:span,fade:fadeBeats,punch:hit,order,route:list.map(x=>x-1)});
- resetRoute();if(!white)select(route[0])
-}
-// Leaving a program does not stop automation: the queue and settings chosen by hand come back, the lanes stay as they are.
-function leaveProgram(){
- if(profile<0)return;
- profile=-1;tDirty=tQEdit=false;putSettings(tMan);resetRoute()
-}
 const touch=()=>{if(profile>=0)tDirty=true};
 function setLanes(seq,mod){
  if(seq!==tSeq){tSeq=seq;phrase=0;direction=1;bag=[];ord={left:[],at:0}}
  if(mod!==tMod){tMod=mod;phase=0}
  displayAuto()
 }
-$('tSeq').onclick=$('tSeqPill').onclick=e=>{setLanes(!tSeq,tMod);e.currentTarget.blur()};
+$('tSeqPill').onclick=e=>{setLanes(!tSeq,tMod);e.currentTarget.blur()};
 $('tMod').onclick=$('tModPill').onclick=e=>{setLanes(tSeq,!tMod);e.currentTarget.blur()};
 // “Auto A”: both lanes off, and back to what was on before.
 $('arm').onclick=()=>{
- if(tSeq||tMod){tMemo=[tSeq,tMod];tQEdit=false;setLanes(false,false)}else setLanes(tMemo[0],tMemo[1]);
+ if(tSeq||tMod){tMemo=[tSeq,tMod];setLanes(false,false)}else setLanes(tMemo[0],tMemo[1]);
  $('arm').blur()
 };
 $('tSnd').onclick=()=>{tSnd=!tSnd;displayAuto();$('tSnd').blur()};
-function editQueue(layer,on){
- tQEdit=layer==='tree'&&on;bQEdit=layer==='back'&&on;
- if(on)layer==='tree'?openLane('tSeq',true):openLane('bSeq',true);
- displayAuto();backShow()
-}
-$('tQEdit').onclick=()=>{editQueue('tree',!tQEdit);$('tQEdit').blur()};$('tQDone').onclick=()=>editQueue('tree',false);
-$('tSetup').onclick=()=>{showPane('treePane',true);openLane('tSeq',true);$('tSetup').blur()};
-$('clearSet').onclick=()=>{route=[];touch();resetRoute()};
-$('allSet').onclick=()=>{route=allScenes.slice();touch();resetRoute()};
-// A pad either picks the scene or, while the queue is being edited, adds it to the queue and takes it out.
-function padTree(i){
- if(tQEdit){route=route.includes(i)?route.filter(x=>x!==i):[...route,i];touch();resetRoute();return}
- select(i);swapPane('backPane','treePane')
-}
+// A pad picks the scene.
+function padTree(i){cueTree(i);swapPane('backPane','treePane')}
+// A scene chosen by hand.
+function cueTree(i){seqCue('tree');select(i)}
 $('depth').oninput=()=>{touch();displayAuto()};
-for(const id of ['motion','order','period','auto','punch']){
- $(id).onchange=()=>{if(id!=='punch')touch();if(id==='motion'||id==='period')phase=0;else if(id!=='punch'){direction=1;bag=[];ord={left:[],at:0};phrase=0}displayAuto();$(id).blur()}
-}
+for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayAuto();$(id).blur()};
+$('punch').onchange=()=>{displayAuto();$('punch').blur()};
 function nextScene(){
  const order=$('order').value,q=order==='all'?allScenes:route;
  if(!q.length)return scene;
@@ -189,7 +158,8 @@ function advance(db,dt,dbc=db){
  let before=phase;if(live)phase+=db;
  let span=num('auto'),hit=num('punch'),cycle=num('period')||32;
  if(live&&tSeq&&span&&phrase>=span){
-  let rem=phrase%span;select(nextScene());phrase=rem
+  const rem=phrase%span,turn=seqBoundary('tree');select(nextScene());phrase=rem;
+  if(turn&&back.auto.link==='queue'&&back.auto.seq){backSelect(backNext(true))}
  }
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
  const p=phase/cycle,x=p%1,depth=tMod?num('depth')/100:0,k=treeReact();
@@ -212,9 +182,9 @@ function applyConfig(o){
  fxs.strobe=strobeHold=false;fxShow();
  if(o.fx)applyFx(o.fx);
  if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
- tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tQEdit=false;tMan=s.manual;
+ tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
- route=o.route.slice();phase=0;resetRoute();if(!white)select(o.scene);displayAuto()
+ route=o.route.slice();phase=0;resetRoute();if(!white)select(o.scene);displayAuto();seqForget()
 }
 $('saveSet').onclick=()=>download(new Blob([JSON.stringify(config())],{type:'application/json'}),'Tree-Automation.json');
 $('readSet').onchange=e=>openInput(e.target);

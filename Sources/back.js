@@ -3,12 +3,12 @@ const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0
 const backUnits={backHue:'°',backGap:' px',backRot:'°'};
 const backHues=backColors.map(hueOf);
 let back={on:false,mode:0,follow:false,snd:true,sets:backDefaults.map(s=>s.slice()),auto:backAuto0()};
-let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',bQEdit=false,backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
+let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
 function backConfig(){return JSON.parse(JSON.stringify(back))}
 function backRestart(){backPhase=backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0}}
 function applyBack(o){
  if(!validBack(backUpgrade(o)))return false;
- back=JSON.parse(JSON.stringify(o));backPrev=back.mode;backFade=backDur=0;bQEdit=false;backRestart();backShow();return true
+ back=JSON.parse(JSON.stringify(o));backPrev=back.mode;backFade=backDur=0;backRestart();backShow();return true
 }
 
 const backPads=backNames.map((n,i)=>{
@@ -17,23 +17,11 @@ const backPads=backNames.map((n,i)=>{
  b.onclick=()=>{padBack(i);b.blur()};$('backBank').append(b);return b
 });
 const backKey=i=>i<10?'⇧'+(i+1)%10:'click';
-// A pad either picks the background or, while the queue is being edited, adds it to the queue and takes it out.
-function padBack(i){
- const a=back.auto;
- if(bQEdit){a.route=a.route.includes(i)?a.route.filter(x=>x!==i):[...a.route,i];backTouch();backRestart();backShow();return}
- back.on=true;backSelect(i);swapPane('treePane','backPane')
-}
-const backProgramKeys=[button('backPrograms','No program',()=>backLeave()),...backPrograms.map((p,i)=>button('backPrograms',p[0],()=>back.auto.profile===i?backLeave():backPreset(i)))];
-// One row a tree scene: its background and how far that background's colour is turned while the pair is on screen.
-const backPairKeys=names.map((n,i)=>{
- const l=document.createElement('div'),t=document.createElement('span'),s=document.createElement('select'),h=document.createElement('input');
- t.textContent=two(i+1)+' '+n;s.setAttribute('aria-label','Background for scene '+n);s.append(...backNames.map(x=>new Option(x)));
- s.onchange=()=>{back.auto.pairs[i]=s.selectedIndex;backTouch();if(i===scene)backFollowScene(i);backShow();s.blur()};
- h.type='number';h.min=-180;h.max=180;h.step=5;h.title='Colour shift of the background in this pair, from −180° to 180°';h.setAttribute('aria-label','Background colour shift for scene '+n+', degrees');
- h.onchange=()=>{back.auto.shifts[i]=Math.max(-180,Math.min(180,Math.round(+h.value||0)));backTouch();backShow();h.blur()};
- l.append(t,s,h);$('backPairs').append(l);return [s,h]
-});
-$('backPairsReset').onclick=()=>{const a=back.auto;a.pairs=backPairs0.slice();a.shifts=backShifts0.slice();backTouch();backFollowScene(scene);backShow();$('backPairsReset').blur()};
+function padBack(i){cueBack(i);swapPane('treePane','backPane')}
+// A background chosen by hand; the layer comes on with it.
+function cueBack(i){seqCue('back');back.on=true;backSelect(i)}
+// The layer stays off when it is.
+function stepBack(d){seqCue('back');backSelect(back.mode+d)}
 const backTouch=()=>{if(back.auto.profile>=0)back.auto.dirty=true};
 const backUsesQueue=()=>back.auto.link==='queue'&&back.auto.order!=='all';
 
@@ -41,27 +29,19 @@ function backShow(){
  const a=back.auto,any=a.seq||a.mod,own=a.link==='queue';
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
- $('backBank').classList.toggle('off',!back.on);$('backBank').classList.toggle('picking',bQEdit);
- sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bSeq',a.seq);sw('bMod',a.mod);
+ $('backBank').classList.toggle('off',!back.on);
+ sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
  $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
  active('bSeqPill',a.seq);$('bSeqPill').textContent='Change · '+(a.seq?(own?'every '+a.span:'with the tree'):'manual');$('bSeqPill').setAttribute('aria-pressed',a.seq);
- for(const [id,key] of [['backLink','link'],['backSpan','span'],['backOrder','order'],['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
+ for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
  active('bModPill',a.mod);$('bModPill').textContent='Motion · '+(a.mod?optText('backMotion'):'off');$('bModPill').setAttribute('aria-pressed',a.mod);
- backProgramKeys.forEach((b,i)=>{b.classList.toggle('active',a.profile===i-1);b.setAttribute('aria-pressed',a.profile===i-1)});
  $('bProgState').textContent=!any?'off':a.profile<0?'no program':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
- $('backExplain').textContent=any&&!back.on?'The background layer is off. Turn it on with the “On · G” switch above the backgrounds.':a.profile>=0?backPrograms[a.profile][9]:'Your own queue and settings. By default, every background in order.';
- $('bSeqSum').textContent=a.seq?(own?'every '+dol(a.span)+' · '+optText('backOrder').toLowerCase()+(backUsesQueue()?', '+a.route.length+(a.route.length===1?' background':' backgrounds'):''):'with the tree scene, by pairs'):'manual: pads and keys';
  $('bModSum').textContent=a.mod?optText('backMotion')+' · cycle '+a.period+' · depth '+a.depth+'%':'off: the sliders stay put';
  $('bWave').setAttribute('d',wavePath(a.motion,a.depth));$('bWave').setAttribute('stroke',a.mod?'#bdff57':'#a9b5b9');
  $('backDepth').value=a.depth;$('backDepthO').textContent=a.depth+'%';
- $('backSpanRow').hidden=$('backOrderRow').hidden=!own;$('backPairsBox').hidden=own;
- $('bQRow').hidden=!(backUsesQueue()||bQEdit);$('bQBanner').hidden=!bQEdit;
- active('bQEdit',bQEdit);$('bQEdit').textContent=bQEdit?'Done':'Edit on pads';$('bQEdit').setAttribute('aria-pressed',bQEdit);
- $('backSetStatus').textContent=a.route.length?a.route.map(i=>backNames[i]).join(' → '):'The queue is empty';
- const showQ=bQEdit||(a.seq&&back.on&&backUsesQueue());
+ const showQ=a.seq&&back.on&&backUsesQueue();
  backPads.forEach((b,i)=>{const q=b.querySelector('.q'),n=a.route.indexOf(i);q.hidden=!showQ||n<0;q.textContent=n+1});
- backPairKeys.forEach(([s,h],i)=>{s.selectedIndex=a.pairs[i];h.value=a.shifts[i]});
  backShown='';syncChips()
 }
 function backSelect(i){
@@ -81,19 +61,6 @@ function backSelect(i){
 const backPairShift=()=>{const a=back.auto;return a.seq&&back.on&&a.link==='scene'&&a.pairs[scene]===back.mode?a.shifts[scene]:0};
 function backFollowScene(i){const a=back.auto;if(a.seq&&a.link==='scene'&&a.pairs[i]!==back.mode)backSelect(a.pairs[i])}
 const backGrab=()=>{const a=back.auto;return {route:a.route.slice(),order:a.order,link:a.link,span:a.span,motion:a.motion,period:a.period,fade:a.fade,depth:a.depth}};
-function backPreset(i){
- const [,motion,period,depth,link,span,fade,list,order]=backPrograms[i],a=back.auto;
- if(a.profile<0)a.man=backGrab();
- Object.assign(a,{seq:true,mod:true,profile:i,dirty:false,motion,period,depth,link,span,fade,order});if(list.length)a.route=list.map(x=>x-1);
- bQEdit=false;back.on=true;backRestart();
- if(link==='scene')backSelect(a.pairs[scene]);else backSelect(a.route[0])
-}
-// Leaving a program does not stop automation: the queue and settings chosen by hand come back, the lanes stay as they are.
-function backLeave(){
- const a=back.auto;if(a.profile<0)return;
- Object.assign(a,{profile:-1,dirty:false},JSON.parse(JSON.stringify(a.man)));
- bQEdit=false;backRestart();backFollowScene(scene);backShow()
-}
 // The next background in the queue. A peek (commit false) changes nothing the listener can see.
 function backNext(commit){
  const a=back.auto,q=a.order==='all'?backAll:a.route,cur=back.mode;
@@ -125,7 +92,7 @@ function backAdvance(db,dt){
  const a=back.auto,live=!holding()&&!white;
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
- if(live&&a.seq&&back.on&&a.link==='queue'&&backPhrase>=a.span){const rem=backPhrase%a.span;backSelect(backNext(true));backPhrase=rem}
+ if(live&&a.seq&&back.on&&a.link==='queue'&&backPhrase>=a.span){const rem=backPhrase%a.span;seqBoundary('back');if(a.seq&&a.link==='queue')backSelect(backNext(true));else backFollowScene(scene);backPhrase=rem}
  const p=backPhase/a.period,depth=a.mod?a.depth/100:0,s=1-Math.exp(-dt*15),k=backReactNow();
  const [r,g,h]=pattern(a.motion,p%1,p);
  // A motion shape only leans on the background's pace: half as far as on the tree's, never backwards, and eased over about a third of a second, so a pattern in flight does not lurch or run in reverse.
@@ -164,11 +131,10 @@ for(const id of [...backIds,'backDepth']){
  const s=$(id);s.title='Double-click to reset';
  s.ondblclick=()=>{s.value=s.dataset.def??s.defaultValue;s.oninput();s.onchange()}
 }
-for(const [id,key,numeric] of [['backLink','link'],['backSpan','span',1],['backOrder','order'],['backMotion','motion'],['backPeriod','period',1],['backFade','fade',1]]){
+for(const [id,key,numeric] of [['backMotion','motion'],['backPeriod','period',1],['backFade','fade',1]]){
  $(id).onchange=()=>{
   const a=back.auto;a[key]=numeric?+$(id).value:$(id).value;if(key!=='fade')backTouch();
-  if(key==='motion'||key==='period')backPhase=0;else if(key!=='fade'){backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0}}
-  if(a.link==='scene')backFollowScene(scene);
+  if(key!=='fade')backPhase=0;
   backShow();$(id).blur()
  }
 }
@@ -178,21 +144,17 @@ function backLanes(seq,mod){
  if(mod!==a.mod){a.mod=mod;backPhase=0}
  backShow()
 }
-$('bSeq').onclick=$('bSeqPill').onclick=e=>{backLanes(!back.auto.seq,back.auto.mod);e.currentTarget.blur()};
+$('bSeqPill').onclick=e=>{backLanes(!back.auto.seq,back.auto.mod);e.currentTarget.blur()};
 $('bMod').onclick=$('bModPill').onclick=e=>{backLanes(back.auto.seq,!back.auto.mod);e.currentTarget.blur()};
 // “Auto ⇧A”: both lanes off, and back to what was on before.
 $('backArm').onclick=()=>{
  const a=back.auto;
- if(a.seq||a.mod){a.memo=[a.seq,a.mod];bQEdit=false;backLanes(false,false)}else backLanes(a.memo[0],a.memo[1]);
+ if(a.seq||a.mod){a.memo=[a.seq,a.mod];backLanes(false,false)}else backLanes(a.memo[0],a.memo[1]);
  $('backArm').blur()
 };
 $('bSnd').onclick=()=>{back.snd=!back.snd;backShow();$('bSnd').blur()};
 $('backOn').onclick=()=>{back.on=!back.on;backShow();$('backOn').blur()};
-$('backPrev').onclick=()=>{backSelect(back.mode-1);$('backPrev').blur()};$('backFwd').onclick=()=>{backSelect(back.mode+1);$('backFwd').blur()};
+$('backPrev').onclick=()=>{stepBack(-1);$('backPrev').blur()};$('backFwd').onclick=()=>{stepBack(1);$('backFwd').blur()};
 $('backFollow').onclick=()=>{back.follow=!back.follow;backShow();$('backFollow').blur()};
 $('backReset').onclick=()=>{back.sets[back.mode]=backDefaults[back.mode].slice();backShow();$('backReset').blur()};
-$('backClear').onclick=()=>{back.auto.route=[];backTouch();backRestart();backShow()};
-$('backAllSet').onclick=()=>{back.auto.route=backAll.slice();backTouch();backRestart();backShow()};
-$('bQEdit').onclick=()=>{editQueue('back',!bQEdit);$('bQEdit').blur()};$('bQDone').onclick=()=>editQueue('back',false);
-$('bSetup').onclick=()=>{showPane('backPane',true);openLane('bSeq',true);$('bSetup').blur()};
 backShow();
