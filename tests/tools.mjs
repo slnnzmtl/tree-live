@@ -192,7 +192,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
 
 const field = new Function(["paths.js", "atlas.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return field")();
 const maps = new Map();
-/** The map the page computes from a mask: { buf, zones, crowns }. One per mask object. */
+/** The map the page computes from a mask: { buf, reach, broken }. One per mask object. */
 export function atlas(mask) {
   if (!maps.has(mask)) maps.set(mask, field(mask));
   return maps.get(mask);

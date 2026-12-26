@@ -132,3 +132,24 @@ test("Syphon that stops by itself is a lost output; the one that is switched off
   assert.equal(await to(), "Preview only");
   assert.deepEqual(page.errors, []);
 });
+
+test("Blackout survives a page that is loaded again, as after a crash", async () => {
+  const page = await openPage({ still: true, dir, native: true });
+  try {
+    await page.eval("$('black').click()");
+    await page.reload();
+    assert.deepEqual(await page.eval("[black,$('black').textContent,$('test').disabled]"), [true, "Restore · B", true]);
+    assert.match(await page.eval("$('msg').textContent"), /Blackout is still on/);
+    await page.eval("$('black').click()");
+    await page.reload();
+    assert.equal(await page.eval("black"), false);
+  } finally { page.close(); }
+});
+
+test("a map the app cannot read is told, and the output stays connected", async () => {
+  const page = await open(true);
+  await page.eval("syphonState(true,'');mapRefused()");
+  assert.equal((await state(page))[0], "Syphon");
+  assert.match(await page.eval("$('msg').textContent"), /last good map/);
+  await page.eval("syphon=false;0");
+});

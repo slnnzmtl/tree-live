@@ -119,6 +119,21 @@ test("a mask file beyond the limits of a project is refused as a mask file", () 
   assert.throws(() => P.importLegacySettings(change(settings, "orbs.manual.0", [1e5, 0, 50, 50]), blank), /^Error: This settings file is damaged: circles\.manual/);
 });
 
+test("a mask with endless lines is refused before anything has to draw it", () => {
+  const far = (n) => Array.from({ length: n }, (_, i) => [i % 2 ? 9000 : -9000, i % 3 ? 9000 : -9000]);
+  const contour = (p) => ({ n: "", g: 0, poly: true, p });
+  const long = (n) => change(full, "mask.groups", [contour(far(n))]);
+  assert.match(P.projectProblem(long(799)), /mask must hold lines of at most 500000 units/);
+  assert.match(P.projectProblem({ ...full, draft: { mask: long(799).mask, circles: { count: 0, size: 100, manual: full.circles.manual } } }), /draft\.mask must hold lines/);
+  assert.equal(P.projectProblem(long(15)), "");
+  // A wide radius makes long outlines too.
+  const wide = Array.from({ length: 700 }, (_, i) => [i % 20, i % 7, 9000]);
+  assert.match(P.projectProblem(change(full, "mask.groups", [{ n: "", g: 1, poly: false, p: wide }])), /mask must hold lines/);
+  // An old mask file is refused before its crowns are measured.
+  assert.throws(() => P.importLegacyMask({ ...mask, groups: [{ ...contour(far(799)), g: 2 }] }, blank), /not a Tree Live mask file/);
+  assert.throws(() => P.importLegacyMask({ ...mask, width: [1e9, 1, 1, 1], groups: [{ n: "", g: 0, poly: false, p: [[0, 0, 9], [9, 9, 9]] }] }, blank), /not a Tree Live mask file/);
+});
+
 test("a project from a newer version is refused in its own words", () => {
   assert.match(P.projectProblem({ ...full, version: 2, show: "something new" }), /newer version of Tree Live/);
   for (const version of [undefined, 0, 1.5, "1"]) assert.match(P.projectProblem({ ...full, version }), /version must be/);

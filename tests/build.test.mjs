@@ -73,9 +73,28 @@ test("the Mac app builds, is signed, and finds Syphon", () => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, "Tripfoundation.treelive"), "utf8")).format, "treelive");
 });
 
-test("the Mac app opens .treelive files", () => {
+test("the Mac app is registered for .treelive files, and asks for the microphone only", () => {
   const json = JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", path.join(SOURCES, "Info.plist")]));
   const [type] = json.UTExportedTypeDeclarations;
   assert.deepEqual(type.UTTypeTagSpecification["public.filename-extension"], ["treelive"]);
+  assert.deepEqual(Object.keys(json).filter((k) => k.endsWith("UsageDescription")), ["NSMicrophoneUsageDescription"]);
   assert.deepEqual(json.CFBundleDocumentTypes.map((d) => [d.LSItemContentTypes, d.CFBundleTypeRole]), [[[type.UTTypeIdentifier], "Editor"]]);
+});
+
+test("the Mac app writes into a project's own file only while nothing else has touched it", () => {
+  const dir = copySources(), files = tempDir();
+  run("bash", ["compile.sh"], { cwd: dir });
+  assert.deepEqual(run(path.join(dir, "TreeLive"), ["--filetest", files]).trim().split("\n"), [
+    "new | A none:ask | B none:ask",
+    "A saved | A one.txt:in place | B none:ask",
+    // A copy without the photo, or an exported mask, is not the project's file.
+    "A exported | A one.txt:in place | B none:ask",
+    "changed by another program | A one.txt:ask | B none:ask",
+    "A saved again | A one.txt:in place | B none:ask",
+    "B saved over it | A none:ask | B one.txt:in place",
+    "B could not be written | A none:ask | B one.txt:in place",
+    "B sent nothing | A none:ask | B one.txt:in place",
+    "b1",
+    "deleted | A none:ask | B one.txt:ask",
+  ]);
 });

@@ -275,6 +275,53 @@ test("in a name B is a letter; Blackout can be clicked while a panel is open", a
   await page.press("KeyB");
 });
 
+// A question of the browser stops the page, and with it the output.
+const NO_QUESTIONS = "window.asked=0;for(const k of ['confirm','alert','prompt'])window[k]=()=>{asked++;return true};0";
+test("removing a whole contour asks nothing, and Undo brings it back", async () => {
+  await open();
+  await create("blank", "Contours");
+  await page.eval(NO_QUESTIONS + ";" + BRANCH + BRANCH + "sel=1;vertex=0;$('remove').click()");
+  assert.deepEqual(await page.eval("[asked,m.groups.length]"), [0, 1]);
+  assert.match(await page.eval("$('msg').textContent"), /Undo/);
+  await page.eval("$('undo').click()");
+  assert.deepEqual(await page.eval("[asked,m.groups.length]"), [0, 2]);
+});
+
+test("Delete held down takes the points of a contour, but never the contour or the next one", async () => {
+  await open();
+  await create("blank", "Held");
+  await page.eval(BRANCH + "penStart('branch');for(let i=0;i<5;i++)penAdd([600+i*60,500]);penEnd();sel=1;vertex=0;document.activeElement?.blur()");
+  await page.down("Delete");
+  for (let i = 0; i < 9; i++) await page.down("Delete", { repeat: true });
+  await page.up("Delete");
+  assert.deepEqual(await page.eval("m.groups.map(s=>s.p.length)"), [2, 2]);
+  await page.press("Delete");
+  assert.deepEqual(await page.eval("m.groups.length"), 1);
+});
+
+test("a project is removed from this Mac by a second click on the same button, without a question", async () => {
+  await open();
+  await create("blank", "Old one");
+  await create("blank", "New one");
+  await page.eval(NO_QUESTIONS + ";$('projOpen').click()");
+  const row = "[...document.querySelectorAll('#projList div')].find(d=>d.textContent.includes('Old one'))", there = "savedProjects().some(r=>r.project.name==='Old one')";
+  await page.eval(`${row}.lastChild.click()`);
+  assert.deepEqual(await page.eval(`[asked,${there},${row}.lastChild.textContent]`), [0, true, "Really remove?"]);
+  // Moving away takes the first click back.
+  await page.eval(`${row}.lastChild.dispatchEvent(new PointerEvent('pointerleave'))`);
+  assert.equal(await page.eval(`${row}.lastChild.textContent`), "Remove");
+  await page.eval(`${row}.lastChild.click();${row}.lastChild.click()`);
+  assert.deepEqual(await page.eval(`[asked,${there}]`), [0, false]);
+  await page.press("Escape");
+  await page.eval("setEditing(false)");
+});
+
+test("the full name of the project can be read in the header", async () => {
+  await open();
+  await page.eval("$('projName').value='Oak by the lake, second night';$('projName').onchange()");
+  assert.match(await page.eval("$('projName').title"), /^Oak by the lake, second night/);
+});
+
 test("the sample file is the sample of the page, photo included", async () => {
   await open();
   const file = path.join(tempDir(), "Tripfoundation.treelive");
@@ -309,6 +356,10 @@ test("the header stays on one line with everything in reach, whatever the status
         for (const [id, text] of [["mapStatus", "Map busy…"], ["fps", "60 FPS"], ["projState", "Not saved"], ["nativeStatus", "Syphon · Tree Live · 1920 × 1080"]]) {
           assert.deepEqual((await p.eval(`$('${id}').textContent='${text}';${look}`)).slice(0, 4), before.slice(0, 4), `${id} in ${at}`);
         }
+        // The name gets the room that is left beside the longest texts of the output tag.
+        assert.ok(await p.eval(`$('airTo').textContent='Disconnected';$('airWhat').textContent='Mask test';$('${native ? "syphon" : "screen"}').textContent='Reconnect';document.querySelector('.tabs').getBoundingClientRect().right+7<=$('air').getBoundingClientRect().left`), `the output tag in ${at}`);
+        if (width >= 1280) assert.ok(await p.eval("$('projName').offsetWidth") >= (width - 1150), `the name in ${at}`);
+        await p.eval("airShown='';showOutput()");
       }
     } finally { p.close(); }
   }

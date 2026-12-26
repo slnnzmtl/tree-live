@@ -40,6 +40,8 @@ const base = {
   "fx.floor": 1, ...put("fly", 7.3, 7.3), "parts.tree": 1, "parts.circles": 1,
   ...put("tgA", 449, 469, 1323, 213), ...put("tgB", 838, 443, 1550, 705), ...put("tgC", 172, 188, 639, 354), ...put("tgD", 278, 277, 1407, 874),
 };
+// Where 2.0 found the two crowns of the built-in mask; Mask-Export has the same ones.
+const CROWNS = [[278.21696882551635, 374.7943240303043, 177.94906166403453, 166.58272422400935], [1406.7642974853516, 946.9244531977147, 220.960810546875, 125.7202080989407]];
 const circles = (zones) => ({
   ...put("zoneA", ...zones[0]), ...put("zoneB", ...zones[1]),
   ...put("zoneC", 1560, 150, 108, 108), ...put("zoneD", 330, 820, 126, 126), ...put("zoneE", 900, 930, 81, 81),
@@ -95,7 +97,7 @@ const distance = ["scene-01", "scene-03", "scene-13", "scene-20", "lightning-str
 
 /** { name: frame } for a fixture; pick chooses the cases, all of them by default. */
 export function frames(fixture, list) {
-  const f = fixtures[fixture], zones = f.circles === false ? {} : circles(atlas(f.map).zones);
+  const f = fixtures[fixture], zones = f.circles === false ? {} : circles(CROWNS);
   list ??= fixture === "built-in" ? everything : everything.filter(([n]) => distance.includes(n));
   return Object.fromEntries(list.map(([n, v, real]) => [n, pack({ ...base, "clk.reach": atlas(f.map).reach, ...zones, ...v, ...(f.circles === false ? {} : real) })]));
 }

@@ -277,7 +277,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #mapStatus{min-width:9ch;white-space:nowrap}
 /* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
 @media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
-@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
+@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:9px 12px}#projName{width:clamp(96px,100vw - 1150px,200px)}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
 /* The name of the program gives way to the state of the output. */
 @media(min-width:1181px) and (max-width:1230px){#projName{width:76px}.tabs button{padding:0 7px}}

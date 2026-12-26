@@ -23,8 +23,10 @@ function showOutput(){
 function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
 
 // Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
+// It is kept until it is lifted: a page that crashed and was loaded again must not light up a tree that was dark.
+const DARK='treelive.blackout';
 $('black').onclick=()=>{
- black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
+ black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
  if(black){test(false);if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
  $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
 };
@@ -54,6 +56,8 @@ if(bridge){
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
  projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
 };
+// The app could not read the map it was sent. It goes on with the one before.
+window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
 const SILENT='Syphon stopped answering.';
 // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
 function sendFrame(v,now){
