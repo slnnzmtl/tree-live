@@ -1,0 +1,337 @@
+{
+ "format": "treelive",
+ "version": 1,
+ "id": "fedcba98-7654-3210",
+ "name": "Oak by the stage",
+ "output": {
+  "width": 1920,
+  "height": 1080
+ },
+ "photo": "/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAxAP/bAEMACBgYHBgcISEhISEhJyQnKCgoJycnJygoKCsrKzMzMysrKygoKyswMDMzNzk3NDQzNDk5PDw8SEhFRVRUV2dnfP/EAFsAAQACAwEBAAAAAAAAAAAAAAUGAgADAQcEAQADAQEBAQAAAAAAAAAAAAADBAABAgYFEAEBAQEAAAAAAAAAAAAAAAAAAQIREQEBAAAAAAAAAAAAAAAAAAAAEf/AABEIACQAQAMBEgACEgADEgD/2gAMAwEAAhEDEQA/AItclLkGl6LB4jtyUuTtL0nB4jtyUuT1L0nB4AsI3JwClBoLb7kw4AdtDrtOE4xJJjEknqVyUsefpevuwZHbkrcnaXpSDxHbkpcnqXpODxHbkpcnaXpODxHbkpcnqXpODxHbkpcnaXpSDwBwjcnAaUGgxusHcgOnszHlk9GlK7XTGNfDYtRmBIfYtRkE0fYtRmAtH2LUZAtH2LUZgSH2LUdgTX//2Q==",
+ "mask": {
+  "groups": [
+   {
+    "n": "Trunk",
+    "g": 0,
+    "poly": true,
+    "p": [
+     [976, 1130.7],
+     [1072, 1130.7],
+     [1056, 1024],
+     [1050.7, 917.3],
+     [997.3, 917.3],
+     [992, 1024]
+    ]
+   },
+   {
+    "n": "Left",
+    "g": 1,
+    "poly": false,
+    "p": [
+     [1013.3, 949.3, 21.3],
+     [949.3, 885.3, 16],
+     [885.3, 853.3, 9.6],
+     [842.7, 810.7, 5.3]
+    ]
+   },
+   {
+    "n": "Right",
+    "g": 1,
+    "poly": false,
+    "p": [
+     [1034.7, 949.3, 21.3],
+     [1098.7, 874.7, 16],
+     [1162.7, 848, 9.6],
+     [1216, 800, 5.3]
+    ]
+   },
+   {
+    "n": "Top",
+    "g": 1,
+    "poly": false,
+    "p": [
+     [1024, 938.7, 23.5],
+     [1018.7, 853.3, 17.1],
+     [1034.7, 778.7, 10.7],
+     [1024, 714.7, 5.3]
+    ]
+   },
+   {
+    "n": "Cutout 1",
+    "g": 2,
+    "poly": true,
+    "p": [
+     [1104, 900],
+     [1081, 942],
+     [1024, 960],
+     [967, 942],
+     [944, 900],
+     [967, 858],
+     [1024, 840],
+     [1081, 858]
+    ],
+    "cut": true
+   }
+  ],
+  "width": [1.1, 0.8, 1.2],
+  "edge": [2, 1.5, 8],
+  "on": [true, true, false],
+  "dx": 12,
+  "dy": -7,
+  "zoom": 1.05,
+  "root": [1024, 1120]
+ },
+ "draft": {
+  "groups": [
+   {
+    "n": "Trunk",
+    "g": 0,
+    "poly": true,
+    "p": [
+     [976, 1130.7],
+     [1072, 1130.7],
+     [1056, 1024],
+     [1050.7, 917.3],
+     [997.3, 917.3],
+     [992, 1024]
+    ]
+   },
+   {
+    "n": "Left",
+    "g": 1,
+    "poly": false,
+    "p": [
+     [1013.3, 949.3, 21.3],
+     [949.3, 885.3, 16],
+     [885.3, 853.3, 9.6],
+     [842.7, 810.7, 5.3]
+    ]
+   }
+  ],
+  "width": [1.1, 0.8, 1.2],
+  "edge": [2, 1.5, 8],
+  "on": [true, true, false],
+  "dx": 20,
+  "dy": -7,
+  "zoom": 1.05,
+  "root": null
+ },
+ "circles": {
+  "count": 4,
+  "size": 110,
+  "move": 25,
+  "shade": 45,
+  "manual": [
+   [400, 300, 120, 90],
+   null,
+   [1500, 260, 140, 140],
+   null,
+   null,
+   null
+  ]
+ },
+ "show": {
+  "scene": 18,
+  "sliders": {
+   "tempo": 128.5,
+   "speed": 85,
+   "gain": 120,
+   "hue": -30,
+   "pulse": 90,
+   "sense": 140,
+   "vignette": 55
+  },
+  "tree": {
+   "sound": false,
+   "bassImpulse": true,
+   "seq": true,
+   "mod": true,
+   "profile": 3,
+   "dirty": true,
+   "route": [6, 21, 20, 18],
+   "order": "contrast",
+   "span": 32,
+   "motion": "acid",
+   "period": 16,
+   "punch": 8,
+   "depth": 66,
+   "fade": 2.5,
+   "manual": {
+    "route": [3, 1, 7],
+    "order": "bounce",
+    "span": 32,
+    "motion": "tide",
+    "period": 16,
+    "punch": 8,
+    "depth": 40,
+    "fade": 1.5
+   }
+  },
+  "background": {
+   "on": true,
+   "mode": 7,
+   "follow": true,
+   "sound": false,
+   "sets": [
+    {
+     "gain": 40,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 70,
+     "gap": 36,
+     "rot": 0,
+     "spin": 0,
+     "fly": 100
+    },
+    {
+     "gain": 45,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 80,
+     "gap": 36,
+     "rot": 0,
+     "spin": 0,
+     "fly": 100
+    },
+    {
+     "gain": 70,
+     "speed": 140,
+     "hue": -20,
+     "scale": 130,
+     "react": 90,
+     "gap": 44,
+     "rot": 15,
+     "spin": -25,
+     "fly": 80
+    },
+    {
+     "gain": 45,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 80,
+     "gap": 30,
+     "rot": 0,
+     "spin": 0,
+     "fly": 60
+    },
+    {
+     "gain": 45,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 70,
+     "gap": 30,
+     "rot": 0,
+     "spin": 0,
+     "fly": 50
+    },
+    {
+     "gain": 45,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 90,
+     "gap": 30,
+     "rot": 0,
+     "spin": 0,
+     "fly": 50
+    },
+    {
+     "gain": 50,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 70,
+     "gap": 30,
+     "rot": 0,
+     "spin": 0,
+     "fly": 60
+    },
+    {
+     "gain": 60,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 70,
+     "gap": 24,
+     "rot": 0,
+     "spin": 0,
+     "fly": 100
+    },
+    {
+     "gain": 40,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 60,
+     "gap": 36,
+     "rot": 0,
+     "spin": 0,
+     "fly": 50
+    },
+    {
+     "gain": 35,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 70,
+     "gap": 40,
+     "rot": 0,
+     "spin": 0,
+     "fly": 70
+    },
+    {
+     "gain": 100,
+     "speed": 100,
+     "hue": 0,
+     "scale": 100,
+     "react": 60,
+     "gap": 0,
+     "rot": 0,
+     "spin": 0,
+     "fly": 0
+    }
+   ],
+   "seq": true,
+   "mod": true,
+   "profile": 1,
+   "dirty": false,
+   "memo": [false, true],
+   "route": [7, 8, 6],
+   "order": "bounce",
+   "link": "queue",
+   "span": 128,
+   "motion": "breath",
+   "period": 64,
+   "depth": 60,
+   "fade": 8,
+   "pairs": [4, 2, 8, 0, 6, 1, 7, 5, 9, 8, 5, 6, 4, 3, 0, 9, 1, 3, 6, 8, 2, 9, 7, 10],
+   "shifts": [0, 0, -60, 60, 35, -40, 90, -80, -60, 30, 0, 30, -50, -60, -40, 30, 90, 0, 40, 0, -40, 60, -30, 100],
+   "manual": {
+    "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "order": "all",
+    "link": "queue",
+    "span": 64,
+    "motion": "breath",
+    "period": 32,
+    "depth": 60,
+    "fade": 2
+   }
+  },
+  "accents": {
+   "entry": "grow",
+   "rate": "bass",
+   "duty": 35,
+   "dark": 60,
+   "color": "tint",
+   "layer": "ob"
+  },
+  "parts": {
+   "tree": true,
+   "circles": false
+  }
+ }
+}

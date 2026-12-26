@@ -1,0 +1,258 @@
+# The `.treelive` file, version 1
+
+One tree and its show in one file: the photo, the mask, the circles and every setting that travels with the show. It is JSON in UTF-8. `Sources/project.js` reads and checks it; `tests/fixtures/projects/` holds a blank and a full example. The panel does not open or save these files yet: that is the next step of 2.1.
+
+## Rules
+
+- All fields are required, unless the text says otherwise. A file with a missing or wrong value is refused as a whole, and the message names the place, such as `mask.groups[3].p[2][0]`.
+- Unknown fields are ignored and are not kept when the project is saved again.
+- `version` goes up whenever a new file would be read wrongly, or refused, by an older Tree Live. That includes a new scene, background, program, order or motion. A file with a higher version than the program knows is refused with a message to update. A lower version is brought up to date when it is read.
+- Scenes, backgrounds and programs are numbers that count from 0 in the lists of `Sources/lists.js`. Those lists only grow at the end.
+- The strobe has settings but no "on". No project can start it.
+- Nothing in the file is a link. A project opens without a network.
+
+## Top level
+
+| Field | Value |
+|---|---|
+| `format` | always `"treelive"` |
+| `version` | `1` |
+| `id` | 8 to 64 letters, digits or dashes. Stays the same for the life of the project; the autosave is kept under it |
+| `name` | 1 to 200 characters |
+| `output` | `width` 1920 and `height` 1080, the only size in version 1 |
+| `photo` | the reference photo, or `null`. A JPEG of at most 1920 × 1080 in base64, without the `data:` prefix. It is stretched over the whole output |
+| `mask` | the mask in use |
+| `draft` | a mask being worked on that is not on the output yet, in the same shape, or `null` |
+| `circles` | the circles around the tree |
+| `show` | everything else |
+
+## `mask`
+
+Three zones, always in this order: 0 trunk, 1 branches, 2 cutouts (where the background is not drawn).
+
+| Field | Value |
+|---|---|
+| `groups` | 0 to 150 contours. An empty list is a tree not drawn yet |
+| `width` | three numbers, 0 to 10: how much each zone is widened. 1 leaves it as drawn; the panel offers 0.45 to 1.7 |
+| `edge` | three numbers, 0 to 100: the soft edge of each zone in output pixels. The map uses at most 20 |
+| `on` | three of `true` or `false`: which zones are drawn |
+| `dx`, `dy` | shift of the whole mask in output pixels |
+| `zoom` | 0.1 to 4 |
+| `root` | `[x, y]` where the tree grows from, in mask coordinates, or `null` for the base of the first trunk contour |
+
+A contour:
+
+| Field | Value |
+|---|---|
+| `n` | its name, up to 200 characters, may be empty |
+| `g` | its zone, 0 to 2 |
+| `poly` | `true` for a closed outline, `false` for a branch |
+| `p` | for an outline, 3 to 799 points `[x, y]`. For a branch, 2 to 799 points `[x, y, radius]` from the thick end to the tip |
+| `cut` | `true` on every contour of zone 2. Written for programs that read mask files of 2.0; not needed when reading a project |
+
+Both kinds are drawn as a smooth curve through their points (Catmull-Rom). Coordinates run from −9000 to 9000, a radius from 0 to 9000.
+
+**Mask coordinates** are those of 2.0. They become output pixels, counted from the top left corner, like this:
+
+```
+X = (x − 1024) × zoom × 0.9375 + 960 + dx
+Y = (y − 640)  × zoom × 0.9375 + 540 + dy
+radius in pixels = radius × zoom × 0.9375 × width of the zone
+```
+
+## `circles`
+
+| Field | Value |
+|---|---|
+| `count` | 0 to 6 |
+| `size` | size of the circles placed automatically, 50 to 150 percent |
+| `move` | how far they float, 0 to 100 |
+| `shade` | dark disc under them, 0 to 100 |
+| `manual` | six entries: `[x, y, half width, half height]` in output pixels, halves from 30 to 500, or `null` for a circle placed automatically |
+
+## `show`
+
+`scene` is the scene on screen, 0 to 23.
+
+`sliders`: `tempo` 40–260 BPM, `speed` 0–200, `gain` 0–175, `hue` −180–180, `pulse` (strength of the sound reaction) 0–180, `sense` (input sensitivity) 10–300, `vignette` 0–100.
+
+`tree`, the automation of the tree:
+
+| Field | Value |
+|---|---|
+| `sound` | the tree answers sound |
+| `bassImpulse` | a bass hit sends an impulse |
+| `seq`, `mod` | the lanes "Change" and "Motion" are on |
+| `profile` | the program, 0 to 17, or −1 for none |
+| `dirty` | the program was edited |
+| `route` | the queue: scenes without repeats, may be empty |
+| `order` | `all`, `set`, `bounce`, `random`, `contrast`, `hue`, `anchor` or `skip`. `all` leaves the queue unused |
+| `span` | change every 8, 16, 32, 64, 128 or 256 beats |
+| `motion` | `breath`, `tide`, `reverse`, `step`, `build`, `drift`, `pump`, `drop`, `gate`, `heart`, `bounce`, `ratchet`, `acid`, `glitch`, `spiral` or `triplet` |
+| `period` | cycle of the motion: 4, 8, 16, 32, 64 or 128 beats |
+| `punch` | impulse every 4, 8, 16, 32 or 64 beats, 0 for none |
+| `depth` | 0 to 100 |
+| `fade` | length of a scene change, 0 to 8 beats |
+| `manual` | what "No program" goes back to: `route`, `order`, `span`, `motion`, `period`, `punch`, `depth`, `fade` |
+
+`background` has `seq`, `mod`, `profile` (0 to 11, or −1), `dirty`, `route`, `order`, `motion`, `period` and `depth` with the same meaning, for backgrounds, and:
+
+| Field | Value |
+|---|---|
+| `on` | the layer is on |
+| `mode` | the background, 0 to 10 |
+| `follow` | the colour follows the tree |
+| `sound` | the background answers sound |
+| `sets` | the sliders of all 11 backgrounds in order: `gain` 0–150, `speed` 0–300, `hue` −180–180, `scale` 40–250, `react` 0–200, `gap` 0–120, `rot` −180–180, `spin` −100–100, `fly` 0–200 |
+| `memo` | the two lanes as "Auto" brings them back |
+| `link` | `queue` for its own queue, `scene` to change with the tree by the pairs below |
+| `span` | 16, 32, 64, 128 or 256 beats |
+| `fade` | 0, 1, 2, 4 or 8 beats |
+| `pairs` | the background for each of the 24 scenes |
+| `shifts` | its colour shift in that pair, −180 to 180 degrees |
+| `manual` | what "No program" goes back to: `route`, `order`, `link`, `span`, `motion`, `period`, `depth`, `fade` |
+
+`accents`: `entry` (how a scene comes in) `fade`, `fill`, `grow` or `flash`; the strobe's `rate` `"0.5"`, `"1"`, `"2"`, `"4"`, `"8"` flashes a beat or `"bass"`, `duty` 5–90 percent of light, `dark` 0–100 between flashes, `color` `white`, `tint` or `scene`, and `layer`, what it hits: `t` tree, `o` circles, `b` background, or `to`, `tb`, `ob`, `tob`.
+
+`parts`: `tree` and `circles`, each shown or not.
+
+Not in the file, because they belong to the computer: the sound input, open panel sections, Syphon and the projector window.
+
+## Files of 2.0 and older
+
+Both kinds are read into a project that exists already. They are never written into a `.treelive` file as they are.
+
+**Mask** (`Tree-Map.json`, `"version": 1` without `format`). The trunk, branches, cutouts and alignment come in unchanged. Its fourth zone, the periphery, lit nothing and is left out. A contour of zone 2 without `cut` is an old crown: the first two circles take its place and size. The root is `null`.
+
+**Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles or parts leaves that part of the project as it was. If anything else is wrong, the whole file is refused.
+
+## Example
+
+A project with a trunk and one branch, not much else changed:
+
+```json
+{
+ "format": "treelive",
+ "version": 1,
+ "id": "0123456789abcdef0123456789abcdef",
+ "name": "Oak",
+ "output": { "width": 1920, "height": 1080 },
+ "photo": null,
+ "mask": {
+  "groups": [
+   {
+    "n": "Trunk",
+    "g": 0,
+    "poly": true,
+    "p": [
+     [976, 1130],
+     [1072, 1130],
+     [1051, 917],
+     [997, 917]
+    ]
+   },
+   {
+    "n": "Left",
+    "g": 1,
+    "poly": false,
+    "p": [
+     [1013, 949, 21],
+     [949, 885, 16],
+     [843, 811, 5]
+    ]
+   }
+  ],
+  "width": [1, 1, 1],
+  "edge": [2, 1, 10],
+  "on": [true, true, true],
+  "dx": 0,
+  "dy": 0,
+  "zoom": 1,
+  "root": [1024, 1130]
+ },
+ "draft": null,
+ "circles": {
+  "count": 5,
+  "size": 100,
+  "move": 40,
+  "shade": 0,
+  "manual": [null, null, null, null, null, null]
+ },
+ "show": {
+  "scene": 0,
+  "sliders": { "tempo": 150, "speed": 100, "gain": 175, "hue": 0, "pulse": 72, "sense": 120, "vignette": 40 },
+  "tree": {
+   "sound": true,
+   "bassImpulse": false,
+   "seq": false,
+   "mod": false,
+   "profile": -1,
+   "dirty": false,
+   "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+   "order": "all",
+   "span": 64,
+   "motion": "breath",
+   "period": 32,
+   "punch": 0,
+   "depth": 70,
+   "fade": 2,
+   "manual": {
+    "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+    "order": "all",
+    "span": 64,
+    "motion": "breath",
+    "period": 32,
+    "punch": 0,
+    "depth": 70,
+    "fade": 2
+   }
+  },
+  "background": {
+   "on": false,
+   "mode": 0,
+   "follow": false,
+   "sound": true,
+   "sets": [
+    { "gain": 40, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 36, "rot": 0, "spin": 0, "fly": 100 },
+    { "gain": 45, "speed": 100, "hue": 0, "scale": 100, "react": 80, "gap": 36, "rot": 0, "spin": 0, "fly": 100 },
+    { "gain": 45, "speed": 100, "hue": 0, "scale": 100, "react": 80, "gap": 36, "rot": 0, "spin": 0, "fly": 100 },
+    { "gain": 45, "speed": 100, "hue": 0, "scale": 100, "react": 80, "gap": 30, "rot": 0, "spin": 0, "fly": 60 },
+    { "gain": 45, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 30, "rot": 0, "spin": 0, "fly": 50 },
+    { "gain": 45, "speed": 100, "hue": 0, "scale": 100, "react": 90, "gap": 30, "rot": 0, "spin": 0, "fly": 50 },
+    { "gain": 50, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 30, "rot": 0, "spin": 0, "fly": 60 },
+    { "gain": 60, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 24, "rot": 0, "spin": 0, "fly": 100 },
+    { "gain": 40, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 36, "rot": 0, "spin": 0, "fly": 50 },
+    { "gain": 35, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 40, "rot": 0, "spin": 0, "fly": 70 },
+    { "gain": 100, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 0, "rot": 0, "spin": 0, "fly": 0 }
+   ],
+   "seq": false,
+   "mod": false,
+   "profile": -1,
+   "dirty": false,
+   "memo": [true, true],
+   "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+   "order": "all",
+   "link": "queue",
+   "span": 32,
+   "motion": "breath",
+   "period": 32,
+   "depth": 60,
+   "fade": 2,
+   "pairs": [4, 2, 8, 0, 3, 1, 7, 5, 9, 8, 5, 6, 4, 3, 0, 9, 1, 3, 6, 8, 2, 9, 7, 10],
+   "shifts": [0, 0, -60, 60, 30, -40, 90, -80, -60, 30, 0, 30, -50, -60, -40, 30, 90, 0, 40, 0, -40, 60, -30, 100],
+   "manual": {
+    "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "order": "all",
+    "link": "queue",
+    "span": 32,
+    "motion": "breath",
+    "period": 32,
+    "depth": 60,
+    "fade": 2
+   }
+  },
+  "accents": { "entry": "fade", "rate": "2", "duty": 25, "dark": 100, "color": "white", "layer": "to" },
+  "parts": { "tree": true, "circles": true }
+ }
+}
+```

@@ -1,72 +1,10 @@
 // Background layer, run like the tree: a strip of pads, per-background sliders, and automation in two lanes, “Change” (seq) and “Motion” (mod).
-const BACK='treelive2.back',backNames=['Grid','Tunnel','Terrain','Hive','Lasers','Matrix','Dots','Warp','Aurora','Rays','Storm'];
+const BACK='treelive2.back';
 const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0 ff8a1e a8b8ff'.split(' ');
-const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap','backRot','backSpin','backFly'],backUnits={backHue:'°',backGap:' px',backRot:'°'};
-// The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.
-const backDefaults=[[40,100,0,100,70,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,30,0,0,60],[45,100,0,100,70,30,0,0,50],[45,100,0,100,90,30,0,0,50],[50,100,0,100,70,30,0,0,60],[60,100,0,100,70,24,0,0,100],[40,100,0,100,60,36,0,0,50],[35,100,0,100,70,40,0,0,70],[100,100,0,100,60,0,0,0,0]];
-const backAll=backNames.map((_,i)=>i);
-// Which background goes with which tree scene in “With the tree”, and how far that background's colour is turned for the pair, in degrees.
-// Picked against the scene's colour: the background sits about half the colour circle away from the tree, and no background serves more than three scenes.
-const backPairs0=[4,2,8,0,3,1,7,5,9,8,5,6,4,3,0,9,1,3,6,8,2,9,7,10];
-const backShifts0=[0,0,-60,60,30,-40,90,-80,-60,30,0,30,-50,-60,-40,30,90,0,40,0,-40,60,-30,100];
-// The table before pairs carried a colour shift, picked to match the scene's colour. A save that still has it untouched moves to the new one.
-const backPairsOld=[1,7,3,8,1,9,0,5,6,9,4,3,3,8,9,6,6,7,6,8,4,0,9,10];
+const backUnits={backHue:'°',backGap:' px',backRot:'°'};
 const backHues=backColors.map(hueOf);
-// name, motion, cycle, depth, change mode, change every, fade, queue (1-based), order, description
-const backPrograms=[
- ['Grid Run','step',8,70,'queue',32,2,[1,2,5,6],'set','A stepped rhythm. Grid → Tunnel → Lasers → Matrix every 32 beats.'],
- ['Deep Space','breath',64,60,'queue',128,8,[8,9,7],'bounce','Slow breathing. Warp → Aurora → Dots and back, with a long transition.'],
- ['Hive Pulse','heart',4,80,'queue',64,2,[4,6,7],'set','Heart: a double beat every bar. Hive → Matrix → Dots.'],
- ['Tide','tide',32,65,'queue',64,4,[3,1,10],'set','Two waves of brightness and colour. Terrain → Grid → Rays.'],
- ['Riot','build',16,85,'queue',16,1,[1,2,3,4,5,6,7,8,9,10],'random','Builds to the end of the cycle, with all the backgrounds shuffled fast.'],
- ['Shadow','drift',64,55,'scene',32,4,[],'set','The background follows the tree scene by the pair table, with its colour shift, and drifts slowly.'],
- ['Laser Rain','ratchet',16,90,'queue',16,1,[5,6,10],'set','Ratchet: flashes speed up towards the change. Lasers → Matrix → Rays.'],
- ['Acid Wash','acid',16,95,'queue',32,1,[3,9,5,1],'contrast','A 303 line on the background brightness, each next background in the opposite colour.'],
- ['Warp Drive','spiral',32,85,'queue',64,4,[8,2,7],'bounce','The flight speeds up towards the end of the cycle. Warp → Tunnel → Dots and back.'],
- ['Storm Front','drop',8,100,'queue',32,0,[11,5,10],'random','A flash on the first beat, then darkness. Storm, Lasers and Rays shuffled, no transition.'],
- ['Strobe Hex','gate',8,90,'queue',16,0,[4,1,6],'set','One beat lit, one beat dark, no transition. It flashes: take care with sensitive audiences.'],
- ['Antidote','pump',4,80,'scene',32,2,[],'set','The background follows the tree scene by the pair table and ducks on every beat.']
-];
-// What “No program” goes back to. Out of the box, every background in order.
-const backMan0=()=>({route:backAll.slice(),order:'all',link:'queue',span:32,motion:'breath',period:32,fade:2,depth:60});
-const backAuto0=()=>({seq:false,mod:false,memo:[true,true],link:'queue',span:32,order:'all',motion:'breath',period:32,depth:60,fade:2,route:backAll.slice(),pairs:backPairs0.slice(),shifts:backShifts0.slice(),profile:-1,dirty:false,man:backMan0()});
 let back={on:false,mode:0,follow:false,snd:true,sets:backDefaults.map(s=>s.slice()),auto:backAuto0()};
 let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',bQEdit=false,backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
-const backHas=(id,v)=>[...$(id).options].some(o=>o.value===String(v));
-// Older saves have six values a preset, no automation block, or one “armed” switch with a “Manual” change mode: all are brought to the current shape.
-function backUpgrade(o){
- try{
-  // A save made before a background was added gets that background's defaults; one made before a slider was added gets that slider's default.
-  while(o.sets.length<backDefaults.length)o.sets.push(backDefaults[o.sets.length].slice());
-  o.sets.forEach((s,i)=>{while(s.length<backIds.length)s.push(s.length<8?0:backDefaults[i][s.length])});
-  if(typeof o.snd!=='boolean')o.snd=true;
-  const a=o.auto&&typeof o.auto==='object'&&!Array.isArray(o.auto)?{...o.auto}:{};
-  if('armed' in a){a.seq=!!a.armed&&a.link!=='manual';a.mod=!!a.armed;delete a.armed}
-  if(a.link==='manual')a.link='queue';
-  if(a.motion==='sound')a.motion='breath';
-  // A save from before pairs carried a colour shift: an untouched table gives way to the new pairs, one changed by hand is kept as it is, with no shift.
-  if(!Array.isArray(a.shifts)){if(Array.isArray(a.pairs)&&a.pairs.length===backPairsOld.length&&a.pairs.every((x,i)=>x===backPairsOld[i]))delete a.pairs;else a.shifts=names.map(()=>0)}
-  o.auto={...backAuto0(),...a};
-  // One pair a tree scene, whatever number of scenes the save was made with.
-  if(Array.isArray(o.auto.pairs)){o.auto.pairs=o.auto.pairs.slice(0,names.length);while(o.auto.pairs.length<names.length)o.auto.pairs.push(backPairs0[o.auto.pairs.length])}
-  if(Array.isArray(o.auto.shifts)){o.auto.shifts=o.auto.shifts.slice(0,names.length);while(o.auto.shifts.length<names.length)o.auto.shifts.push(0)}
-  if(!validBackMan(o.auto.man))o.auto.man=backMan0();
-  if(!Array.isArray(o.auto.memo)||o.auto.memo.length!==2)o.auto.memo=[true,true];
- }catch{}
- return o
-}
-const backInts=(l,max)=>Array.isArray(l)&&l.every(x=>Number.isInteger(x)&&x>=0&&x<max);
-function validBackMan(s){
- try{return backInts(s.route,backNames.length)&&new Set(s.route).size===s.route.length&&backHas('backLink',s.link)&&backHas('backSpan',s.span)&&backHas('backOrder',s.order)&&backHas('backMotion',s.motion)&&backHas('backPeriod',s.period)&&backHas('backFade',s.fade)&&Number.isFinite(s.depth)&&s.depth>=0&&s.depth<=100}catch{return false}
-}
-function validBack(o){
- try{
-  const a=o.auto;
-  return typeof o.on==='boolean'&&typeof o.follow==='boolean'&&typeof o.snd==='boolean'&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<backDefaults.length&&Array.isArray(o.sets)&&o.sets.length===backDefaults.length&&o.sets.every(s=>Array.isArray(s)&&s.length===backIds.length&&s.every((v,i)=>Number.isFinite(v)&&v>=+$(backIds[i]).min&&v<=+$(backIds[i]).max))&&
-   typeof a.seq==='boolean'&&typeof a.mod==='boolean'&&typeof a.dirty==='boolean'&&a.memo.every(x=>typeof x==='boolean')&&validBackMan(a)&&validBackMan(a.man)&&
-   backInts(a.pairs,backNames.length)&&a.pairs.length===names.length&&Array.isArray(a.shifts)&&a.shifts.length===names.length&&a.shifts.every(x=>Number.isFinite(x)&&x>=-180&&x<=180)&&Number.isInteger(a.profile)&&a.profile>=-1&&a.profile<backPrograms.length
- }catch{return false}
-}
 function backConfig(){return JSON.parse(JSON.stringify(back))}
 function backStore(){try{localStorage.setItem(BACK,JSON.stringify(back))}catch{}}
 function backRestart(){backPhase=backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0}}

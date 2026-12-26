@@ -1,26 +1,4 @@
 // Tree automation: two lanes that work separately, “Change” (tSeq) and “Motion” (tMod). A program fills both; sound reaction is its own switch.
-// name, motion, cycle, depth, change every, fade, impulse every, queue (1-based), description, order
-const programs=[
- ['Deep Roots','breath',64,65,128,6,0,[1,9,2,5],'A long breath in and a slow fade. For the start of a set.'],
- ['Serpent','tide',16,85,64,4,16,[4,13,11,3],'Two waves of speed and colour. Kundalini → Serpent → Tentacles → Infection.'],
- ['Rewind','reverse',16,96,32,2,0,[2,4,8,11],'The motion falls back and moves forward again.'],
- ['Acid Grid','acid',16,90,32,1,8,[7,22,21,19],'A 16-step 303 line. Acid scenes, each change to the farthest colour.','contrast'],
- ['Pressure','build',32,88,32,1,32,[3,10,7,12],'Builds to the end of the phrase, with an impulse on the first beat.'],
- ['Black Ritual','drift',64,82,128,8,0,[6,5,9,1,2],'Slow, independent waves of colour and speed.'],
- ['Bass Host','pump',4,84,64,3,0,[3,12,4,11],'Pump: the tree ducks on every beat and comes back. Infection → The Hive → Kundalini → Tentacles.'],
- ['Peak Time','ratchet',16,80,16,.5,16,[10,7,8,3,6],'Ratchet: repeats speed up towards the scene change. Scenes shuffled.','random'],
- ['Afterhours','breath',128,90,256,8,0,[9,1,5,2],'A long fade, then back through the same queue.','bounce'],
- ['Acid Bath','acid',16,95,16,1,8,[7,19,21,20,13],'A 303 line at full depth, each change a jump to the opposite colour.','contrast'],
- ['Toxic Bloom','spiral',32,90,64,4,0,[17,19,13,14],'Greens unwind in a spiral, changing through neighbouring hues.','hue'],
- ['UV Riot','gate',4,100,16,.5,4,[21,22,3,5,16],'A hard gate on every beat, ultraviolet and magenta shuffled. It flashes: take care with sensitive audiences.','random'],
- ['Venom','ratchet',16,88,32,1,16,[13,11,20,4],'A ratchet that returns to Serpent after every scene.','anchor'],
- ['Meltdown','drop',8,92,16,.5,8,[10,23,6,15,2],'A hit on the first beat, then a fade. All the hot colours in turn.'],
- ['Heartbeat','heart',4,80,64,2,0,[2,6,10,11],'A double beat every bar, red scenes back and forth.','bounce'],
- ['Glitch Garden','glitch',16,85,16,.5,0,[22,24,18,8,21],'Random held levels, cold scenes shuffled.','random'],
- ['Third Eye','triplet',16,78,32,2,0,[2,4,16,20],'A triplet wave across a straight kick, changing to every other scene.','skip'],
- ['Rubber','bounce',8,86,32,1,8,[14,7,12,19],'A fading bounce from the impulse, scenes in contrasting pairs.','contrast']
-];
-const motionNames=['breath','tide','reverse','step','build','drift','pump','drop','gate','heart','bounce','ratchet','acid','glitch','spiral','triplet'];
 // The ten shapes added to the first six. Each gives one level from 0 to 1; x is the place in the cycle, c the number of the cycle (“Glitch” draws a new line every cycle).
 const frac=v=>v-Math.floor(v),noise=i=>frac(Math.sin(i*127.1+3.7)*43758.5453);
 const acidLine=[.15,.9,.15,.5,1,.2,.7,.3,.15,1,.5,.15,.8,.2,1,.6],acidSlide=[0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0];
@@ -41,7 +19,7 @@ const shapeMix={pump:[.2,1.5,.45,.65,30,-15],drop:[.25,1.9,.5,.7,80,-20],gate:[.
 // “Contrast” and “Colour wheel” go by the colour of the pad: its hue in degrees, and how far apart two hues are.
 const hueOf=hex=>{const [r,g,b]=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)),mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);return d?((mx===r?(g-b)/d:mx===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360:0};
 const hueGap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
-const treeHues=palette.map(hueOf),smartOrders=['contrast','hue','anchor','skip'];
+const treeHues=palette.map(hueOf);
 // The four orders added to the first four, for a queue q of two or more. st keeps what “Contrast” has not shown yet in this round (left) and what it showed before the current one (was), and the place “Anchor” went to last (at); a peek (commit false) leaves st alone.
 function orderPick(order,q,cur,hues,st,commit){
  const i=q.indexOf(cur),n=q.length;
@@ -58,9 +36,6 @@ function orderPick(order,q,cur,hues,st,commit){
  if(commit){st.left=left.filter(x=>x!==pick);st.was=cur}
  return pick
 }
-const allScenes=names.map((_,i)=>i);
-// What “No program” goes back to: the queue and settings chosen by hand. Out of the box, every scene in order.
-const manual0=()=>({route:allScenes.slice(),order:'all',auto:'64',motion:'breath',period:'32',punch:'0',depth:70,fade:2});
 let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tQEdit=false,tMan=manual0(),tSnd=true;
 let phase=0,modGain=1,modHue=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
 try{tSnd=localStorage.getItem('treelive2.tSnd')!=='0'}catch{}
@@ -225,30 +200,19 @@ function advance(db,dt,dbc=db){
  tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k);drift+=dt*.2*rate*num('speed')/100;
  if(uiNow){const w=(tMod?x*100:0).toFixed(1);if(w!==progShown){progShown=w;$('progress').style.width=w+'%'}}
 }
-const ranges={tempo:[40,260],depth:[0,100],fade:[0,8],speed:[0,200],gain:[0,175],hue:[-180,180],pulse:[0,180],sense:[10,300]};
-const choices={motion:motionNames,order:['all','set','bounce','random',...smartOrders],period:['4','8','16','32','64','128'],auto:['8','16','32','64','128','256'],punch:['0','4','8','16','32','64']};
-function validManual(s){
- try{return Array.isArray(s.route)&&s.route.length<=names.length&&new Set(s.route).size===s.route.length&&s.route.every(i=>allScenes.includes(i))&&['motion','order','period','auto','punch'].every(k=>choices[k].includes(String(s[k])))&&[s.depth,s.fade].every(Number.isFinite)&&s.depth>=0&&s.depth<=100&&s.fade>=0&&s.fade<=8}catch{return false}
-}
 function config(){
  let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String($(id).value);
  return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
 }
 function applyConfig(o){
- if(o.version!=='TreeLive-2'||!allScenes.includes(o.scene)||!Array.isArray(o.route)||o.route.length>names.length||new Set(o.route).size!==o.route.length||!o.route.every(i=>allScenes.includes(i)))throw Error();
- // Files from before the two lanes: “Change: none” and “One scene” become the scene lane switched off, the sound and camera motions become “Breath”.
- const v={...o.values},old=!o.auto||typeof o.auto!=='object',a=old?{seq:v.auto!=='0'&&!o.locked,mod:true,profile:-1}:o.auto;
- if(v.auto==='0')v.auto='64';if(v.motion==='sound'||v.motion==='light')v.motion='breath';
- for(let [k,[lo,hi]] of Object.entries(ranges)){let x=v[k];if(typeof x!=='string'||!x.trim()||!Number.isFinite(+x)||+x<lo||+x>hi)throw Error()}
- for(let [k,options] of Object.entries(choices))if(!options.includes(v[k]))throw Error();
+ const s=readSettings(o),v=s.values;
  for(let k of Object.keys({...ranges,...choices})){setControl(k,v[k]);if(k!=='depth')$(k).oninput?.()}
  if(Number.isFinite(o.vignette)){$('vignette').value=Math.max(0,Math.min(100,o.vignette));$('vignette').oninput();$('vignette').onchange()}
  if(o.back)applyBack(o.back);
  if(o.fx)applyFx(o.fx);
  if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
- tSeq=!!a.seq;tMod=!!a.mod;profile=Number.isInteger(a.profile)&&a.profile>=0&&a.profile<programs.length?a.profile:-1;tDirty=profile>=0&&!!a.dirty;tQEdit=false;
- tMan=validManual(a.manual)?{...a.manual,route:a.manual.route.slice()}:manual0();
- if(typeof a.sound==='boolean'){tSnd=a.sound;try{localStorage.setItem('treelive2.tSnd',tSnd?'1':'0')}catch{}}
+ tSeq=s.seq;tMod=s.mod;profile=s.profile;tDirty=s.dirty;tQEdit=false;tMan=s.manual;
+ if(typeof s.sound==='boolean'){tSnd=s.sound;try{localStorage.setItem('treelive2.tSnd',tSnd?'1':'0')}catch{}}
  route=o.route.slice();phase=0;resetRoute();if(!white)select(o.scene);displayAuto()
 }
 $('saveSet').onclick=()=>download(new Blob([JSON.stringify(config())],{type:'application/json'}),'Tree-Automation.json');

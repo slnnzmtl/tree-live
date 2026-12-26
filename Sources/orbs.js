@@ -1,13 +1,9 @@
 // Circles around the tree, up to six. They show the scene's round picture: eyes, rings, snowflakes. All are plain ovals; the first two used to be “crowns” drawn in the mask.
-const ORBS='treelive2.orbs',ORBMAX=6;
+const ORBS='treelive2.orbs';
 // manual[i] is [x, y, half-width, half-height] in output pixels once a circle was moved or reshaped; null means it is placed automatically. six marks the six-circle layout; saves from before it have four extra circles and the two crowns in the mask.
 let orbs={count:3,size:100,move:40,shade:0,manual:[null,null,null,null]},orbList=[],orbEdit=false,orbDrag=-3,orbGrab=[0,0],orbPick=-3;
-const validOrbs=o=>{try{if(o.move===undefined)o.move=40;if(o.shade===undefined)o.shade=0;const n=o.six===true?6:4;if(o.six!==undefined&&o.six!==true)return false;if(!(Number.isFinite(o.shade)&&o.shade>=0&&o.shade<=100))return false;return Number.isFinite(o.move)&&o.move>=0&&o.move<=100&&Number.isInteger(o.count)&&o.count>=0&&o.count<=n&&Number.isFinite(o.size)&&o.size>=50&&o.size<=150&&Array.isArray(o.manual)&&o.manual.length===n&&o.manual.every(p=>p===null||(Array.isArray(p)&&(p.length===3||p.length===4)&&p.every(Number.isFinite)&&p.slice(2).every(r=>r>=30&&r<=500)))}catch{return false}};
 function orbConfig(){return JSON.parse(JSON.stringify(orbs))}
 function orbStore(){try{localStorage.setItem(ORBS,JSON.stringify(orbs))}catch{}}
-const orbUpgrade=o=>{for(const p of o.manual)if(p&&p.length===3)p.push(p[2]);return o};
-// A four-circle save becomes a six-circle one: the two circles given (the old crowns) go first.
-const orbSix=(o,first)=>({...o,count:o.count+2,manual:[...first,...o.manual],six:true});
 function applyOrbs(o){
  if(!validOrbs(o))return false;o=orbUpgrade(JSON.parse(JSON.stringify(o)));
  // A settings file from before the six circles keeps the two first circles that are on screen now.

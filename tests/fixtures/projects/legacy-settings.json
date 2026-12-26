@@ -1,0 +1,112 @@
+{
+ "version": "TreeLive-2",
+ "values": {
+  "tempo": "128.5",
+  "depth": "66",
+  "fade": "2.5",
+  "speed": "85",
+  "gain": "120",
+  "hue": "-30",
+  "pulse": "90",
+  "sense": "140",
+  "motion": "acid",
+  "order": "contrast",
+  "period": "16",
+  "auto": "32",
+  "punch": "8"
+ },
+ "vignette": 55,
+ "route": [6, 21, 20, 18],
+ "scene": 18,
+ "auto": {
+  "seq": true,
+  "mod": true,
+  "profile": 3,
+  "dirty": true,
+  "manual": {
+   "route": [3, 1, 7],
+   "order": "bounce",
+   "auto": "32",
+   "motion": "tide",
+   "period": "16",
+   "punch": "8",
+   "depth": 40,
+   "fade": 1.5
+  },
+  "sound": false
+ },
+ "back": {
+  "on": true,
+  "mode": 7,
+  "follow": true,
+  "snd": false,
+  "sets": [
+   [40, 100, 0, 100, 70, 36, 0, 0, 100],
+   [45, 100, 0, 100, 80, 36, 0, 0, 100],
+   [70, 140, -20, 130, 90, 44, 15, -25, 80],
+   [45, 100, 0, 100, 80, 30, 0, 0, 60],
+   [45, 100, 0, 100, 70, 30, 0, 0, 50],
+   [45, 100, 0, 100, 90, 30, 0, 0, 50],
+   [50, 100, 0, 100, 70, 30, 0, 0, 60],
+   [60, 100, 0, 100, 70, 24, 0, 0, 100],
+   [40, 100, 0, 100, 60, 36, 0, 0, 50],
+   [35, 100, 0, 100, 70, 40, 0, 0, 70],
+   [100, 100, 0, 100, 60, 0, 0, 0, 0]
+  ],
+  "auto": {
+   "seq": true,
+   "mod": true,
+   "memo": [false, true],
+   "link": "queue",
+   "span": 128,
+   "order": "bounce",
+   "motion": "breath",
+   "period": 64,
+   "depth": 60,
+   "fade": 8,
+   "route": [7, 8, 6],
+   "pairs": [4, 2, 8, 0, 6, 1, 7, 5, 9, 8, 5, 6, 4, 3, 0, 9, 1, 3, 6, 8, 2, 9, 7, 10],
+   "shifts": [0, 0, -60, 60, 35, -40, 90, -80, -60, 30, 0, 30, -50, -60, -40, 30, 90, 0, 40, 0, -40, 60, -30, 100],
+   "profile": 1,
+   "dirty": false,
+   "man": {
+    "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "order": "all",
+    "link": "queue",
+    "span": 64,
+    "motion": "breath",
+    "period": 32,
+    "fade": 2,
+    "depth": 60
+   }
+  }
+ },
+ "fx": {
+  "entry": "grow",
+  "strobe": false,
+  "rate": "bass",
+  "duty": 35,
+  "dark": 60,
+  "color": "tint",
+  "layer": "ob"
+ },
+ "orbs": {
+  "count": 4,
+  "size": 110,
+  "move": 25,
+  "shade": 45,
+  "manual": [
+   [400, 300, 120, 90],
+   null,
+   [1500, 260, 140, 140],
+   null,
+   null,
+   null
+  ],
+  "six": true
+ },
+ "parts": {
+  "tree": true,
+  "orbs": false
+ }
+}
