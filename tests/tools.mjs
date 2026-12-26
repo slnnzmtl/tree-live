@@ -128,6 +128,9 @@ export async function openPage({ native = false, still = false, storage = {}, wi
   });
 
   const keyOf = (code) => (/^(Key|Digit)/.test(code) ? code.replace(/^(Key|Digit)/, "").toLowerCase() : code === "Space" ? " " : code);
+// What the browser itself needs to act on a key: close a dialog, press the button in focus.
+const ACTING = { Escape: [27], Enter: [13, "\r"], Space: [32, " "] };
+const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n && { windowsVirtualKeyCode: n }), ...(text && { type: "keyDown", text }) }; };
   const page = {
     /** Errors the page threw or logged so far. */
     errors,
@@ -145,8 +148,8 @@ export async function openPage({ native = false, still = false, storage = {}, wi
     },
     /** Press a key by its event.code, e.g. press("KeyG") or press("Digit3", { shift: true }). down() holds it, up() lets go. */
     async press(code, options) { await page.down(code, options); await page.up(code, options); },
-    down: (code, { shift = false, meta = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", code, key: keyOf(code), modifiers: (shift ? 8 : 0) + (meta ? 4 : 0) }),
-    up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), modifiers: shift ? 8 : 0 }),
+    down: (code, { shift = false, meta = false, repeat = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", autoRepeat: repeat, code, key: keyOf(code), modifiers: (shift ? 8 : 0) + (meta ? 4 : 0), ...acting(code) }),
+    up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), windowsVirtualKeyCode: ACTING[code]?.[0], modifiers: shift ? 8 : 0 }),
     /** Click at x, y of an element (CSS pixels from its corner, after its own scale: canvas pixels for a canvas). count 2 is a double-click. */
     async click(selector, x, y, count = 1, to) {
       const [X, Y] = await page.eval(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),b=e.getBoundingClientRect();return [b.x+${x}*b.width/(e.width||b.width),b.y+${y}*b.height/(e.height||b.height)]})()`);
