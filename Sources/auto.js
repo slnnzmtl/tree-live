@@ -1,27 +1,27 @@
-// Tree automation: two lanes that work separately, «Смена сцен» (tSeq) and «Движение» (tMod). A program fills both; sound reaction is its own switch.
+// Tree automation: two lanes that work separately, “Change” (tSeq) and “Motion” (tMod). A program fills both; sound reaction is its own switch.
 // name, motion, cycle, depth, change every, fade, impulse every, queue (1-based), description, order
 const programs=[
- ['Deep Roots','breath',64,65,128,6,0,[1,9,2,5],'Длинный вдох и медленное затухание. Для начала сета.'],
- ['Serpent','tide',16,85,64,4,16,[4,13,11,3],'Две волны скорости и цвета. Kundalini → Serpent → Tentacles → Infection.'],
- ['Rewind','reverse',16,96,32,2,0,[2,4,8,11],'Движение отступает и снова идёт вперёд.'],
- ['Acid Grid','acid',16,90,32,1,8,[7,22,21,19],'Линия 303 из 16 шагов. Кислотные сцены, каждая смена — на самый далёкий цвет.','contrast'],
- ['Pressure','build',32,88,32,1,32,[3,10,7,12],'Разгон к концу фразы и импульс на первой доле.'],
- ['Black Ritual','drift',64,82,128,8,0,[6,5,9,1,2],'Независимые медленные волны цвета и скорости.'],
- ['Bass Host','pump',4,84,64,3,0,[3,12,4,11],'Насос: дерево проседает на каждую долю и возвращается. Infection → The Hive → Kundalini → Tentacles.'],
- ['Peak Time','ratchet',16,80,16,.5,16,[10,7,8,3,6],'Трещотка: повторы учащаются к смене сцены. Сцены вразброс.','random'],
- ['Afterhours','breath',128,90,256,8,0,[9,1,5,2],'Долгое затухание и возврат по той же очереди.','bounce'],
- ['Acid Bath','acid',16,95,16,1,8,[7,19,21,20,13],'Линия 303 на полной глубине, каждая смена — прыжок на противоположный цвет.','contrast'],
- ['Toxic Bloom','spiral',32,90,64,4,0,[17,19,13,14],'Зелёная гамма раскручивается по спирали, смена идёт соседними тонами.','hue'],
- ['UV Riot','gate',4,100,16,.5,4,[21,22,3,5,16],'Жёсткий гейт на каждую долю, ультрафиолет и пурпур вразброс. Мигает: осторожно с чувствительными зрителями.','random'],
- ['Venom','ratchet',16,88,32,1,16,[13,11,20,4],'Трещотка с возвратом к Serpent после каждой сцены.','anchor'],
- ['Meltdown','drop',8,92,16,.5,8,[10,23,6,15,2],'Удар на первую долю и затухание. Вся горячая гамма по очереди.'],
- ['Heartbeat','heart',4,80,64,2,0,[2,6,10,11],'Двойной удар на каждый такт, красные сцены туда и обратно.','bounce'],
- ['Glitch Garden','glitch',16,85,16,.5,0,[22,24,18,8,21],'Случайные уровни с удержанием, холодные сцены вразброс.','random'],
- ['Third Eye','triplet',16,78,32,2,0,[2,4,16,20],'Триольная волна поперёк прямой бочки, смена через одну.','skip'],
- ['Rubber','bounce',8,86,32,1,8,[14,7,12,19],'Затухающий отскок от импульса, контрастные пары сцен.','contrast']
+ ['Deep Roots','breath',64,65,128,6,0,[1,9,2,5],'A long breath in and a slow fade. For the start of a set.'],
+ ['Serpent','tide',16,85,64,4,16,[4,13,11,3],'Two waves of speed and colour. Kundalini → Serpent → Tentacles → Infection.'],
+ ['Rewind','reverse',16,96,32,2,0,[2,4,8,11],'The motion falls back and moves forward again.'],
+ ['Acid Grid','acid',16,90,32,1,8,[7,22,21,19],'A 16-step 303 line. Acid scenes, each change to the farthest colour.','contrast'],
+ ['Pressure','build',32,88,32,1,32,[3,10,7,12],'Builds to the end of the phrase, with an impulse on the first beat.'],
+ ['Black Ritual','drift',64,82,128,8,0,[6,5,9,1,2],'Slow, independent waves of colour and speed.'],
+ ['Bass Host','pump',4,84,64,3,0,[3,12,4,11],'Pump: the tree ducks on every beat and comes back. Infection → The Hive → Kundalini → Tentacles.'],
+ ['Peak Time','ratchet',16,80,16,.5,16,[10,7,8,3,6],'Ratchet: repeats speed up towards the scene change. Scenes shuffled.','random'],
+ ['Afterhours','breath',128,90,256,8,0,[9,1,5,2],'A long fade, then back through the same queue.','bounce'],
+ ['Acid Bath','acid',16,95,16,1,8,[7,19,21,20,13],'A 303 line at full depth, each change a jump to the opposite colour.','contrast'],
+ ['Toxic Bloom','spiral',32,90,64,4,0,[17,19,13,14],'Greens unwind in a spiral, changing through neighbouring hues.','hue'],
+ ['UV Riot','gate',4,100,16,.5,4,[21,22,3,5,16],'A hard gate on every beat, ultraviolet and magenta shuffled. It flashes: take care with sensitive audiences.','random'],
+ ['Venom','ratchet',16,88,32,1,16,[13,11,20,4],'A ratchet that returns to Serpent after every scene.','anchor'],
+ ['Meltdown','drop',8,92,16,.5,8,[10,23,6,15,2],'A hit on the first beat, then a fade. All the hot colours in turn.'],
+ ['Heartbeat','heart',4,80,64,2,0,[2,6,10,11],'A double beat every bar, red scenes back and forth.','bounce'],
+ ['Glitch Garden','glitch',16,85,16,.5,0,[22,24,18,8,21],'Random held levels, cold scenes shuffled.','random'],
+ ['Third Eye','triplet',16,78,32,2,0,[2,4,16,20],'A triplet wave across a straight kick, changing to every other scene.','skip'],
+ ['Rubber','bounce',8,86,32,1,8,[14,7,12,19],'A fading bounce from the impulse, scenes in contrasting pairs.','contrast']
 ];
 const motionNames=['breath','tide','reverse','step','build','drift','pump','drop','gate','heart','bounce','ratchet','acid','glitch','spiral','triplet'];
-// The ten shapes added to the first six. Each gives one level from 0 to 1; x is the place in the cycle, c the number of the cycle («Глитч» draws a new line every cycle).
+// The ten shapes added to the first six. Each gives one level from 0 to 1; x is the place in the cycle, c the number of the cycle (“Glitch” draws a new line every cycle).
 const frac=v=>v-Math.floor(v),noise=i=>frac(Math.sin(i*127.1+3.7)*43758.5453);
 const acidLine=[.15,.9,.15,.5,1,.2,.7,.3,.15,1,.5,.15,.8,.2,1,.6],acidSlide=[0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0];
 const shapes={
@@ -38,11 +38,11 @@ const shapes={
 };
 // What a level does to the picture: speed at 0 and how much it gains by 1, the same for brightness, then the hue swing in degrees and where it starts.
 const shapeMix={pump:[.2,1.5,.45,.65,30,-15],drop:[.25,1.9,.5,.7,80,-20],gate:[.1,1.7,.25,.9,40,-20],heart:[.5,1.5,.6,.6,35,0],bounce:[.3,1.7,.55,.6,60,-20],ratchet:[.3,1.6,.55,.6,50,-25],acid:[.15,1.7,.55,.6,120,-60],glitch:[.1,1.8,.5,.65,140,-70],spiral:[.2,1.6,.7,.45,120,-60],triplet:[.35,1.4,.6,.55,45,-20]};
-// «Контраст» and «По кругу цвета» go by the colour of the pad: its hue in degrees, and how far apart two hues are.
+// “Contrast” and “Colour wheel” go by the colour of the pad: its hue in degrees, and how far apart two hues are.
 const hueOf=hex=>{const [r,g,b]=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)),mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);return d?((mx===r?(g-b)/d:mx===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360:0};
 const hueGap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
 const treeHues=palette.map(hueOf),smartOrders=['contrast','hue','anchor','skip'];
-// The four orders added to the first four, for a queue q of two or more. st keeps what «Контраст» has not shown yet in this round (left) and what it showed before the current one (was), and the place «Якорь» went to last (at); a peek (commit false) leaves st alone.
+// The four orders added to the first four, for a queue q of two or more. st keeps what “Contrast” has not shown yet in this round (left) and what it showed before the current one (was), and the place “Anchor” went to last (at); a peek (commit false) leaves st alone.
 function orderPick(order,q,cur,hues,st,commit){
  const i=q.indexOf(cur),n=q.length;
  if(order==='skip')return i<0?q[0]:i+2<n?q[i+2]:q[i%2?0:1];
@@ -59,7 +59,7 @@ function orderPick(order,q,cur,hues,st,commit){
  return pick
 }
 const allScenes=names.map((_,i)=>i);
-// What «Без программы» goes back to: the queue and settings chosen by hand. Out of the box, every scene in order.
+// What “No program” goes back to: the queue and settings chosen by hand. Out of the box, every scene in order.
 const manual0=()=>({route:allScenes.slice(),order:'all',auto:'64',motion:'breath',period:'32',punch:'0',depth:70,fade:2});
 let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tQEdit=false,tMan=manual0(),tSnd=true;
 let phase=0,modGain=1,modHue=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
@@ -67,43 +67,43 @@ try{tSnd=localStorage.getItem('treelive2.tSnd')!=='0'}catch{}
 function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
-// «32 доли», «64 доли», «16 долей».
-const dol=n=>n+' '+(n%10===1&&n%100!==11?'доля':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'доли':'долей');
+// “1 beat”, “32 beats”.
+/* Function declarations, because live.js uses them before this line runs. */function beatsWord(n){return +n===1?'beat':'beats'}function dol(n){return n+' '+beatsWord(n)}
 const optText=id=>$(id).selectedOptions[0]?.textContent||'';
-// The small curve on the «Движение» row: one cycle of the chosen shape, taller with more depth.
+// The small curve on the “Motion” row: one cycle of the chosen shape, taller with more depth.
 function wavePath(mode,depth){
  const P=Math.PI*2,f={breath:t=>Math.sin(P*t),tide:t=>Math.sin(P*t+Math.sin(P*t)),reverse:t=>1-4*Math.abs(t-.5),step:t=>Math.floor(t*4)/1.5-1,build:t=>2*t-1,drift:t=>.6*Math.sin(P*t)+.4*Math.sin(P*2.7*t+1)}[mode]||(shapes[mode]?t=>2*shapes[mode](t,0)-1:()=>0);
  const amp=8*(.3+.7*depth/100);let d='';
  for(let i=0;i<=128;i++)d+=(i?'L':'M')+i/2+' '+(10-f(Math.min(i/128,.999))*amp).toFixed(1);
  return d
 }
-const presetKeys=[button('programs','Без программы',()=>leaveProgram()),...programs.map((p,i)=>button('programs',p[0],()=>profile===i?leaveProgram():preset(i)))];
+const presetKeys=[button('programs','No program',()=>leaveProgram()),...programs.map((p,i)=>button('programs',p[0],()=>profile===i?leaveProgram():preset(i)))];
 function resetRoute(){
  direction=1;bag=[];ord={left:[],at:0};phrase=0;
- $('setStatus').textContent=route.length?route.map(i=>two(i+1)).join(' → '):'Очередь пуста';displayAuto()
+ $('setStatus').textContent=route.length?route.map(i=>two(i+1)).join(' → '):'The queue is empty';displayAuto()
 }
 const usesQueue=()=>$('order').value!=='all';
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
  sw('arm',any);sw('tSeq',tSeq);sw('tMod',tMod);sw('tSnd',tSnd);
- active('tSeqPill',tSeq);$('tSeqPill').textContent='Смена · '+(tSeq?'каждые '+span:'вручную');$('tSeqPill').setAttribute('aria-pressed',tSeq);
- active('tModPill',tMod);$('tModPill').textContent='Движение · '+(tMod?optText('motion'):'выкл');$('tModPill').setAttribute('aria-pressed',tMod);
+ active('tSeqPill',tSeq);$('tSeqPill').textContent='Change · '+(tSeq?'every '+span:'manual');$('tSeqPill').setAttribute('aria-pressed',tSeq);
+ active('tModPill',tMod);$('tModPill').textContent='Motion · '+(tMod?optText('motion'):'off');$('tModPill').setAttribute('aria-pressed',tMod);
  presetKeys.forEach((b,i)=>{b.classList.toggle('active',profile===i-1);b.setAttribute('aria-pressed',profile===i-1)});
- $('tProgState').textContent=!any?'выключено':profile<0?'без программы':programs[profile][0]+(tDirty?' · изменена':'');
- $('explain').textContent=profile<0?'Своя очередь и свои настройки. По умолчанию все сцены подряд.':programs[profile][8];
- $('tSeqSum').textContent=tSeq?'каждые '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?' из '+route.length:''):'вручную: пэды, стрелки, цифры';
- $('tModSum').textContent=tMod?optText('motion')+' · цикл '+num('period')+' · глубина '+num('depth')+'%':'выключено: ползунки на месте';
+ $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
+ $('explain').textContent=profile<0?'Your own queue and settings. By default, every scene in order.':programs[profile][8];
+ $('tSeqSum').textContent=tSeq?'every '+dol(span)+' · '+optText('order').toLowerCase()+(usesQueue()?', '+route.length+(route.length===1?' scene':' scenes'):''):'manual: pads, arrows, digits';
+ $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
  $('tWave').setAttribute('d',wavePath($('motion').value,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
  $('tQRow').hidden=!usesQueue()&&!tQEdit;$('tQBanner').hidden=!tQEdit;
- active('tQEdit',tQEdit);$('tQEdit').textContent=tQEdit?'Готово':'Править на пэдах';$('tQEdit').setAttribute('aria-pressed',tQEdit);
+ active('tQEdit',tQEdit);$('tQEdit').textContent=tQEdit?'Done':'Edit on pads';$('tQEdit').setAttribute('aria-pressed',tQEdit);
  // Queue numbers on the pads while the queue is in use or being edited.
  const showQ=tQEdit||(tSeq&&usesQueue());
  buttons.forEach((b,i)=>{const q=b.querySelector('.q'),n=route.indexOf(i);q.hidden=!showQ||n<0;q.textContent=n+1});
  $('bank').classList.toggle('picking',tQEdit);
  shown='';syncChips()
 }
-function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=v+' дол.'}
+function setControl(id,v){$(id).value=String(v);if(id==='fade')$('fadeO').textContent=dol(v)}
 const grabManual=()=>({route:route.slice(),order:$('order').value,auto:$('auto').value,motion:$('motion').value,period:$('period').value,punch:$('punch').value,depth:num('depth'),fade:num('fade')});
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
 function preset(i){
@@ -126,7 +126,7 @@ function setLanes(seq,mod){
 }
 $('tSeq').onclick=$('tSeqPill').onclick=e=>{setLanes(!tSeq,tMod);e.currentTarget.blur()};
 $('tMod').onclick=$('tModPill').onclick=e=>{setLanes(tSeq,!tMod);e.currentTarget.blur()};
-// «Авто A»: both lanes off, and back to what was on before.
+// “Auto A”: both lanes off, and back to what was on before.
 $('arm').onclick=()=>{
  if(tSeq||tMod){tMemo=[tSeq,tMod];tQEdit=false;setLanes(false,false)}else setLanes(tMemo[0],tMemo[1]);
  $('arm').blur()
@@ -179,7 +179,6 @@ function peekNext(){
  if(order==='bounce'&&i>=0){let d=direction;if(i===0)d=1;if(i===q.length-1)d=-1;return q[i+d]}
  return q[(i+1)%q.length]
 }
-const beatsWord=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'долю':a>=2&&a<=4&&(b<12||b>14)?'доли':'долей'};
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=usesQueue()?route:allScenes;
@@ -188,12 +187,12 @@ function treeNext(){
 let shown='';
 function showNext(){
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
- const tag=black?'BLACKOUT':white?'БЕЛАЯ МАСКА':paused?'ПАУЗА':'ВЫХОД · 1920 × 1080';
+ const tag=black?'BLACKOUT':white?'WHITE MASK':paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,left,tSeq,route.length,tag].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=two(scene+1);$('nowBar').style.background='#'+palette[scene];
- $('nextWhen').textContent=!tSeq?'Сцену меняешь сам':!auto?(usesQueue()&&!route.length?'Очередь пуста — добавь сцены':'Смена ждёт возврата в эфир'):(nx<0?'далее случайная':'далее '+two(nx+1)+' '+names[nx])+' · через '+left+' '+beatsWord(left);
- $('routeInfo').textContent=auto?'до смены сцены · '+dol(left):tSeq?'':'смена сцен вручную';
- buttons.forEach((b,i)=>{b.classList.toggle('next',auto&&i===nx&&i!==scene);b.querySelector('.num').textContent=two(i+1)+(auto&&i===nx&&i!==scene?' · далее':'')});
+ $('nextWhen').textContent=!tSeq?'You change the scene':!auto?(usesQueue()&&!route.length?'The queue is empty: add scenes':'Changes wait until you return to Live'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
+ $('routeInfo').textContent=auto?'next in '+dol(left):tSeq?'':'manual change';
+ buttons.forEach((b,i)=>{b.classList.toggle('next',auto&&i===nx&&i!==scene);b.querySelector('.num').textContent=two(i+1)+(auto&&i===nx&&i!==scene?' · next':'')});
  $('outTag').textContent=tag
 }
 function pattern(mode,x,p){
@@ -208,7 +207,7 @@ function pattern(mode,x,p){
  default:if(shapes[mode]){const k=shapes[mode](x,Math.floor(p)),m=shapeMix[mode];return [m[0]+m[1]*k,m[2]+m[3]*k,m[4]*k+m[5]]}return [1,1,0]
  }
 }
-// How strongly the tree answers sound and the beat: the «Сила» slider, or nothing while the switch is off.
+// How strongly the tree answers sound and the beat: the “Strength” slider, or nothing while the switch is off.
 const treeReact=()=>tSnd?num('pulse')/100:0;
 let progShown='';
 function advance(db,dt,dbc=db){
@@ -237,7 +236,7 @@ function config(){
 }
 function applyConfig(o){
  if(o.version!=='TreeLive-2'||!allScenes.includes(o.scene)||!Array.isArray(o.route)||o.route.length>names.length||new Set(o.route).size!==o.route.length||!o.route.every(i=>allScenes.includes(i)))throw Error();
- // Files from before the two lanes: «Смена: нет» and «Одна сцена» become the scene lane switched off, the sound and camera motions become «Дыхание».
+ // Files from before the two lanes: “Change: none” and “One scene” become the scene lane switched off, the sound and camera motions become “Breath”.
  const v={...o.values},old=!o.auto||typeof o.auto!=='object',a=old?{seq:v.auto!=='0'&&!o.locked,mod:true,profile:-1}:o.auto;
  if(v.auto==='0')v.auto='64';if(v.motion==='sound'||v.motion==='light')v.motion='breath';
  for(let [k,[lo,hi]] of Object.entries(ranges)){let x=v[k];if(typeof x!=='string'||!x.trim()||!Number.isFinite(+x)||+x<lo||+x>hi)throw Error()}
@@ -253,5 +252,5 @@ function applyConfig(o){
  route=o.route.slice();phase=0;resetRoute();if(!white)select(o.scene);displayAuto()
 }
 $('saveSet').onclick=()=>download(new Blob([JSON.stringify(config())],{type:'application/json'}),'Tree-Automation.json');
-$('readSet').onchange=async e=>{try{applyConfig(JSON.parse(await e.target.files[0].text()));$('fileStatus').textContent='Настройки загружены'}catch{$('fileStatus').textContent='Ошибка файла настроек'}e.target.value=''};
+$('readSet').onchange=async e=>{try{applyConfig(JSON.parse(await e.target.files[0].text()));$('fileStatus').textContent='Settings loaded'}catch{$('fileStatus').textContent='This settings file could not be read'}e.target.value=''};
 resetRoute();

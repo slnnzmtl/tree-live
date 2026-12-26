@@ -40,6 +40,13 @@ test("a settings file loads back as it was saved, with the strobe off", async ()
   assert.equal(await page.eval("fxs.strobe"), false);
 });
 
+test("one beat is singular", async () => {
+  await open();
+  const length = (v) => page.eval(`$('fade').value=${v};$('fade').oninput();[$('fadeO').textContent,(setControl('fade',${v}),0)||$('fadeO').textContent]`);
+  assert.deepEqual(await length(1), ["1 beat", "1 beat"]);
+  assert.deepEqual(await length(2), ["2 beats", "2 beats"]);
+});
+
 test("the page accepts every mask the picture tests use", async () => {
   await open();
   for (const [name, { map }] of Object.entries(fixtures)) assert.equal(await page.eval(`validMap(${JSON.stringify(map)})`), true, name);

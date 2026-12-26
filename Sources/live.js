@@ -44,16 +44,16 @@ function store(s){
  clearTimeout(saveTimer);
  // Only a mask that will read back is saved, so a bad edit cannot replace the last good one.
  let ok=false;try{ok=validMap(JSON.parse(s))}catch{}
- if(!ok){$('saveStatus').textContent='Эта правка не сохранена: маска вышла за допустимые пределы. Отмени последний шаг (Cmd+Z).';return}
- try{localStorage.setItem(KEY,s);$('saveStatus').textContent='Сохранено на этом Mac · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'. Файл JSON нужен для переноса.'}
- catch{$('saveStatus').textContent='Автосохранение недоступно. Сохрани JSON перед закрытием.'}
+ if(!ok){$('saveStatus').textContent='This edit is not saved: the mask went out of bounds. Undo the last step (Cmd+Z).';return}
+ try{localStorage.setItem(KEY,s);$('saveStatus').textContent='Saved on this Mac · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'. Use a JSON file to move it to another Mac.'}
+ catch{$('saveStatus').textContent='Autosave is not available. Save a JSON file before you close.'}
 }
-$('saveStatus').textContent=maskLost?'Автосохранённая маска не прочиталась, открыта исходная. Копия прежней сохранена на этом Mac.':restored?'Маска восстановлена из автосохранения. Файл JSON нужен для переноса.':'Правки сохраняются сами на этом Mac. Файл JSON нужен для переноса.';
+$('saveStatus').textContent=maskLost?'The autosaved mask could not be read, so the original is open. A copy of yours is kept on this Mac.':restored?'Mask restored from autosave. Use a JSON file to move it to another Mac.':'Edits are saved automatically on this Mac. Use a JSON file to move them to another Mac.';
 function fail(s){warn.hidden=false;warn.textContent=s;$('nativeStatus').textContent=s}
 function setup(){
  if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
- if(!gl)throw Error('Нужен WebGL 2. Проверь аппаратное ускорение.');
+ if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
  program=gl.createProgram();
  for(let [type,src] of [[gl.VERTEX_SHADER,'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,fragment]]){
   let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n'+src);gl.compileShader(s);
@@ -100,10 +100,10 @@ function sendMap(){
  bridge.postMessage({kind:'atlas',data:c.toDataURL().split(',')[1]})
 }
 function queueField(){
- $('branchNo').textContent='КОНТУР · '+(sel+1)+' ИЗ '+m.groups.length;
+ $('branchNo').textContent='CONTOUR '+(sel+1)+' OF '+m.groups.length;
  let s=JSON.stringify(m);if(s===latest)return;
  if(latest){clearTimeout(saveTimer);saveTimer=setTimeout(()=>store(s),500)}
- latest=queued=s;$('mapStatus').textContent='Пересчёт…';pump()
+ latest=queued=s;$('mapStatus').textContent='Updating map…';pump()
 }
 function pump(){
  if(working||!queued)return;
@@ -112,7 +112,7 @@ function pump(){
 }
 function accept(data){
  working=false;mapData=data;orbAdopt(data);placeOrbs();strikePoints();if(uniforms)upload();else if(syphon)sendMap();
- if(queued)pump();else $('mapStatus').textContent='Маска готова'
+ if(queued)pump();else $('mapStatus').textContent='Map ready'
 }
 try{
  const url=URL.createObjectURL(new Blob([[sample,polygon,field,packPNG].map(f=>f.toString()).join('\n')+'\nonmessage=async e=>{const r=field(e.data.m);if(e.data.png)try{r.png=await packPNG(r.buf,1920,1620)}catch{}postMessage(r,[r.buf.buffer])}'],{type:'text/javascript'}));
@@ -140,11 +140,11 @@ if(bridge){
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
  window.frameAck=(lo,mid,hi,amp)=>{sending=false;if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)};
 }else $('screen').onclick=()=>{
- projection=window.open('','tripLive','width=960,height=540');if(!projection){say('Разреши всплывающие окна для вывода на проектор');return}
+ projection=window.open('','tripLive','width=960,height=540');if(!projection){say('Allow pop-up windows to use the projector output');return}
  let d=projection.document;d.title='TRIP · LIVE';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';
  let C=d.createElement('canvas');C.width=W;C.height=H;C.style='width:100vw;height:100vh;object-fit:contain';d.body.replaceChildren(C);
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
- projection.onkeyup=e=>{if(e.code==='KeyF')strobeHold=false};projection.onkeydown=e=>{if(!editing)shortcut(e);else if(!e.repeat&&e.code==='KeyB')$('black').click()};say('Двойной клик в окне проектора включает полный экран.')
+ projection.onkeyup=e=>{if(e.code==='KeyF')strobeHold=false};projection.onkeydown=e=>{if(!editing)shortcut(e);else if(!e.repeat&&e.code==='KeyB')$('black').click()};say('Double-click the projector window for full screen.')
 };
 let stepNo=2;
 function setEditing(on){
@@ -154,7 +154,7 @@ function setEditing(on){
  refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
-const hints=['Двигай всю маску ползунками справа, пока ствол на фото и в проекции не совпадут.','Щелчок выбирает контур, перетаскивание двигает точку.','Так маска выглядит на выходе.','Картинка выхода: тащи круги мышью, колесо меняет размер.'];
+const hints=['Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','This is how the mask looks on the output.','The output picture: drag circles to move them, scroll to resize.'];
 function setStep(n){
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
  for(const el of document.querySelectorAll('[data-step]'))el.hidden=+el.dataset.step!==n;
@@ -193,9 +193,9 @@ function select(i){
  if(white)$('test').click()
 }
 $('prev').onclick=()=>select(scene-1);$('next').onclick=()=>select(scene+1);
-$('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Продолжить · Пробел':'Пауза · Пробел'};
+$('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Resume · Space':'Pause · Space'};
 $('hit').onclick=()=>drop=1;
-$('black').onclick=()=>{black=!black;active('black',black);$('black').textContent=black?'Вернуть · B':'Blackout · B'};
+$('black').onclick=()=>{black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B'};
 $('test').onclick=()=>{white=!white;active('test',white)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{$('tempo').value=Math.max(40,Math.min(260,Math.round(((num('tempo')||150)+d)*10)/10))};
@@ -207,7 +207,7 @@ $('tap').onclick=()=>{
  beat=Math.round(beat);phase=phrase=0
 };
 for(let id of ['speed','gain','hue','pulse','sense','fade']){
- let s=$(id);s.oninput=()=>$(id+'O').textContent=s.value+(id==='hue'?'°':id==='fade'?' дол.':'%');s.oninput();s.onchange=()=>s.blur()
+ let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
 // Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
 const heads=[...document.querySelectorAll('.accHead')];
@@ -224,7 +224,7 @@ function swapPane(from,to){if(paneOpen(from)&&!paneOpen(to)){showPane(from,false
 heads.forEach(b=>b.onclick=()=>{showPane(b.dataset.pane);b.blur()});
 let firstPanes=['treePane'];try{const p=JSON.parse(localStorage.getItem('treelive2.panes'));if(Array.isArray(p))firstPanes=p}catch{}
 for(const id of firstPanes)showPane(id,true);
-// Inside «Авто» each lane opens and closes on its own too.
+// Inside “Auto” each lane opens and closes on its own too.
 const lanes=['tSeq','tMod','bSeq','bMod'];
 function openLane(id,on){
  if(on===undefined)on=$(id+'Body').hidden;
@@ -233,7 +233,7 @@ function openLane(id,on){
 for(const k of lanes)$(k+'Open').onclick=()=>{openLane(k);$(k+'Open').blur()};
 $('keysBtn').onclick=()=>{$('keysCard').open?$('keysCard').close():$('keysCard').showModal();$('keysBtn').blur()};$('keysClose').onclick=()=>$('keysCard').close();
 for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']){
- const s=$(id);s.title='Двойной щелчок возвращает исходное значение';
+ const s=$(id);s.title='Double-click to reset';
  s.ondblclick=()=>{s.value=s.dataset.def??s.defaultValue;s.oninput?.({target:s});s.onchange?.({target:s})}
 }
 const tint=i=>[0,2,4].map(k=>parseInt(palette[i].slice(k,k+2),16)/255);
@@ -259,7 +259,7 @@ function shortcut(e){
 }
 const ticks=Array.from({length:16},()=>{let dot=document.createElement('i');$('ticks').append(dot);return dot});
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
-const bars=['Бас','Середина','Верх'].map(n=>{let l=document.createElement('label'),d=document.createElement('div'),i=document.createElement('i');d.append(i);l.append(n,d);$('meters').append(l);return i});
+const bars=['Bass','Mid','High'].map(n=>{let l=document.createElement('label'),d=document.createElement('div'),i=document.createElement('i');d.append(i);l.append(n,d);$('meters').append(l);return i});
 const chipBars=[...$('soundChip').querySelectorAll('.lv i')],barShown=[-1,-1,-1];
 let stream,ac,analyser,spectrum,wave,demo=false,levels=[0,0,0],source,sink,quiet=0,audioTick=0,ref=-30;
 // In the Mac app the input is captured natively: WebKit capture either returns silence (raw) or makes macOS duck other audio (voice processing).
@@ -270,14 +270,14 @@ $('bassHit').onclick=()=>{bassHit=!bassHit;try{localStorage.setItem('treelive2.b
 function stopAudio(){
  if(bridge&&native){native=null;bridge.postMessage({kind:'audio',on:false})}
  stream?.getTracks().forEach(t=>t.stop());stream=analyser=source=sink=null;if(ac)ac.onstatechange=null;ac?.close();ac=null;demo=false;quiet=audioTick=0;ref=-30;
- $('audioStatus').textContent='Вход выключен. Ритм от BPM.';soundShow()
+ $('audioStatus').textContent='Input is off. The beat follows the BPM.';soundShow()
 }
-// The input switch in «Звук», its copy in the time strip, and «Демо».
+// The input switch in “Sound”, its copy in the time strip, and “Demo”.
 function soundShow(){
  const on=!!(stream||native);sw('listen',on);sw('soundChip',on);active('demo',demo);$('demo').setAttribute('aria-pressed',demo);
- $('soundState').textContent=on?'вход':demo?'демо':'выкл';$('soundChip').classList.toggle('fed',on||demo)
+ $('soundState').textContent=on?'input':demo?'demo':'off';$('soundChip').classList.toggle('fed',on||demo)
 }
-$('demo').onclick=()=>{let on=!demo;stopAudio();demo=on;soundShow();if(on)$('audioStatus').textContent='Симуляция уровней без звука.';$('demo').blur()};
+$('demo').onclick=()=>{let on=!demo;stopAudio();demo=on;soundShow();if(on)$('audioStatus').textContent='Simulated levels, no sound.';$('demo').blur()};
 const wake=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})};
 addEventListener('pointerdown',wake);
 if(bridge){
@@ -285,13 +285,13 @@ if(bridge){
   $('listen').disabled=$('demo').disabled=false;
   if(!on){native=null;soundShow();$('audioStatus').textContent=text;return}
   native={b:[-100,-100,-100],amp:0,at:performance.now()};nativeLabel=text;quiet=audioTick=0;ref=-30;
-  soundShow();$('audioStatus').textContent='Анализ входа без записи и мониторинга.';
-  $('device').replaceChildren(new Option('Системный вход',''),...list.map(([uid,name])=>new Option(name,uid)));$('device').value=id
+  soundShow();$('audioStatus').textContent='Analysing the input. Nothing is recorded or played back.';
+  $('device').replaceChildren(new Option('System input',''),...list.map(([uid,name])=>new Option(name,uid)));$('device').value=id
  };
  window.nativeLevels=(lo,mid,hi,amp)=>{if(native){native.b=[lo,mid,hi];native.amp=amp;native.at=performance.now()}}
 }
 async function listen(){
- stopAudio();$('listen').disabled=$('demo').disabled=true;$('audioStatus').textContent='Ожидание доступа к аудиовходу…';
+ stopAudio();$('listen').disabled=$('demo').disabled=true;$('audioStatus').textContent='Waiting for access to the audio input…';
  if(bridge){bridge.postMessage({kind:'audio',on:true,device:$('device').value});return}
  try{
  if(!navigator.mediaDevices?.getUserMedia)throw Error();
@@ -302,10 +302,10 @@ async function listen(){
  source=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.54;
  source.connect(analyser);sink=ac.createGain();sink.gain.value=0;analyser.connect(sink);sink.connect(ac.destination);
  spectrum=new Float32Array(analyser.frequencyBinCount);wave=new Float32Array(analyser.fftSize);
- soundShow();$('audioStatus').textContent='Анализ входа без записи и мониторинга.';
+ soundShow();$('audioStatus').textContent='Analysing the input. Nothing is recorded or played back.';
  let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
- $('device').replaceChildren(new Option('Системный вход',''),...ds.map((d,i)=>new Option(d.label||'Вход '+(i+1),d.deviceId)));$('device').value=id
- }catch{stopAudio();$('audioStatus').textContent='Вход недоступен. Проверь доступ к микрофону или открой HTML в Chrome.'}
+ $('device').replaceChildren(new Option('System input',''),...ds.map((d,i)=>new Option(d.label||'Input '+(i+1),d.deviceId)));$('device').value=id
+ }catch{stopAudio();$('audioStatus').textContent='The input is not available. Check microphone access, or open the HTML version in Chrome.'}
  finally{$('listen').disabled=$('demo').disabled=false}
 }
 $('listen').onclick=()=>{stream||native?stopAudio():listen();$('listen').blur()};$('soundChip').onclick=()=>{$('listen').click();$('soundChip').blur()};
@@ -321,12 +321,12 @@ function fft(dt){
  let max=-100;for(let i=Math.ceil(lo*2048/ac.sampleRate);i<Math.min(hi*2048/ac.sampleRate,spectrum.length);i++)max=Math.max(max,spectrum[i]);
  return max
  });
- const t=stream.getAudioTracks()[0];label=t?.label||'Вход';
- issue=ac.state!=='running'?'Аудиодвижок остановлен системой ('+ac.state+'). Щёлкни в окне или включи вход заново.':!t||t.readyState!=='live'?'Вход отключился. Включи его снова.':t.muted?'Система не отдаёт звук с этого входа. Проверь доступ к микрофону в системных настройках.':''
+ const t=stream.getAudioTracks()[0];label=t?.label||'Input';
+ issue=ac.state!=='running'?'The system stopped the audio engine ('+ac.state+'). Click in the window or turn the input on again.':!t||t.readyState!=='live'?'The input was disconnected. Turn it on again.':t.muted?'The system gives no sound from this input. Check microphone access in System Settings.':''
  }else if(native){
  db=native.b;amp=native.amp;label=nativeLabel;
  // The app sends levels many times a second. When they stop coming (input unplugged, capture interrupted), the last ones must not stay on the picture.
- if(performance.now()-native.at>1500){db=[-100,-100,-100];amp=0;issue='Вход перестал отдавать звук. Проверь устройство или включи вход заново.'}
+ if(performance.now()-native.at>1500){db=[-100,-100,-100];amp=0;issue='The input stopped sending sound. Check the device or turn the input on again.'}
  }
  if(db){
  const peak=Math.max(...db);
@@ -336,7 +336,7 @@ function fft(dt){
  quiet=amp>1e-6||issue?0:quiet+dt;audioTick+=dt;
  if(audioTick>.5){
  audioTick=0;wake();
- $('audioStatus').textContent=issue||(quiet>2?'Tree Live получает с этого входа тишину. Проверь доступ к микрофону для Tree Live в Системных настройках или выбери другой вход.':quiet>.4?'Сигнала пока нет, проверяю вход…':label+' · уровень '+(amp>0?Math.round(20*Math.log10(amp)):-120)+' дБ'+(peak<-85?' · очень тихо, подними уровень входа в macOS':''))
+ $('audioStatus').textContent=issue||(quiet>2?'Tree Live gets only silence from this input. Check its microphone access in System Settings, or choose another input.':quiet>.4?'No signal yet, checking the input…':label+' · level '+(amp>0?Math.round(20*Math.log10(amp)):-120)+' dB'+(peak<-85?' · very quiet, raise the input level in macOS':''))
  }
  }else if(demo)a=[Math.exp(-6*(beat%1)),.55*Math.exp(-4*((beat+.5)%1)),.62*Math.exp(-6*(2*beat%1))];
  levels=a.map((v,i)=>Math.min(1,Math.max(levels[i]*Math.exp(-dt*9),v*num('sense')/100)));
@@ -354,9 +354,9 @@ function fft(dt){
 
 /*include:orbs.js*/
 
-// The line on each section header, the «авто» marks on sliders a motion lane is driving, and the list of who listens to sound.
-const kinds=n=>n+' '+(n===1?'круг':n>=2&&n<=4?'круга':'кругов');
-const listenRows=[['Дерево','treePane'],['Фон','backPane'],['Импульс от баса','fxPane'],['Строб по басу','fxPane']].map(([name,pane])=>{
+// The line on each section header, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
+const kinds=n=>n+(n===1?' circle':' circles');
+const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane']].map(([name,pane])=>{
  const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);
  b.onclick=()=>{showPane(pane,true);b.blur()};$('listeners').append(b);return st
 });
@@ -371,15 +371,15 @@ function summaries(){
  document.body.classList.toggle('qedit',tQEdit||bQEdit);
  if(key===sumKey)return;sumKey=key;
  const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.querySelector('.sum').textContent=text};
- set('treePane',tAny,'яркость '+num('gain')+'% · авто '+(!tAny?'выкл':profile<0?'без программы':programs[profile][0]));
- set('backPane',bAny&&back.on,!back.on?'слой выключен':backNames[back.mode]+' · авто '+(!bAny?'выкл':a.profile<0?'без программы':backPrograms[a.profile][0]));
- set('fxPane',flash,flash?'строб включён':hit?'импульс каждые '+hit:bassHit?'импульс от баса':'импульс и строб');
- set('soundPane',ok,src?'вход слушает':demo?'демо':'вход выключен');
- set('outPane',false,kinds(orbs.count)+' · виньетка '+num('vignette')+'%');
+ set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
+ set('backPane',bAny&&back.on,!back.on?'layer off':backNames[back.mode]+' · auto '+(!bAny?'off':a.profile<0?'no program':backPrograms[a.profile][0]));
+ set('fxPane',flash,flash?'strobe on':hit?'impulse every '+hit:bassHit?'impulse on bass':'impulse and strobe');
+ set('soundPane',ok,src?'input listening':demo?'demo':'input off');
+ set('outPane',false,kinds(orbs.count)+' · vignette '+num('vignette')+'%');
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
  // The sound switch in the time strip turns amber when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
- [[tSnd,'сила '+num('pulse')+'%'],[back.snd,'сила '+re+'%'],[bassHit,'вкл'],[byBass,'вкл']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'выкл';listenRows[i].className=!on?'':ok?'on':'wait'});
+ [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  for(const id of ['gain','speed','hue'])band(id,tMod,num('depth'));
  for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
 }
@@ -406,7 +406,7 @@ function frame(now){
  const span=num('auto')||64,at=Math.floor(phrase)%span;
  const tickAt=Math.floor(beat)%16,uiKey=tickAt+'/'+at+'/'+span;
  if(uiKey!==uiShown){
-  uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='ФРАЗА '+two(1+at)+' / '+span;
+  uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
   phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
  }
  showNext();backShowNext();if(uiNow)summaries();
@@ -448,16 +448,16 @@ function frame(now){
 let rafAt=0;
 // An error in one frame must not end the loop: the next frame is asked for first, and the error is shown at most once every two seconds.
 function safeFrame(now){
- try{frame(now)}catch(e){if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent='Ошибка кадра: '+e.message}}
+ try{frame(now)}catch(e){if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent='Frame error: '+e.message}}
 }
 function loop(now){rafAt=now;requestAnimationFrame(loop);safeFrame(now)}
 const tick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>(bridge?40:13))safeFrame(now)};
 window.nativeTick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>8)safeFrame(now)};
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
-gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · потерян контекст')});
+gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · context lost')});
 gpu.addEventListener('webglcontextrestored',()=>{try{setup();$('nativeStatus').textContent=syphon?'Syphon · Tree Live · 1920 × 1080':''}catch(e){fail(e.message)}});
 setStep(2);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requestAnimationFrame(loop);
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 window.exportState=say;
-if(maskLost)say('Автосохранённая маска не прочиталась — открыта исходная маска.');
+if(maskLost)say('The autosaved mask could not be read, so the original mask is open.');

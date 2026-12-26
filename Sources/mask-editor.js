@@ -1,4 +1,4 @@
-const initial=/*include:geometry.json*/, $=id=>document.getElementById(id), W=1920,H=1080,stage=$('stage'),ctx=stage.getContext('2d'),photo=new Image,colors=['#ff7167','#bdff57','#4cdfff','#c493ff'],labels=['Ствол','Ветви','Без фона','Периферия'],copy=x=>JSON.parse(JSON.stringify(x));
+const initial=/*include:geometry.json*/, $=id=>document.getElementById(id), W=1920,H=1080,stage=$('stage'),ctx=stage.getContext('2d'),photo=new Image,colors=['#ff7167','#bdff57','#4cdfff','#c493ff'],labels=['Trunk','Branches','Cutout','Periphery'],copy=x=>JSON.parse(JSON.stringify(x));
 let m=copy(initial),sel=1,vertex=4,historyStack=[],future=[],drag=null,space=false,projection=null,view={x:0,y:0,k:1},busy=false;
 const choose=()=>m.groups[sel],k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+m.dx,(y-640)*k()+540+m.dy],inv=([x,y])=>[(x-960-m.dx)/k()+1024,(y-540-m.dy)/k()+640];
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
@@ -71,18 +71,18 @@ function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
 $('undo').onclick=()=>restore(historyStack,future);$('redo').onclick=()=>restore(future,historyStack);
 $('reset').onclick=()=>{saveState();m=copy(initial);sel=1;vertex=4;zoom(.01);sync()};
-$('remove').onclick=()=>{let s=choose();saveState();if(s.p.length>(s.poly?3:2))s.p.splice(vertex,1);else if(m.groups.length>1&&confirm('Убрать весь этот контур?'))m.groups.splice(sel,1);sync()};
-$('newB').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Ветвь '+m.groups.length,poly:false,g:1,p:[[x-110,y,18],[x,y-23,12],[x+103,y-12,6]]});m.on[1]=true;sel=m.groups.length-1;vertex=1;sync()};/* «Без фона»: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Без фона '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
+$('remove').onclick=()=>{let s=choose();saveState();if(s.p.length>(s.poly?3:2))s.p.splice(vertex,1);else if(m.groups.length>1&&confirm('Remove this whole contour?'))m.groups.splice(sel,1);sync()};
+$('newB').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Branch '+m.groups.length,poly:false,g:1,p:[[x-110,y,18],[x,y-23,12],[x+103,y-12,6]]});m.on[1]=true;sel=m.groups.length-1;vertex=1;sync()};/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
 window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
  if(e.key==='Delete'||e.key==='Backspace')$('remove').click()};
 window.onkeyup=e=>{if(e.code==='Space')space=false};window.onblur=()=>{space=false;drag=null};
-function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Экспорт · '+name)}
+function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
 $('save').onclick=()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),'Tree-Map.json');
 $('load').onchange=async e=>{try{let t=JSON.parse(await e.target.files[0].text());
  if(!validMap(t))throw 0;t=upgradeMask(t);if(t.version!==1||!Array.isArray(t.groups)||!t.groups.length||t.groups.length>150||!t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))||![t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)||t.zoom<.1||t.zoom>4||t.on.length!==4)throw 0;
- saveState();m=t;sync();say('Загружено · '+e.target.files[0].name)}catch{say('Не удалось прочесть геометрию JSON')}e.target.value=''};
+ saveState();m=t;sync();say('Loaded · '+e.target.files[0].name)}catch{say('This mask file could not be read')}e.target.value=''};
 for(let id of ['png','bw','svg'])$(id).onclick=()=>{let g=$('what').selectedIndex-1,n='mask_'+['all','trunk','branches','crown','fringe'][g+1];
  if(id==='svg'){let t=copy(m);if(g>=0)t.on[g]=true;download(new Blob([svg(t,g)],{type:'image/svg+xml'}),n+'.svg');return}
  let out=make();render(out,g,false,id==='bw',false,true);out.toBlob(b=>download(b,n+(id==='bw'?'_bw':'')+'.png'))};

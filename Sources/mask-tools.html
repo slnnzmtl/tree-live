@@ -1,33 +1,33 @@
-<section class="card"><div class="row"><h3>Выход сейчас</h3><button class="push" id="test">Белая маска на выход</button></div>
+<section class="card"><div class="row"><h3>Output now</h3><button class="push" id="test">White mask to output</button></div>
 <canvas width="480" height="270" id="livePreview"></canvas>
-<p class="note">Пока открыта маска, сцены не сменяются. Фото, точки и интерфейс на выход не попадают.</p></section>
+<p class="note">Scenes do not change while Map is open. The photo, points and controls never reach the output.</p></section>
 
-<section class="card" data-step="1"><h3>Положение всей маски</h3>
-<p class="note">Проектор зафиксирован. Сведи основание ствола и крупную развилку, ветви подождут.</p>
+<section class="card" data-step="1"><h3>Position of the whole mask</h3>
+<p class="note">With the projector fixed, line up the base of the trunk and the main fork. The branches can wait.</p>
 <div class="pair"><div><label>X<output id="dxO"></output></label><input type="range" min="-360" max="360" id="dx"></div><div><label>Y<output id="dyO"></output></label><input type="range" min="-280" max="280" id="dy"></div></div>
-<div><label>Масштаб маски<output id="zoomO"></output></label><input id="zoom" type="range" min="60" max="140" step=".1"></div>
-<div><label>Наложение на фото<output id="opacityO"></output></label><input id="opacity" type="range" min="0" max="100" value="58"></div>
-<div class="row"><button id="centerMask">Вернуть в центр</button></div></section>
+<div><label>Mask scale<output id="zoomO"></output></label><input id="zoom" type="range" min="60" max="140" step=".1"></div>
+<div><label>Overlay on the photo<output id="opacityO"></output></label><input id="opacity" type="range" min="0" max="100" value="58"></div>
+<div class="row"><button id="centerMask">Back to the centre</button></div></section>
 
-<section class="card" data-step="2"><h3>Зоны проекции</h3><div class="row" id="groups"></div></section>
-<section class="card sel" data-step="2"><span class="eyebrow" id="branchNo">КОНТУР</span>
-<div class="row"><select id="branch" class="grow" aria-label="Контур"></select><button id="branchPrev" aria-label="Предыдущий контур">←</button><button id="branchNext" aria-label="Следующий контур">→</button></div>
-<div><label>Ширина зоны<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
-<div><label>Мягкость края<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div>
-<div><label>Радиус в точке<output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"></div>
-<div class="row"><button id="remove">Убрать точку</button><button id="newB">+ Ветвь</button><button id="newCut" title="Замкнутый контур, внутри которого фон не рисуется: листва, соседний объект, экран. Дерево и круги в нём остаются">+ Зона без фона</button></div></section>
-<section class="card" data-step="2"><div class="keysGrid"><kbd>Перетаскивание</kbd><span>двигает точку</span><kbd>Shift + мышь</kbd><span>двигает ветвь целиком</span><kbd>Двойной клик</kbd><span>добавляет точку на линии</span><kbd>← ↑ → ↓</kbd><span>сдвиг на пиксель, с Shift быстрее</span><kbd>Колесо</kbd><span>масштаб вида, выход не меняется</span><kbd>Пробел + мышь</kbd><span>двигает вид</span></div></section>
+<section class="card" data-step="2"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
+<section class="card sel" data-step="2"><span class="eyebrow" id="branchNo">CONTOUR</span>
+<div class="row"><select id="branch" class="grow" aria-label="Contour"></select><button id="branchPrev" aria-label="Previous contour">←</button><button id="branchNext" aria-label="Next contour">→</button></div>
+<div><label>Zone width<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
+<div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div>
+<div><label>Radius at the point<output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"></div>
+<div class="row"><button id="remove">Remove point</button><button id="newB">+ Branch</button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout</button></div></section>
+<section class="card" data-step="2"><div class="keysGrid"><kbd>Drag</kbd><span>moves a point</span><kbd>Shift + drag</kbd><span>moves the whole branch</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves by one pixel, faster with Shift</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span></div></section>
 
-<section class="card" data-step="4"><div class="row"><h3>Круги</h3><span class="note push" id="orbCountO"></span></div>
-<p class="note">Слева — картинка выхода. Тащи любой круг мышью, колесо меняет его размер, щелчок открывает ширину и высоту. Все круги одинаковые, до шести.</p>
-<div class="row orbRow"><button id="orbAdd" title="Новый круг встаёт в самое большое свободное место">+ Добавить круг</button><button id="orbDel" title="Убирает круг, выбранный щелчком, а если ни один не выбран — последний">Убрать</button><button class="push" id="orbAuto" title="Расставить все дополнительные круги заново по самым большим свободным местам">Расставить заново</button></div>
-<div><label title="Размер кругов, расставленных автоматически">Размер авто-кругов<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Размер кругов"></div>
-<p class="note">«Плавание» и «Тень под кругом» остались в эфире, в разделе «Круги и выход». Строб по кругам — в «Акцентах».</p></section>
-<section class="card" data-step="3"><h3>Проверка на дереве</h3>
-<p class="note">Включи белую маску на выход и обойди дерево. Для проверки только древесины выключи «Без фона» на шаге 2.</p></section>
-<section class="card" data-step="3"><h3>Файл маски</h3><p class="note" id="saveStatus"></p>
-<div class="row"><button id="save">Сохранить JSON</button><label class="btn">Загрузить<input type="file" hidden id="load" accept=".json"></label><button id="reset" class="push">Сброс маски</button></div>
-<button id="prior" hidden>Вернуть прежнюю маску</button><select id="what" class="full" aria-label="Что экспортировать"><option>Все видимые зоны</option><option>Ствол</option><option>Ветви</option><option>Без фона</option></select>
-<div class="row"><button id="png">PNG α</button><button id="bw">Чёрно-белая PNG</button><button id="svg">SVG</button></div>
-<p class="note">SVG сохраняет векторные края без размытия. На экспорт не влияют масштаб вида и прозрачность предпросмотра.</p></section>
-<button class="accent big" data-step="3" id="doneMask">Готово, вернуться в эфир</button>
+<section class="card" data-step="4"><div class="row"><h3>Circles</h3><span class="note push" id="orbCountO"></span></div>
+<p class="note">On the left is the output picture. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
+<div class="row orbRow"><button id="orbAdd" title="A new circle goes into the largest free space">+ Add circle</button><button id="orbDel" title="Removes the circle you clicked, or the last one if none is selected">Remove</button><button class="push" id="orbAuto" title="Place all circles again in the largest free spaces">Arrange again</button></div>
+<div><label title="Size of the circles placed automatically">Auto size<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Circle size"></div>
+<p class="note">“Float” and “Shadow under circles” are in Live, under “Circles and output”. The strobe for circles is in “Accents”.</p></section>
+<section class="card" data-step="3"><h3>Verify on the tree</h3>
+<p class="note">Send the white mask to the output and walk around the tree. It shows the trunk, branches and circles, not the cutouts.</p></section>
+<section class="card" data-step="3"><h3>Mask file</h3><p class="note" id="saveStatus"></p>
+<div class="row"><button id="save">Save JSON</button><label class="btn">Load<input type="file" hidden id="load" accept=".json"></label><button id="reset" class="push">Reset mask</button></div>
+<button id="prior" hidden>Bring back the earlier mask</button><select id="what" class="full" aria-label="What to export"><option>All visible zones</option><option>Trunk</option><option>Branches</option><option>Cutout</option></select>
+<div class="row"><button id="png">PNG α</button><button id="bw">Black and white PNG</button><button id="svg">SVG</button></div>
+<p class="note">SVG keeps sharp vector edges. View zoom and preview opacity do not affect the export.</p></section>
+<button class="accent big" data-step="3" id="doneMask">Done, back to Live</button>

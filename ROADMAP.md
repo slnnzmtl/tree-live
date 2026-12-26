@@ -50,6 +50,7 @@ Use commit fb82fd0 as the baseline. The current engine already provides 24 scene
 - [ ] Import existing mask and automation JSON files. Isolate autosave by project and restrict Tripfoundation-specific migrations to legacy data.
 - [ ] Keep absolute path distance for texture detail and lightning. Use normalized root-to-tip progress for the impulse and Grow transition. Exclude empty space and disconnected fragments when finding the longest connected path. Flag broken branches for review.
 - [ ] Provide English labels and error messages throughout the setup workflow. Ship Tripfoundation as a sample project.
+- [ ] Rebuild the console after projects work, in four steps: output states and blackout everywhere, a Map tab with a draft kept apart from the output, a Sequence tab that edits a copy of the queue, and a new Live tab.
 
 **Project test.** Transfer a new project to a clean computer, open it offline, and check the physical alignment and show settings. Switch back to Tripfoundation and confirm its calibration is intact.
 
@@ -107,7 +108,7 @@ If correction still dominates, test a camera feedback loop. Compare a photo of t
 
 - **2.3 — Live control.** Prioritize MIDI Learn through CoreMIDI and OSC over UDP through the native bridge according to VJ requests. Test blackout, audio disconnection, window minimization, and panel recovery during a full set. Restore the project, scene, tempo, and automation after a crash. Keep the strobe off until explicitly enabled.
 - **2.4 — Artist release.** Use beta feedback to prioritize portable presets, version history, complete localization, separate Syphon layers, additional resolutions, and loop export. Review Ableton Link licensing before scheduling integration.
-- **3.0 — Extensions.** Extract scene modules when a new effect or contributor needs them. Test the design by adding a scene without editing unrelated scenes, then verify that 2.x projects still render correctly. Keep the current console unless a measured usability or maintenance problem justifies a rewrite.
+- **3.0 — Extensions.** Extract scene modules when a new effect or contributor needs them. Test the design by adding a scene without editing unrelated scenes, then verify that 2.x projects still render correctly. The console is rebuilt in 2.1; change it again only for a measured usability or maintenance problem.
 
 ## Commercial validation
 

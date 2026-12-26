@@ -1,9 +1,9 @@
-<div class="steps" role="group" aria-label="Шаги совмещения">
-<button id="step1"><b>1</b><span><span class="t">Основание</span><small>Ствол и развилка: X, Y, масштаб</small></span></button>
-<button id="step2"><b>2</b><span><span class="t">Ветви</span><small>Точки, ширина и край контуров</small></span></button>
-<button id="step3"><b>3</b><span><span class="t">Проверка</span><small>Белая маска на дереве, файл</small></span></button>
-<button id="step4"><b>4</b><span><span class="t">Круги</span><small>Добавить, расставить, размер</small></span></button>
+<div class="steps" role="group" aria-label="Mapping steps">
+<button id="step1"><b>1</b><span><span class="t">Align</span><small>Trunk and fork: X, Y, scale</small></span></button>
+<button id="step2"><b>2</b><span><span class="t">Branches</span><small>Points, width and edges</small></span></button>
+<button id="step3"><b>3</b><span><span class="t">Verify</span><small>White mask on the tree, file</small></span></button>
+<button id="step4"><b>4</b><span><span class="t">Circles</span><small>Add, arrange, resize</small></span></button>
 </div>
-<div class="bar"><div class="chips" data-for="mode" role="group" aria-label="Вид"></div><select id="mode" hidden><option>Фото + маска</option><option>Белое на чёрном</option><option>Границы</option><option>Исходное фото</option></select><label class="btn"><input type="checkbox" id="nodes" checked>Точки</label><button class="push" id="undo" title="Отменить · Cmd+Z" aria-label="Отменить">↶</button><button id="redo" title="Вернуть · Shift+Cmd+Z" aria-label="Вернуть">↷</button><button id="minus" aria-label="Уменьшить вид">−</button><button id="fit" title="Сбросить масштаб вида">100%</button><button id="plus" aria-label="Увеличить вид">+</button></div>
+<div class="bar"><div class="chips" data-for="mode" role="group" aria-label="View"></div><select id="mode" hidden><option>Photo + mask</option><option>White on black</option><option>Outlines</option><option>Original photo</option></select><label class="btn"><input type="checkbox" id="nodes" checked>Points</label><button class="push" id="undo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="redo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset the view zoom">100%</button><button id="plus" aria-label="Zoom in">+</button></div>
 <canvas width="1920" height="1080" id="stage" tabindex="0"></canvas>
 <div class="row hint"><span id="loc" class="keys">X —   Y —</span><span class="push note" id="stepHint"></span></div>

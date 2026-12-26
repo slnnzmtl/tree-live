@@ -370,7 +370,7 @@ vec3 bolts(vec2 p,out float lit){
  return c;
 }
 vec3 stormSky;
-// fly: how far each background has flown towards the viewer (x the current one, y the one being left) and whether its «Полёт» is on (z, w).
+// fly: how far each background has flown towards the viewer (x the current one, y the one being left) and whether its “Flight” is on (z, w).
 vec3 backdrop(vec2 p,int id){
  // clk: what to add to the clocks for the scene (x) and the background (y) that are being left. The page restarts the clocks from small numbers at a change, so they stay fine after hours; the outgoing picture keeps its own.
  bool cur=id==int(backA.x+.5);float t=backA.z+(cur?0.:clk.y),re=backB.y,bt=clockData.y;float F=cur?fly.x:fly.y,on=cur?fly.z:fly.w;
@@ -466,7 +466,7 @@ vec3 backdrop(vec2 p,int id){
    float env=bell((z.y+.25-.5*(curtain-.5))*1.6),rays=noise(vec2(x*26.,t*.6));
    v1=env*(.35+.65*rays)*sq(curtain)*4.4*(1.+md+.5*hit);w1=env*bell((curtain-.6)*9.)*.5*(1.+tp);
   }else{
-   // Rays turning around the centre; with «Полёт» light streams outward along them.
+   // Rays turning around the centre; with “Flight” light streams outward along them.
    A=amber;B=red;
    float ang=t*.012;vec2 dir=vec2(z.x*cs(ang)-z.y*sn(ang),z.x*sn(ang)+z.y*cs(ang))/max(l,.0001);
    float q=noise(dir*6.+t*.2)*noise(dir*13.-t*.15+9.),flow=mix(1.,.45+1.3*noise(dir*4.+vec2(log(l+.04)*2.2-F*.3)),on);
@@ -494,7 +494,7 @@ void main(){
  float vig=backC.w>.001&&show.z<.5?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;
  vec3 bg=vec3(0.);
  float lit=max(wood,crown);
- // Storm share: 1 while «Гроза» is the background, fading with the background change.
+ // Storm share: 1 while “Storm” is the background, fading with the background change.
  int bk=int(backA.x+.5),bp=int(backD.z+.5);
  float stormK=bk==11?1.:0.,strike=0.;
  if(backD.w>.001&&bp>0)stormK=mix(stormK,bp==11?1.:0.,backD.w);
@@ -515,9 +515,9 @@ void main(){
   // backD.z is the background being left, backD.w its remaining share while a change fades.
   vec2 px=uv0*vec2(1920.,1080.);vec3 scene2=backdrop(px,int(backA.x+.5));
   if(backD.w>.001&&backD.z>.5)scene2=mix(scene2,backdrop(px,int(backD.z+.5)),backD.w);
-  // mask.g: the «Без фона» zones of the mask, where the background is not drawn.
+  // mask.g: the “Cutout” zones of the mask, where the background is not drawn.
   bg=max(scene2,vec3(0.))*(1.-wood)*(1.-mask.g)*(1.-sm(0.,.4,near))*backA.y*show.w;
-  // A filled flash of the background stops at the circles, so they flash only when «Круги» is chosen.
+  // A filled flash of the background stops at the circles, so they flash only when “Circles” is chosen.
   if((strobe&2)!=0){if(fx.z>.5)bg=mix(bg,flashC*(1.-wood)*(1.-crown)*(1.-mask.g)*show.w,fx.y);bg*=gate;}
  }
  if(coverage<.002||show.w<.001){frag=vec4(min(bg,vec3(1.))*vig,1);return;}

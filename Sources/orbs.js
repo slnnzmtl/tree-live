@@ -1,4 +1,4 @@
-// Circles around the tree, up to six. They show the scene's round picture: eyes, rings, snowflakes. All are plain ovals; the first two used to be «crowns» drawn in the mask.
+// Circles around the tree, up to six. They show the scene's round picture: eyes, rings, snowflakes. All are plain ovals; the first two used to be “crowns” drawn in the mask.
 const ORBS='treelive2.orbs',ORBMAX=6;
 // manual[i] is [x, y, half-width, half-height] in output pixels once a circle was moved or reshaped; null means it is placed automatically. six marks the six-circle layout; saves from before it have four extra circles and the two crowns in the mask.
 let orbs={count:3,size:100,move:40,shade:0,manual:[null,null,null,null]},orbList=[],orbEdit=false,orbDrag=-3,orbGrab=[0,0],orbPick=-3;
@@ -22,7 +22,7 @@ function orbAdopt(data){
   orbStore();orbShow()
  }
  try{
-  // «Периферия» (group 3) lit nothing since its scene was removed, so its contours leave the mask as well.
+  // “Periphery” (group 3) lit nothing since its scene was removed, so its contours leave the mask as well.
   const gone=s=>(s.g===2&&!s.cut)||s.g===3;
   if(m.groups.some(gone)&&m.groups.some(s=>!gone(s))){m.groups=m.groups.filter(s=>!gone(s));sel=Math.min(sel,m.groups.length-1);vertex=0;sync()}
  }catch{}
@@ -64,7 +64,7 @@ function orbSway(){
 // Six zones of four values for the shader: the first two fill zoneA and zoneB, the rest zoneC…zoneF.
 function orbUniform(sw){const v=[];for(let i=0;i<6;i++){const o=i<orbs.count?orbList[i]:null;v.push(...(o?[o[0]+sw[i][0],o[1]+sw[i][1],o[2]*.9,o[3]*.9]:[0,0,0,0]))}return v}
 function orbShow(){
- $('orbCountO').textContent=$('orbCountO2').textContent=orbs.count?orbs.count+' из '+ORBMAX:'кругов нет';$('orbAdd').disabled=orbs.count>=ORBMAX||!orbs.six;$('orbDel').disabled=!orbs.count;$('orbSize').value=orbs.size;$('orbSizeO').textContent=orbs.size+'%';$('orbShade').value=orbs.shade;$('orbShadeO').textContent=orbs.shade?orbs.shade+'%':'нет';$('orbMove').value=orbs.move;$('orbMoveO').textContent=orbs.move?orbs.move+'%':'стоят';
+ $('orbCountO').textContent=$('orbCountO2').textContent=orbs.count?orbs.count+' of '+ORBMAX:'no circles';$('orbAdd').disabled=orbs.count>=ORBMAX||!orbs.six;$('orbDel').disabled=!orbs.count;$('orbSize').value=orbs.size;$('orbSizeO').textContent=orbs.size+'%';$('orbShade').value=orbs.shade;$('orbShadeO').textContent=orbs.shade?orbs.shade+'%':'none';$('orbMove').value=orbs.move;$('orbMoveO').textContent=orbs.move?orbs.move+'%':'still';
  gpu.style.cursor=orbEdit?'move':'';$('orbRings').hidden=!orbEdit;if(orbEdit)orbRings();else orbPick=-3;orbBar();
  syncChips()
 }
@@ -83,7 +83,7 @@ const orbKeep=i=>{orbs.manual[i]=orbList[i].slice()};
 // The bar over the output: width and height of the circle that was clicked last.
 function orbBar(){
  const o=orbEdit&&orbPick>=0&&orbPick<orbs.count?orbList[orbPick]:null;$('orbBar').hidden=!o;if(!o)return;
- $('orbBarName').textContent='Круг '+(orbPick+1);
+ $('orbBarName').textContent='Circle '+(orbPick+1);
  for(const [id,v] of [['orbW',o[2]],['orbH',o[3]]]){$(id).value=Math.round(v);$(id+'O').textContent=Math.round(v*2)+' px'}
 }
 for(const [id,axis] of [['orbW',0],['orbH',1]]){
@@ -112,7 +112,7 @@ gpu.addEventListener('wheel',e=>{
 $('orbAdd').onclick=()=>{
  if(orbs.count>=ORBMAX||!orbs.six)return;
  orbs.manual[orbs.count]=null;orbs.count++;orbStore();placeOrbs();
- if(!orbList[orbs.count-1]){orbs.count--;orbStore();placeOrbs();say('Свободного места для ещё одного круга нет. Уменьши «Размер» или передвинь круги.')}
+ if(!orbList[orbs.count-1]){orbs.count--;orbStore();placeOrbs();say('There is no free space for another circle. Make “Auto size” smaller or move the circles.')}
  else if(orbEdit)orbPick=orbs.count-1;
  orbShow();$('orbAdd').blur()
 };
@@ -126,11 +126,11 @@ function orbRemove(){
 }
 $('orbDel').onclick=()=>{orbRemove();$('orbDel').blur()};$('orbBarDel').onclick=orbRemove;
 $('orbSize').oninput=()=>{orbs.size=+$('orbSize').value;placeOrbs();orbShow()};$('orbSize').onchange=()=>{orbStore();$('orbSize').blur()};
-$('orbSize').title='Двойной щелчок возвращает исходное значение';$('orbSize').ondblclick=()=>{$('orbSize').value=100;$('orbSize').oninput();$('orbSize').onchange()};
+$('orbSize').title='Double-click to reset';$('orbSize').ondblclick=()=>{$('orbSize').value=100;$('orbSize').oninput();$('orbSize').onchange()};
 $('orbMove').oninput=()=>{orbs.move=+$('orbMove').value;orbShow()};$('orbMove').onchange=()=>{orbStore();$('orbMove').blur()};
-$('orbMove').title='Двойной щелчок возвращает исходное значение';$('orbMove').ondblclick=()=>{$('orbMove').value=40;$('orbMove').oninput();$('orbMove').onchange()};
+$('orbMove').title='Double-click to reset';$('orbMove').ondblclick=()=>{$('orbMove').value=40;$('orbMove').oninput();$('orbMove').onchange()};
 $('orbShade').oninput=()=>{orbs.shade=+$('orbShade').value;orbShow()};$('orbShade').onchange=()=>{orbStore();$('orbShade').blur()};
-$('orbShade').title='Двойной щелчок возвращает исходное значение';$('orbShade').ondblclick=()=>{$('orbShade').value=0;$('orbShade').oninput();$('orbShade').onchange()};
+$('orbShade').title='Double-click to reset';$('orbShade').ondblclick=()=>{$('orbShade').value=0;$('orbShade').oninput();$('orbShade').onchange()};
 $('orbAuto').onclick=()=>{orbs.manual=orbs.manual.map(()=>null);orbStore();placeOrbs();orbShow();$('orbAuto').blur()};
 try{const o=JSON.parse(localStorage.getItem(ORBS));if(o&&validOrbs(o))orbs=orbUpgrade(o)}catch{}
 placeOrbs();orbShow();

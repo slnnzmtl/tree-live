@@ -9,7 +9,7 @@
 <key>CFBundleVersion</key><string>2</string>
 <key>CFBundleExecutable</key><string>TreeLive</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
-<key>NSMicrophoneUsageDescription</key><string>Анализ частот для реакции визуальных сцен на музыку. Звук не записывается.</string>
-<key>NSCameraUsageDescription</key><string>Измерение яркости для режима Свет по кнопке. Без записи видео.</string>
+<key>NSMicrophoneUsageDescription</key><string>Analyses frequencies so that the scenes react to music. Sound is not recorded.</string>
+<key>NSCameraUsageDescription</key><string>Measures brightness on request. Video is not recorded.</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

@@ -1,6 +1,6 @@
 // Scene entrances, the strobe and the storm's strike points.
 const FXKEY='treelive2.fx',entryModes=['fade','fill','grow','flash'];
-const entryNotes={fade:'Новая сцена плавно проявляется поверх старой.',fill:'Сцена заливает дерево от земли до верхушек.',grow:'Свет идёт от основания ствола к кончикам ветвей.',flash:'Дерево вспыхивает белым и остывает до цветов сцены.'};
+const entryNotes={fade:'The new scene fades in over the old one.',fill:'The scene fills the tree from the ground to the tips.',grow:'Light runs from the base of the trunk to the branch tips.',flash:'The tree flashes white and cools down to the colours of the scene.'};
 const fxChoices={entry:entryModes,rate:['0.5','1','2','4','8','bass'],color:['white','tint','scene'],layer:['t','o','b','to','tb','ob','tob']};
 // What the strobe hits: t the tree's wood, o the circles (both crowns and the extra ones), b the background. Older saves had tree (with circles), back, all.
 const fxUpgrade=o=>{try{o.layer={tree:'to',back:'b',all:'tob'}[o.layer]||o.layer}catch{}return o};
@@ -14,14 +14,14 @@ function applyFx(o){if(!validFx(o))return false;fxs={...fxs,...Object.fromEntrie
 function fxShow(){
  $('fxEntry').value=fxs.entry;$('strobeRate').value=fxs.rate;$('strobeColor').value=fxs.color;for(const b of $('strobeTargets').children){const on=fxs.layer.includes(b.dataset.t);b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
  $('strobeDuty').value=fxs.duty;$('strobeDutyO').textContent=fxs.duty+'%';$('strobeDark').value=fxs.dark;$('strobeDarkO').textContent=fxs.dark+'%';
- $('fxEntry').previousElementSibling.title=$('entryNote').textContent=entryNotes[fxs.entry]+(fxs.entry==='fade'?'':' Длительность — ползунок ниже.');
+ $('fxEntry').previousElementSibling.title=$('entryNote').textContent=entryNotes[fxs.entry]+(fxs.entry==='fade'?'':' Set its length with the slider below.');
  $('strobe').classList.toggle('active',fxs.strobe);$('strobe').setAttribute('aria-pressed',fxs.strobe);sw('strobeArm',fxs.strobe);
  syncChips()
 }
 for(const [id,key] of [['fxEntry','entry'],['strobeRate','rate'],['strobeColor','color']])$(id).onchange=()=>{fxs[key]=$(id).value;fxStore();fxShow()};
 for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
  const s=$(id);s.oninput=()=>{fxs[key]=+s.value;fxShow()};s.onchange=()=>{fxStore();s.blur()};
- s.title='Двойной щелчок возвращает исходное значение';s.ondblclick=()=>{s.value=s.defaultValue;s.oninput();s.onchange()}
+ s.title='Double-click to reset';s.ondblclick=()=>{s.value=s.defaultValue;s.oninput();s.onchange()}
 }
 // Each target is switched on its own; the last one stays on.
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxStore();fxShow()}b.blur()};

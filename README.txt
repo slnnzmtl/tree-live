@@ -1,130 +1,131 @@
 TRIPFOUNDATION   /   TREE LIVE   2.0
-RAPTOM · 24 сцены · 1920 × 1080
+RAPTOM · 24 scenes · 1920 × 1080
 
-МАСКА
-Маска выровнена по сетке проектора 1920 × 1080 с IMG_0468, с проверкой по IMG_0469–0473. На шаге 2 три группы: «Ствол», «Ветви» и «Без фона» (зоны, где фон не рисуется). Крон и «Периферии» в маске больше нет: при первом запуске этой версии их контуры убираются, кроны становятся кругами. Белая проверка показывает все включённые зоны. Для точной доводки ствола временно отключи «Без фона».
-Автосохранение новой маски хранится отдельно. При наличии старой маски на шаге 3 появится кнопка возврата. Сброс восстанавливает контуры по сетке. Старые JSON по-прежнему загружаются без периферии.
+MASK
+The mask is aligned to the 1920 × 1080 projector grid with IMG_0468 and checked against IMG_0469–0473. Step 2 of the Map tab has three groups: “Trunk”, “Branches” and “Cutout” (zones where the background is not drawn). The mask no longer has crowns or a periphery: the first time this version starts, their contours are removed and the crowns become circles. The white mask on the output shows the trunk, the branches and the circles, not the cutouts. To fine-tune the trunk, turn off “Branches” for a while.
+The autosave of the new mask is kept separately. If there is an older mask, step 3 shows a button that brings it back. Reset restores the contours aligned to the grid. Old JSON files still load, without the periphery.
 
-АВТОМАТИЗАЦИЯ
-У каждого слоя своё авто из двух дорожек, они включаются по отдельности. «Смена сцен» меняет сцену каждые 8–256 долей. «Движение» плавно меняет скорость, яркость и оттенок внутри сцены. При старте обе дорожки выключены.
-Переключатель «Авто · A» над сценами и клавиша A выключают обе дорожки сразу, повторное нажатие возвращает те, что были включены. Кнопки «Смена · …» и «Движение · …» рядом включают и выключают одну дорожку и показывают, что она делает. «Настроить» открывает настройки справа.
-Программа — готовый набор для обеих дорожек (у дерева их восемнадцать): очередь сцен, порядок, интервал, форма и глубина движения, длительность перехода и импульс. Выбор программы включает обе дорожки и ставит первую сцену её очереди. Реакцию на звук программа не трогает.
-«Без программы» — первая кнопка в списке программ. Она не выключает авто: возвращаются очередь и настройки, выбранные вручную до программы. Повторное нажатие на выбранную программу делает то же. По умолчанию без программы идут все 24 сцены подряд каждые 64 доли. Если поменять что-то внутри программы, рядом с её названием появится «изменена»; в ручные настройки эти правки не попадают.
-«Смена сцен»: «Каждые, дол.» — длина сцены. Порядок: «Очередь» идёт по своей очереди, «Подряд» обходит все сцены, «Туда-сюда» и «Вразброс» работают по очереди. Ещё четыре порядка тоже идут по очереди: «Контраст» берёт сцену, самую далёкую по цвету от текущей, без повторов внутри круга; «По кругу цвета» — соседнюю по тону; «Якорь» после каждой сцены возвращается к первой в очереди; «Через одну» проходит сначала нечётные места очереди, потом чётные. «Править на пэдах» включает правку очереди: нажимай сцены в нужном порядке, повторное нажатие убирает сцену. Номер в очереди виден на пэде. Клавиши 1…9, 0, минус и равно в это время делают то же, что их пэды: сцена на выходе не меняется. У фона так же работают Shift+1…0. «Готово» возвращает пэды и клавиши к выбору сцен.
-«Движение»: шестнадцать форм. Плавные — Дыхание, Прилив, Реверс, Секвенсор, Разгон, Дрейф. Резкие — Насос (провал на каждую четверть цикла, как сайдчейн), Обрыв (удар на первую долю и затухание), Гейт (вкл/выкл четыре раза за цикл), Сердце (двойной удар и пауза), Отскок (затухающие дуги), Трещотка (повторы удваиваются к концу цикла), Кислота (16 шагов с акцентами и скольжениями), Глитч (16 случайных уровней, на каждом цикле новые), Спираль (волна ускоряется и растёт), Триоль (три дуги на цикл). Гейт на большой глубине и коротком цикле заметно мигает: предупреди зрителей, как и про строб. «Цикл» задаёт период, «Глубина» — силу. Пока движение включено, у ползунков «Яркость», «Скорость» и «Оттенок» горит метка «авто» и полоска показывает размах.
-Карточка «В эфире» рядом с картинкой показывает следующую сцену и сколько долей до смены. Шкала «Фраза» показывает позицию до смены сцены, тонкая линия под ней — позицию в цикле движения. «На 1» начинает фразу и цикл заново.
-Deep Roots → Serpent → Bass Host → Pressure → Peak Time → Afterhours подойдут для постепенного нарастания и выхода с пика. Rewind разворачивает ход анимации при достаточной глубине. Acid Grid даёт ступенчатые акценты. Black Ritual медленно меняет цвет и скорость.
-Движений «Аудио» и «Свет» и камеры больше нет: звук управляется отдельно, см. «ЗВУК». Старые файлы настроек с ними загружаются с движением «Дыхание».
+AUTOMATION
+Each layer has its own auto with two lanes, and each lane turns on separately. “Change” changes the scene every 8–256 beats. “Motion” smoothly changes speed, brightness and hue within a scene. At the start both lanes of the tree are off; the background returns to the way you left it.
+The “Auto · A” switch above the scenes and the A key turn both lanes off at once; press again to bring back the ones that were on. The “Change · …” and “Motion · …” buttons beside it turn one lane on or off and show what it does. “Set up” opens the settings on the right.
+A program is a ready-made set for both lanes (the tree has eighteen): the scene queue, order, interval, motion shape and depth, transition length and impulse. Choosing a program turns on both lanes and plays the first scene of its queue. A program does not touch the audio reaction.
+“No program” is the first button in the list of programs. It does not turn auto off: the queue and settings you had set by hand before the program come back. Pressing the chosen program again does the same. By default, without a program, all 24 scenes play in order, every 64 beats. If you change something inside a program, “edited” appears beside its name (not for the impulse and the transition length); those edits do not get into your own settings.
+“Change”: “Every, beats” is the length of a scene. The orders: “Queue” follows your queue, “In order” goes through all scenes, “Back and forth” and “Shuffle” use the queue. Four more orders also use the queue: “Contrast” takes the scene whose colour is farthest from the current one, without repeats within a round; “Colour wheel” takes the neighbour in hue; “Anchor” returns to the first scene of the queue after every scene; “Every other” goes through the odd places of the queue first, then the even ones. “Edit on pads” turns on queue editing: click scenes in the order you want, and click again to remove one. Each pad shows its number in the queue. Meanwhile the keys 1…9, 0, minus and equals do the same as their pads: the scene on the output does not change. For the background, Shift+1…0 work the same way. “Done” returns the pads and keys to choosing scenes.
+“Motion” has sixteen shapes. The smooth ones are Breath, Tide, Reverse, Sequencer, Build and Drift. The sharp ones are Pump (ducks on every quarter of the cycle, like a sidechain), Drop (a hit on the first beat, then a fade), Gate (on and off four times a cycle), Heart (a double beat and a pause), Bounce (fading arcs), Ratchet (repeats double towards the end of the cycle), Acid (16 steps with accents and slides), Glitch (16 random levels, new ones every cycle), Spiral (a wave that speeds up and grows) and Triplet (three arcs a cycle). Gate flashes clearly at high depth and a short cycle: warn the audience, as you do for the strobe. “Cycle” sets the period, “Depth” the strength. While motion is on, the “Brightness”, “Speed” and “Hue” sliders show an “auto” mark and a bar with the range.
+The card beside the picture shows the next scene and how many beats are left until the change. The “Phrase” bar shows the position up to the scene change, and the thin line below it the position in the motion cycle. “Beat 1” starts the phrase and the cycle again.
+Deep Roots → Serpent → Bass Host → Pressure → Peak Time → Afterhours suit a gradual build and a way down from the peak. Rewind turns the animation backwards at enough depth. Acid Grid gives stepped accents. Black Ritual slowly changes colour and speed.
+The “Audio” and “Light” motions and the camera are gone: sound is controlled separately, see SOUND. Old settings files that use them load with the “Breath” motion.
 
-ПУЛЬТ
-Слева сверху вниз: картинка выхода и карточка «В эфире» (дерево и фон: что идёт и что дальше, «Импульс», «Строб»); полоса времени (BPM, Tap, «На 1», фраза, переключатель входа звука, пауза); слой «Дерево» с 24 сценами; слой «Фон» с 11 фонами. В заголовке каждого слоя — его авто.
-Справа пять разделов: «Дерево», «Фон», «Акценты», «Звук», «Круги и выход». Каждый открывается и закрывается сам, открытыми могут быть несколько сразу; колонка прокручивается. В закрытом заголовке видно главное: яркость и программа авто, текущий фон, строб, вход звука. Зелёная точка горит, когда в разделе что-то работает. Пульт запоминает открытые разделы.
-Если из двух разделов слоёв открыт только «Фон», нажатие на сцену меняет его на «Дерево», и наоборот. Когда открыты оба, пэды разделы не трогают.
-В разделе слоя сверху вниз: «Вид» (ползунки), «Переход», «Реакция на звук», «Авто». Зелёный цвет значит «работает», белая кнопка — «выбран этот вариант».
-«Клавиши ?» в шапке и клавиша ? открывают список клавиш.
-Двойной щелчок по ползунку возвращает исходное значение. Сообщения пульта всплывают внизу слева и гаснут через несколько секунд.
-«Виньетка по краям» в разделе «Круги и выход» плавно гасит всю проекцию к краям кадра, чтобы не было видно прямоугольной границы. Круги она не затемняет. 0% выключает её. На белой маске виньетки нет. Значение хранится на этом Mac и входит в файл настроек.
-«Файл настроек» в том же разделе сохраняет и загружает JSON: сцены, очереди, авто обоих слоёв, ползунки, акценты, круги, темп. Маска сохраняется отдельно. Строб и вход звука после загрузки всегда выключены.
-При окне 1360 × 855 левая часть помещается на экран без прокрутки; длинный раздел справа прокручивается сам.
+CONSOLE
+On the left, from the top: the output picture and the card beside it (tree and background: what is playing and what is next, “Impulse”, “Strobe”); the time strip (BPM, Tap, “Beat 1”, phrase, sound input switch, pause); the “Tree” layer with 24 scenes; the “Background” layer with 11 backgrounds. The header of each layer has its auto.
+On the right are five sections: “Tree”, “Background”, “Accents”, “Sound”, “Circles and output”. Each opens and closes on its own, and several can be open at once; the column scrolls. A closed header shows what matters most: brightness and auto program, current background, strobe, sound input. A green dot is lit when something in the section is working. The console remembers which sections are open.
+If only “Background” of the two layer sections is open, clicking a scene switches it to “Tree”, and the other way round. When both are open, the pads leave the sections alone.
+A layer section has, from the top: “Look” (sliders), the transition, “Audio reactive”, “Auto”. Green means “working”; a white button means “this option is chosen”.
+“Keys ?” in the header and the ? key open the list of keys.
+Double-click a slider to reset it. Messages appear at the bottom left and fade after a few seconds.
+“Edge vignette” in “Circles and output” softly darkens the whole projection towards the edges of the frame, so that the rectangle does not show. It does not darken the circles. 0% turns it off. There is no vignette on the white mask. The value is kept on this Mac and is part of the settings file.
+“Settings file” in the same section saves and loads JSON: scenes, queues, the auto of both layers, sliders, accents, circles, tempo. The mask is saved separately. The strobe is always off after loading; the sound input stays as it was.
+In a 1360 × 855 window the left side fits without scrolling; a long section on the right scrolls by itself.
 
-ЗВУК
-Реакция на звук не зависит от авто и программ. У дерева и у фона свой переключатель «Реакция на звук» и ползунок «Сила» в разделе слоя. Бас подталкивает скорость и яркость, середина сдвигает оттенок. У каждого фона своя «Сила».
-Без входа звука слой всё равно пульсирует по долям темпа; пульт об этом предупреждает и предлагает «Включить вход» или «Демо». Выключенный переключатель убирает и звук, и пульс.
-Вход включается переключателем «Звук» в полосе времени или «Слушать» в разделе «Звук». «Демо» имитирует три диапазона без звука. «Чувствительность» поднимает уровни тихого входа.
-Список «Кто слушает звук» в разделе «Звук» показывает четыре приёмника: дерево, фон, импульс от баса и строб по басу. Нажатие на строку открывает её настройку. Оранжевый цвет значит, что приёмник включён, а входа нет.
-Переключатель «Звук» в полосе времени обведён оранжевым, когда включены импульс от баса или строб по басу, а вход выключен.
+SOUND
+The audio reaction does not depend on auto or programs. The tree and the background each have an “Audio reactive” switch and a “Strength” slider in their section. Bass pushes speed and brightness, mids shift the hue. Each background has its own “Strength”.
+Without a sound input a layer still pulses on the beat; the console says so and offers “Turn on input” or “Demo”. Turning the switch off removes both the sound and the pulse.
+Turn on the input with the “Sound” switch in the time strip or “Listen” in the “Sound” section. “Demo” imitates the three bands without sound. “Sensitivity” raises the levels of a quiet input.
+“What listens to sound” in the “Sound” section shows four listeners: tree, background, impulse on bass and strobe on bass. Click a row to open its settings. Orange means that the listener is on but there is no input.
+The “Sound” switch in the time strip has an orange outline when impulse on bass or strobe on bass is on and the input is off.
 
-СЦЕНЫ 13–24
-Serpent, Chameleon, Jaguar, Peacock, Mycelium, Frost, Fireflies, Medusa, Neon, Grid, Bark и Lightning. Выбираются кликом по пэду и работают в очереди автоматизации, как первые двенадцать. Клавиш прямого выбора у них нет.
-Lightning: молния бьёт в конец одной из верхних ветвей и идёт по ней вниз до корня. Сначала 0,3 с ступенями ползёт тусклый лидер с яркой головкой, затем вспышка зажигает весь канал и остальные ветви как отводы, следом до трёх более слабых повторных ударов по тому же каналу. Между ударами дерево тёмное, паузы неравные.
+SCENES 13–24
+Serpent, Chameleon, Jaguar, Peacock, Mycelium, Frost, Fireflies, Medusa, Neon, Grid, Bark and Lightning. Click a pad to choose one; they work in the auto queue like the first twelve. They have no direct keys.
+Lightning: the bolt strikes the end of one of the upper branches and runs down it to the root. For the first 0.3 s a dim leader with a bright head creeps in steps; then a flash lights the whole channel, with the other branches as side strokes, followed by up to three weaker strikes along the same channel. The tree is dark between strikes, and the pauses are uneven.
 
-ВХОД СЦЕНЫ
-В разделе «Дерево», в блоке «Переход между сценами», выбирается, как новая сцена появляется поверх старой. «Плавно» — прежний переход. «Снизу» — сцена заливает дерево от земли до верхушек. «Рост» — свет идёт по ветвям от основания ствола, затем раскрываются кроны. «Вспышка» — дерево вспыхивает белым и остывает до цветов сцены.
-Длительность входа задаёт ползунок «Длительность» под этими кнопками. При нуле сцена меняется мгновенно и вход не виден. Выбор входа хранится на этом Mac и входит в файл настроек.
+HOW A SCENE ENTERS
+“Scene transition” in the “Tree” section sets how a new scene appears over the old one. “Fade” is a plain crossfade. “Fill”: the scene fills the tree from the ground to the tips. “Grow”: light runs along the branches from the base of the trunk, then the circles open. “Flash”: the tree flashes white and cools down to the colours of the scene.
+The “Length” slider below these buttons sets how long the entrance takes. At zero the scene changes at once and no entrance is seen. The choice is kept on this Mac and is part of the settings file.
 
-КРУГИ В СВОБОДНЫХ МЕСТАХ
-Вокруг дерева можно поставить до шести кругов. Они показывают круглую картинку текущей сцены: глаза, кольца, снежинки, соты. Все круги одинаковые: обычные круги и овалы.
-Две прежние «кроны» теперь тоже обычные круги. При первом запуске этой версии их контуры из маски превращаются в первые два круга на том же месте и того же размера и из маски уходят; произвольной формы у них больше нет. Старые файлы настроек с четырьмя кругами загружаются: первые два круга остаются те, что на экране.
-Расстановка — на вкладке «Маска», шаг 4 «Круги» (туда же ведёт кнопка «Расставить» в разделе «Круги и выход»). На этом шаге вместо холста маски показана картинка выхода. «+ Добавить круг» ставит новый круг в самое большое свободное место. «Убрать» убирает круг, выбранный щелчком, а если ни один не выбран — последний; остальные остаются на своих местах. У выбранного круга «Убрать» есть и в полосе под картинкой.
-Круг тащится мышью, колесо меняет его размер. Щелчок открывает под картинкой «Ширину» и «Высоту»: так круг вытягивается в овал. «Ровный» делает ширину равной высоте. Передвинутый или изменённый круг остаётся как есть и обведён зелёным; «Расставить заново» возвращает все круги к автоматической расстановке, «Размер авто-кругов» действует только на них.
-«Тень» — тёмный диск фона под кругом. 0 (по умолчанию) — диска нет, фон виден везде, где круг не светится. 100 — фон скрыт под всем кругом и на ширину «Отступа» вокруг; диск всегда размером с круг.
-«Плавание» заставляет все круги плавно плавать вокруг своего места. Темп задаёт скорость сцены, бас его подталкивает. 0 — круги стоят. Пока открыта «Маска» и на белой маске круги не плавают.
-На белой маске круги видны, так что их можно навести по месту. Положение хранится на этом Mac и входит в файл настроек.
+CIRCLES IN THE FREE SPACES
+Up to six circles can stand around the tree. They show a round picture of the current scene: eyes, rings, snowflakes, honeycombs. All circles are alike: plain circles and ovals.
+The two former “crowns” are now ordinary circles too. The first time this version starts, their contours in the mask become the first two circles, in the same place and of the same size, and leave the mask; they no longer have a free shape. Old settings files with four circles still load: the first two circles stay as they are on the screen.
+Arrange them on the “Map” tab, step 4 “Circles” (the “Arrange” button in “Circles and output” leads there too). This step shows the output picture in place of the mask canvas. “+ Add circle” puts a new circle in the largest free space. “Remove” takes away the circle you clicked, or the last one if none is selected; the others stay where they are. A selected circle also has “Remove” in the bar at the bottom of the picture.
+Drag a circle to move it, scroll to resize it. A click opens “Width” and “Height” at the bottom of the picture, which stretch it into an oval. “Round” makes the width equal to the height. A circle you moved or resized stays as it is and has a green outline; “Arrange again” returns all circles to the automatic arrangement, and “Auto size” affects only those.
+“Shadow under circles” is a dark disc in the background under a circle. 0 (the default): no disc, the background shows wherever the circle is not lit. 100: the background is hidden under the whole circle and around it, for the width set by “Gap around the tree” in the “Background” section; the disc is always as big as the circle.
+“Float” makes all circles drift gently around their place. The scene speed sets the pace, and bass pushes it. 0: the circles stand still. They do not float while “Map” is open or on the white mask.
+The circles are visible on the white mask, so you can aim them on site. Their positions are kept on this Mac and are part of the settings file.
 
-ЗОНА «БЕЗ ФОНА»
-На шаге 2 маски кнопка «+ Зона без фона» добавляет замкнутый контур, внутри которого фон не рисуется — например, на листве, чтобы фон не светил на крону. Дерево и круги внутри зоны остаются. Контур правится как остальные: точки тащатся, двойной клик добавляет точку, «Мягкость края» размывает границу. Зон может быть несколько. Галочка «Без фона» в «Зонах проекции» включает и выключает их все. «Убрать точку» на контуре из трёх точек убирает его целиком. Зоны сохраняются вместе с маской; вспышка строба по фону в них тоже не заходит.
+CUTOUT
+“+ Cutout” in step 2 of the Map tab adds a closed contour inside which the background is not drawn, for example over leaves, so that the background does not light the crown. The tree and the circles stay inside it. Edit it like any other contour: drag points, double-click to add one, “Edge softness” blurs the edge. There can be several. The “Cutout” tick in “Projection zones” turns them all on or off. “Remove point” on a contour with three points removes the whole contour. Cutouts are saved with the mask; a strobe flash of the background does not enter them either.
 
-СТРОБОСКОП
-ДЕРЕВО, КРУГИ И ФОН ПО ОТДЕЛЬНОСТИ
-Три части картинки включаются независимо. «Включено · Q» в слое «Дерево» гасит и зажигает ствол и ветви; «Включены» в разделе «Круги и выход» — все круги; «Включён · G» в слое «Фон» — фон. Так можно оставить один фон, одни круги или любую пару. Выключенное дерево остаётся тёмным силуэтом: фон на ствол и ветви не попадает. Сцены и авто при этом продолжают идти, пэды дерева тускнеют. Состояние запоминается и входит в файл настроек.
+TREE, CIRCLES AND BACKGROUND SEPARATELY
+The three parts of the picture turn on independently. “On · Q” in the “Tree” layer turns the trunk and branches off and on; “On” in “Circles and output”, all the circles; “On · G” in the “Background” layer, the background. So you can keep the background alone, the circles alone, or any pair. A tree that is off stays a dark silhouette: the background does not fall on the trunk and branches. Scenes and auto keep running, and the tree pads dim. The state is remembered and is part of the settings file.
 
-Кнопка «Строб · S» рядом с «Импульсом» и клавиша S включают и выключают стробоскоп. Клавиша F держит его включённым, пока нажата. Настройки в разделе «Акценты», там же переключатель строба:
-«Вспышек на долю» — ½, 1, 2, 4 или 8 вспышек на долю темпа. «Бас» даёт одну вспышку на каждый выделяющийся удар баса, для него нужен вход или Демо.
-«Длина вспышки» — какую часть периода горит вспышка. «Темнота» — насколько гаснет картинка между вспышками: 100% полная темнота, 0% картинка не гаснет.
-«Цвет вспышки» — «Белый», «Цвет сцены» или «Картинка»: мигает сама сцена, без заливки.
-«Что мигает» — три независимых переключателя: «Дерево» (ствол и ветви), «Круги» и «Фон». Можно включить любой набор, например одни круги; хотя бы один остаётся включённым. Фон мигает, только когда он включён. В старых файлах «Дерево» означало дерево вместе с кругами — так они и загрузятся.
-После запуска и после загрузки файла настроек стробоскоп всегда выключен. Частые вспышки опасны для людей с фоточувствительной эпилепсией: предупреди зрителей.
+STROBE
+The “Strobe · S” button beside “Impulse” and the S key turn the strobe on and off. The F key keeps it on while held. Its settings and another switch are in the “Accents” section:
+“Flashes per beat”: ½, 1, 2, 4 or 8. “Bass” gives one flash on every bass hit that stands out; it needs the input or Demo.
+“Flash length”: how much of the period the flash is lit. “Darkness between”: how far the picture goes dark between flashes; 100% is full darkness, at 0% the picture does not go dark.
+“Flash colour”: “White”, “Tint” (the colour of the scene) or “Picture”, where the scene itself flashes without a fill.
+“What flashes”: three independent switches, “Tree” (trunk and branches), “Circles” and “Background”. Turn on any set, for example the circles alone; at least one always stays on. The background flashes only while it is on. In old files “Tree” meant the tree together with the circles, and they load that way.
+The strobe is always off after the start and after a settings file is loaded. Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.
 
-ФОН
-Фон — отдельный слой вокруг дерева. Пэды фона под сценами выбирают фон одним нажатием и сразу включают слой. Переключатель «Включён · G» над ними и клавиша G включают и выключают слой с плавным переходом. Shift+1…Shift+0 выбирают фон напрямую, клавиши [ и ] листают назад и вперёд. Одиннадцать пресетов. Семь в стиле сетки: Сетка, Тоннель, Рельеф, Соты, Лазеры, Матрица, Точки. Ещё четыре: Варп, Сияние, Лучи, Гроза. Соты и Матрица переключают ячейки по долям темпа.
-Смена фона плавная: новый фон проявляется поверх старого за «Длительность, дол.» в разделе «Фон». 0 даёт мгновенную смену.
-У фона свои настройки, они не зависят от ползунков сцены: яркость, скорость, оттенок, масштаб, отступ, поворот, вращение и сила реакции на звук. Они в разделе «Фон» справа. «Поворот» задаёт постоянный угол фона. «Вращение» медленно крутит фон, знак задаёт направление, 0% останавливает и ставит фон ровно. «Полёт на зрителя» задаёт движение в глубину: «Сетка», «Тоннель», «Рельеф» и «Варп» летят быстрее или медленнее, у плоских узоров («Соты», «Лазеры», «Матрица», «Точки», «Сияние») дальний слой раскрывается из центра и наплывает, у «Лучей» свет течёт от центра наружу. 0 останавливает полёт; на «Грозу» он не действует. «Отступ» оставляет тёмную кайму между деревом и фоном, чтобы контур читался. Каждый пресет помнит свои значения. Кнопка «↺ Сброс» возвращает исходные значения выбранного фона.
-Переключатель «Цвет от сцены дерева» красит фон в цвет текущей сцены и меняет его вместе с переходом. Без неё у каждого пресета свой цвет.
-Фон выровнен по центру кадра. Фон рисуется только вне ствола и ветвей и вне зон «Без фона». Blackout гасит и фон. На белой маске фон не показывается.
-Фон «Гроза» — молнии, которые бьют сверху в кончики ветвей и в верх первых двух кругов. Сначала ползёт тусклый лидер с ответвлениями, затем по каналу идёт яркий разряд. Дерево освещается от точки удара. Точки ударов берутся из маски и сдвигаются вместе с ней. «Масштаб», «Поворот» и «Вращение» на грозу не действуют; «Отступ» у неё по умолчанию 0, иначе молния не дойдёт до ветки. У грозы нет клавиши Shift+цифра: выбирай её кликом или клавишей ].
-Настройки фона и его автоматизации хранятся на этом Mac и входят в файл настроек автоматизации. Старые файлы и сохранения без автоматизации фона загружаются как раньше.
+BACKGROUND
+The background is a separate layer around the tree. The background pads below the scenes choose a background with one click and turn the layer on. The “On · G” switch above them and the G key turn the layer on and off with a soft transition. Shift+1…Shift+0 choose a background directly, and [ and ] go back and forward. There are eleven presets. Seven in a grid style: Grid, Tunnel, Terrain, Hive, Lasers, Matrix, Dots. Four more: Warp, Aurora, Rays, Storm. Hive and Matrix switch their cells on the beat.
+Backgrounds change softly: the new one fades in over the old one for the “Length, beats” set in the “Background” section. 0 changes at once.
+The background has its own settings, which do not depend on the scene sliders: brightness, speed, hue, scale, gap, angle, spin and the strength of the audio reaction. They are in the “Background” section on the right. “Angle” sets a fixed angle. “Spin” turns the background slowly; the sign sets the direction, and 0% stops it and sets it straight. “Flight to the viewer” sets movement in depth: Grid, Tunnel, Terrain and Warp fly faster or slower; in the flat patterns (Hive, Lasers, Matrix, Dots, Aurora) a far layer opens from the centre and comes closer; in Rays light streams from the centre outward. 0 stops the flight; it has no effect on Storm. “Gap around the tree” leaves a dark margin between the tree and the background so that the outline reads. Each preset remembers its own values. “↺ Reset” returns the chosen background to its original values.
+“Colour from the tree scene” paints the background in the colour of the current scene and changes it together with the transition. Without it each preset has its own colour.
+The background is centred in the frame. It is drawn only outside the trunk and branches and outside the cutouts. Blackout darkens the background too. The white mask does not show it.
+The Storm background is lightning that strikes from above at the branch tips and at the top of the first two circles. First a dim leader with side branches creeps down, then a bright discharge runs along the channel. The tree is lit from the point of the strike. The strike points come from the mask and move with it. “Scale”, “Angle” and “Spin” have no effect on Storm; its gap is 0 by default, or the lightning would not reach the branch. Storm has no Shift+digit key: click it or use ].
+The settings of the background and its auto are kept on this Mac and are part of the settings file. Old files and saves without background auto load as before.
 
-АВТОМАТИЗАЦИЯ ФОНА
-Авто фона устроено как авто дерева и не зависит от него: переключатель «Авто · ⇧A» над фонами (Shift+A), две дорожки, программы и «Без программы» в разделе «Фон».
-Двенадцать программ: Grid Run, Deep Space, Hive Pulse, Tide, Riot, Shadow, Laser Rain, Acid Wash, Warp Drive, Storm Front, Strobe Hex, Antidote. Программа включает слой фона и обе дорожки, задаёт смену, движение, переход и очередь. «Без программы» возвращает ручные настройки; по умолчанию это все 11 фонов подряд каждые 32 доли.
-«Смена фона»: «Вместе с деревом» — фон меняется вместе со сценой дерева по таблице «Пары сцена → фон». Пары подобраны против цвета сцены: фон стоит примерно на другой стороне цветового круга. У каждой пары есть сдвиг цвета фона от −180° до 180°: он прибавляется к ползунку «Оттенок» фона, пока пара на экране, и приходит за время перехода. Фон и сдвиг каждой пары можно править, «Вернуть исходные пары» возвращает таблицу из поставки. Сохранение с прежней нетронутой таблицей при загрузке получает новую; таблица, изменённая вручную, остаётся как была, со сдвигом 0. «Свой счёт» — фон меняется каждые 16–256 долей независимо от дерева; порядок и очередь работают как у дерева, очередь правится на пэдах фона.
-«Движение» меняет яркость, скорость и оттенок фона теми же шестнадцатью формами. «Цикл» задаёт период, «Глубина» — силу. Скорость фона движение меняет вдвое слабее, чем у дерева, плавно и никогда не пускает его назад, чтобы полёт не дёргался.
-Следующий по авто фон обведён в полосе фонов и подписан в карточке «В эфире». Ручной выбор фона начинает отсчёт заново. Если авто включено, а слой фона выключен, пульт пишет об этом под программами.
-Старые сохранения загружаются: «Вручную» становится выключенной дорожкой смены, движение «Аудио» — «Дыханием».
+BACKGROUND AUTOMATION
+The auto of the background works like the auto of the tree and does not depend on it: the “Auto · ⇧A” switch above the backgrounds (Shift+A), two lanes, programs and “No program” in the “Background” section.
+Twelve programs: Grid Run, Deep Space, Hive Pulse, Tide, Riot, Shadow, Laser Rain, Acid Wash, Warp Drive, Storm Front, Strobe Hex, Antidote. A program turns on the background layer and both lanes, and sets the change, motion, transition and queue. “No program” brings back your own settings; by default that is all 11 backgrounds in order, every 32 beats.
+“Change” can follow the tree or its own count. “With the tree”: the background changes together with the tree scene, by the “Scene → background pairs” table. The pairs are chosen against the colour of the scene: the background is roughly on the other side of the colour wheel. Each pair has a shift of the background colour from −180° to 180°: it is added to the “Hue” slider of the background while the pair is on the screen, and arrives over the transition. You can edit the background and the shift of each pair; “Reset pairs” brings back the table Tree Live comes with. A save with the earlier table left untouched gets the new one on loading; a table changed by hand stays as it was, with a shift of 0. “Own count”: the background changes every 16–256 beats regardless of the tree; the order and queue work as they do for the tree, and the queue is edited on the background pads.
+“Motion” changes the brightness, speed and hue of the background with the same sixteen shapes. “Cycle” sets the period, “Depth” the strength. Motion changes the speed of the background half as much as that of the tree, smoothly, and never lets it run backwards, so that the flight does not jerk.
+The next background in auto is outlined among the pads and named on the card beside the picture. Choosing a background by hand starts the count again. If auto is on but the background layer is off, the console says so below the programs.
+Old saves still load: “Manual” becomes a change lane that is off, and the “Audio” motion becomes “Breath”.
 
-ДВА ВАРИАНТА ПОКАЗА
+TWO WAYS TO RUN THE SHOW
 
-1. С Arena на этом Mac
-Открой TreeLive.app. Нажми Syphon и дождись строки «Syphon · Tree Live · 1920 × 1080». В Arena открой Sources, найди Tree Live в Syphon и перетащи в свободную ячейку слоя Scenes. Запусти эту ячейку. Оставь пульт Tree Live открытым и видимым. Переключай сцены в нём. Все 12 сцен идут в один источник. Если на выходе Arena уже стоит старая маска, проверь, не обрезает ли она новый контур.
-Окно Tree Live можно свернуть или закрыть другим окном: вывод в Syphon продолжает идти с той же частотой. Пока Syphon включён, картинка «Выход» в пульте обновляется вдвое реже, чтобы оставить видеокарту выводу. Приложение не даёт Mac усыпить экран.
-Приложение собрано под Apple Silicon, macOS 13+. Локальная подпись, без нотарификации Apple. Включение Syphon использует библиотеку из установленного rekordbox 7. Сам rekordbox можно оставить закрытым. Библиотека в архив не входит. Если macOS не запускает приложение из архива, используй HTML или собери приложение из исходников.
+1. With Arena on this Mac
+Open TreeLive.app. Press Syphon and wait for the line “Syphon · Tree Live · 1920 × 1080”. In Arena open Sources, find Tree Live under Syphon and drag it into an empty cell of the Scenes layer. Start that cell. Leave the Tree Live console open and change scenes in it. All 24 scenes go into one source. If the Arena output already has an old mask, check that it does not cut off the new outline.
+The Tree Live window can be minimised or covered by another window: the Syphon output keeps the same frame rate. The output picture in the app’s console updates half as often, to leave the graphics card to the output. The app keeps the Mac’s screen from sleeping.
+The app is built for Apple Silicon, macOS 13+. It is signed locally, without Apple notarization. Syphon uses the library from an installed rekordbox 7. rekordbox itself can stay closed. The library is not in the archive. If macOS does not open the app from the archive, use the HTML version or build the app from source.
 
-2. Прямой выход
-Открой Tree-Live.html в Chrome на Mac с WebGL 2. Нажми «Проектор ↗». Перенеси новое окно на свободный второй экран и дважды щёлкни по нему. Для управления верни фокус на пульт. У HTML нет выхода Syphon. Не занимай один экран одновременно с полноэкранным выходом Arena.
+2. Direct output
+Open Tree-Live.html in Chrome on a Mac with WebGL 2. Press “Projector ↗”. Move the new window to a free second screen and double-click it. To control the show, return the focus to the console. The HTML version has no Syphon output. Do not use one screen for it and for a full-screen Arena output at the same time.
 
-СОВМЕЩЕНИЕ
-Зафиксируй проектор. Открой вкладку «Маска» и нажми «Белая маска на выход». Шаг 1 «Основание»: сведи основание ствола и крупную развилку ползунками X, Y и масштаба маски. Шаг 2 «Ветви»: выровняй ветви. Шаг 3 «Проверка»: посмотри маску на дереве и сохрани файл. Пока открыта вкладка «Маска», сцены не сменяются. Фото, точки и интерфейс остаются на пульте. При движении точек карта обновляется с небольшой задержкой.
-Щелчок выбирает контур, перетаскивание двигает точку, Shift двигает всю ветвь. Двойной щелчок на линии добавляет точку. Радиус доступен на ветвях. Колесо увеличивает вид для точной правки и не влияет на проекцию. Стрелки двигают точку, Shift ускоряет. Cmd+Z отменяет.
-Правки маски сохраняются сами на этом Mac и возвращаются при следующем запуске. Для переноса на другой Mac сохрани JSON на шаге 3 и загрузи его там. «Сброс маски» на шаге 3 возвращает исходный контур. PNG и SVG служат для внешнего экспорта.
-Вернись на вкладку «Эфир». Белая маска при этом выключается сама. Изменения действуют на все 24 живые сцены. Отдельные готовые клипы в композиции не изменяются.
+ALIGNMENT
+Fix the projector in place. Open the “Map” tab and press “White mask to output”. Step 1 “Align”: line up the base of the trunk and the main fork with the X, Y and mask scale sliders. Step 2 “Branches”: adjust the branches. Step 3 “Verify”: look at the mask on the tree and save the file. Scenes do not change while the “Map” tab is open. The photo, points and controls stay on the console. The map updates with a short delay when you move points.
+Click to select a contour, drag to move a point; with Shift you move the whole branch. Double-click a line to add a point. Branches have a radius at each point. Scroll to zoom the view for precise work; the projection does not change. The arrow keys move a point, faster with Shift. Cmd+Z undoes.
+Mask edits are saved automatically on this Mac and come back at the next start. To move them to another Mac, save a JSON file in step 3 and load it there. “Reset mask” in step 3 brings back the original outline. PNG and SVG are for export to other software.
+Go back to the “Live” tab. The white mask turns off by itself. The changes apply to all 24 live scenes. Separate ready-made clips in your composition do not change.
 
-ИГРА
-← →   предыдущая и следующая сцена, когда пульт в фокусе
-1…9, 0, минус и равно   выбор сцен 1–12. Сцены 13–24 выбираются кликом
-G   фон вкл / выкл
-Shift+1…0   выбор фона 1–10
-[ ]   предыдущий и следующий фон
-A   авто дерева: обе дорожки выкл и обратно
-Shift+A   авто фона: обе дорожки выкл и обратно
-T   отбить темп несколько раз. «На 1» задаёт начало фразы
-D   пустить импульс от основания к ветвям
-S   стробоскоп вкл / выкл
-F   стробоскоп, пока держишь
-B   чёрный кадр в Tree Live или возврат. Работает и тогда, когда курсор стоит в поле BPM или выбран список. Другие слои Arena остаются активными
-Пробел   пауза и продолжение
-?   список клавиш
-«Смена» меняет сцену каждые 8, 16, 32, 64, 128 или 256 долей. Переход задаётся в долях.
-«Демо» имитирует три диапазона. Для реальной реакции включи «Звук» в полосе времени, дай доступ к микрофону и выбери вход звуковой карты. Аудио анализируется локально, без записи и воспроизведения. Ритм задаётся отдельно вручную или Tap. Подключения к BPM Arena или Ableton Link нет.
+KEYS
+← →   previous and next scene, when the console has the focus
+1…9, 0, minus and equals   scenes 1–12. Click for scenes 13–24
+Q   tree on / off
+G   background on / off
+Shift+1…0   backgrounds 1–10
+[ ]   previous and next background
+A   tree auto: both lanes off and back
+Shift+A   background auto: both lanes off and back
+T   tap the tempo several times. “Beat 1” sets the start of the phrase
+D   send an impulse from the base to the branches
+S   strobe on / off
+F   strobe while held
+B   black frame in Tree Live, or back. It also works while the cursor is in the BPM field or a list is selected. Other Arena layers stay active
+Space   pause and resume
+?   list of keys
+“Change” changes the scene every 8, 16, 32, 64, 128 or 256 beats. The transition is set in beats.
+“Demo” imitates the three bands. For a real reaction turn on “Sound” in the time strip, allow the microphone and choose the input of your sound card. Audio is analysed on this Mac, without recording or playback. The tempo is set separately, by hand or with Tap. There is no link to the Arena BPM or Ableton Link.
 
-СБОРКА
-В каталоге Sources выполни bash package.sh ./dist на Mac с Node.js 22+ и Xcode Command Line Tools. Сначала идут проверки, и если они не прошли, сборки не будет. SKIP_CHECK=1 bash package.sh ./dist собирает без проверок. Последняя проверка --check ищет Syphon.framework в стандартной установке rekordbox 7. Если её нет, готовый HTML можно использовать отдельно.
-Только проверки: bash check.sh, около 15 секунд. Нужны копия проекта из git (не ZIP с GitHub) и Chromium для тестов: npx playwright install chromium-headless-shell. Проверки собирают страницу и приложение, сравнивают сцены, фоны, входы и вспышки с одобренными картинками и нажимают клавиши в настоящем браузере. Звук, частоту Syphon и проектор они не проверяют.
-Если картинка изменилась намеренно, посмотри tests/out/report.html и одобри её из корня проекта: node tests/update.mjs "<имя из отчёта>". Одобренные картинки лежат в tests/baseline.
-Порядок и смысл 92 чисел кадра описаны в Sources/frame.json. После правки выполни node gen-frame.cjs, затем node build.cjs .. в каталоге Sources.
+BUILDING
+In the Sources folder run bash package.sh ./dist on a Mac with Node.js 22+ and Xcode Command Line Tools. The checks run first, and if they fail nothing is built. SKIP_CHECK=1 bash package.sh ./dist builds without them. The last check, --check, looks for Syphon.framework in a standard rekordbox 7 installation. Without it you can still use the finished HTML on its own.
+The checks alone: bash check.sh, about 15 seconds. They need a git copy of the project (not the ZIP from GitHub) and Chromium for tests: npx playwright install chromium-headless-shell. They build the page and the app, compare scenes, backgrounds, entrances and flashes with approved pictures, and press keys in a real browser. They do not check sound, the Syphon frame rate or the projector.
+If a picture changed on purpose, look at tests/out/report.html and approve it from the project root: node tests/update.mjs "<name from the report>". The approved pictures are in tests/baseline.
+Sources/frame.json describes the order and meaning of the 92 numbers of a frame. After editing it run node gen-frame.cjs, then node build.cjs .. in the Sources folder.
 
-НАДЁЖНОСТЬ И ДОЛГАЯ РАБОТА (24.12)
-Если вход звука отключился, уровни гаснут и в разделе «Звук» появляется сообщение. Выход Syphon не зависит от предпросмотра и сам продолжается после сбоя страницы: приложение перезагружает панель и снова включает Syphon и вход. Маска, фоны, круги и акценты при этом возвращаются из автосохранения, а сцена, темп и авто — к начальным.
-Часы сцены и фона возвращаются к малым числам при каждой смене сцены или фона, поэтому движение остаётся плавным после многих часов. Если одна сцена или один фон идёт без смены больше 6–8 часов, смени и верни его.
-Пока Syphon включён, закрытие окна и Cmd+Q спрашивают подтверждение.
-Syphon.framework ищется сначала в самом приложении (TreeLive.app/Contents/Frameworks), затем в rekordbox 7, затем в /Library/Frameworks.
-PNG маски из приложения теперь выходит с мягким краем.
+RELIABILITY AND LONG RUNS (24.12)
+If the sound input disconnects, the levels fade and the “Sound” section shows a message. The Syphon output does not depend on the preview and carries on by itself after a page failure: the app reloads the panel and turns Syphon and the input on again. The mask, backgrounds with their auto, circles and accents come back from the autosave; the scene, the tempo and the tree’s auto return to their starting values.
+The clocks of the scene and the background go back to small numbers at every change of scene or background, so motion stays smooth after many hours. If one scene or one background runs for more than 6–8 hours without a change, change it and change it back.
+While Syphon is on, closing the window and Cmd+Q ask for confirmation.
+Syphon.framework is looked for first in the app itself (TreeLive.app/Contents/Frameworks), then in rekordbox 7, then in /Library/Frameworks.
+PNG masks from the app now have a soft edge.
