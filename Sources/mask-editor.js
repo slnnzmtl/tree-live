@@ -114,14 +114,17 @@ stage.ondblclick=e=>{if(pen){penEnd();return}if(sameClick(pos(e)))return;let q=i
  if(best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);vertex=j+1;sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
-$('undo').onclick=()=>{if(!pen)return restore(historyStack,future);if(pen.p.length)pen.p.pop();else pen=null;sync()};for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
+$('undo').onclick=()=>{if(!pen)return restore(historyStack,future);if(pen.p.length)pen.p.pop();else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
+document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
+for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
 $('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else if(confirm('Remove this whole contour?')){saveState();m.groups.splice(sel,1)}sync()};
 for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
 /* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
 window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
- // Escape in a name or with a panel of the header open is meant for that.
- if((pen||rooting)&&e.code==='Escape'&&e.target.type!=='text'&&!document.querySelector('.projPanel:not([hidden])')){penCancel();return}
- if(pen&&(e.code==='Enter'||e.code==='NumpadEnter')&&e.target.type!=='text'&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
+ // Keys in a name, a dialog or an open panel of the header are meant for that.
+ const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
+ if((pen||rooting)&&e.code==='Escape'&&!elsewhere){penCancel();return}
+ if(pen&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
  if(e.code==='Space'&&e.target.type==='range'){e.preventDefault();space=true;return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
