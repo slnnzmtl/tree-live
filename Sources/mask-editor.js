@@ -69,7 +69,7 @@ function sync(){
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
  for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',thick?penR:s?.p[vertex][2]||0,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
  $(n).value=v;$(n+'O').textContent=n==='radius'&&!thick&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
- $('radius').disabled=!thick&&(!s||s.poly||!!pen);$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
+ $('radius').disabled=!thick&&(!s||s.poly||!!pen);$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('zonesCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
