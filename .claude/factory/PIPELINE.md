@@ -23,7 +23,7 @@ Done when: every wish in the request is a criterion or is named as left out.
 As the skill says. For every change:
 
 - A behaviour change has a test in `tests/` that is **red** without it. Prove it with `F/check.mjs --red "<test name>"` and keep the output. The failure text must be the fault itself; a missing name is red for the wrong reason. `tests/tools.mjs` gives a real browser with the page (`openPage`, also posing as the Mac app) and the native renderer's pictures (`draw`, with frames from `tests/cases.mjs`).
-- `Tree-Live.html` in the root is generated. After changing anything in `Sources/`, run `node build.cjs ..` in `Sources` and commit the result with it. In a merge conflict, resolve `Sources`, then build again. `build.cjs` takes `editor.html` by line number: adding or removing a line there moves those numbers.
+- `Tree-Live.html` in the root is generated. After changing anything in `Sources/`, run `node build.cjs ..` in `Sources` and commit the result with it. In a merge conflict, resolve `Sources`, then build again. `page.template.html` shows how the page is put together; `build.cjs` explains its include markers.
 - One frame is 92 numbers in one order, named in `Sources/frame.json` (after an edit: `node gen-frame.cjs`) and still written by hand in `frame()` and the uniform list in `live.js`, `render.hpp`, `tree.glsl` and `main.mm`. Change them together.
 - `tests/baseline/` holds the approved pictures. When a change is meant to be seen, look at `tests/out/report.html`, approve with `node tests/update.mjs "<fixture/case>"`, and say in the pull request which pictures changed and why. Never update them to make a red test green.
 - The shader compiles as GLSL 4.10 in the app and GLSL ES 3.00 in the page.

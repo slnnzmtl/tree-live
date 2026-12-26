@@ -341,8 +341,14 @@ function fft(dt){
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
  if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/Math.max(40,Math.min(260,num('tempo')||150))}
 }
-/*AUTOMATE*/
-/*BACKDROP*/
+/*include:auto.js*/
+
+/*include:back.js*/
+
+/*include:fx.js*/
+
+/*include:orbs.js*/
+
 // The line on each section header, the «авто» marks on sliders a motion lane is driving, and the list of who listens to sound.
 const kinds=n=>n+' '+(n===1?'круг':n>=2&&n<=4?'круга':'кругов');
 const listenRows=[['Дерево','treePane'],['Фон','backPane'],['Импульс от баса','fxPane'],['Строб по басу','fxPane']].map(([name,pane])=>{

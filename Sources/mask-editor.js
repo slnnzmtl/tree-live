@@ -1,32 +1,4 @@
-<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tripfoundation · Контур дерева</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0d1012;color:#eff3ee;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header,.bar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{padding:17px 23px;border-bottom:1px solid #293034}strong{letter-spacing:2.5px;font-size:15px}strong:before{content:"";display:inline-block;width:11px;height:11px;background:#bdff57;margin-right:11px;transform:rotate(45deg)}small,.note{color:#a9b5b9;line-height:1.55}small{font-family:monospace}button,select,.btn{background:#22292d;color:#e1e7e9;border:1px solid #384148;border-radius:6px;font:inherit;padding:8px 11px;cursor:pointer}button:hover,select:hover,.btn:hover{background:#323c42}button:disabled{opacity:.4;cursor:default}button.accent{background:#bdff57;border-color:#bdff57;color:#131c08;font-weight:650}main{display:grid;grid-template-columns:1fr 312px;min-height:calc(100vh - 74px)}article{padding:18px;min-width:0}aside{padding:0 19px 18px;border-left:1px solid #293034;background:#13181b}.push{margin-left:auto}#stage{width:100%;display:block;background:#000;touch-action:none;cursor:crosshair;outline:none;border:1px solid #39444b}.bar{margin-bottom:14px}section{padding:16px 0;border-bottom:1px solid #293034}h3{margin:0 0 12px;font-size:11px;letter-spacing:1.6px;color:#a8b5b9;text-transform:uppercase}label{display:flex;gap:6px;align-items:center}input{accent-color:#baff56}input[type=range]{display:block;width:100%;margin:7px 0 12px}select{max-width:100%}output{margin-left:auto;font:12px monospace;color:#c6ff76}.full{width:100%}.hint{padding:13px 0 4px}.sw{flex:1;justify-content:center;font-size:13px}.mid{color:#c3f689}.note{font-size:13px;margin:9px 0 0}.thin{height:1px;background:#39444b;margin:15px 0}.keys{font:12px monospace;color:#ced7d8}#msg{min-height:18px;margin:8px 0;color:#c3f689}details{margin:15px 0}summary{cursor:pointer}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:920px){main{display:flex;flex-direction:column}aside{border-left:none}article{padding:10px}header{padding:10px}}
-</style>
-<header><strong>TRIPFOUNDATION</strong><small> / TREE MAP &nbsp; 1920 × 1080</small><div class="push row"><button id="undo">↶ Назад</button><button id="redo">↷</button><button id="reset">Сброс</button><button class="accent" id="screen">Окно проектора ↗</button></div></header>
-<main><article>
-<div class="bar"><select id="mode"><option>Фото + маска</option><option>Белое на чёрном</option><option>Границы</option><option>Исходное фото</option></select><label><input type="checkbox" id="nodes" checked>Точки</label><button class="push" id="minus">−</button><button id="fit">100%</button><button id="plus">+</button></div>
-<canvas width="1920" height="1080" id="stage" tabindex="0"></canvas>
-<div class="row hint"><span id="loc" class="keys">IMG_0467 · 16:9</span><small class="push">RAPTOM / GOA</small></div>
-<div class="note">Выбери ветку и перетащи точку. Двойной клик на линии добавит точку. Стрелки сдвигают её на пиксель, Shift ускоряет. Колесо меняет масштаб, пробел + мышь двигает вид.</div>
-<div id="msg" role="status"></div>
-<details><summary>Как проверить на дереве и сохранить изменения</summary>
-<p class="note">Открой окно проектора, перенеси его на второй экран и дважды щёлкни для полноэкранного режима. Освободи этот выход в Arena перед проверкой. Белая заливка обновляется при движении точек. Фото и ручки на выход не попадают.</p>
-<p class="note">PNG содержит белую маску с прозрачностью. В режиме «Чёрно-белая PNG» фон непрозрачный. JSON сохраняет редактируемую геометрию. Для нового комплекта клипов загрузи JSON в скрипт пересборки. Редактор не изменяет запущенную композицию.</p></details>
-</article><aside>
-<section><h3>Зоны проекции</h3><div class="row" id="groups"></div><p><select id="branch" class="full"></select></p>
-<label>Ширина зоны<output id="widthO"></output></label><input id="width" type="range" min="45" max="170">
-<label>Мягкость края<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5">
-<label>Радиус в точке<output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"><div class="row"><button id="remove">Убрать точку</button><button id="newB">+ Ветвь</button></div></section>
-<section><h3>Совмещение</h3><div class="pair"><div><label>X<output id="dxO"></output></label><input type="range" min="-360" max="360" id="dx"></div><div><label>Y<output id="dyO"></output></label><input type="range" min="-280" max="280" id="dy"></div></div>
-<label>Масштаб маски<output id="zoomO"></output></label><input id="zoom" type="range" min="60" max="140" step=".1">
-<label>Наложение на фото<output id="opacityO"></output></label><input id="opacity" type="range" min="0" max="100" value="58"></section>
-<section><h3>Экспорт</h3><div class="row"><button id="save">Сохранить JSON</button><label class="btn">Загрузить<input type="file" hidden id="load" accept=".json"></label></div>
-<p><select id="what" class="full"><option>Все видимые зоны</option><option>Ствол</option><option>Ветви</option><option>Крона</option></select></p>
-<div class="row"><button id="png" class="accent">PNG α</button><button id="bw">Чёрно-белая PNG</button><button id="svg">SVG</button></div><p class="note">SVG сохраняет векторные края без размытия. На экспорт не влияют масштаб вида и прозрачность предпросмотра.</p></section></aside></main>
-<script>
-/*PATHS*/
-const initial=/*GEOMETRY*/, $=id=>document.getElementById(id), W=1920,H=1080,stage=$('stage'),ctx=stage.getContext('2d'),photo=new Image,colors=['#ff7167','#bdff57','#4cdfff','#c493ff'],labels=['Ствол','Ветви','Без фона','Периферия'],copy=x=>JSON.parse(JSON.stringify(x));
+const initial=/*include:geometry.json*/, $=id=>document.getElementById(id), W=1920,H=1080,stage=$('stage'),ctx=stage.getContext('2d'),photo=new Image,colors=['#ff7167','#bdff57','#4cdfff','#c493ff'],labels=['Ствол','Ветви','Без фона','Периферия'],copy=x=>JSON.parse(JSON.stringify(x));
 let m=copy(initial),sel=1,vertex=4,historyStack=[],future=[],drag=null,space=false,projection=null,view={x:0,y:0,k:1},busy=false;
 const choose=()=>m.groups[sel],k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+m.dx,(y-640)*k()+540+m.dy],inv=([x,y])=>[(x-960-m.dx)/k()+1024,(y-540-m.dy)/k()+640];
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
@@ -52,7 +24,7 @@ function draw(){
  ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
  p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===vertex?6.4:4)*u,0,7);ctx.fillStyle=i===vertex?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
  ctx.restore();
- if(projection&&!projection.closed){let pc=projection.document.querySelector('canvas');if(pc)render(pc,-1,false,true)}
+queueField();
  $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!historyStack.length;$('redo').disabled=!future.length;
 }
 function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
@@ -101,12 +73,12 @@ $('undo').onclick=()=>restore(historyStack,future);$('redo').onclick=()=>restore
 $('reset').onclick=()=>{saveState();m=copy(initial);sel=1;vertex=4;zoom(.01);sync()};
 $('remove').onclick=()=>{let s=choose();saveState();if(s.p.length>(s.poly?3:2))s.p.splice(vertex,1);else if(m.groups.length>1&&confirm('Убрать весь этот контур?'))m.groups.splice(sel,1);sync()};
 $('newB').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Ветвь '+m.groups.length,poly:false,g:1,p:[[x-110,y,18],[x,y-23,12],[x+103,y-12,6]]});m.on[1]=true;sel=m.groups.length-1;vertex=1;sync()};/* «Без фона»: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Без фона '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
-window.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
+window.onkeydown=e=>{if(!editing||e.code==="KeyB"){shortcut(e);return}if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
  if(e.key==='Delete'||e.key==='Backspace')$('remove').click()};
 window.onkeyup=e=>{if(e.code==='Space')space=false};window.onblur=()=>{space=false;drag=null};
-function download(blob,name){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Экспорт · '+name)}
+function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Экспорт · '+name)}
 $('save').onclick=()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),'Tree-Map.json');
 $('load').onchange=async e=>{try{let t=JSON.parse(await e.target.files[0].text());
  if(!validMap(t))throw 0;t=upgradeMask(t);if(t.version!==1||!Array.isArray(t.groups)||!t.groups.length||t.groups.length>150||!t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))||![t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)||t.zoom<.1||t.zoom>4||t.on.length!==4)throw 0;
@@ -114,7 +86,3 @@ $('load').onchange=async e=>{try{let t=JSON.parse(await e.target.files[0].text()
 for(let id of ['png','bw','svg'])$(id).onclick=()=>{let g=$('what').selectedIndex-1,n='mask_'+['all','trunk','branches','crown','fringe'][g+1];
  if(id==='svg'){let t=copy(m);if(g>=0)t.on[g]=true;download(new Blob([svg(t,g)],{type:'image/svg+xml'}),n+'.svg');return}
  let out=make();render(out,g,false,id==='bw',false,true);out.toBlob(b=>download(b,n+(id==='bw'?'_bw':'')+'.png'))};
-$('screen').onclick=()=>{projection=window.open('','tripTreeOutput','width=960,height=540');if(!projection){say('Разреши всплывающие окна, чтобы открыть выход');return}
- let d=projection.document;d.title='TRIP · TEST';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';let C=d.createElement('canvas');C.width=W;C.height=H;C.style='width:100vw;height:100vh;object-fit:contain';d.body.replaceChildren(C);C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();say('Двойной клик в окне проектора включает полный экран.');refresh()};
-photo.onload=refresh;photo.src='data:image/jpeg;base64,/*PHOTO*/';window.onresize=refresh;sync();
-</script></html>

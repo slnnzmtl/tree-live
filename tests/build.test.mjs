@@ -12,6 +12,20 @@ test("the committed Tree-Live.html is what Sources builds", () => {
   assert.ok(same, "Tree-Live.html is out of date. Run: (cd Sources && node build.cjs ..)");
 });
 
+test("a build with a wrong include marker stops and says which", () => {
+  const dir = copySources(), css = path.join(dir, "live.css"), before = read(css), out = tempDir();
+  for (const [marker, message] of [
+    ["/*include:missing.css*/", /live\.css: there is no missing\.css/],
+    ["/*include:fx.js*//*include:fx.js*/", /fx\.js is included twice/],
+    ["/*include:fx.js as text*/", /live\.css: cannot read/],
+    ["/*include:fx.js", /marker was left/],
+  ]) {
+    fs.writeFileSync(css, before + marker + "\n");
+    assert.throws(() => run(process.execPath, ["build.cjs", out], { cwd: dir }), message);
+    assert.deepEqual(fs.readdirSync(out), []);
+  }
+});
+
 test("the version is the same in the app, the README and the page", () => {
   const version = plist("CFBundleShortVersionString");
   assert.equal(/TREE LIVE\s+(\S+)/.exec(read(ROOT, "README.txt"))[1], version);
