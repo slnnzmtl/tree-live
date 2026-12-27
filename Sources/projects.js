@@ -131,7 +131,7 @@ async function openText(text,file){
  if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
  if(o?.version===1&&Array.isArray(o.groups)){
   const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);sel=vertex=0;Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
-  say('Mask loaded into “'+proj.name+'”'+' as a draft. Apply it in Map'+'. Undo in Map brings the earlier one back.');return
+  say('Mask loaded into “'+proj.name+'” as a draft. Apply it in Map. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
 }

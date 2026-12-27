@@ -154,6 +154,16 @@ test("a new project starts on Draft, keeps the last picture until its map is rea
   assert.deepEqual(await page.eval(`[editing,outMode,hasDraft(),${SUM}(mapData)===${SUM}(draftMap)]`), [false, "program", false, true]);
 });
 
+test("a project created during Blackout starts on Program, so lifting it never lights the draft", async () => {
+  await fresh();
+  await page.eval("$('black').click();showProject(newProject('Dark'),null,true,false,true);setEditing(true);setStep(3)");
+  await page.eval(BRANCH);
+  await page.until(IDLE);
+  assert.equal(await page.eval("outMode"), "program");
+  await page.eval("$('black').click()");
+  assert.deepEqual(await page.eval("[outputState().what,mapData===air.map,hasDraft()]"), ["Program", true, true]);
+});
+
 test("going elsewhere while the last step applies does not pull the operator back to Live", async () => {
   await fresh();
   await page.eval("window.held=[];window.realPost=worker.postMessage.bind(worker);worker.postMessage=x=>{held.push(x)};window.answer=()=>accept(field(held.shift().m));0");

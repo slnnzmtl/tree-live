@@ -48,7 +48,7 @@ try{
 
 // A project comes in: its map goes to the output, and what is edited is its draft, or the same map. The old map stays on the output until the new one is computed.
 function loadMaps(p,setup){
- epoch++;wantApply='';leaving=false;outMode=setup?'draft':'program';airBefore=draftMap=null;draftText='';
+ epoch++;wantApply='';leaving=false;outMode=setup&&!black?'draft':'program';airBefore=draftMap=null;draftText='';
  const mask=pageMask(p.mask);
  air={mask:projectMask(mask),circles:circlesOf(p.circles),list:air.list,map:air.map};
  m=pageMask((p.draft||p).mask);orbs={...copy(p.circles),...circlesOf((p.draft||p).circles),six:true};
