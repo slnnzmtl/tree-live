@@ -141,7 +141,7 @@ test("a new project starts on Draft, keeps the last picture until its map is rea
   await page.eval("showProject(newProject('Bare'),null,true,false,true);setEditing(true);setStep(5)");
   assert.deepEqual(await page.eval("[outMode,onDraft()]"), ["draft", false]);
   assert.equal((await out())[0], was[0]);
-  assert.match(await page.eval("showDraft(),$('draftText').textContent"), /being computed/);
+  assert.match(await page.eval("showDraft(),$('draftText').textContent"), /^Computing/);
   await page.eval("while(held.length)answer();0");
   assert.equal(await page.eval("onDraft()"), true);
   await page.eval("showDraft()");

@@ -186,16 +186,16 @@ $('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject(
 const priorMask=()=>{try{const t=JSON.parse(keep.get('treelive2.mask'));return validMap(t)?t:null}catch{return null}};
 $('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);sel=vertex=0;sync()}};
 
-// The header's buttons and their two panels. The panels are not modal, so Blackout can always be clicked.
-const panels=[['projNew','newPanel'],['projOpen','openPanel']];
+// The project menu of the header, and the two panels it opens. The panels are not modal, so Blackout can always be clicked.
+const panels=[['projBtn','projMenu'],['projNew','newPanel'],['projOpen','openPanel']];
 // A hidden field must not keep the keys: the next B is Blackout.
 function closePanels(){for(const [b,p] of panels){if($(p).contains(document.activeElement))document.activeElement.blur();$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
 for(const [b,p] of panels)$(b).onclick=()=>{
  const on=$(p).hidden;closePanels();$(p).hidden=!on;$(b).setAttribute('aria-expanded',on);$(b).blur();if(!on)return;
  for(const n of document.querySelectorAll('.liveNote'))n.hidden=!(syphon||projecting());
- if(p==='newPanel'){$('newName').value='';$('newName').focus()}else listProjects()
+ if(p==='newPanel'){$('newName').value='';$('newName').focus()}else if(p==='openPanel')listProjects()
 };
-addEventListener('pointerdown',e=>{if(!e.target.closest?.('.projPanel,#projNew,#projOpen'))closePanels()});
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('.projPanel,#projBtn'))closePanels()});
 addEventListener('keydown',e=>{if(e.code==='Escape')closePanels()});
 function listProjects(){
  autosave();
@@ -225,7 +225,7 @@ $('photoFile').onchange=async e=>{
  try{const b64=await readPhoto(f);if(proj.id!==id)return;setPhoto(b64);photoAt='file';filed=null;untouched='';$('reset').textContent='Clear mask';$('prior').hidden=true;autosave();storePhoto()}catch(x){say(x.message)}
 };
 $('openFile').onchange=e=>openInput(e.target);
-$('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{$('projSaveAs').blur();saveProject(true)};
+$('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{closePanels();saveProject(true)};
 $('projSaveAs').hidden=!bridge&&!window.showSaveFilePicker;
 $('projName').onchange=()=>{proj.name=$('projName').value.trim()||proj.name;$('projName').value=proj.name;autosave()};
 $('projName').onkeydown=$('newName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
