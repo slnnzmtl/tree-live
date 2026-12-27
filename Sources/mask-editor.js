@@ -57,7 +57,9 @@ function drawPen(){
  }
  pen.p.map(xy).forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===0&&pen.kind==='trunk'&&pen.p.length>2?8:4)*u,0,7);ctx.fillStyle=i?'white':'#ff7a32';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})
 }
-function penStart(kind){penStop();penClosed.at=-1e9;if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}rooting=false;pen={kind,p:[],at:null};if($('mode').selectedIndex===1||$('mode').selectedIndex===3){$('mode').selectedIndex=0;syncChips()}sync()}
+function penStart(kind){penStop();penClosed.at=-1e9;if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}rooting=false;pen={kind,p:[],at:null};showWork();sync()}
+// A tool needs a view that shows what it does.
+function showWork(){if($('mode').selectedIndex===1||$('mode').selectedIndex===3){$('mode').selectedIndex=0;syncChips()}}
 function penAdd(q){if(pen.p.length>=300)return say('This contour has as many points as it can hold. Finish it with Enter.');pen.p.push(q);refresh()}
 function penEnd(){
  const least=pen.kind==='trunk'?3:2;
@@ -125,15 +127,16 @@ $('undo').onclick=()=>{if(!pen)return restore(historyStack,future);if(pen.p.leng
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
 for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
 $('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else{saveState();m.groups.splice(sel,1);vertex=0;say('Contour removed. Undo brings it back.')}sync()};
-for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
-/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
+for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
+/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
 // Is a button of the mouse down? And was the last press on the picture? Only then Tab belongs to it: whoever came with Tab goes on with Tab.
-let mouseDown=false,onPicture=false;
+let mouseDown=false,onPicture=false,away=false;
 addEventListener('pointerdown',e=>{mouseDown=true;onPicture=e.target===stage||gpu.parentElement.contains(e.target)&&!e.target.closest('#orbBar')},true);
 for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>mouseDown=false,true);
-addEventListener('blur',()=>mouseDown=false);
+addEventListener('blur',()=>{mouseDown=false;away=true});
 addEventListener('pointermove',e=>{if(!e.buttons)mouseDown=false},true);
-addEventListener('focusin',()=>{if(!mouseDown)onPicture=false});
+// Coming back from another program gives the picture its focus again, and that is nobody's Tab.
+addEventListener('focusin',e=>{if(!mouseDown&&!(away&&e.target===stage))onPicture=false;away=false});
 function showPanel(on){
  document.body.classList.toggle('wide',!on);$('panelBtn').setAttribute('aria-expanded',on);$('panelTxt').textContent=on?'Hide panel':'Show panel';refresh()
 }

@@ -60,6 +60,8 @@ test("New, Open and Save As are in the project menu of every tab, Save stays out
     assert.deepEqual(await seen(), [false, false, false], tab);
   }
   // As the File menu of the Mac app does it.
+  await page.eval("window.realSave=saveProject;saveProject=()=>{};$('projBtn').click();menuCommand('saveAs');saveProject=realSave;0");
+  assert.deepEqual(await seen(), [false, false, false]);
   await page.eval("$('projNew').click()");
   assert.deepEqual(await seen(), [false, true, false]);
 });
@@ -101,6 +103,19 @@ test("T, P, C and R take the tools, from another step too, and V keeps what is d
   assert.equal(await page.eval("rooting"), false);
   await page.press("KeyC");
   assert.deepEqual(await page.eval("[m.groups.length,m.groups.at(-1).cut]"), [2, true]);
+});
+
+test("a tool brings back the view that shows what it does", async () => {
+  await fresh();
+  await page.press("KeyP");
+  await line();
+  await page.press("Enter");
+  for (const key of ["KeyC", "KeyR", "KeyT"]) {
+    await page.eval("document.querySelectorAll('.chips[data-for=mode] button')[3].click()");
+    await page.press(key);
+    assert.equal(await page.eval("$('mode').selectedIndex"), 0, key);
+    await page.press("Escape");
+  }
 });
 
 test("a full mask takes no further cutout", async () => {
@@ -176,6 +191,16 @@ test("Tab hides the panel after a click on the picture, and otherwise moves on",
     await page.press("Tab");
     assert.equal(await shown(), true, picture);
   }
+  // Back from another program the picture still has the keys.
+  await page.eval("setStep(3);draw()");
+  await page.click("#stage", 20, 20);
+  await page.eval("dispatchEvent(new Event('blur'));dispatchEvent(new Event('focus'));stage.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));0");
+  await page.press("Tab");
+  assert.equal(await shown(), false, "after another program");
+  await page.press("Tab");
+  await page.eval("stage.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));0");
+  await page.press("Tab");
+  assert.equal(await shown(), true, "the picture was reached with the keyboard later");
   await page.click("#panelBtn", 5, 5);
   assert.deepEqual([await shown(), await page.eval("$('panelTxt').textContent")], [false, "Show panel"]);
   // The other tabs keep their panel.
