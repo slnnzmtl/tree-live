@@ -86,6 +86,11 @@ test("each deck says what plays, what comes next and when, and what its two lane
   await page.eval("outMode='program';setLanes(false,false);backLanes(false,false)");
   assert.deepEqual((await tree()).slice(2), ["NEXT", "By hand", "Off: you change it", "Off"]);
   assert.deepEqual((await ground()).slice(2), ["NEXT", "By hand", "Off: you change it", "Off"]);
+  // Switching the tree's lane alone changes what the background waits for: no redraw is asked for here.
+  await page.eval("Object.assign(back.auto,{seq:true,link:'scene'});vals.order='random';bag=[];setLanes(true,false);backShow();backShowNext()");
+  const follows = (seq) => page.eval(`setLanes(${seq},false);backShowNext();$('backNextName').textContent`);
+  assert.deepEqual([await follows(true), await follows(false), await follows(true)], ["With the scene", "With your scene", "With the scene"]);
+  await page.eval("backLanes(false,false);setLanes(false,false)");
   // A layer that is off says what comes back.
   await page.eval("$('treeOn').click();$('backOn').click();$('orbsOn').click();layerWords()");
   assert.deepEqual((await tree()).slice(0, 2), ["OFF · COMES BACK WITH 05", abyss]);
@@ -103,12 +108,14 @@ test("each deck says what plays, what comes next and when, and what its two lane
   page.close(); page = null;
 });
 
+// The page has seen how tall what sticks to its top is now.
+const settle = (p) => p.until("getComputedStyle(document.documentElement).getPropertyValue('--top')===$('top').offsetHeight+'px'");
+
 test("all pads and the controls for an emergency fit the window; the small one keeps the cue, time and Blackout in view", async () => {
   const p = await openPage({ still: true, dir });
   try {
     const low = (ids) => p.eval(`Math.max(...${JSON.stringify(ids)}.map(id=>$(id).getBoundingClientRect().bottom))`);
-    // The page has seen how tall what sticks to its top is now.
-    const settled = () => p.until("getComputedStyle(document.documentElement).getPropertyValue('--top')===$('top').offsetHeight+'px'");
+    const settled = () => settle(p);
     for (const [w, h] of [[1360, 855], [1280, 800]]) {
       await p.width(w, h);
       await settled();
@@ -203,6 +210,7 @@ test("the strobe has a button that keeps it on and one that works while held, an
   await page.eval("setEditing(false);if(black)$('black').click();if(fxs.strobe)$('strobe').click()");
   const state = () => page.eval("[fxs.strobe,strobeHold,$('strobeChip').getClientRects().length>0]");
   assert.deepEqual(await state(), [false, false, false]);
+  await settle(page);
   await page.click("#strobe", 5, 5);
   for (const tab of ["tabLive", "tabSeq", "edit"]) {
     await page.eval(`$('${tab}').click()`);
@@ -213,10 +221,16 @@ test("the strobe has a button that keeps it on and one that works while held, an
     }
   }
   await page.width(1360, 855);
+  // A fault of the output is still shown.
+  assert.equal(await page.eval("$('nativeStatus').textContent='Frame error';const shown=$('nativeStatus').getClientRects().length;$('nativeStatus').textContent='';shown"), 1);
+  await settle(page);
   // S belongs to the drawing in Map, so the chip itself turns the strobe off.
   await page.click("#strobeChip", 5, 5);
   assert.deepEqual(await state(), [false, false, false]);
   await page.eval("setEditing(false)");
+  // Control-click is a right click on a Mac, and its menu may keep the release to itself.
+  await page.eval("$('strobeF').dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true,ctrlKey:true}))");
+  assert.deepEqual(await state(), [false, false, false]);
   const at = "(()=>{const b=$('strobeF').getBoundingClientRect();return {pointerId:1,bubbles:true,clientX:b.x+5,clientY:b.y+5}})()";
   for (const end of ["$('strobeF').dispatchEvent(new PointerEvent('pointerup',at))", "$('strobeF').dispatchEvent(new PointerEvent('pointercancel',at))", "dispatchEvent(new Event('blur'))", "$('black').click()"]) {
     await page.eval(`{const at=${at};$('strobeF').dispatchEvent(new PointerEvent('pointerdown',at))}`);

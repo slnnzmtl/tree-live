@@ -262,7 +262,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #strobeF{touch-action:none;user-select:none;-webkit-user-select:none}
 #strobeChip{display:flex;align-items:center;gap:6px;font-size:13px}#strobeChip i{width:8px;height:8px;border-radius:50%;background:#1e1a10}#strobeChip:not([hidden])+.air{margin-left:0}
 .editing #strobeChip kbd{display:none}
-@media(min-width:1181px) and (max-width:1460px){header:has(#strobeChip:not([hidden])) :is(.status,#keysBtn){display:none}}
+@media(min-width:1181px) and (max-width:1460px){header:has(#strobeChip:not([hidden])) :is(#fps,#mapStatus,#keysBtn){display:none}header:has(#strobeChip:not([hidden])) .status{width:0}}
 /* The picture and a deck for each layer: what plays, what comes next and when, and the switches of the layer. */
 :root{--pad:clamp(46px,calc((100vh - var(--top,95px) - 481px)/4),max(68px,8vh));--mon:max(296px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
 .stageRow{display:flex;gap:10px;align-items:flex-start}
@@ -2091,7 +2091,7 @@ function backShowNext(){
  let nx=-2,left=0;
  if(live&&own&&q.length){nx=backNext(false)??-1;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
  else if(live&&!own){const t=treeNext();nx=t>=0?a.pairs[t]:-2}
- const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding()].join();if(key===backShown)return;backShown=key;
+ const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
  const waits=a.seq&&holding(),empty=own&&!q.length;
  padCue(backPads,back.on?back.mode:-1,nx);
  $('backNext').textContent=!live||empty?'NEXT':own?'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase():'NEXT · WITH THE TREE';
@@ -2337,7 +2337,7 @@ for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
 for(const id of ['strobe','strobeArm','strobeChip'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
 // Held with the pointer, like F. The pointer stays with the button, so letting go is heard wherever it happens.
-$('strobeF').onpointerdown=e=>{if(e.button)return;strobeHold=!black;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
+$('strobeF').onpointerdown=e=>{if(e.button||e.ctrlKey)return;strobeHold=!black;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
 $('strobeF').onpointerup=$('strobeF').onpointercancel=$('strobeF').onlostpointercapture=()=>strobeHold=false;$('strobeF').onclick=()=>$('strobeF').blur();
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.

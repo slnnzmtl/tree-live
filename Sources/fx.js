@@ -22,7 +22,7 @@ for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
 for(const id of ['strobe','strobeArm','strobeChip'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
 // Held with the pointer, like F. The pointer stays with the button, so letting go is heard wherever it happens.
-$('strobeF').onpointerdown=e=>{if(e.button)return;strobeHold=!black;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
+$('strobeF').onpointerdown=e=>{if(e.button||e.ctrlKey)return;strobeHold=!black;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
 $('strobeF').onpointerup=$('strobeF').onpointercancel=$('strobeF').onlostpointercapture=()=>strobeHold=false;$('strobeF').onclick=()=>$('strobeF').blur();
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.

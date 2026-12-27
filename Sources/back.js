@@ -112,7 +112,7 @@ function backShowNext(){
  let nx=-2,left=0;
  if(live&&own&&q.length){nx=backNext(false)??-1;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
  else if(live&&!own){const t=treeNext();nx=t>=0?a.pairs[t]:-2}
- const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding()].join();if(key===backShown)return;backShown=key;
+ const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
  const waits=a.seq&&holding(),empty=own&&!q.length;
  padCue(backPads,back.on?back.mode:-1,nx);
  $('backNext').textContent=!live||empty?'NEXT':own?'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase():'NEXT · WITH THE TREE';

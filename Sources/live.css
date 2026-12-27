@@ -259,7 +259,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #strobeF{touch-action:none;user-select:none;-webkit-user-select:none}
 #strobeChip{display:flex;align-items:center;gap:6px;font-size:13px}#strobeChip i{width:8px;height:8px;border-radius:50%;background:#1e1a10}#strobeChip:not([hidden])+.air{margin-left:0}
 .editing #strobeChip kbd{display:none}
-@media(min-width:1181px) and (max-width:1460px){header:has(#strobeChip:not([hidden])) :is(.status,#keysBtn){display:none}}
+@media(min-width:1181px) and (max-width:1460px){header:has(#strobeChip:not([hidden])) :is(#fps,#mapStatus,#keysBtn){display:none}header:has(#strobeChip:not([hidden])) .status{width:0}}
 /* The picture and a deck for each layer: what plays, what comes next and when, and the switches of the layer. */
 :root{--pad:clamp(46px,calc((100vh - var(--top,95px) - 481px)/4),max(68px,8vh));--mon:max(296px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
 .stageRow{display:flex;gap:10px;align-items:flex-start}
