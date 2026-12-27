@@ -107,8 +107,11 @@ test("all pads and the controls for an emergency fit the window; the small one k
   const p = await openPage({ still: true, dir });
   try {
     const low = (ids) => p.eval(`Math.max(...${JSON.stringify(ids)}.map(id=>$(id).getBoundingClientRect().bottom))`);
+    // The page has seen how tall what sticks to its top is now.
+    const settled = () => p.until("getComputedStyle(document.documentElement).getPropertyValue('--top')===$('top').offsetHeight+'px'");
     for (const [w, h] of [[1360, 855], [1280, 800]]) {
       await p.width(w, h);
+      await settled();
       const at = await low(["backBank"]);
       assert.ok(await low(["backBank", "bank", "black", "pause", "hit"]) <= h, `${w}×${h}`);
       // With every layer off and the longest names the pads stay where they are.
@@ -119,7 +122,7 @@ test("all pads and the controls for an emergency fit the window; the small one k
       const deck = await p.eval("[$('gpu').getBoundingClientRect().bottom,$('backNow').getBoundingClientRect().bottom,$('bank').getBoundingClientRect().top]");
       assert.ok(Math.max(deck[0], deck[1]) < deck[2], `the decks end above the pads at ${w}`);
       // The line about a queue that waits takes its room from the pads.
-      if (h === 855) { await p.eval("seqEdit(d=>{d.order='set';d.route=[1,2]},'tree');applyNext('tree');seqShow()"); await p.until("$('seqBar').offsetHeight>0&&getComputedStyle(document.documentElement).getPropertyValue('--top')===$('top').offsetHeight+'px'"); assert.ok(await low(["backBank"]) <= h, "with a queue that waits"); await p.eval("seqForget();seqShow()"); }
+      if (h === 855) { await p.eval("seqEdit(d=>{d.order='set';d.route=[1,2]},'tree');applyNext('tree');seqShow()"); await p.until("$('seqBar').offsetHeight>0"); await settled(); assert.ok(await low(["backBank"]) <= h, "with a queue that waits"); await p.eval("seqForget();seqShow()"); await settled(); }
       assert.equal(await p.eval("document.querySelectorAll('.quick .autoTag:not([hidden])').length"), 4);
       assert.ok(await p.eval("[...document.querySelectorAll('.quick label')].every(l=>l.scrollWidth<=l.clientWidth+1)"), `the labels of Quick Mix at ${w}`);
       await p.eval("for(const id of ['treeOn','orbsOn'])$(id).click();setLanes(false,false)");
