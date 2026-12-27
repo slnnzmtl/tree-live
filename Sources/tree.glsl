@@ -483,8 +483,23 @@ float impulse(float s){
  float size=(clk.z>0.?clk.z:2193.)/1100.,band=10.*size*clamp(2./size,1.,2.5);
  return drop*(.26+edge*.44)+1.17*sm(0.,.1,drop)*(.45+.55*drop)*bell((s-(1.-drop)/.95)*band);
 }
+// The outline of the mask, about four pixels wide on the wood and on every circle. Wood so thin and soft that it hardly shows on the white mask has none.
+float outline(vec2 uv){
+ vec2 px=1./vec2(1920.,1080.),lo=px*.5,hi=1.-lo,k=vec2(1.,2./3.);
+ vec4 near=vec4(texture(atlas,clamp(uv+vec2(px.x*2.,0.),lo,hi)*k).r,texture(atlas,clamp(uv-vec2(px.x*2.,0.),lo,hi)*k).r,texture(atlas,clamp(uv+vec2(0.,px.y*2.),lo,hi)*k).r,texture(atlas,clamp(uv-vec2(0.,px.y*2.),lo,hi)*k).r);
+ float least=min(min(near.x,near.y),min(near.z,near.w)),most=max(max(near.x,near.y),max(near.z,near.w));
+ // The edge runs between the neighbours: some are on the wood, some are not.
+ float away=least<.25&&most>=.25?0.:9.;
+ for(int i=0;i<6;i++){
+  vec4 z=i==0?zoneA:i==1?zoneB:i==2?zoneC:i==3?zoneD:i==4?zoneE:zoneF;if(z.z<1.)continue;
+  vec2 q=(uv*vec2(1920.,1080.)-z.xy)/z.zw;float rr=max(length(q),.001);
+  away=min(away,abs(rr-1.0775)*rr/max(length(q/z.zw),.0001));
+ }
+ return 1.-sm(1.4,2.6,away);
+}
 void main(){
  vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);
+ if(show.z>1.5){frag=vec4(vec3(outline(uv0)*show.w),1);return;}
  vec4 mask=texture(atlas,vec2(uv0.x,uv0.y*2./3.));wood=mask.r;
  // Up to six circles, zoneA…zoneF, unused when z is 0. All are plain ovals placed in the console; the mask holds only the wood. The zone radius is 0.9 of the circle, so every scene fades out the same way.
  vec2 px0=uv0*vec2(1920.,1080.);crown=0.;

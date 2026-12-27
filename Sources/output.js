@@ -6,9 +6,9 @@ function outputState(){
  const next=treeNext(),left=Math.max(1,Math.ceil(num('auto')-phrase%num('auto')));
  return {
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
-  // Blackout comes before the mask test, and that before the program.
-  what:black?'Blackout':white?'Mask test':testing?'Map draft':'Program',
-  play:paused?'Paused':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
+  // Blackout comes before everything.
+  what:black?'Blackout':{program:'Program',draft:'Draft',outline:'Outline',white:'White mask'}[outMode],
+  play:paused?'Paused':holding()?'Scenes wait':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
  }
 }
 function showOutput(){
@@ -22,15 +22,14 @@ function showOutput(){
 }
 function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
 
-// Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
+// Blackout is the emergency stop. It also puts the output back on Program and ends the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
 // It is kept until it is lifted: a page that crashed and was loaded again must not light up a tree that was dark.
 const DARK='treelive.blackout';
 $('black').onclick=()=>{
  black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
- if(black){test(false);if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
- $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
+ if(black){setOut('program');strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
+ $('strobe').disabled=$('strobeArm').disabled=black;showDraft()
 };
-$('test').onclick=()=>{white=!white;active('test',white)};
 
 // One place for the keys of both windows. In Map the arrows and Space belong to the drawing, everywhere else to the show; B is Blackout in both.
 function keyDown(e){if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)}
