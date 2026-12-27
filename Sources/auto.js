@@ -55,18 +55,24 @@ function resetRoute(){
  direction=1;bag=[];ord={left:[],at:0};phrase=0;displayAuto()
 }
 const usesQueue=()=>vals.order!=='all';
+// “Queue view”: the pads of a layer that goes by a queue show their place in it, the others step back.
+let queueView=false;
+function padQueue(pads,queue){
+ pads.forEach((b,i)=>{const q=b.querySelector('.q'),n=queue?queue.indexOf(i):-1;q.hidden=!queueView||n<0;q.textContent=n+1;b.classList.toggle('outside',queueView&&!!queue&&n<0)})
+}
+$('queueView').onclick=()=>{queueView=!queueView;sw('queueView',queueView);document.body.classList.toggle('queueView',queueView);displayAuto();backShow();$('queueView').blur()};
+// NOW on the pad that plays, NEXT on the one that comes by itself.
+function padCue(pads,now,next){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),up=i===next&&i!==now;b.classList.toggle('next',up);c.hidden=i!==now&&!up;c.textContent=i===now?'NOW':up?'NEXT':''})}
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
- active('tSeqPill',tSeq);$('tSeqPill').textContent='Change · '+(tSeq?'every '+span:'manual');$('tSeqPill').setAttribute('aria-pressed',tSeq);
- active('tModPill',tMod);$('tModPill').textContent='Motion · '+(tMod?optText('motion'):'off');$('tModPill').setAttribute('aria-pressed',tMod);
+ sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(span)+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
+ sw('tModPill',tMod);$('tModSay').textContent=tMod?optText('motion')+' · '+num('period'):'Off';
  $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
  $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
  $('tWave').setAttribute('d',wavePath(vals.motion,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
- // Queue numbers on the pads while the queue is in use.
- const showQ=tSeq&&usesQueue();
- buttons.forEach((b,i)=>{const q=b.querySelector('.q'),n=route.indexOf(i);q.hidden=!showQ||n<0;q.textContent=n+1});
+ padQueue(buttons,usesQueue()?route:null);
  shown='';syncChips()
 }
 function setControl(id,v){const s=$(id);if(s){s.value=String(v);v=s.value}vals[id]=valOf(id,v);if(id==='fade')$('fadeO').textContent=dol(v)}
@@ -127,16 +133,29 @@ function treeNext(){
  const list=usesQueue()?route:allScenes;
  return tSeq&&list.length>0&&!holding()?peekNext():-2
 }
+// What the Sequence tab says about the next change of each layer.
+const nextSaid={tree:'',back:''};
 let shown='';
 function showNext(){
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
+ const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
- const key=[scene,nx,left,tSeq,route.length,tag].join();if(key===shown)return;shown=key;
- $('nowNum').textContent=two(scene+1);$('nowBar').style.background='#'+palette[scene];
- $('nextWhen').textContent=!tSeq?'You change the scene':!auto?(usesQueue()&&!route.length?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
- $('routeInfo').textContent=auto?'next in '+dol(left):tSeq?'':'manual change';
- buttons.forEach((b,i)=>{b.classList.toggle('next',auto&&i===nx&&i!==scene);const c=b.querySelector('.cue'),up=auto&&i===nx&&i!==scene;c.hidden=i!==scene&&!up;c.textContent=i===scene?'NOW':up?'NEXT · '+left:''});
+ const key=[scene,nx,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
+ $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · COMES BACK WITH ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
+ $('nextWhen').textContent=!auto?'NEXT':'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase();
+ $('nextName').textContent=!tSeq?'By hand':empty?'Queue is empty':!auto?'Waits for Program':nx<0?'Random':names[nx];
+ nextSaid.tree=!tSeq?'You change the scene':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
+ $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program on the output';
+ $('timeBar').classList.toggle('planned',auto);$('timeBar').style.setProperty('--c',nx<0?'#a9b5b9':'#'+palette[nx]);
+ padCue(buttons,scene,auto?nx:-1);
  $('outTag').textContent=tag
+}
+// How far each layer is on its way to the next change.
+const fills={};
+function fillTo(id,part){const w=(part*100).toFixed(1);if(w!==fills[id]){fills[id]=w;$(id).style.width=w+'%'}}
+function showFills(){
+ const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%num('auto')/num('auto'):0,live=a.seq&&back.on&&!holding();
+ fillTo('tNextFill',tree);fillTo('bNextFill',!live?0:!own?tree:a.order==='all'||a.route.length?backPhrase%a.span/a.span:0)
 }
 function pattern(mode,x,p){
  let a=x*Math.PI*2,w=Math.sin(a),y=Math.cos(a),k;

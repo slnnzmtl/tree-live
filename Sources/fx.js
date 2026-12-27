@@ -10,6 +10,7 @@ function fxShow(){
  $('strobeDuty').value=fxs.duty;$('strobeDutyO').textContent=fxs.duty+'%';$('strobeDark').value=fxs.dark;$('strobeDarkO').textContent=fxs.dark+'%';
  $('fxEntry').previousElementSibling.title=$('entryNote').textContent=entryNotes[fxs.entry]+(fxs.entry==='fade'?'':' Its length is “Transition” in Quick Mix.');
  $('strobe').classList.toggle('active',fxs.strobe);$('strobe').setAttribute('aria-pressed',fxs.strobe);sw('strobeArm',fxs.strobe);
+ $('strobeTxt').textContent=fxs.strobe?'Strobe on':'Strobe';$('strobeChip').hidden=!fxs.strobe;
  syncChips()
 }
 for(const [id,key] of [['fxEntry','entry'],['strobeRate','rate'],['strobeColor','color']])$(id).onchange=()=>{fxs[key]=$(id).value;fxShow()};
@@ -19,7 +20,10 @@ for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
 }
 // Each target is switched on its own; the last one stays on.
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
-for(const id of ['strobe','strobeArm'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
+for(const id of ['strobe','strobeArm','strobeChip'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
+// Held with the pointer, like F. The pointer stays with the button, so letting go is heard wherever it happens.
+$('strobeF').onpointerdown=e=>{if(e.button)return;strobeHold=!black;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
+$('strobeF').onpointerup=$('strobeF').onpointercancel=$('strobeF').onlostpointercapture=()=>strobeHold=false;$('strobeF').onclick=()=>$('strobeF').blur();
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){

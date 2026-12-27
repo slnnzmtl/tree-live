@@ -138,13 +138,13 @@ function seqDraw(){
 function seqShow(){
  const l=sequencing?seqLayer:seq.tree.pend||!seq.back.pend?'tree':'back',s=seq[l],what=l==='tree'?'tree':'background',can=seqCan(l),left=can?seqLeft(l):0;
  const both=!sequencing&&seq.tree.pend&&seq.back.pend,show=sequencing||!!s.pend,empty=!!s.draft&&seqEmpty(s.draft);
- const key=[l,show,both,holding(),both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&$('nextWhen').textContent+$('backNext').textContent+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
+ const key=[l,show,both,holding(),both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&nextSaid.tree+nextSaid.back+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=s.pend?'follow':s.draft?'draft':'same';if(!show)return;
  const newer=s.pend&&s.draft&&!sameSeq(s.draft,s.pend);
  $('seqText').textContent=s.pend?(both?seqWaits('tree')+' '+seqWaits('back'):seqWaits(l))+(newer?' Later edits are only in the draft.':''):empty?'The queue is empty: add '+seqLayers[l].many+' before you apply it.':s.draft?'Draft: the '+what+' still plays the earlier queue.'+(can?'':l==='back'&&!back.on?' The layer is off, so there is no next change.':' “Change” is off, so there is no next change to wait for.'):'The '+what+' plays this queue. Edits stay here until you apply them.';
  $('seqCancel').hidden=!s.pend;$('seqGo').hidden=sequencing;for(const id of ['seqDiscard','seqNow','seqNext'])$(id).hidden=!sequencing;
  $('seqDiscard').disabled=!s.draft;$('seqNow').disabled=!s.draft||empty;$('seqNext').disabled=!s.draft||empty||!can||!!s.pend&&!newer;$('seqNext').title=can?'':'It does not change by itself now. Use “Apply now”';
- if(sequencing){$('sqNow').textContent=names[scene]+' · '+$('nextWhen').textContent;$('sqBackNow').textContent=back.on?backNames[back.mode]+' · '+$('backNext').textContent:back.auto.seq||back.auto.mod?'The background layer is off, so its auto has nothing to change.':'Layer off'}
+ if(sequencing){$('sqNow').textContent=names[scene]+' · '+nextSaid.tree;$('sqBackNow').textContent=back.on?backNames[back.mode]+' · '+nextSaid.back:back.auto.seq||back.auto.mod?'The background layer is off, so its auto has nothing to change.':'Layer off'}
 }
 for(const [id,run] of [['seqCancel',()=>{for(const k of sequencing?[seqLayer]:['tree','back'])seq[k].pend=null;seqDraw()}],['seqGo',()=>openSequence(seq.tree.pend?'tree':'back')],['seqNow',()=>applyNow()],['seqNext',()=>applyNext()],
  ['seqDiscard',()=>{const s=seq[seqLayer];s.past.push(s.draft);s.future=[];s.draft=null;seqDraw()}],['sqUndo',()=>seqStep('past','future')],['sqRedo',()=>seqStep('future','past')],['sqEarlier',()=>seqMove(seqAt,seqAt-1)],['sqLater',()=>seqMove(seqAt,seqAt+1)],['sqRemove',seqDrop],

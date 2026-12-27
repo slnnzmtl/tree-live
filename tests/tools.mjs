@@ -59,6 +59,9 @@ export function chromium() {
 const STILL = `WebGL2RenderingContext.prototype.drawArrays=()=>{};{const real=CanvasRenderingContext2D.prototype.drawImage;
 CanvasRenderingContext2D.prototype.drawImage=function(from,...a){if(!(from instanceof HTMLCanvasElement&&from.getContext("webgl2")))real.call(this,from,...a)}}`;
 
+// The show in a picture of 160 × 90, from the first frame on.
+const SMALL = `{const real=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...a){if(type==="webgl2"){this.width=160;this.height=90}return real.call(this,type,...a)}}`;
+
 // What the Mac app answers, for tests of the code path that feeds Syphon.
 // Messages are kept in window.sent.
 const BRIDGE = `window.sent=[];window.webkit={messageHandlers:{tree:{postMessage(m){
@@ -75,10 +78,11 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *   native: true       pretend to be the Mac app
  *   still: true        does not draw the show. This browser draws in software, which takes several cores
  *                      and holds up everything else; for tests that do not look at the picture
+ *   small: true        draws the show, but small: full-size frames take this browser seconds
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, still = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, small = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
   const html = fs.readFileSync(path.join(dir, "Tree-Live.html"));
   const server = http.createServer((q, r) => {
     if (q.url !== "/") return r.writeHead(204).end();
@@ -183,7 +187,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     await send("Runtime.enable");
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") + (small ? SMALL : "") });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
     await page.until(READY);
   } catch (e) { page.close(); throw e; }
