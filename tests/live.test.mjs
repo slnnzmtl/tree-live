@@ -222,7 +222,7 @@ test("the strobe has a button that keeps it on and one that works while held, an
   }
   await page.width(1360, 855);
   // A fault of the output is still shown.
-  assert.equal(await page.eval("$('nativeStatus').textContent='Frame error';const shown=$('nativeStatus').getClientRects().length;$('nativeStatus').textContent='';shown"), 1);
+  assert.equal(await page.eval("$('nativeStatus').textContent='Frame error';const faultSeen=$('nativeStatus').getClientRects().length;$('nativeStatus').textContent='';faultSeen"), 1);
   await settle(page);
   // S belongs to the drawing in Map, so the chip itself turns the strobe off.
   await page.click("#strobeChip", 5, 5);
