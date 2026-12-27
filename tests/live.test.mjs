@@ -61,12 +61,12 @@ test("the pads say what plays now and what comes next; Queue view shows the plac
 
 test("each deck says what plays, what comes next and when, and what its two lanes do", async () => {
   await open();
-  await page.eval("setEditing(false);for(const k of ['tree','orbs'])parts[k]=true;partsShow();vals.order='set';route=[4,12];setControl('auto',64);setControl('motion','tide');setControl('period',16);setLanes(true,true);select(4);phrase=48;Object.assign(back.auto,{seq:true,mod:false,link:'queue',order:'all',span:32});back.on=true;backSelect(2);backPhrase=8;if(!paused)$('pause').click();paused=false;0");
+  // Nothing moves on between setting a state and reading it.
+  await page.eval("frame=()=>{};setEditing(false);for(const k of ['tree','orbs'])parts[k]=true;partsShow();vals.order='set';route=[4,12];setControl('auto',64);setControl('motion','tide');setControl('period',16);setLanes(true,true);select(4);phrase=48;Object.assign(back.auto,{seq:true,mod:false,link:'queue',order:'all',span:32});back.on=true;backSelect(2);backPhrase=8;if(!paused)$('pause').click();paused=false;0");
   const tree = () => page.eval("displayAuto(),showNext(),showFills(),['nowNum','current','nextWhen','nextName','tSeqSum','tModSay'].map(id=>$(id).textContent)");
   const ground = () => page.eval("backShow(),backShowNext(),showFills(),['backNum','backNowName','backNext','backNextName','bSeqSum','bModSay'].map(id=>$(id).textContent)");
   const [abyss, serpent] = await page.eval("[names[4],names[12]]");
   const [b2, b3, b5] = await page.eval("[backNames[2],backNames[3],backNames[5]]");
-  await page.eval("frame=()=>{};0");
   assert.deepEqual(await tree(), ["NOW · 05", abyss, "NEXT · 16 BEATS", serpent, "64 beats · Queue", "Tide · 16"]);
   assert.deepEqual(await ground(), ["NOW · 03", b2, "NEXT · 24 BEATS", b3, "32 beats · All", "Off"]);
   assert.deepEqual(await page.eval("['tNextFill','bNextFill'].map(id=>$(id).style.width)"), ["75%", "25%"]);
@@ -177,9 +177,7 @@ test("the time strip stands under the header in Live and in Sequence, and its fl
   const flag = async () => { await page.eval("frame(performance.now())"); return page.eval("$('routeInfo').textContent"); };
   const next = await page.eval("names[5]");
   assert.equal(await flag(), `Paused · ${next} in 14 beats`);
-  await page.eval("$('pause').click();phrase=50.5;showNext()");
-  assert.equal(await page.eval("$('routeInfo').textContent"), `${next} in 14 beats · 7 s`);
-  await page.eval("$('pause').click()");
+  assert.equal(await page.eval("$('pause').click();phrase=50.5;showNext();const running=$('routeInfo').textContent;$('pause').click();running"), `${next} in 14 beats · 7 s`);
   assert.equal(await page.eval("phrase=9,uiShown='',frame(performance.now()),$('beatNo').textContent"), "BEAT 10 / 64");
   // Ten beats of 64 on a ruler of 16 marks: two and a half.
   assert.deepEqual(await page.eval("phraseBars.slice(0,4).map(b=>b.style.getPropertyValue('--f'))"), ["100%", "100%", "50%", "0%"]);
