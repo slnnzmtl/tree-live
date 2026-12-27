@@ -1,7 +1,7 @@
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
 let editing=false,gl,program,uniforms,sizeAt,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
-let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,white=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
+let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 /*include:state.js*/
 const active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
@@ -84,10 +84,9 @@ function setEditing(on){
  if(!on)penStop();
  editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;sequencing=false;
  document.body.classList.toggle('editing',on);showSpace();
- if(!on&&white)$('test').click();
- if(!on)test(false);showDraft();refresh()
+ if(!on){leaving=false;setOut('program')}showDraft();refresh()
 }
-$('edit').onclick=()=>setEditing(true);$('tabLive').onclick=$('doneMask').onclick=()=>setEditing(false);
+$('edit').onclick=()=>setEditing(true);$('tabLive').onclick=()=>setEditing(false);
 const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
 function setStep(n){
  if(n!==3)penStop();
@@ -129,8 +128,7 @@ function select(i){
   previous=scene;scene=i;fade=duration=num('fade')
  }
  backFollowScene(scene);
- buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0;
- if(white)$('test').click()
+ buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Resume · Space':'Pause · Space'};
@@ -343,7 +341,7 @@ function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
  // The beat follows real time across a stall of up to two seconds, so the grid stays on the music; the pictures move by at most a quarter of a second a frame (dbc), so they do not jump.
- const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!white&&!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
+ const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
@@ -365,7 +363,7 @@ function frame(now){
   knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
   audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
-  show:{scene,mix,white:+white,master:black?0:1},
+  show:{scene,mix,white:onDraft()?+(outMode==='white')+2*(outMode==='outline'):0,master:black?0:1},
   backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
   backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
   backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
@@ -383,7 +381,7 @@ function frame(now){
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
-  if(orbEdit&&!follow&&!testing&&draftMap){
+  if(orbEdit&&!onDraft()&&draftMap){
    gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap)}
    const own=orbUniform(SW.map(()=>[0,0]),{count:orbs.count,list:orbList});FRAME_NAMES.forEach((n,i)=>{const z='ABCDEF'.indexOf(n.at(-1));if(/^zone[A-F]$/.test(n))vf.set(own.slice(z*4,z*4+4),i*4)});vf[FRAME['clk.reach']]=draftMap.reach;vf[FRAME['show.master']]=1;
    uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,texture)

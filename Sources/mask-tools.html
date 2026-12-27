@@ -1,6 +1,6 @@
-<section class="card"><div class="row"><h3>Output now</h3><button class="push" id="test">White mask to output</button></div>
+<section class="card"><h3>Output now</h3>
 <canvas width="480" height="270" id="livePreview"></canvas>
-<p class="note">The show runs on while you edit, unless the output follows the map (Setup). The photo, points and controls never reach the output.</p></section>
+<p class="note">On “Program” the show runs on while you edit. The photo, points and controls never reach the output.</p></section>
 
 <section class="card" data-step="1"><h3>Photo of the tree</h3>
 <p class="note">Put the camera where the projector stands, with the whole tree in the frame. JPEG or PNG; it is fitted into 1920 × 1080. A new photo leaves the mask as it is.</p>
@@ -32,7 +32,7 @@
 <div><label title="Size of the circles placed automatically">Auto size<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Circle size"></div>
 <p class="note">“Float” and “Shadow under circles” are in Live, under “Circles and output”. The strobe for circles is in “Accents”.</p></section>
 <section class="card" data-step="5"><h3>Verify on the tree</h3>
-<p class="note">Send the white mask to the output and walk around the tree. It shows the trunk, branches and circles, not the cutouts.</p></section>
+<p class="note">Choose “White mask” as the output and walk around the tree. It shows the trunk, branches and circles, not the cutouts.</p></section>
 <section class="card" data-step="5"><h3>Mask file</h3><p class="note" id="saveStatus"></p>
 <div class="row"><button id="save">Save JSON</button><label class="btn">Load<input type="file" hidden id="load" accept=".json"></label><button id="reset" class="push">Reset mask</button></div>
 <button id="prior" hidden>Bring back the earlier mask</button><select id="what" class="full" aria-label="What to export"><option>All visible zones</option><option>Trunk</option><option>Branches</option><option>Cutout</option></select>

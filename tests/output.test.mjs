@@ -8,7 +8,7 @@ const pages = {};
 const open = async (native) => {
   const page = pages[native] ??= await openPage({ still: true, dir, native });
   // The show stands still unless a test moves it on.
-  await page.eval("if(black)$('black').click();if(white)$('test').click();if(paused)$('pause').click();setEditing(false);stopAudio();0");
+  await page.eval("if(black)$('black').click();if(paused)$('pause').click();setEditing(false);stopAudio();0");
   return page;
 };
 after(() => { for (const p of Object.values(pages)) p.close(); });
@@ -23,29 +23,29 @@ test("destination, content and playback are three separate things", async () => 
   await page.press("Space");
   assert.deepEqual(await state(page), ["Preview only", "Program", "Paused"]);
   await page.press("Space");
-  await page.eval("setEditing(true);$('test').click()");
-  assert.deepEqual(await state(page), ["Preview only", "Mask test", "Changes wait"]);
+  await page.eval("setEditing(true);$('outWhite').click()");
+  assert.deepEqual(await state(page), ["Preview only", "White mask", "Scenes wait"]);
   await page.eval("$('black').click()");
   assert.equal((await state(page))[1], "Blackout");
   await page.eval("$('black').click();tSeq=false;0");
 });
 
-test("Blackout ends the mask test and the strobe, and lifting it brings back the program alone", async () => {
+test("Blackout ends the white mask and the strobe, and lifting it brings back the program alone", async () => {
   const page = await open(false);
-  await page.eval("setEditing(true);$('test').click();$('strobe').click();strobeHold=true;0");
-  assert.deepEqual(await page.eval("[white,fxs.strobe]"), [true, true]);
+  await page.eval("setEditing(true);$('outWhite').click();$('strobe').click();strobeHold=true;0");
+  assert.deepEqual(await page.eval("[outMode,fxs.strobe]"), ["white", true]);
   const before = await page.eval("beat");
   await page.eval("$('black').click()");
-  assert.deepEqual(await page.eval("[black,white,fxs.strobe,strobeHold,$('test').disabled]"), [true, false, false, false, true]);
-  await page.eval("$('test').click();$('strobe').click();setEditing(false)");
+  assert.deepEqual(await page.eval("[black,outMode,fxs.strobe,strobeHold,$('outWhite').disabled]"), [true, "program", false, false, true]);
+  await page.eval("$('outWhite').click();$('strobe').click();setEditing(false)");
   await page.press("KeyS");
   await page.down("KeyF");
-  assert.deepEqual(await page.eval("[white,fxs.strobe,strobeHold]"), [false, false, false], "no mask test and no strobe while the output is dark");
+  assert.deepEqual(await page.eval("[outMode,fxs.strobe,strobeHold]"), ["program", false, false], "no white mask and no strobe while the output is dark");
   await page.up("KeyF");
   // The show keeps its time.
   await page.until(`beat>${before}+.5`);
   await page.eval("$('black').click()");
-  assert.deepEqual(await page.eval("[black,white,fxs.strobe,strobeHold,$('test').disabled]"), [false, false, false, false, false]);
+  assert.deepEqual(await page.eval("[black,outMode,fxs.strobe,strobeHold,$('strobe').disabled]"), [false, "program", false, false, false]);
 });
 
 test("Blackout stays in reach in every workspace, at every width, however far the page is scrolled", async () => {
@@ -138,7 +138,7 @@ test("Blackout survives a page that is loaded again, as after a crash", async ()
   try {
     await page.eval("$('black').click()");
     await page.reload();
-    assert.deepEqual(await page.eval("[black,$('black').textContent,$('test').disabled]"), [true, "Restore · B", true]);
+    assert.deepEqual(await page.eval("[black,$('black').textContent,$('strobe').disabled]"), [true, "Restore · B", true]);
     assert.match(await page.eval("$('msg').textContent"), /Blackout is still on/);
     await page.eval("$('black').click()");
     await page.reload();

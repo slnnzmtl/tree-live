@@ -5,10 +5,9 @@ function orbConfig(){return JSON.parse(JSON.stringify(orbs))}
 function applyOrbs(o){
  if(!validOrbs(o))return false;o=orbUpgrade(JSON.parse(JSON.stringify(o)));
  // A settings file from before the six circles keeps the two first circles that are on the output now.
- const shown=follow&&draftMap?orbList:air.list;
- if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>shown[i]?shown[i].slice():null));
+ if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>air.list[i]?air.list[i].slice():null));
  // Circles from a file go to the output, and into the draft unless it has moved its own.
- const own=!follow&&JSON.stringify(circlesOf(orbs))!==JSON.stringify(air.circles)?circlesOf(orbs):null;
+ const own=JSON.stringify(circlesOf(orbs))!==JSON.stringify(air.circles)?circlesOf(orbs):null;
  orbs=own?{...o,...own}:o;placeOrbs();air.circles=circlesOf(o);if(air.map){air.list=placeCircles(o,air.map);strikePoints()}orbShow();return true
 }
 // Automatic circles go to the largest empty places: far from the trunk, branches, frame edges and each other.
@@ -40,9 +39,9 @@ function placeCircles(orbs,map){
  return orbList
 }
 // Circles are placed on step 4 of the mask tab, where orbEdit is on and the picture of the draft replaces the mask canvas.
-// Every circle floats around its place on its own slow path; the scene clock sets the pace, so speed and bass push it. Shifts in pixels, one per circle. Still while circles are being placed and on the white mask.
+// Every circle floats around its place on its own slow path; the scene clock sets the pace, so speed and bass push it. Shifts in pixels, one per circle. Still while circles are being placed and while the output shows the draft.
 function orbSway(){
- const a=white||holding()?0:orbs.move/100*60,p=tm*.045;
+ const a=holding()?0:orbs.move/100*60,p=tm*.045;
  return [0,1,2,3,4,5].map(i=>[a*Math.sin(p*(1+.23*i)+i*2.4),a*.7*Math.sin(p*(1.31-.17*i)+i*4.1+1)])
 }
 // Six zones of four values for the shader: the first two fill zoneA and zoneB, the rest zoneC…zoneF.

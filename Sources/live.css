@@ -284,10 +284,10 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 @media(max-width:1480px){header strong{font-size:0;letter-spacing:0}header strong::before{font-size:15px;margin:0}}
 /* The map: does the output follow the edits, and is there a draft? Under the header, in every view that needs it. */
 .topBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 18px;background:#12171a;border-bottom:1px solid #263034;font-size:13px}.topBar[hidden]{display:none}
-.topBar[data-state=draft]{background:#1e1a10}.topBar[data-state=follow],.topBar[data-state=testing]{background:#3a2409;border-color:#ffb454}
-.topBar .push{margin-left:auto}.topBar button{padding:5px 12px}#modeBox{display:flex;gap:4px}#modeBox[hidden]{display:none}#holdTest{touch-action:none;user-select:none;-webkit-user-select:none}
+.topBar[data-state=draft]{background:#1e1a10}.topBar[data-state=follow]{background:#3a2409;border-color:#ffb454}
+.topBar .push{margin-left:auto}.topBar button{padding:5px 12px}#modeBox{display:flex;align-items:center;gap:4px}#modeBox[hidden]{display:none}#modeBox small{margin-right:4px;color:#cfd8d6;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px}
 #branch{width:100%;height:auto;margin-bottom:8px}
-#modeBox button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
+#modeBox button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}[data-state=follow] #modeBox button.active{background:#ffb454;border-color:#ffb454;color:#1e1a10}
 .seg{display:flex;gap:4px}.seg button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
 #tabSeq{position:relative}#tabSeq.dot::after{content:'';position:absolute;right:3px;top:4px;width:7px;height:7px;border-radius:50%;background:#ffb454}
 /* Sequence: the queue in order, and the pads to fill it from. */

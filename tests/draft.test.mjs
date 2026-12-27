@@ -14,7 +14,7 @@ const out = () => page.eval(`[${SUM}(mapData),airCircles(),strikes]`);
 const BRANCH = "saveState();m.groups.push({n:'Late',g:1,poly:false,p:[[1000,900,40],[300,300,30]]});sync();0";
 const bar = () => page.eval("showDraft(),[$('draftBar').dataset.state,$('draftBar').hidden,$('applyMap').disabled]");
 async function fresh() {
-  await page.eval("if(black)$('black').click();if(white)$('test').click();untouched=print(snapshot());createProject('sample')");
+  await page.eval("if(black)$('black').click();setOut('program');untouched=print(snapshot());createProject('sample')");
   await page.until(IDLE);
   await page.eval("setEditing(true);setStep(3);$('msg').textContent='';0");
 }
@@ -61,70 +61,105 @@ test("Discard leaves the output untouched, and Undo brings the edits back", asyn
   assert.deepEqual(await out(), was);
 });
 
-test("“Hold to test” shows the draft only while it is held", async () => {
+test("Draft, Outline and White mask show the draft as it is edited, and Program always brings back the applied map", async () => {
+  await fresh();
+  const was = await out(), applied = await page.eval("JSON.stringify([air.mask,air.circles,air.list])");
+  const sent = "outputState().what";
+  for (const [id, name, white] of [["outDraft", "Draft", 0], ["outWhite", "White mask", 1], ["outOutline", "Outline", 2]]) {
+    await page.eval(`$('${id}').click();${BRANCH}`);
+    await page.eval("orbs.manual[0]=[300,300,90,90];placeOrbs();orbShow();0");
+    await page.until(IDLE);
+    assert.deepEqual(await page.eval(`[${SUM}(mapData)===${SUM}(draftMap),${sent},onDraft(),airCircles().list[0]]`), [true, name, true, [300, 300, 90, 90]]);
+    assert.notEqual((await out())[0], was[0], name);
+    assert.deepEqual(await bar(), ["follow", false, false], name);
+    assert.equal(await page.eval("window.given=null,window.realPack??=packFrame,packFrame=u=>(given=u,realPack(u)),frame(performance.now()),packFrame=realPack,given.show.white"), white, name);
+    await page.eval("$('outProgram').click()");
+    assert.deepEqual(await out(), was, name);
+    assert.equal(await page.eval("JSON.stringify([air.mask,air.circles,air.list])"), applied, "the applied map is not touched");
+  }
+  assert.equal((await bar())[0], "draft");
+});
+
+test("Blackout and leaving Map put the output back on Program, and it cannot leave Program while dark", async () => {
   await fresh();
   const was = await out();
   await page.eval(BRANCH);
   await page.until(IDLE);
-  const down = "$('holdTest').dispatchEvent(new PointerEvent('pointerdown',{button:0,pointerId:1}));0";
-  const ends = {
-    release: "$('holdTest').dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))",
-    Escape: "dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'}))",
-    "another window": "dispatchEvent(new Event('blur'))",
-    Blackout: "$('black').click();$('black').click()",
-    "leaving Map": "setEditing(false);setEditing(true)",
-  };
-  for (const [name, end] of Object.entries(ends)) {
-    await page.eval(down);
-    assert.deepEqual(await page.eval(`[testing,${SUM}(mapData)===${SUM}(draftMap),outputState().what]`), [true, true, "Map draft"], name);
-    await page.eval(end + ";0");
-    assert.equal(await page.eval("testing"), false, name);
-    assert.deepEqual(await out(), was, name);
+  for (const id of ["outDraft", "outOutline", "outWhite"]) {
+    for (const [name, end] of Object.entries({ Blackout: "$('black').click()", Live: "setEditing(false)", Sequence: "openSequence()" })) {
+      await page.eval(`setEditing(true);$('${id}').click()`);
+      assert.notEqual(await page.eval("outMode"), "program");
+      await page.eval(end);
+      assert.equal(await page.eval("outMode"), "program", `${id}, ${name}`);
+      assert.deepEqual(await out(), was, `${id}, ${name}`);
+      if (name === "Blackout") {
+        await page.eval(`$('${id}').click();setOut('white')`);
+        assert.deepEqual(await page.eval(`[outMode,$('${id}').disabled,$('outProgram').disabled]`), ["program", true, false]);
+        await page.eval("$('black').click()");
+        assert.deepEqual(await page.eval(`[outMode,$('${id}').disabled]`), ["program", false]);
+      }
+    }
   }
-  // From the keyboard, with real keys.
-  await page.eval("$('holdTest').focus();0");
-  await page.down("Space");
-  assert.equal(await page.eval("testing"), true);
-  await page.up("Space");
-  assert.deepEqual(await page.eval("[testing,space]"), [false, false]);
-  await page.eval("$('black').click();0");
-  await page.eval(down);
-  assert.equal(await page.eval("testing"), false, "not in Blackout");
+  await page.eval("setOut('white')");
+  assert.equal(await page.eval("outMode"), "program", "only Map has the selector");
 });
 
-test("the show runs on while Map is open, and waits only while the output follows the edits", async () => {
+test("the show runs on while the output is on Program, and waits in the other three", async () => {
   await fresh();
   await page.eval("tSeq=true;route=[0,1,2];resetRoute();setControl('auto',64);phrase=3;0");
   await page.until("phrase>3.5");
   assert.match(await page.eval("outputState().play"), /^Next in/);
-  await page.eval("$('followOn').click()");
-  const at = await page.eval("phrase"), beat = await page.eval("beat");
-  assert.equal(await page.eval("outputState().play"), "Changes wait");
-  await page.until(`beat>${beat}+1`);
-  assert.equal(await page.eval("phrase"), at);
-  await page.eval("setEditing(false)");
-  await page.until(`phrase>${at}`);
+  for (const id of ["outDraft", "outOutline", "outWhite"]) {
+    await page.eval(`$('${id}').click()`);
+    const at = await page.eval("phrase"), beat = await page.eval("beat");
+    assert.equal(await page.eval("outputState().play"), "Scenes wait");
+    await page.until(`beat>${beat}+1`);
+    assert.equal(await page.eval("phrase"), at, id);
+    await page.eval("$('outProgram').click()");
+    await page.until(`phrase>${at}`);
+  }
   await page.eval("tSeq=false;0");
 });
 
-test("in Setup the output follows every edit, in every view it says so, and it stays when Setup ends", async () => {
+test("Apply in any mode keeps the mode, and Previous map brings the earlier one back", async () => {
   await fresh();
   const was = await out();
-  await page.eval("$('followOn').click()");
-  await page.eval(BRANCH);
-  await page.eval("orbs.manual[0]=[300,300,90,90];placeOrbs();orbShow();0");
+  await page.eval(`$('outWhite').click();${BRANCH}`);
   await page.until(IDLE);
-  assert.equal(await page.eval(`${SUM}(mapData)===${SUM}(draftMap)`), true);
-  const now = await out();
-  assert.notEqual(now[0], was[0]);
-  assert.deepEqual(now[1].list[0], [300, 300, 90, 90]);
-  await page.eval("setEditing(false)");
-  assert.deepEqual((await bar()).slice(0, 2), ["follow", false]);
-  await page.eval("$('followOff').click()");
-  assert.deepEqual((await bar()).slice(0, 2), ["same", true]);
-  assert.deepEqual(await out(), now);
-  await page.eval("setEditing(true);$('takeBack').click()");
+  await page.eval("showDraft();$('applyMap').click()");
+  assert.deepEqual(await page.eval("[outMode,hasDraft(),JSON.stringify(air.mask)===maskText(m)]"), ["white", false, true]);
+  await page.eval("$('takeBack').click()");
+  assert.deepEqual(await page.eval(`[outMode,hasDraft(),${SUM}(mapData)===${SUM}(draftMap)]`), ["white", true, true]);
+  await page.eval("$('outProgram').click()");
   assert.deepEqual(await out(), was);
+});
+
+test("a new project starts on Draft, keeps the last picture until its map is ready, and its last step applies the map", async () => {
+  await fresh();
+  await page.eval("window.held=[];window.realPost=worker.postMessage.bind(worker);worker.postMessage=x=>{held.push(x)};window.answer=()=>accept(field(held.shift().m));0");
+  const was = await out();
+  await page.eval("showProject(newProject('Bare'),null,true,false,true);setEditing(true);setStep(5)");
+  assert.deepEqual(await page.eval("[outMode,onDraft()]"), ["draft", false]);
+  assert.equal((await out())[0], was[0]);
+  assert.match(await page.eval("showDraft(),$('draftText').textContent"), /being computed/);
+  await page.eval("while(held.length)answer();0");
+  assert.equal(await page.eval("onDraft()"), true);
+  await page.eval("showDraft()");
+  assert.equal(await page.eval("$('doneMask').textContent"), "Done, back to Live");
+  await page.eval(BRANCH + ";draw();showDraft()");
+  assert.equal(await page.eval("$('doneMask').textContent"), "Apply map and go to Live");
+  await page.eval("$('doneMask').click()");
+  assert.deepEqual(await page.eval("[editing,outMode]"), [true, "draft"], "Map stays open until the map is ready");
+  await page.eval("while(held.length)answer();worker.postMessage=realPost;0");
+  assert.deepEqual(await page.eval(`[editing,outMode,hasDraft(),${SUM}(mapData)===${SUM}(draftMap)]`), [false, "program", false, true]);
+});
+
+test("going elsewhere while the last step applies does not pull the operator back to Live", async () => {
+  await fresh();
+  await page.eval("window.held=[];window.realPost=worker.postMessage.bind(worker);worker.postMessage=x=>{held.push(x)};window.answer=()=>accept(field(held.shift().m));0");
+  await page.eval(BRANCH + ";draw();showDraft();$('doneMask').click();openSequence()");
+  await page.eval("while(held.length)answer();worker.postMessage=realPost;0");
+  assert.deepEqual(await page.eval("[sequencing,hasDraft()]"), [true, false]);
 });
 
 test("a late map never replaces a newer one or that of another project, and Apply sends only what was there when it was pressed", async () => {
@@ -187,18 +222,8 @@ test("a settings file changes the circles on the output and leaves a draft of th
   assert.deepEqual(page.errors, []);
 });
 
-test("the draft reaches the output only by “Hold”, never by a key pressed after it or by an old settings file", async () => {
+test("an old settings file takes over the circles on the output, not the ones of the draft", async () => {
   await fresh();
-  await page.eval(BRANCH);
-  await page.until(IDLE);
-  await page.eval("showDraft()");
-  await page.click("#holdTest", 20, 8);
-  for (const key of ["Space", "Enter"]) {
-    await page.down(key);
-    assert.deepEqual(await page.eval("[testing,mapData===draftMap]"), [false, false], key);
-    await page.up(key);
-  }
-  // A file from before the six circles takes over the two on the output, not the ones of the draft.
   const was = await page.eval("airCircles().list.slice(0,2)");
   await page.eval("orbs.manual[0]=[600,300,70,70];placeOrbs();orbShow();0");
   await page.eval("(()=>{const o=config();delete o.orbs.six;o.orbs.count=3;o.orbs.manual=[null,null,null,null];return openText(JSON.stringify(o),'old.json')})()");
@@ -209,29 +234,17 @@ test("the draft reaches the output only by “Hold”, never by a key pressed af
 
 test("a mask out of bounds never becomes the one on the output, so saving goes on after Undo", async () => {
   await fresh();
-  await page.eval("$('followOn').click()");
+  await page.eval("$('outDraft').click()");
   const was = await page.eval("JSON.stringify(air.mask)");
   await page.eval("saveState();m.groups[1].p[0][0]=20000;sync();0");
   await page.until(IDLE);
   assert.equal(await page.eval("JSON.stringify(air.mask)"), was);
-  await page.eval("$('followOff').click();draw();$('undo').click()");
+  await page.eval("$('applyMap').click();draw();$('undo').click()");
   await page.until(IDLE);
   await page.eval("m.dx=33;sync();autosave()");
   assert.deepEqual(await page.eval("[blocked,JSON.parse(keep.get(SAVED+proj.id)).project.draft.mask.dx]"), ["", 33]);
   await page.until(IDLE);
   assert.equal(await page.eval("JSON.stringify(air.mask)"), was);
-});
-
-test("leaving Setup at once puts nothing on the output that was not there", async () => {
-  await fresh();
-  await page.eval("window.held=[];window.realPost=worker.postMessage.bind(worker);worker.postMessage=x=>{held.push(x)};window.answer=()=>accept(field(held.shift().m));0");
-  await page.eval("m.dx=50;sync();draw();answer();m.dx=70;sync();draw();0");
-  const seen = await page.eval("$('followOn').click(),[air.mask.dx,mapData===draftMap]");
-  assert.deepEqual(seen, [50, true], "Setup shows the latest computed edit at once");
-  await page.eval("$('followOff').click()");
-  assert.equal(await page.eval("air.mask.dx"), 50);
-  await page.eval("while(held.length)answer();worker.postMessage=realPost;0");
-  assert.deepEqual(await page.eval("[air.mask.dx,m.dx]"), [50, 70]);
 });
 
 test("a map with a cutout is applied whole, and leaves no draft behind", async () => {
@@ -241,13 +254,4 @@ test("a map with a cutout is applied whole, and leaves no draft behind", async (
   await page.eval("showDraft();$('applyMap').click()");
   assert.equal((await bar())[0], "same");
   assert.equal(await page.eval("snapshot().draft"), null);
-  // The same when Setup ends; a circle moved there stays, even with a mask out of bounds.
-  await page.eval("$('followOn').click();saveState();m.groups.at(-1).p[0][0]=120;sync();0");
-  await page.until(IDLE);
-  await page.eval("$('followOff').click()");
-  assert.equal((await bar())[0], "same");
-  await page.eval("$('followOn').click();orbs.manual[0]=[600,300,70,70];placeOrbs();orbShow();m.groups[1].p[0][0]=20000;sync();0");
-  await page.until(IDLE);
-  await page.eval("$('followOff').click()");
-  assert.deepEqual(await page.eval("airCircles().list[0]"), [600, 300, 70, 70]);
 });
