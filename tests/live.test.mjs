@@ -248,7 +248,7 @@ test("every slider of the right column is a bar that can be pressed anywhere, wi
   assert.equal(sliders.length, 22);
   for (const [id, bar, named] of sliders) assert.ok(bar && named, id);
   // The names and values that can be seen are not cut and the control covers its bar.
-  assert.deepEqual(await page.eval("[...document.querySelectorAll('#mixer .sl')].filter(b=>b.getClientRects().length).filter(b=>{const r=b.getBoundingClientRect(),i=b.querySelector('input').getBoundingClientRect();return b.scrollWidth>b.clientWidth+1||r.height<28||Math.abs(i.width-r.width)>3||Math.abs(i.height-r.height)>3}).map(b=>b.textContent)"), []);
+  assert.deepEqual(await page.eval("[...document.querySelectorAll('#mixer .sl')].filter(b=>b.getClientRects().length).filter(b=>{const r=b.getBoundingClientRect(),i=b.querySelector('input').getBoundingClientRect();return [b,b.querySelector('span')].some(e=>e.scrollWidth>e.clientWidth+1)||r.height<28||Math.abs(i.width-r.width)>3||Math.abs(i.height-r.height)>3}).map(b=>b.textContent)"), []);
   // The value fills the bar from its zero.
   const fill = (id) => page.eval(`(()=>{const b=$('${id}').closest('.sl'),r=b.getBoundingClientRect(),f=b.querySelector('.fill').getBoundingClientRect();return [(f.left-r.left)/r.width,(f.right-r.left)/r.width].map(v=>Math.round(v*100))})()`);
   assert.deepEqual([await fill("gain"), await fill("hue")], [[0, 20], [25, 50]]);
@@ -331,10 +331,18 @@ test("Details are tabs in one place: opening one moves nothing, and a long one s
     // A dot on the tab whose layer moves by itself, and the summary as its title.
     await p.eval("setLanes(true,false);summaries()");
     assert.deepEqual(await p.eval("[heads[0].classList.contains('lit'),heads[2].classList.contains('lit'),/no program/.test(heads[0].title)]"), [true, false, true]);
+    // Where the column lies under the pads its width does not follow the tab, and the bars keep their length.
+    for (const w of [1181, 900, 822]) {
+      await p.width(w, 800);
+      await settle(p);
+      const wide = await p.eval("heads.map(b=>{b.click();return Math.round(document.querySelector('.quick').getBoundingClientRect().width)})");
+      assert.equal(new Set(wide).size, 1, `${w}: ${wide}`);
+      assert.deepEqual(await p.eval("(()=>{showPane('treePane');return [...document.querySelectorAll('.chips[data-for=fxEntry] button')].filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent)})()"), [], `Scenes enter at ${w}`);
+    }
     // A low window keeps a usable tab: the column scrolls.
     await p.width(1360, 600);
     await settle(p);
-    assert.ok(await p.eval("$('soundPane').clientHeight>180"));
+    assert.ok(await p.eval("$('treePane').clientHeight>180"));
     await p.width(760, 800);
     assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
   } finally { p.close(); }

@@ -54,6 +54,8 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 .dtabs button:hover{background:#222b2f}.dtabs [aria-selected=true],.dtabs [aria-selected=true]:hover{background:#e9efec;color:#0b0e0f}
 .dtabs .live{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#bdff57;display:none}.dtabs .lit .live{display:block}.dtabs [aria-selected=true] .live{background:#4a7a10}
 .pane{display:flex;flex-direction:column;border-top:1px solid #263034}
+/* Under the pads the column is as wide as the window, whichever tab is open. */
+@media(max-width:920px){aside{align-self:stretch}}
 @media(min-width:821px){#mixer{height:calc(100vh - var(--top,95px) - 28px)}#mixer>*{flex:none}#mixer>#details{flex:1 0 260px;height:0}.pane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}}
 .blk{display:flex;flex-direction:column;gap:8px;padding:11px 12px}
 .blk+.blk{border-top:1px solid #263034}
@@ -92,6 +94,7 @@ output{color:#bdff57}
 .progs button:first-child{grid-column:1/-1;text-align:center;font-weight:500}
 #explain,#backExplain{min-height:34px}
 .wave{width:44px;height:15px;flex-shrink:0}
+#treePane .opt.inline{grid-template-columns:84px minmax(0,1fr)}
 #fxPane .opt.inline{grid-template-columns:92px minmax(0,1fr)}
 button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 .warnRow{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 9px;border:1px solid #6b5327;border-radius:7px;color:#ffd9a0;font-size:12px;line-height:1.35}
