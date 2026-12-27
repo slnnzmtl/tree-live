@@ -280,7 +280,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #mapStatus{min-width:9ch;white-space:nowrap}
 /* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
 @media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
-@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:9px 12px}#projName{width:96px}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
+@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:9px 12px}#projName{width:clamp(96px,100vw - 1150px,200px)}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
 /* The name of the program gives way to the state of the output. */
 @media(min-width:1181px) and (max-width:1230px){#projName{width:76px}.tabs button{padding:0 7px}}
@@ -312,7 +312,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #treeOnTxt,#backOnTxt{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.layerHead .count{display:none}
 @media(min-width:1181px){.layerHead{flex-wrap:nowrap}.layerHead>*{flex:none}.layerHead .pill{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style><div id="top"><header><strong>TREE LIVE 2</strong>
-<div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" title="Click to rename" spellcheck="false" autocomplete="off"><span id="projState"></span>
+<div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
 <div class="projPanel card" id="newPanel" role="dialog" aria-label="New project" hidden><h3>New project</h3>
 <label>Name<input type="text" id="newName" maxlength="200" placeholder="Untitled" spellcheck="false" autocomplete="off"></label>
@@ -567,7 +567,7 @@ function svg(m,g){
 // Scan convert Catmull-Rom polygons at output resolution, keep the distance field at half resolution.
 function field(m){
  const W=1920,H=1080,w=960,h=540,M=w*h,N=W*H,k=m.zoom*.9375,X=x=>(x-1024)*k+960+m.dx,Y=y=>(y-640)*k+540+m.dy;
- const alpha=new Uint8Array(N),buf=new Uint8Array(W*(H+h)*4),zones=[[527,323,151,142],[1184,416,91,87]],crowns=[false,false];
+ const alpha=new Uint8Array(N),buf=new Uint8Array(W*(H+h)*4);
  const marks=[],middles=m.groups.map(()=>[]);
  function blur(a,r){
   if(r<1)return;
@@ -579,7 +579,7 @@ function field(m){
    let v=0;for(let i=-r;i<H;i++){if(i+r<H)v+=t[(i+r)*W+x];if(i>r)v-=t[(i-r-1)*W+x];if(i>=0)a[i*W+x]=(v+r)/(r*2+1)}
   }
  }
- for(let g=0;g<4;g++){
+ for(let g=0;g<3;g++){
   alpha.fill(0);
   for(const [n,s] of m.groups.entries()){
    if(s.g!==g)continue;
@@ -593,21 +593,12 @@ function field(m){
     let j=Math.max(0,Math.ceil(Math.min(y,v)-.5)),stop=Math.min(H,Math.ceil(Math.max(y,v)-.5));
     for(;j<stop;j++){let l=cuts[j]||(cuts[j]=[]);l.push(x+(j+.5-y)*(u-x)/(v-y))}
    }
-   // Group 2 is now “Cutout”: contours marked cut hide the background inside them (green channel). Crown contours from older masks, without the mark, are not drawn: they only say where the first two circles go when such a mask is first opened.
-   if(g===2&&!s.cut){const n=s.slot??(s.p[0][0]<900?0:1);crowns[n]=true;let a=zones[n];a[0]=(left+right)/2;a[1]=(top+end)/2;a[2]=Math.max(10,(right-left)*.448);a[3]=Math.max(10,(end-top)*.471)}
+   // Group 2 is “Cutout”: contours marked cut hide the background inside them (green channel). Crown contours of older masks, without the mark, are not drawn.
    if(g===0)marks.push([(left+right)*.5,end,(right-left)*.5]);
    if(!m.on[g]||(g===2&&!s.cut))continue;
    cuts.forEach((l,j)=>{l.sort((a,b)=>a-b);for(let i=0;i+1<l.length;i+=2){let a=Math.max(0,Math.round(l[i])),b=Math.min(W,Math.round(l[i+1]));if(b>a){alpha.fill(255,j*W+a,j*W+b);middles[n].push((a+b>>2)+(j>>1)*w)}}})
   }
   let radius=Math.round(Math.min(20,m.edge[g]));blur(alpha,radius);if(radius>1){blur(alpha,radius);blur(alpha,radius)}
-  if(g===3){
-   // Fourth mask occupies the free half-resolution quadrant alongside the distance field.
-   for(let j=0;j<M;j++){
-    let x=j%w,y=j/w|0,q=2*(x+y*W);
-    buf[4*(N+w+x+y*W)]=(alpha[q]+alpha[q+1]+alpha[q+W]+alpha[q+W+1]+2)>>2
-   }
-   continue
-  }
   for(let i=0;i<N;i++){let j=i*4+(g===2?1:0);if(alpha[i]>buf[j])buf[j]=alpha[i]}
  }
  const D=new Float32Array(M),R=new Float32Array(M),L=new Float32Array(M);
@@ -672,7 +663,7 @@ function field(m){
   buf[k+2]=buf[k+6]=buf[k+W*4+2]=buf[k+W*4+6]=v
  }
  for(let i=3;i<buf.length;i+=4)buf[i]=255;
- return {buf,zones,crowns,reach:far*2,broken}
+ return {buf,reach:far*2,broken}
 }
 
 // What a saved show refers to: scenes, backgrounds and programs by their place in a list, orders and motions by name, and the range of every control.
@@ -791,8 +782,12 @@ const contourShape=(v,at)=>{
  if(s.g===2)s.cut=true;
  return s
 };
-const maskShape=fields({groups:listOf(contourShape,0,150),width:listOf(inRange(0,10),3),edge:listOf(inRange(0,100),3),on:listOf(yesNo,3),dx:place,dy:place,zoom:inRange(.1,4),root:orNull(listOf(place,2))});
+// The lines of a mask, in mask units: a real tree has about 40 thousand. The widths count too, since they carry the outline along. Without a limit, a crafted file could keep the page drawing for minutes.
+const LINES=500000;
+const lineLength=(groups,width)=>groups.reduce((sum,s)=>s.p.reduce((n,p,i)=>{const q=s.p[i-1]||(s.poly?s.p.at(-1):p);return n+Math.hypot(p[0]-q[0],p[1]-q[1])+(s.poly?0:Math.abs(p[2]*width[s.g]))},sum),0);
+const maskFields=fields({groups:listOf(contourShape,0,150),width:listOf(inRange(0,10),3),edge:listOf(inRange(0,100),3),on:listOf(yesNo,3),dx:place,dy:place,zoom:inRange(.1,4),root:orNull(listOf(place,2))});
 const ovalShape=(v,at)=>{const o=listOf(place,4)(v,at);o.slice(2).forEach((r,i)=>inRange(30,500)(r,at+'['+(i+2)+']'));return o};
+const maskShape=(v,at)=>{const m=maskFields(v,at);if(lineLength(m.groups,m.width)>LINES)throw Error(at+' must hold lines of at most '+LINES+' units.');return m};
 // What is edited in Map and not on the output yet.
 const draftShape=fields({mask:maskShape,circles:fields({count:whole(0,ORBMAX),size:inRange(50,150),manual:listOf(orNull(ovalShape),ORBMAX)})});
 const circlesShape=fields({count:whole(0,ORBMAX),size:inRange(50,150),move:inRange(0,100),shade:inRange(0,100),manual:listOf(orNull(ovalShape),ORBMAX)});
@@ -922,7 +917,7 @@ function importSaved(get,sample){
  return {project:{...project,show:{...project.show,tree:{...project.show.tree,bassImpulse:get('treelive2.bassHit')==='1'}}},lost}
 }
 const isCrown=s=>s.g===2&&!s.cut,crownSlot=s=>s.slot??(s.p[0][0]<900?0:1);
-// The two crowns of an old mask as circles [x, y, half-width, half-height] in output pixels, null where there is none. The numbers are those field() and orbAdopt() arrive at.
+// The two crowns of an old mask as circles [x, y, half-width, half-height] in output pixels, null where there is none. The numbers are those 2.0 arrived at.
 function crownOvals(m){
  const out=[null,null],k=m.zoom*.9375,half=v=>Math.max(30,Math.min(500,Math.round(Math.max(10,v)/.9)));
  for(const s of m.groups)if(isCrown(s)){
@@ -941,12 +936,8 @@ function nudgeCrown(m){
 }
 
 // Checks and upgrades for what 2.0 and older saved in the page and in files.
-function upgradeMask(t){
- if(t.on.length===3){t.on.push(false);t.edge.push(14);t.width.push(1)}
- return t
-}
 function validMap(t){
- try{return t.version===1&&Array.isArray(t.groups)&&t.groups.length>0&&t.groups.length<=150&&t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.g<t.on.length&&(s.slot==null||[0,1].includes(s.slot))&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))&&[t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)&&t.zoom>=.1&&t.zoom<=4&&[3,4].includes(t.on.length)&&t.edge.length===t.on.length&&t.width.length===t.on.length}catch{return false}
+ try{return t.version===1&&Array.isArray(t.groups)&&t.groups.length>0&&t.groups.length<=150&&t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.g<t.on.length&&(s.slot==null||[0,1].includes(s.slot))&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))&&[t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)&&t.zoom>=.1&&t.zoom<=4&&[3,4].includes(t.on.length)&&t.edge.length===t.on.length&&t.width.length===t.on.length&&lineLength(t.groups,t.width)<=LINES}catch{return false}
 }
 function validManual(s){
  try{return Array.isArray(s.route)&&s.route.length<=names.length&&new Set(s.route).size===s.route.length&&s.route.every(i=>allScenes.includes(i))&&['motion','order','period','auto','punch'].every(k=>choices[k].includes(String(s[k])))&&[s.depth,s.fade].every(Number.isFinite)&&s.depth>=0&&s.depth<=100&&s.fade>=0&&s.fade<=8}catch{return false}
@@ -1120,7 +1111,7 @@ stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$(
 $('undo').onclick=()=>{if(!pen)return restore(historyStack,future);if(pen.p.length)pen.p.pop();else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
 for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
-$('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else if(confirm('Remove this whole contour?')){saveState();m.groups.splice(sel,1)}sync()};
+$('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else{saveState();m.groups.splice(sel,1);vertex=0;say('Contour removed. Undo brings it back.')}sync()};
 for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
 /* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
 function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
@@ -1132,7 +1123,11 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
- if(e.key==='Delete'||e.key==='Backspace')$('remove').click()}
+ // Held down, the key takes spare points of the contour it began with, and nothing else.
+ if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&s.p.length>(s.poly?3:2))$('remove').click()}}
+let thinning=null;
+// Enter held on a button would press it again and again.
+addEventListener('keydown',e=>{if(e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter')&&e.target.closest?.('button'))e.preventDefault()},true);
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
 $('save').onclick=()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),'Tree-Map.json');
 $('load').onchange=e=>openInput(e.target);
@@ -2484,8 +2479,10 @@ function showOutput(){
 function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(why+' Press Reconnect.')}
 
 // Blackout is the emergency stop. It also ends the mask test and the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
+// It is kept until it is lifted: a page that crashed and was loaded again must not light up a tree that was dark.
+const DARK='treelive.blackout';
 $('black').onclick=()=>{
- black=!black;active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
+ black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
  if(black){test(false);if(white)$('test').click();strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
  $('test').disabled=$('strobe').disabled=$('strobeArm').disabled=black;$('test').title=black?'Restore the output first':''
 };
@@ -2515,6 +2512,8 @@ if(bridge){
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
  projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
 };
+// The app could not read the map it was sent. It goes on with the one before.
+window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
 const SILENT='Syphon stopped answering.';
 // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
 function sendFrame(v,now){
@@ -2635,7 +2634,7 @@ function showSaved(dirty=true){
  $('projState').textContent=fault?'Not saved':dirty?'Autosaved':'Saved';$('projState').classList.toggle('bad',!!fault);
  $('projState').title=fault||(dirty?'Kept on this Mac at '+time+'. The latest changes are not in a file yet.':'Everything is in the project file.');
  $('saveStatus').textContent=fault||'Edits are kept on this Mac, last at '+time+'. Save the project to a file to move it to another Mac.';
- if(document.activeElement!==$('projName'))$('projName').value=proj.name;
+ if(document.activeElement!==$('projName'))$('projName').value=proj.name;$('projName').title=proj.name+' · click to rename';
  document.title=proj.name+' · Tree Live';
  bridge?.postMessage({kind:'project',id:proj.id,name:proj.name,dirty:unfiled||!!fault})
 }
@@ -2783,8 +2782,14 @@ function listProjects(){
   t.textContent=name;s.textContent=here?'open now':new Date(r.time).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(r.dirty?' · not in a file':'');
   b.append(t,s);b.disabled=here;b.onclick=async()=>{closePanels();try{await leave();const now=savedProject(id);if(now)showProject(now.project,now.photo,now.dirty,now.fresh)}catch(e){say(e.message)}};row.append(b);
   if(!here){
-   const x=document.createElement('button');x.textContent='Remove';x.setAttribute('aria-label','Remove '+name+' from this Mac');
-   x.onclick=()=>{if(confirm('Remove “'+name+'” from this Mac? '+(r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.'))){localStorage.removeItem(SAVED+id);photoTable('readwrite',t=>t.delete(id)).catch(()=>{});listProjects()}};
+   const x=document.createElement('button'),off=()=>{x.textContent='Remove';x.classList.remove('alarm');x.setAttribute('aria-label','Remove '+name+' from this Mac')};off();
+   // The second click does it. A question of the browser would stop the page, and the output with it.
+   x.onpointerleave=off;x.title=r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.';
+   x.onclick=e=>{
+    if(!x.classList.contains('alarm')){x.textContent='Really remove?';x.classList.add('alarm');x.setAttribute('aria-label','Really remove '+name+'? '+x.title);return}
+    if(e.detail>1)return; // a double-click is one click
+    localStorage.removeItem(SAVED+id);photoTable('readwrite',t=>t.delete(id)).catch(()=>{});listProjects()
+   };
    row.append(x)
   }
   return row
@@ -2930,7 +2935,8 @@ setStep(3);setEditing(false);select(0);try{setup()}catch(e){fail(e.message)}requ
 // Outside the mask editor, messages show as a short toast instead of taking a line of the layout.
 new MutationObserver(()=>{clearTimeout(msgTimer);if(!editing&&$('msg').textContent)msgTimer=setTimeout(()=>{if(!editing)$('msg').textContent=''},6000)}).observe($('msg'),{childList:true,characterData:true,subtree:true});
 window.exportState=exported;
-openFirst();bridge?.postMessage({kind:'ready'});
+openFirst();if(keep.get(DARK)){$('black').click();say(($('msg').textContent+' Blackout is still on from before. Press B to bring the picture back.').trim())}
+bridge?.postMessage({kind:'ready'});
 
 photo.onload=refresh;window.onresize=refresh;
 </script></html>

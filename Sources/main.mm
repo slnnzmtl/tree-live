@@ -43,6 +43,7 @@ static Class sourceClass(){
  @public int cbCount,rejectCount;float chMax[16];char fmt[200];
  NSWindow *window;
  WKWebView *view;
+ NSDictionary *testFiles; // the self-test keeps the list here, not in the user's settings
  dispatch_queue_t renderQueue,decodeQueue;
  CGLContextObj context;
  Engine engine;
@@ -185,7 +186,8 @@ static Class sourceClass(){
  }
  dispatch_async(self->renderQueue,^{
   if(!self->server)return;
-  if(fault){[self shutdown];[self state:NO text:fault];return;}
+  // The last good map stays on the output. Only when there is none yet is there nothing to show.
+  if(fault){if(self->hasMap)[self send:@"mapRefused" args:@[]];else{[self shutdown];[self state:NO text:fault];}return;}
   CGLSetCurrentContext(self->context);self->engine.update(bytes->data());self->hasMap=YES;CGLSetCurrentContext(NULL);
  });
  }});
@@ -242,7 +244,7 @@ static Class sourceClass(){
  dispatch_async(renderQueue,^{[self render:m];});
 }
 // Which file each project belongs to: {project id: {path, stamp}}. The stamp is the file's time when the app last read or wrote it.
--(NSDictionary*)files{NSDictionary*d=[NSUserDefaults.standardUserDefaults dictionaryForKey:@"projectFiles"];return d?:@{};}
+-(NSDictionary*)files{NSDictionary*d=testFiles?:[NSUserDefaults.standardUserDefaults dictionaryForKey:@"projectFiles"];return d?:@{};}
 static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager attributesOfItemAtPath:path error:nil].fileModificationDate;return t?@(t.timeIntervalSince1970):nil;}
 -(NSURL*)fileOf:(id)pid{
  NSDictionary*f=[pid isKindOfClass:NSString.class]?self.files[pid]:nil;NSString*path=[f isKindOfClass:NSDictionary.class]?f[@"path"]:nil;
@@ -257,7 +259,7 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  NSMutableDictionary*d=[self.files mutableCopy];
  // One file holds one project: another project that was kept there no longer is.
  for(NSString*k in d.allKeys)if([d[k] isKindOfClass:NSDictionary.class]&&[d[k][@"path"] isEqual:doc[@"path"]])[d removeObjectForKey:k];
- d[pid]=doc;[NSUserDefaults.standardUserDefaults setObject:d forKey:@"projectFiles"];
+ d[pid]=doc;if(testFiles)testFiles=d;else [NSUserDefaults.standardUserDefaults setObject:d forKey:@"projectFiles"];
  if([pid isEqual:projectId])window.representedURL=[self fileOf:pid];
  if([doc[@"path"] hasSuffix:@".treelive"])[NSDocumentController.sharedDocumentController noteNewRecentDocumentURL:[NSURL fileURLWithPath:doc[@"path"]]];
 }
@@ -290,6 +292,8 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
 -(void)newFile:(id)s{[self command:@"new"];}
 -(void)saveFile:(id)s{[self command:@"save"];}
 -(void)saveFileAs:(id)s{[self command:@"saveAs"];}
+// Held down, the keys come again and again; only the first counts, or the output would flicker.
+-(void)blackout:(id)s{NSEvent*e=NSApp.currentEvent;if(e.type==NSEventTypeKeyDown&&e.isARepeat)return;[view evaluateJavaScript:@"document.getElementById('black').click()" completionHandler:nil];}
 -(void)openFile:(id)s{
  if(window.attachedSheet)return;if(window.miniaturized)[window deminiaturize:nil];
  NSOpenPanel*op=[NSOpenPanel openPanel];op.allowsMultipleSelection=NO;op.canChooseDirectories=NO;
@@ -317,11 +321,8 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  NSOpenPanel*op=[NSOpenPanel openPanel];op.allowsMultipleSelection=NO;op.canChooseDirectories=NO;
  [op beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){cb(r==NSModalResponseOK?op.URLs:nil);}];
 }
--(void)webView:(WKWebView*)web runJavaScriptConfirmPanelWithMessage:(NSString*)msg initiatedByFrame:(WKFrameInfo*)f completionHandler:(void(^)(BOOL))cb{
- NSAlert*a=[NSAlert new];a.messageText=msg;[a addButtonWithTitle:@"Remove"];[a addButtonWithTitle:@"Cancel"];[a beginSheetModalForWindow:window completionHandler:^(NSModalResponse r){cb(r==NSAlertFirstButtonReturn);}];
-}
 -(void)webView:(WKWebView*)web requestMediaCapturePermissionForOrigin:(WKSecurityOrigin*)origin initiatedByFrame:(WKFrameInfo*)frame type:(WKMediaCaptureType)type decisionHandler:(void(^)(WKPermissionDecision))cb{
- cb(frame.mainFrame&&(type==WKMediaCaptureTypeMicrophone||type==WKMediaCaptureTypeCamera)?WKPermissionDecisionPrompt:WKPermissionDecisionDeny);
+ cb(frame.mainFrame&&type==WKMediaCaptureTypeMicrophone?WKPermissionDecisionPrompt:WKPermissionDecisionDeny);
 }
 -(void)webView:(WKWebView*)web decidePolicyForNavigationAction:(WKNavigationAction*)action decisionHandler:(void(^)(WKNavigationActionPolicy))cb{
  NSURL*u=action.request.URL;
@@ -339,6 +340,9 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  [file addItemWithTitle:@"New…" action:@selector(newFile:) keyEquivalent:@"n"];[file addItemWithTitle:@"Open…" action:@selector(openFile:) keyEquivalent:@"o"];[file addItem:NSMenuItem.separatorItem];
  [file addItemWithTitle:@"Save" action:@selector(saveFile:) keyEquivalent:@"s"];[file addItemWithTitle:@"Save As…" action:@selector(saveFileAs:) keyEquivalent:@"S"];
  for(NSMenuItem*i in file.itemArray)i.target=self;
+ // A dialog of the app covers the page and takes the letters. The menu and its keys still work then.
+ NSMenu*output=[[NSMenu alloc]initWithTitle:@"Output"];[menu addItemWithTitle:@"Output" action:nil keyEquivalent:@""].submenu=output;
+ [output addItemWithTitle:@"Blackout On or Off" action:@selector(blackout:) keyEquivalent:@"b"].target=self;
  NSMenu*edit=[[NSMenu alloc]initWithTitle:@"Edit"];[menu addItemWithTitle:@"Edit" action:nil keyEquivalent:@""].submenu=edit;
  [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];[edit addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];[edit addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];NSApp.mainMenu=menu;
  // The panel always opens on the laptop's own screen. With a projector attached, the screen that has focus can be the projector,
@@ -417,6 +421,25 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
 int main(int argc,char**argv){
  @autoreleasepool{
  if(argc>1&&strcmp(argv[1],"--check")==0){Class c=sourceClass();if(!c){fprintf(stderr,"Syphon unavailable: %s\n",dlerror()?:"Unknown class");return 1;}printf("OK: %s\n",class_getName(c));return 0;}
+ // Self-test of the rules for project files, in an empty folder and without a window or the user's settings. One line for each step.
+ if(argc>2&&strcmp(argv[1],"--filetest")==0){
+ TreeApp*t=[TreeApp new];t->testFiles=@{};
+ NSURL*dir=[NSURL fileURLWithPath:[NSString stringWithUTF8String:argv[2]]],*one=[dir URLByAppendingPathComponent:@"one.txt"],*two=[dir URLByAppendingPathComponent:@"two.txt"];
+ NSData*(^bytes)(NSString*)=^(NSString*s){return [s dataUsingEncoding:NSUTF8StringEncoding];};
+ void(^show)(const char*)=^(const char*step){NSString*(^own)(NSString*)=^(NSString*p){NSURL*u=[t fileOf:p];return [NSString stringWithFormat:@"%@:%@",u?u.lastPathComponent:@"none",[t unchanged:p]?@"in place":@"ask"];};
+  printf("%s | A %s | B %s\n",step,own(@"A").UTF8String,own(@"B").UTF8String);};
+ NSDictionary*(^of)(NSString*,BOOL)=^(NSString*p,BOOL own){return @{@"id":p,@"own":@(own),@"name":@"x"};};
+ show("new");
+ [t write:bytes(@"a1") to:one message:of(@"A",YES)];show("A saved");
+ [t write:bytes(@"copy") to:two message:of(@"A",NO)];show("A exported");
+ [bytes(@"other") writeToURL:one atomically:YES];[NSFileManager.defaultManager setAttributes:@{NSFileModificationDate:[NSDate dateWithTimeIntervalSinceNow:60]} ofItemAtPath:one.path error:nil];show("changed by another program");
+ [t write:bytes(@"a2") to:one message:of(@"A",YES)];show("A saved again");
+ [t write:bytes(@"b1") to:one message:of(@"B",YES)];show("B saved over it");
+ [t write:bytes(@"b2") to:[dir URLByAppendingPathComponent:@"missing/b.txt"] message:of(@"B",YES)];show("B could not be written");
+ [t write:nil to:one message:of(@"B",YES)];show("B sent nothing");
+ printf("%s\n",[NSString stringWithContentsOfURL:one encoding:NSUTF8StringEncoding error:nil].UTF8String);
+ [NSFileManager.defaultManager removeItemAtURL:one error:nil];show("deleted");
+ return 0;}
  if(argc>2&&strcmp(argv[1],"--audiotest")==0){
  [NSApplication sharedApplication];TreeApp*t=[TreeApp new];[t prepareAudio];
  NSString*path=[NSString stringWithUTF8String:argv[2]];NSString*uid=argc>3?[NSString stringWithUTF8String:argv[3]]:@"";

@@ -57,7 +57,7 @@ function showSaved(dirty=true){
  $('projState').textContent=fault?'Not saved':dirty?'Autosaved':'Saved';$('projState').classList.toggle('bad',!!fault);
  $('projState').title=fault||(dirty?'Kept on this Mac at '+time+'. The latest changes are not in a file yet.':'Everything is in the project file.');
  $('saveStatus').textContent=fault||'Edits are kept on this Mac, last at '+time+'. Save the project to a file to move it to another Mac.';
- if(document.activeElement!==$('projName'))$('projName').value=proj.name;
+ if(document.activeElement!==$('projName'))$('projName').value=proj.name;$('projName').title=proj.name+' · click to rename';
  document.title=proj.name+' · Tree Live';
  bridge?.postMessage({kind:'project',id:proj.id,name:proj.name,dirty:unfiled||!!fault})
 }
@@ -205,8 +205,14 @@ function listProjects(){
   t.textContent=name;s.textContent=here?'open now':new Date(r.time).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(r.dirty?' · not in a file':'');
   b.append(t,s);b.disabled=here;b.onclick=async()=>{closePanels();try{await leave();const now=savedProject(id);if(now)showProject(now.project,now.photo,now.dirty,now.fresh)}catch(e){say(e.message)}};row.append(b);
   if(!here){
-   const x=document.createElement('button');x.textContent='Remove';x.setAttribute('aria-label','Remove '+name+' from this Mac');
-   x.onclick=()=>{if(confirm('Remove “'+name+'” from this Mac? '+(r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.'))){localStorage.removeItem(SAVED+id);photoTable('readwrite',t=>t.delete(id)).catch(()=>{});listProjects()}};
+   const x=document.createElement('button'),off=()=>{x.textContent='Remove';x.classList.remove('alarm');x.setAttribute('aria-label','Remove '+name+' from this Mac')};off();
+   // The second click does it. A question of the browser would stop the page, and the output with it.
+   x.onpointerleave=off;x.title=r.dirty?'Its latest changes are not in a file and will be lost.':'Its file stays where you saved it.';
+   x.onclick=e=>{
+    if(!x.classList.contains('alarm')){x.textContent='Really remove?';x.classList.add('alarm');x.setAttribute('aria-label','Really remove '+name+'? '+x.title);return}
+    if(e.detail>1)return; // a double-click is one click
+    localStorage.removeItem(SAVED+id);photoTable('readwrite',t=>t.delete(id)).catch(()=>{});listProjects()
+   };
    row.append(x)
   }
   return row

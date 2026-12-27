@@ -43,8 +43,12 @@ const contourShape=(v,at)=>{
  if(s.g===2)s.cut=true;
  return s
 };
-const maskShape=fields({groups:listOf(contourShape,0,150),width:listOf(inRange(0,10),3),edge:listOf(inRange(0,100),3),on:listOf(yesNo,3),dx:place,dy:place,zoom:inRange(.1,4),root:orNull(listOf(place,2))});
+// The lines of a mask, in mask units: a real tree has about 40 thousand. The widths count too, since they carry the outline along. Without a limit, a crafted file could keep the page drawing for minutes.
+const LINES=500000;
+const lineLength=(groups,width)=>groups.reduce((sum,s)=>s.p.reduce((n,p,i)=>{const q=s.p[i-1]||(s.poly?s.p.at(-1):p);return n+Math.hypot(p[0]-q[0],p[1]-q[1])+(s.poly?0:Math.abs(p[2]*width[s.g]))},sum),0);
+const maskFields=fields({groups:listOf(contourShape,0,150),width:listOf(inRange(0,10),3),edge:listOf(inRange(0,100),3),on:listOf(yesNo,3),dx:place,dy:place,zoom:inRange(.1,4),root:orNull(listOf(place,2))});
 const ovalShape=(v,at)=>{const o=listOf(place,4)(v,at);o.slice(2).forEach((r,i)=>inRange(30,500)(r,at+'['+(i+2)+']'));return o};
+const maskShape=(v,at)=>{const m=maskFields(v,at);if(lineLength(m.groups,m.width)>LINES)throw Error(at+' must hold lines of at most '+LINES+' units.');return m};
 // What is edited in Map and not on the output yet.
 const draftShape=fields({mask:maskShape,circles:fields({count:whole(0,ORBMAX),size:inRange(50,150),manual:listOf(orNull(ovalShape),ORBMAX)})});
 const circlesShape=fields({count:whole(0,ORBMAX),size:inRange(50,150),move:inRange(0,100),shade:inRange(0,100),manual:listOf(orNull(ovalShape),ORBMAX)});
@@ -174,7 +178,7 @@ function importSaved(get,sample){
  return {project:{...project,show:{...project.show,tree:{...project.show.tree,bassImpulse:get('treelive2.bassHit')==='1'}}},lost}
 }
 const isCrown=s=>s.g===2&&!s.cut,crownSlot=s=>s.slot??(s.p[0][0]<900?0:1);
-// The two crowns of an old mask as circles [x, y, half-width, half-height] in output pixels, null where there is none. The numbers are those field() and orbAdopt() arrive at.
+// The two crowns of an old mask as circles [x, y, half-width, half-height] in output pixels, null where there is none. The numbers are those 2.0 arrived at.
 function crownOvals(m){
  const out=[null,null],k=m.zoom*.9375,half=v=>Math.max(30,Math.min(500,Math.round(Math.max(10,v)/.9)));
  for(const s of m.groups)if(isCrown(s)){
@@ -193,12 +197,8 @@ function nudgeCrown(m){
 }
 
 // Checks and upgrades for what 2.0 and older saved in the page and in files.
-function upgradeMask(t){
- if(t.on.length===3){t.on.push(false);t.edge.push(14);t.width.push(1)}
- return t
-}
 function validMap(t){
- try{return t.version===1&&Array.isArray(t.groups)&&t.groups.length>0&&t.groups.length<=150&&t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.g<t.on.length&&(s.slot==null||[0,1].includes(s.slot))&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))&&[t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)&&t.zoom>=.1&&t.zoom<=4&&[3,4].includes(t.on.length)&&t.edge.length===t.on.length&&t.width.length===t.on.length}catch{return false}
+ try{return t.version===1&&Array.isArray(t.groups)&&t.groups.length>0&&t.groups.length<=150&&t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.g<t.on.length&&(s.slot==null||[0,1].includes(s.slot))&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))&&[t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)&&t.zoom>=.1&&t.zoom<=4&&[3,4].includes(t.on.length)&&t.edge.length===t.on.length&&t.width.length===t.on.length&&lineLength(t.groups,t.width)<=LINES}catch{return false}
 }
 function validManual(s){
  try{return Array.isArray(s.route)&&s.route.length<=names.length&&new Set(s.route).size===s.route.length&&s.route.every(i=>allScenes.includes(i))&&['motion','order','period','auto','punch'].every(k=>choices[k].includes(String(s[k])))&&[s.depth,s.fade].every(Number.isFinite)&&s.depth>=0&&s.depth<=100&&s.fade>=0&&s.fade<=8}catch{return false}

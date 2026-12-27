@@ -1,7 +1,7 @@
 // Scan convert Catmull-Rom polygons at output resolution, keep the distance field at half resolution.
 function field(m){
  const W=1920,H=1080,w=960,h=540,M=w*h,N=W*H,k=m.zoom*.9375,X=x=>(x-1024)*k+960+m.dx,Y=y=>(y-640)*k+540+m.dy;
- const alpha=new Uint8Array(N),buf=new Uint8Array(W*(H+h)*4),zones=[[527,323,151,142],[1184,416,91,87]],crowns=[false,false];
+ const alpha=new Uint8Array(N),buf=new Uint8Array(W*(H+h)*4);
  const marks=[],middles=m.groups.map(()=>[]);
  function blur(a,r){
   if(r<1)return;
@@ -13,7 +13,7 @@ function field(m){
    let v=0;for(let i=-r;i<H;i++){if(i+r<H)v+=t[(i+r)*W+x];if(i>r)v-=t[(i-r-1)*W+x];if(i>=0)a[i*W+x]=(v+r)/(r*2+1)}
   }
  }
- for(let g=0;g<4;g++){
+ for(let g=0;g<3;g++){
   alpha.fill(0);
   for(const [n,s] of m.groups.entries()){
    if(s.g!==g)continue;
@@ -27,21 +27,12 @@ function field(m){
     let j=Math.max(0,Math.ceil(Math.min(y,v)-.5)),stop=Math.min(H,Math.ceil(Math.max(y,v)-.5));
     for(;j<stop;j++){let l=cuts[j]||(cuts[j]=[]);l.push(x+(j+.5-y)*(u-x)/(v-y))}
    }
-   // Group 2 is now “Cutout”: contours marked cut hide the background inside them (green channel). Crown contours from older masks, without the mark, are not drawn: they only say where the first two circles go when such a mask is first opened.
-   if(g===2&&!s.cut){const n=s.slot??(s.p[0][0]<900?0:1);crowns[n]=true;let a=zones[n];a[0]=(left+right)/2;a[1]=(top+end)/2;a[2]=Math.max(10,(right-left)*.448);a[3]=Math.max(10,(end-top)*.471)}
+   // Group 2 is “Cutout”: contours marked cut hide the background inside them (green channel). Crown contours of older masks, without the mark, are not drawn.
    if(g===0)marks.push([(left+right)*.5,end,(right-left)*.5]);
    if(!m.on[g]||(g===2&&!s.cut))continue;
    cuts.forEach((l,j)=>{l.sort((a,b)=>a-b);for(let i=0;i+1<l.length;i+=2){let a=Math.max(0,Math.round(l[i])),b=Math.min(W,Math.round(l[i+1]));if(b>a){alpha.fill(255,j*W+a,j*W+b);middles[n].push((a+b>>2)+(j>>1)*w)}}})
   }
   let radius=Math.round(Math.min(20,m.edge[g]));blur(alpha,radius);if(radius>1){blur(alpha,radius);blur(alpha,radius)}
-  if(g===3){
-   // Fourth mask occupies the free half-resolution quadrant alongside the distance field.
-   for(let j=0;j<M;j++){
-    let x=j%w,y=j/w|0,q=2*(x+y*W);
-    buf[4*(N+w+x+y*W)]=(alpha[q]+alpha[q+1]+alpha[q+W]+alpha[q+W+1]+2)>>2
-   }
-   continue
-  }
   for(let i=0;i<N;i++){let j=i*4+(g===2?1:0);if(alpha[i]>buf[j])buf[j]=alpha[i]}
  }
  const D=new Float32Array(M),R=new Float32Array(M),L=new Float32Array(M);
@@ -106,5 +97,5 @@ function field(m){
   buf[k+2]=buf[k+6]=buf[k+W*4+2]=buf[k+W*4+6]=v
  }
  for(let i=3;i<buf.length;i+=4)buf[i]=255;
- return {buf,zones,crowns,reach:far*2,broken}
+ return {buf,reach:far*2,broken}
 }
