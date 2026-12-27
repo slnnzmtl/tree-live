@@ -135,14 +135,22 @@ test("all pads and the controls for an emergency fit the window; the small one k
     await p.eval("for(const id of ['fxPane','soundPane'])if(!paneOpen(id))heads.find(b=>b.dataset.pane===id).click()");
     await p.reload();
     assert.deepEqual(await p.eval("heads.map(b=>b.dataset.pane).filter(paneOpen)"), ["fxPane", "soundPane"]);
+    // Six pads in a row where eight are too narrow to read, and three in the narrowest window.
+    for (const [w, n] of [[1181, 8], [1100, 6], [760, 3]]) {
+      await p.width(w, 800);
+      assert.deepEqual(await p.eval("['bank'].map(id=>getComputedStyle($(id)).gridTemplateColumns.split(' ').length)"), [n]);
+      assert.deepEqual(await p.eval("[...buttons,...backPads].map(b=>b.querySelector('b')).filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent)"), [], `the names on the pads at ${w}`);
+      assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
+    }
     await p.width(760, 550);
     assert.ok(await low(["black", "current", "nextWhen", "hit", "strobe", "pause", "tap"]) <= 550);
   } finally { p.close(); }
 });
 
 test("every pad gets a still of its scene or background on this tree, and the output's picture is not touched", async () => {
-  const p = await openPage({ small: true, dir });
+  const p = await openPage({ dir });
   try {
+    await p.eval("gpu.width=160;gpu.height=90;gl.viewport(0,0,160,90);gl.uniform2f(sizeAt,160,90);0");
     await p.until("stillNo===35&&!stillWait");
     const sums = "stillPads.map(c=>c.getImageData(0,0,192,108).data.reduce((s,v,i)=>i%4===3?s:s+v,0))";
     const before = await p.eval(sums);
