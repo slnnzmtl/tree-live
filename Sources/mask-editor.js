@@ -1,8 +1,12 @@
 const initial=/*include:geometry.json*/, $=id=>document.getElementById(id), W=1920,H=1080,stage=$('stage'),ctx=stage.getContext('2d'),photo=new Image,colors=['#ff7167','#bdff57','#4cdfff','#c493ff'],labels=['Trunk','Branches','Cutout','Periphery'],copy=x=>JSON.parse(JSON.stringify(x));
 let m=copy(initial),sel=1,vertex=4,historyStack=[],future=[],drag=null,space=false,projection=null,view={x:0,y:0,k:1},busy=false;
 const choose=()=>m.groups[sel],k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+m.dx,(y-640)*k()+540+m.dy],inv=([x,y])=>[(x-960-m.dx)/k()+1024,(y-540-m.dy)/k()+640];
-// A contour being drawn: its kind and the points so far, in mask coordinates. It joins the mask, and with it the output, when it is finished. penR is the thickness of a branch where it starts. rooting: the next click sets the root.
-let pen=null,penR=18,rooting=false,penClosed={at:-1e9,p:[0,0]};
+// A contour being drawn: its kind and the points so far, in mask coordinates. It joins the mask, and with it the output, when it is finished. Kinds: trunk and branch are clicked point by point; free is traced with the button held, and raw is that line while it lasts. rooting: the next click sets the root.
+// brush is the thickness of a branch at its start and its tip. again: the tool stays after a branch. Both are of this Mac, not of the project.
+const BRUSH='treelive2.draw',brush={start:16,tip:5},again={free:true,branch:false};
+try{const o=JSON.parse(localStorage.getItem(BRUSH));for(const n in brush)if(o?.[n]>=1&&o[n]<=70)brush[n]=+o[n];for(const n in again)if(typeof o?.[n]==='boolean')again[n]=o[n]}catch{}
+const keepBrush=()=>{try{localStorage.setItem(BRUSH,JSON.stringify({...brush,...again}))}catch{}};
+let pen=null,maskShown='',rooting=false,penClosed={at:-1e9,p:[0,0]};
 const MAXGROUPS=150,sameClick=p=>performance.now()-penClosed.at<600&&dist(penClosed.p,p)<20;
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
 // A step that changes the circles too keeps them with it.
@@ -24,7 +28,9 @@ function draw(){
  ctx.save();ctx.fillStyle='#050607';ctx.fillRect(0,0,W,H);ctx.translate(view.x,view.y);ctx.scale(view.k,view.k);
  if(proj.photo&&photo.complete&&photo.naturalWidth&&mode!==1)ctx.drawImage(photo,0,0,W,H);
  $('overlay').hidden=mode!==0;
- if(mode!==3){render(mask,-1,mode!==1,mode===1,mode===2);ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
+ // The mask is the costly part, and stays as it is while only the drawing over it changes.
+ const wanted=mode+JSON.stringify(m);if(mode!==3&&wanted!==maskShown){maskShown=wanted;render(mask,-1,mode!==1,mode===1,mode===2)}
+ if(mode!==3){ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
  if(!pen&&choose()&&$('nodes').checked&&mode!==3&&m.on[choose().g]){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
@@ -36,24 +42,26 @@ function draw(){
  drawPen();
  ctx.restore();
 queueField();
- $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
- $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!pen&&!historyStack.length;$('redo').disabled=!!pen||!future.length;
+ $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. Esc or V ends drawing.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
+ $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length;$('redo').disabled=!!pen&&pen.kind!=='free'||!!pen?.raw||!future.length;
 }
-// The contour a drawing makes. A branch gets thinner along its length, down to a quarter at the tip.
+const lasting=()=>!!again[pen?.kind];
+// The contour a drawing makes. A branch gets thinner along its length.
 function penShape(p=pen.p){
  if(pen.kind==='trunk')return {poly:true,g:0,p};
+ if(pen.kind==='free')return {poly:false,g:1,p:pen.raw&&fitStroke(pen.raw,1.5*W/(stage.clientWidth||960)/view.k/k(),brush.start,brush.tip)};
  const far=[0];for(let i=1;i<p.length;i++)far.push(far[i-1]+dist(p[i-1],p[i]));
- return {poly:false,g:1,p:p.map(([x,y],i)=>[x,y,Math.max(1,penR*(1-.75*far[i]/(far.at(-1)||1)))])}
+ return {poly:false,g:1,p:p.map(([x,y],i)=>{const t=far[i]/(far.at(-1)||1);return [x,y,brush.start*(1-t)+brush.tip*t]})}
 }
 function drawPen(){
  const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  if(stepNo===3&&m.root){const [x,y]=xy(m.root);ctx.lineWidth=u*2;ctx.strokeStyle='#ff7a32';ctx.beginPath();ctx.arc(x,y,9*u,0,7);ctx.moveTo(x-15*u,y);ctx.lineTo(x+15*u,y);ctx.moveTo(x,y-15*u);ctx.lineTo(x,y+15*u);ctx.stroke()}
  if(!pen)return;
- const p=pen.at?[...pen.p,pen.at]:pen.p,line=q=>{ctx.beginPath();for(const z of q)ctx.lineTo(...xy(z))};
+ const free=pen.kind==='free',p=free?penShape().p||[]:pen.at?[...pen.p,pen.at]:pen.p,line=q=>{ctx.beginPath();for(const z of q)ctx.lineTo(...xy(z))};
  ctx.lineWidth=u*1.5;ctx.strokeStyle='#fff';
  if(p.length>1){
-  if(pen.kind==='branch'){const s=penShape(p);line(polygon(s,m.width[1]));ctx.closePath();ctx.globalAlpha=.4;ctx.fillStyle=colors[1];ctx.fill();ctx.globalAlpha=1}
-  line(sample(p,false));ctx.stroke()
+  if(pen.kind!=='trunk'){const s=free?{poly:false,g:1,p}:penShape(p);line(polygon(s,m.width[1]));ctx.closePath();ctx.globalAlpha=.4;ctx.fillStyle=colors[1];ctx.fill();ctx.globalAlpha=1}
+  line(sample(p.map(([x,y])=>[x,y]),false));ctx.stroke()
  }
  pen.p.map(xy).forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===0&&pen.kind==='trunk'&&pen.p.length>2?8:4)*u,0,7);ctx.fillStyle=i?'white':'#ff7a32';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})
 }
@@ -65,27 +73,38 @@ function penEnd(){
  const least=pen.kind==='trunk'?3:2;
  if(pen.p.length<least){say(pen.kind==='trunk'?'A trunk needs at least three points.':'A branch needs at least two points.');return}
  if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}
- saveState();const s=penShape(),base=pen.kind==='trunk'?'Trunk':'Branch',names=new Set(m.groups.map(s=>s.n));
- let n=1;while(names.has(base+' '+n)||(n===1&&names.has(base)))n++;
- m.groups.push({n:n===1&&base==='Trunk'?base:base+' '+n,...s});m.on[s.g]=true;sel=m.groups.length-1;vertex=0;pen=null;sync()
+ addDrawn(penShape())
 }
+function addDrawn(s){
+ saveState();const base=s.g?'Branch':'Trunk',names=new Set(m.groups.map(s=>s.n));
+ let n=1;while(names.has(base+' '+n)||(n===1&&names.has(base)))n++;
+ m.groups.push({n:n===1&&base==='Trunk'?base:base+' '+n,...s});m.on[s.g]=true;sel=m.groups.length-1;vertex=0;pen=lasting()?{kind:pen.kind,p:[],at:null}:null;sync()
+}
+// The button was let go. A press that went nowhere is no branch.
+function strokeEnd(){
+ const raw=pen.raw,least=8*W/(stage.clientWidth||960)/view.k;
+ if(!raw.some(p=>dist(xy(p),xy(raw[0]))>=least)){strokeDrop();return say('Hold the button and trace the branch. To click it point by point, take the Pen (P).')}
+ const s=penShape();pen.raw=null;addDrawn(s)
+}
+// The line goes, the tool stays.
+function strokeDrop(){if(!pen?.raw)return false;pen.raw=drag=null;sync();return true}
 // Leaving the step keeps what can be kept.
-function penStop(){if(!pen&&!rooting)return;rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
-function penCancel(){pen=null;rooting=false;sync()}
+function penStop(){if(!pen&&!rooting)return;strokeDrop();rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
+function penCancel(){if(strokeDrop())return;pen=null;rooting=false;sync()}
 function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
 function sync(){
- sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=s?Math.max(0,Math.min(s.p.length-1,vertex)):0;const z=s?s.g:1,thick=pen?.kind==='branch';
+ sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=s?Math.max(0,Math.min(s.p.length-1,vertex)):0;const z=s?s.g:1,byHand=!!pen&&pen.kind!=='trunk',one=pen?.kind==='trunk'||pen?.kind==='branch';
  const list=$('branch');if(list.length!==m.groups.length||m.groups.some((s,i)=>list.options[i].text!==s.n))list.replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));$('zoneName').textContent='Whole zone · '+labels[z];$('branch').selectedIndex=sel;
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
- for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',thick?penR:s?.p[vertex][2]||0,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
- $(n).value=v;$(n+'O').textContent=n==='radius'&&!thick&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
- $('radius').disabled=!thick&&(!s||s.poly||!!pen);$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
+ for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',s?.p[vertex][2]||0,' px'],['startR',brush.start,' px'],['tipR',brush.tip,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
+ $(n).value=v;$(n+'O').textContent=n==='radius'&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
+ $('radius').disabled=!s||s.poly;$('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
-for(let n of ['width','edge','radius','dx','dy','zoom','opacity']){
- let a=$(n);const keep=()=>{if(n!=='opacity'&&!(pen&&n==='radius'))saveState()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
- a.oninput=()=>{let s=choose(),v=+a.value;if(n==='width')m.width[s.g]=v/100;else if(n==='edge')m.edge[s.g]=v;else if(n==='radius'){if(pen)penR=v;else s.p[vertex][2]=v}else if(n!=='opacity')m[n]=n==='zoom'?v/100:v;sync()}
+for(let n of ['width','edge','radius','startR','tipR','dx','dy','zoom','opacity']){
+ let a=$(n);const own=['opacity','startR','tipR'].includes(n),keep=()=>{if(!own)saveState()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
+ a.oninput=()=>{let s=choose(),v=+a.value;if(n==='width')m.width[s.g]=v/100;else if(n==='edge')m.edge[s.g]=v;else if(n==='radius')s.p[vertex][2]=v;else if(n==='startR'||n==='tipR'){brush[n==='tipR'?'tip':'start']=v;keepBrush()}else if(!own)m[n]=n==='zoom'?v/100:v;sync()}
 }
 $('branch').onchange=e=>{sel=+e.target.value;vertex=0;sync()};$('mode').onchange=$('nodes').onchange=refresh;
 function pointer(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
@@ -101,6 +120,7 @@ stage.onpointerdown=e=>{
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
+ if(pen?.kind==='free'){if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');pen.raw=[inv(p)];drag={stroke:true};sync();return}
  let q=closest(p),limit=14*W/(stage.clientWidth||960)/view.k;
  if(pen){
   if(pen.kind==='trunk'&&pen.p.length>2&&dist(xy(pen.p[0]),p)<limit){penEnd();penClosed={at:performance.now(),p}}
@@ -112,28 +132,30 @@ stage.onpointerdown=e=>{
  const i=hitContour(inv(p));if(i>=0){sel=i;vertex=0;sync()}
 };
 stage.onpointermove=e=>{
- let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag?null:inv(p);refresh()}if(!drag)return;
+ let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen&&pen.kind!=='free'){pen.at=drag?null:inv(p);refresh()}if(!drag)return;
+ // Every place the mouse has been, also those between two frames.
+ if(drag.stroke){if(!pen?.raw){drag=null;return}const all=e.getCoalescedEvents?.()||[];pen.raw.push(...(all.length?all:[e]).map(e=>inv(pos(e))));refresh();return}
  if(drag.view){let a=pointer(e);view.x=drag.view.x+a[0]-drag.a[0];view.y=drag.view.y+a[1]-drag.a[1]}
  else{let q=inv(p);choose().p.forEach((v,i)=>{if(i===vertex||drag.all){for(let j of [0,1])v[j]=drag.old[i][j]+q[j]-drag.a[j]}})}
  refresh()
 };
-stage.onpointerup=stage.onpointercancel=()=>drag=null;stage.onpointerleave=()=>{if(pen){pen.at=null;refresh()}};
-stage.ondblclick=e=>{if(pen){penEnd();return}if(sameClick(pos(e)))return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;if(!s)return;
+stage.onpointerup=()=>{const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop())drag=null};stage.onpointerleave=()=>{if(pen){pen.at=null;refresh()}};
+stage.ondblclick=e=>{if(pen){if(pen.kind!=='free')penEnd();return}if(sameClick(pos(e)))return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;if(!s)return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
  if(best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);vertex=j+1;sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
-$('undo').onclick=()=>{if(!pen)return restore(historyStack,future);if(pen.p.length)pen.p.pop();else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
+$('undo').onclick=()=>{if(strokeDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
 for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
 $('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else{saveState();m.groups.splice(sel,1);vertex=0;say('Contour removed. Undo brings it back.')}sync()};
-for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
+for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('free')],['drawPen',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
 /* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
 // Is a button of the mouse down? And was the last press on the picture? Only then Tab belongs to it: whoever came with Tab goes on with Tab.
 let mouseDown=false,onPicture=false,away=false;
 addEventListener('pointerdown',e=>{mouseDown=true;onPicture=e.target===stage||gpu.parentElement.contains(e.target)&&!e.target.closest('#orbBar')},true);
 for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>mouseDown=false,true);
-addEventListener('blur',()=>{mouseDown=false;away=true});
+addEventListener('blur',()=>{mouseDown=false;away=true;strokeDrop()});
 addEventListener('pointermove',e=>{if(!e.buttons)mouseDown=false},true);
 // Coming back from another program gives the picture its focus again, and that is nobody's Tab.
 addEventListener('focusin',e=>{if(!mouseDown&&!(away&&e.target===stage))onPicture=false;away=false});
@@ -141,8 +163,9 @@ function showPanel(on){
  document.body.classList.toggle('wide',!on);$('panelBtn').setAttribute('aria-expanded',on);$('panelTxt').textContent=on?'Hide panel':'Show panel';refresh()
 }
 $('panelBtn').onclick=()=>{$('panelBtn').blur();showPanel(document.body.classList.contains('wide'))};
+$('again').onchange=()=>{if(pen?.kind in again)again[pen.kind]=$('again').checked;keepBrush();$('again').blur();refresh()};
 // The tools by letter. A drawing under way ends as when the step is changed: it stays if it has points enough.
-const tools={KeyV:'',KeyT:'drawTrunk',KeyP:'drawBranch',KeyC:'newCut',KeyR:'setRoot'};
+const tools={KeyV:'',KeyT:'drawTrunk',KeyD:'drawBranch',KeyP:'drawPen',KeyC:'newCut',KeyR:'setRoot'};
 function toolKey(code){
  const was=rooting;penStop();if(!tools[code]||code==='KeyR'&&was)return;
  if(stepNo!==3)setStep(3);$(tools[code]).click()
@@ -151,7 +174,7 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  // Keys in a name, a dialog or an open panel of the header are meant for that.
  const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
- if(pen&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
+ if(pen&&pen.kind!=='free'&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
  // From a slider or a list too, but never in the middle of a drag, which would go on with another contour.
  if(!elsewhere&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){
   if(e.code in tools||e.code==='KeyF'){e.preventDefault();if(e.repeat||mouseDown)return;if(e.code==='KeyF')$('fit').click();else toolKey(e.code);return}
@@ -159,7 +182,7 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  }
  if(e.code==='Space'&&e.target.type==='range'){e.preventDefault();space=true;return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
- if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
+ if(pen&&(e.key==='Delete'||e.key==='Backspace')){if(pen.p.length)$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
  // Held down, the key takes spare points of the contour it began with, and nothing else.
  if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&s.p.length>(s.poly?3:2))$('remove').click()}}

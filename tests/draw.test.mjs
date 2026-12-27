@@ -40,11 +40,11 @@ test("a trunk and branches are drawn by clicking, and only finished ones reach t
   assert.equal(await page.eval("m.groups.length"), 0);
   // The first point closes it.
   await at(...trunk[0]);
-  await press("drawBranch");
+  await press("drawPen");
   const branch = [[960, 720], [1150, 560], [1400, 480]];
   for (const p of branch) await at(...p);
   await page.press("Enter");
-  await press("drawBranch");
+  await press("drawPen");
   await at(960, 760);
   await at(700, 500, 2);
   const [a, b, c] = await groups();
@@ -59,8 +59,8 @@ test("a trunk and branches are drawn by clicking, and only finished ones reach t
 
 test("while drawing, Undo takes back one point; afterwards it takes back the contour, and Redo returns it", async () => {
   await fresh();
-  await press("drawBranch");
-  await page.eval("$('radius').value=30;$('radius').oninput()");
+  await press("drawPen");
+  await page.eval("$('startR').value=30;$('startR').oninput()");
   for (const p of [[500, 500], [600, 500], [600, 900]]) await at(...p);
   await press("undo");
   await at(800, 520);
@@ -73,16 +73,16 @@ test("while drawing, Undo takes back one point; afterwards it takes back the con
   assert.equal(await page.eval("m.groups.length"), 1);
 });
 
-const slider = () => page.eval("(()=>{const b=$('radius').getBoundingClientRect();return [b.width*.4,b.height/2]})()").then(([x, y]) => page.click("#radius", x, y));
+const slider = () => page.eval("(()=>{const b=$('startR').getBoundingClientRect();return [b.width*.4,b.height/2]})()").then(([x, y]) => page.click("#startR", x, y));
 const button = (id) => page.click(`#${id}`, 8, 8);
 const three = async () => { for (const p of [[400, 400], [500, 450], [600, 500]]) await at(...p); };
 
 test("with the thickness slider in focus, Enter finishes, Cmd+Z undoes once, and Space pans", async () => {
   await fresh();
-  await button("drawBranch");
+  await button("drawPen");
   await three();
   await slider();
-  assert.equal(await page.eval("document.activeElement.id"), "radius");
+  assert.equal(await page.eval("document.activeElement.id"), "startR");
   await page.press("ArrowRight");
   const view = await page.eval("$('plus').click(),view.x");
   await slider();
@@ -100,7 +100,7 @@ test("with the thickness slider in focus, Enter finishes, Cmd+Z undoes once, and
 
 test("Enter after the Undo button finishes the drawing", async () => {
   await fresh();
-  await button("drawBranch");
+  await button("drawPen");
   await three();
   await at(800, 700);
   await page.eval("draw()");
@@ -120,13 +120,13 @@ test("a double-click on the first point of a trunk only closes it", async () => 
 test("a full mask refuses a new drawing before it is begun", async () => {
   await fresh();
   await page.eval("m.groups=Array.from({length:150},(_,i)=>({n:'B'+i,g:1,poly:false,p:[[900,500,9],[1000,400,5]]}));sync();$('msg').textContent='';0");
-  await button("drawBranch");
+  await button("drawPen");
   assert.deepEqual(await page.eval("[pen,$('msg').textContent]"), [null, "The mask is full: it holds 150 contours."]);
 });
 
 test("Escape for a panel of the header leaves the drawing alone, and B blacks out while drawing", async () => {
   await fresh();
-  await button("drawBranch");
+  await button("drawPen");
   await three();
   await button("projBtn");
   await button("projNew");
@@ -141,7 +141,7 @@ test("Escape for a panel of the header leaves the drawing alone, and B blacks ou
 
 test("Enter after a click on Blackout finishes the drawing and leaves the output dark", async () => {
   await fresh();
-  await button("drawBranch");
+  await button("drawPen");
   await three();
   await button("black");
   await page.press("Enter");
@@ -152,7 +152,7 @@ test("Enter after a click on Blackout finishes the drawing and leaves the output
 
 test("Escape and Enter in the Keys dialog leave the drawing alone", async () => {
   await fresh();
-  await button("drawBranch");
+  await button("drawPen");
   await three();
   for (const key of ["Escape", "Enter"]) {
     await button("keysBtn");
@@ -165,7 +165,7 @@ test("Escape and Enter in the Keys dialog leave the drawing alone", async () => 
 
 test("holding Escape closes only the dialog, and Enter afterwards finishes the drawing", async () => {
   await fresh();
-  await button("drawBranch");
+  await button("drawPen");
   await three();
   for (const [open, shown] of [["keysBtn", "$('keysCard').open"], ["projBtn", "!$('projMenu').hidden"]]) {
     await button(open);
@@ -205,12 +205,12 @@ test("Escape leaves no trace; too few points make no contour; leaving the step k
   assert.deepEqual(await page.eval("[m.groups.length,!!pen,$('msg').textContent]"), [0, true, "A trunk needs at least three points."]);
   await page.press("Escape");
   assert.deepEqual(await page.eval("[m.groups.length,pen,historyStack.length]"), [0, null, 0]);
-  await press("drawBranch");
+  await press("drawPen");
   await at(500, 500);
   await press("step2");
   assert.deepEqual(await page.eval("[m.groups.length,pen]"), [0, null]);
   await press("step3");
-  await press("drawBranch");
+  await press("drawPen");
   await at(500, 500);
   await at(700, 500);
   await page.eval("setEditing(false)");
@@ -219,7 +219,7 @@ test("Escape leaves no trace; too few points make no contour; leaving the step k
 
 test("a drawing left open stays with its project and does not get into the next one", async () => {
   await fresh();
-  await press("drawBranch");
+  await press("drawPen");
   await at(500, 500);
   await at(700, 500);
   const id = await page.eval("proj.id");
