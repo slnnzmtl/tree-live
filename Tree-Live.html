@@ -216,13 +216,19 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #orbBar button{min-height:28px;padding:2px 10px;font-size:12px}
 
 /* Mask editor. */
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.steps button{display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;border-radius:8px;background:#12171a;border-color:#263034;white-space:normal}
-.steps b{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px ui-monospace,Menlo,monospace;background:#263034}
-.steps .t{display:block;font-weight:700}
-.steps small{display:block;font:12px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#b9c5c3}
-.steps button.active{background:#1b2320;color:#e9efec;border-color:#bdff57;font-weight:400}
+.steps{display:flex;gap:2px}
+.steps button{display:flex;align-items:center;gap:6px;background:none;border-color:transparent}
+.steps b{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 11px ui-monospace,Menlo,monospace;background:#263034}
+.steps button.active{background:#1b2320;color:#e9efec;border-color:#bdff57}
 .steps button.active b{background:#bdff57;color:#101a06}
+body:not(.editing) .steps{display:none}
+/* Map: the picture gets what the panel and the bars can spare. Without the panel it is as large as the window lets it be. */
+#overlay{white-space:nowrap}#overlay input{width:90px;margin:0}#overlay output{margin:0;min-width:5ch}
+.editing article{padding:8px 12px;gap:8px}.editing #editBox{gap:8px}.editing aside{padding:8px 12px 12px 0}
+.editing #editBox .bar button,.editing #editBox .bar .btn{padding:4px 9px;min-height:32px;font-size:13px}.editing #editBox .bar{gap:6px}.editing #editBox .bar label{font-size:13px}
+.editing.wide aside{display:none}
+@media(min-width:821px){.editing main{grid-template-columns:minmax(0,1fr) 292px}.editing.wide main{grid-template-columns:minmax(0,1fr)}
+ .editing.wide #stage{max-width:max(480px,calc((100vh - 116px - var(--top,62px))*16/9));margin:0 auto}}
 .bar{margin:0}
 #editBox:not([hidden]){display:flex;flex-direction:column;gap:10px}
 #stage{border:1px solid #263034;border-radius:8px}
@@ -242,16 +248,17 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 /* Step 4 of the mask: the output picture takes the place of the mask canvas, so circles are placed on what the projector shows. */
 .editing.orbstep .stageRow{height:auto;margin-bottom:0;grid-template-columns:minmax(0,1fr);order:2}
 .editing.orbstep .monitor{position:relative;left:0;width:auto;pointer-events:auto;opacity:1}
-.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 188px - var(--top,62px)))}
+.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 100px - var(--top,62px)))}
 .editing.orbstep #orbRings{display:block}.editing.orbstep #orbBar:not([hidden]){display:flex}
 .editing.orbstep #editBox{order:1}.editing.orbstep #msg{order:3}
-.editing.orbstep #editBox .bar,.editing.orbstep #stage,.editing.orbstep #loc{display:none}
+.editing.orbstep #editBox .bar>:not(#panelBtn),.editing.orbstep #stage,.editing.orbstep #loc{display:none}
+.editing.orbstep #editBox{flex-direction:row-reverse;align-items:center}.editing.orbstep .hint{flex:1;margin:0}.editing.orbstep #stepHint{margin:0}
 .editing #msg{position:static;min-height:18px;max-width:none;padding:0;background:none;border:0}
 .editing #msg:empty{display:block}
 
 @media(min-width:821px){aside{max-height:calc(100vh - var(--top,62px));overflow-y:auto;position:sticky;top:var(--top,62px);scrollbar-width:thin}}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px - var(--top,62px)))}}
-@media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}
+@media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{flex-wrap:wrap}.monitor canvas{max-height:56vh}}
 /* The open project: its name, where it is saved, and the panels for a new one and for opening one. */
 .proj{position:relative;display:flex;align-items:center;gap:6px;border-left:1px solid #465251;padding-left:14px}
 .proj input[type=text]{font:650 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#eff3ee;background:none;border:1px solid transparent;border-radius:7px;min-height:34px;padding:0 8px}
@@ -279,20 +286,23 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal}
 #mapStatus{min-width:9ch;white-space:nowrap}
 /* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
-@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
-@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:9px 12px}#projName{width:clamp(96px,100vw - 1150px,200px)}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
+@media(min-width:1181px){header{flex-wrap:nowrap;padding:3px 18px}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
+@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:3px 12px}#projName{width:clamp(96px,100vw - 1090px,240px)}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
 /* The name of the program gives way to the state of the output. */
-@media(min-width:1181px) and (max-width:1230px){#projName{width:76px}.tabs button{padding:0 7px}}
+@media(min-width:1181px) and (max-width:1230px){#projName{width:120px}.tabs button{padding:0 7px}}
 @media(max-width:1480px){header strong{font-size:0;letter-spacing:0}header strong::before{font-size:15px;margin:0}}
 /* The map: does the output follow the edits, and is there a draft? Under the header, in every view that needs it. */
-.topBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 18px;background:#12171a;border-bottom:1px solid #263034;font-size:13px}.topBar[hidden]{display:none}
+.topBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:5px 12px;background:#12171a;border-bottom:1px solid #263034;font-size:13px}.topBar[hidden]{display:none}
 .topBar[data-state=draft]{background:#1e1a10}.topBar[data-state=follow]{background:#3a2409;border-color:#ffb454}
-.topBar .push{margin-left:auto}.topBar button{padding:5px 12px}#modeBox{display:flex;align-items:center;gap:4px}#modeBox[hidden]{display:none}#modeBox small{margin-right:4px;color:#cfd8d6;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px}
+.topBar .push{margin-left:auto}.topBar button{padding:5px 10px}#modeBox{display:flex;align-items:center;gap:4px}#modeBox[hidden]{display:none}#modeBox small{margin-right:4px;color:#cfd8d6;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px}
 #branch{width:100%;height:auto;margin-bottom:8px}
 #modeBox button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}[data-state=follow] #modeBox button.active{background:#ffb454;border-color:#ffb454;color:#1e1a10}
 .seg{display:flex;gap:4px}.seg button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
 #tabSeq{position:relative}#tabSeq.dot::after{content:'';position:absolute;right:3px;top:4px;width:7px;height:7px;border-radius:50%;background:#ffb454}
+#keysCard .also{margin:16px 0 8px}
+/* Map on a narrower window: the bars stay on one line, down to the width where the header wraps too. */
+@media(max-width:1359px){#panelBtn kbd{display:none}#overlay input{width:50px}.editing #modeBox small{display:none}.editing .topBar button{padding:5px 6px}.editing #editBox .bar button,.editing #editBox .bar .btn{padding:4px 5px}.editing .topBar{gap:6px}}
 /* Sequence: the queue in order, and the pads to fill it from. */
 #seqBox,#seqTools{display:flex;flex-direction:column;gap:10px}#seqBox[hidden],#seqTools[hidden]{display:none}
 #sqList{display:flex;flex-wrap:wrap;gap:6px;min-height:92px;align-content:flex-start;margin:10px 0}
@@ -313,7 +323,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 @media(min-width:1181px){.layerHead{flex-wrap:nowrap}.layerHead>*{flex:none}.layerHead .pill{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style><div id="top"><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" spellcheck="false" autocomplete="off"><span id="projState"></span>
-<button id="projNew" aria-expanded="false">New</button><button id="projOpen" aria-expanded="false">Open</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button><button id="projSaveAs">Save As</button>
+<button id="projBtn" aria-expanded="false">Project ▾</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button>
+<div class="projPanel card" id="projMenu" role="group" aria-label="Project" hidden><button id="projNew" aria-expanded="false"><b>New…</b><small>Blank, from a photo, or the sample</small></button><button id="projOpen" aria-expanded="false"><b>Open…</b><small>A file, or a project kept on this Mac</small></button><button id="projSaveAs"><b>Save As…</b><small>Into another file</small></button></div>
 <div class="projPanel card" id="newPanel" role="dialog" aria-label="New project" hidden><h3>New project</h3>
 <label>Name<input type="text" id="newName" maxlength="200" placeholder="Untitled" spellcheck="false" autocomplete="off"></label>
 <button id="newBlank"><b>Blank canvas</b><small>Draw the tree without a photo</small></button>
@@ -324,7 +335,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <label class="btn"><b>Open a file…</b><small>A .treelive project, or a mask or settings file (.json)</small><input type="file" id="openFile" accept=".treelive,.json" hidden></label>
 <span class="eyebrow">On this Mac</span><div id="projList"></div><p class="note liveNote" hidden>The output is on. It shows the project you open at once.</p></div></div><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="tabSeq">Sequence</button><button id="edit">Map</button></nav><div class="air push" id="air" role="group" aria-label="Output"><span><i></i><b id="airTo"></b> · <b id="airWhat"></b></span><small id="airPlay"></small></div><div class="status"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
 <div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
-<div id="draftBar" class="topBar" hidden><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
+<div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
 <main><article><div class="stageRow">
 <div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span></div>
 <section class="card side" aria-label="On air">
@@ -357,20 +368,14 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div id="backBank" role="group" aria-label="Backgrounds"></div>
 </section>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div></dialog>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
+<h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>P</kbd><span>draw a branch</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card"><div class="row"><span class="seg" role="group" aria-label="Layer"><button data-layer="tree">Tree</button><button data-layer="back">Background</button></span><h3 id="sqTitle"></h3><span class="mono count" id="sqCount"></span><button class="push" id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
 <div id="sqList" role="group" aria-label="The queue, in order"></div>
 <p class="note" id="sqHint"></p>
 <div class="row"><button id="sqEarlier">← Earlier</button><button id="sqLater">Later →</button><button id="sqRemove">Remove</button><button class="push" id="sqClear">Clear</button><button id="sqAll">All</button></div></section>
 <section class="card"><div class="row"><h3>Add to the queue</h3><span class="note">Click in the order you want; click again to take one out. Nothing here changes the output.</span></div><div id="sqBank" role="group" aria-label="Add to the queue"></div></section>
-</div><div id="editBox" hidden><div class="steps" role="group" aria-label="Mapping steps">
-<button id="step1"><b>1</b><span><span class="t">Capture</span><small>Photo of the tree</small></span></button>
-<button id="step2"><b>2</b><span><span class="t">Align</span><small>X, Y and scale</small></span></button>
-<button id="step3"><b>3</b><span><span class="t">Branches</span><small>Draw, move, root</small></span></button>
-<button id="step4"><b>4</b><span><span class="t">Circles</span><small>Add, arrange, resize</small></span></button>
-<button id="step5"><b>5</b><span><span class="t">Verify</span><small>On the tree</small></span></button>
-</div>
-<div class="bar"><div class="chips" data-for="mode" role="group" aria-label="View"></div><select id="mode" hidden><option>Photo + mask</option><option>White on black</option><option>Outlines</option><option>Original photo</option></select><label class="btn"><input type="checkbox" id="nodes" checked>Points</label><button class="push" id="undo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="redo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset the view zoom">100%</button><button id="plus" aria-label="Zoom in">+</button></div>
+</div><div id="editBox" hidden><div class="bar"><div class="chips" data-for="mode" role="group" aria-label="View"></div><select id="mode" hidden><option>Photo + mask</option><option>White on black</option><option>Outlines</option><option>Original photo</option></select><label class="btn"><input type="checkbox" id="nodes" checked>Points</label><label id="overlay" title="How strongly the mask covers the photo">Overlay<input id="opacity" type="range" min="0" max="100" value="58"><output id="opacityO"></output></label><button class="push" id="undo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="redo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Fit the picture to the view · F">100%</button><button id="plus" aria-label="Zoom in">+</button><button id="panelBtn" aria-expanded="true" aria-controls="mappingTools" title="Hides the side panel. Tab does the same after a click on the picture"><span id="panelTxt">Hide panel</span> <kbd>Tab</kbd></button></div>
 <canvas width="1920" height="1080" id="stage" tabindex="0"></canvas>
 <div class="row hint"><span id="loc" class="keys">X —   Y —</span><span class="push note" id="stepHint"></span></div>
 </div><div id="msg" role="status"></div></article><aside><div id="mixer">
@@ -503,8 +508,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 
 <section class="card" data-step="1"><h3>Photo of the tree</h3>
 <p class="note">Put the camera where the projector stands, with the whole tree in the frame. JPEG or PNG; it is fitted into 1920 × 1080. A new photo leaves the mask as it is.</p>
-<div class="row"><label class="btn"><span id="photoWord">Choose a photo…</span><input type="file" id="photoFile" accept="image/*" hidden></label></div>
-<div><label>Overlay on the photo<output id="opacityO"></output></label><input id="opacity" type="range" min="0" max="100" value="58"></div></section>
+<div class="row"><label class="btn"><span id="photoWord">Choose a photo…</span><input type="file" id="photoFile" accept="image/*" hidden></label></div></section>
 
 <section class="card" data-step="2"><h3>Position of the whole mask</h3>
 <p class="note">With the projector fixed, line up the base of the trunk and the main fork. The branches can wait.</p>
@@ -512,9 +516,9 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div><label>Mask scale<output id="zoomO"></output></label><input id="zoom" type="range" min="60" max="140" step=".1"></div>
 <div class="row"><button id="centerMask">Back to the centre</button></div></section>
 
-<section class="card" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk</button><button id="drawBranch">Draw branch</button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout</button></div>
+<section class="card" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk <kbd>T</kbd></button><button id="drawBranch">Draw branch <kbd>P</kbd></button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout <kbd>C</kbd></button></div>
 <div class="row" id="penTools" hidden><button id="penDone">Finish <kbd>Enter</kbd></button><button id="penDrop">Cancel <kbd>Esc</kbd></button><span class="note tiny">Undo takes back one point. “Radius at the point” sets how thick the branch starts.</span></div>
-<div class="row"><button id="setRoot" title="Click the wood where the tree grows from. Impulses and scenes run from there to the tips">Set root</button><button id="rootAuto" title="Back to the base of the first trunk" hidden>Root at the base</button></div></section>
+<div class="row"><button id="setRoot" title="Click the wood where the tree grows from. Impulses and scenes run from there to the tips">Set root <kbd>R</kbd></button><button id="rootAuto" title="Back to the base of the first trunk" hidden>Root at the base</button></div></section>
 <section class="card" data-step="3" id="brokenCard"><div class="row"><span class="grow" id="brokenNo"></span><button id="brokenPrev" aria-label="Previous loose contour">←</button><button id="brokenNext" aria-label="Next loose contour">→</button></div></section>
 <section class="card sel" data-step="3"><span class="eyebrow" id="branchNo">CONTOUR</span>
 <div id="branchBox"><select id="branch" size="6" aria-label="Contour"></select><div class="row"><button id="branchPrev" aria-label="Previous contour">←</button><button id="branchNext" aria-label="Next contour">→</button><button class="push" id="remove">Remove point</button></div></div>
@@ -523,7 +527,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div><label>Zone width<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
 <div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div></section>
 <section class="card" data-step="3" id="zonesCard"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
-<section class="card" data-step="3"><div class="keysGrid"><kbd>Drag</kbd><span>moves a point</span><kbd>Shift + drag</kbd><span>moves the whole branch</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves by one pixel, faster with Shift</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span></div></section>
+<section class="card" data-step="3"><div class="keysGrid"><kbd>Drag</kbd><span>moves a point</span><kbd>Shift + drag</kbd><span>moves the whole branch</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves by one pixel, faster with Shift</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span><kbd>F</kbd><span>fits the view again</span><kbd>V</kbd><span>back to selecting</span><kbd>Tab</kbd><span>hides this panel, after a click on the picture</span></div></section>
 
 <section class="card" data-step="4"><div class="row"><h3>Circles</h3><span class="note push" id="orbCountO"></span></div>
 <p class="note">On the left is the draft. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
@@ -1011,6 +1015,7 @@ function draw(){
  busy=false;let mode=$('mode').selectedIndex;
  ctx.save();ctx.fillStyle='#050607';ctx.fillRect(0,0,W,H);ctx.translate(view.x,view.y);ctx.scale(view.k,view.k);
  if(proj.photo&&photo.complete&&photo.naturalWidth&&mode!==1)ctx.drawImage(photo,0,0,W,H);
+ $('overlay').hidden=mode!==0;
  if(mode!==3){render(mask,-1,mode!==1,mode===1,mode===2);ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
  if(!pen&&choose()&&$('nodes').checked&&mode!==3&&m.on[choose().g]){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
@@ -1044,7 +1049,9 @@ function drawPen(){
  }
  pen.p.map(xy).forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===0&&pen.kind==='trunk'&&pen.p.length>2?8:4)*u,0,7);ctx.fillStyle=i?'white':'#ff7a32';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})
 }
-function penStart(kind){penStop();penClosed.at=-1e9;if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}rooting=false;pen={kind,p:[],at:null};if($('mode').selectedIndex===1||$('mode').selectedIndex===3){$('mode').selectedIndex=0;syncChips()}sync()}
+function penStart(kind){penStop();penClosed.at=-1e9;if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}rooting=false;pen={kind,p:[],at:null};showWork();sync()}
+// A tool needs a view that shows what it does.
+function showWork(){if($('mode').selectedIndex===1||$('mode').selectedIndex===3){$('mode').selectedIndex=0;syncChips()}}
 function penAdd(q){if(pen.p.length>=300)return say('This contour has as many points as it can hold. Finish it with Enter.');pen.p.push(q);refresh()}
 function penEnd(){
  const least=pen.kind==='trunk'?3:2;
@@ -1112,13 +1119,36 @@ $('undo').onclick=()=>{if(!pen)return restore(historyStack,future);if(pen.p.leng
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
 for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
 $('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else{saveState();m.groups.splice(sel,1);vertex=0;say('Contour removed. Undo brings it back.')}sync()};
-for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
-/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
+for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
+/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
+// Is a button of the mouse down? And was the last press on the picture? Only then Tab belongs to it: whoever came with Tab goes on with Tab.
+let mouseDown=false,onPicture=false,away=false;
+addEventListener('pointerdown',e=>{mouseDown=true;onPicture=e.target===stage||gpu.parentElement.contains(e.target)&&!e.target.closest('#orbBar')},true);
+for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>mouseDown=false,true);
+addEventListener('blur',()=>{mouseDown=false;away=true});
+addEventListener('pointermove',e=>{if(!e.buttons)mouseDown=false},true);
+// Coming back from another program gives the picture its focus again, and that is nobody's Tab.
+addEventListener('focusin',e=>{if(!mouseDown&&!(away&&e.target===stage))onPicture=false;away=false});
+function showPanel(on){
+ document.body.classList.toggle('wide',!on);$('panelBtn').setAttribute('aria-expanded',on);$('panelTxt').textContent=on?'Hide panel':'Show panel';refresh()
+}
+$('panelBtn').onclick=()=>{$('panelBtn').blur();showPanel(document.body.classList.contains('wide'))};
+// The tools by letter. A drawing under way ends as when the step is changed: it stays if it has points enough.
+const tools={KeyV:'',KeyT:'drawTrunk',KeyP:'drawBranch',KeyC:'newCut',KeyR:'setRoot'};
+function toolKey(code){
+ const was=rooting;penStop();if(!tools[code]||code==='KeyR'&&was)return;
+ if(stepNo!==3)setStep(3);$(tools[code]).click()
+}
 function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
  // Keys in a name, a dialog or an open panel of the header are meant for that.
  const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
  if(pen&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
+ // From a slider or a list too, but never in the middle of a drag, which would go on with another contour.
+ if(!elsewhere&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){
+  if(e.code in tools||e.code==='KeyF'){e.preventDefault();if(e.repeat||mouseDown)return;if(e.code==='KeyF')$('fit').click();else toolKey(e.code);return}
+  if(e.code==='Tab'&&onPicture){e.preventDefault();if(!e.repeat&&!mouseDown)$('panelBtn').click();return}
+ }
  if(e.code==='Space'&&e.target.type==='range'){e.preventDefault();space=true;return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){$('undo').click();return}
@@ -1509,12 +1539,12 @@ $('doneMask').onclick=()=>{
 
 // The line under the header: in Map always, elsewhere when a draft waits.
 // Called on every frame too, with its time: then a look ten times a second is enough.
-const outWords={draft:'The output shows your draft and follows every edit. Scenes wait.',outline:'The output shows the outline of your draft. Scenes wait.',white:'The output shows your draft in white. Scenes wait.'};
 function showDraft(now){
  if(now){if(now-barAt<100)return;barAt=now}
  const draft=hasDraft(),key=[outMode,draft,editing,!!draftMap,!!airBefore,!!wantApply,black].join();if(key===barShownAs)return;barShownAs=key;
  $('draftBar').hidden=!editing&&!draft;$('draftBar').dataset.state=holding()?'follow':draft?'draft':'same';
- $('draftText').textContent=wantApply?'Applying the draft…':holding()?(draftMap?outWords[outMode]:'The draft is being computed. Until then the output keeps its picture.'):!draft?'The output has this map. Edits stay here until you apply them.':editing?'Draft: these edits are not on the output yet.':'The map has a draft that is not on the output.';
+ $('draftText').textContent=!editing?'The map has a draft that is not on the output.':wantApply?'Applying…':holding()&&!draftMap?'Computing…':draft?'Not applied yet':'Applied';
+ $('draftText').title=wantApply?'':holding()&&!draftMap?'The draft is being computed. Until then the output keeps its picture.':draft?'These edits are in the draft. “Apply map” makes it the map of the show.':'Edits stay in a draft until you apply them.';
  for(const id of ['applyMap','dropDraft']){$(id).disabled=!draft||!!wantApply;$(id).hidden=!editing}
  $('takeBack').hidden=!editing||!airBefore;$('modeBox').hidden=!editing;$('draftGo').hidden=editing;
  $('doneMask').textContent=draft?'Apply map and go to Live':'Done, back to Live';$('doneMask').disabled=!!wantApply;
@@ -2752,16 +2782,16 @@ $('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject(
 const priorMask=()=>{try{const t=JSON.parse(keep.get('treelive2.mask'));return validMap(t)?t:null}catch{return null}};
 $('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);sel=vertex=0;sync()}};
 
-// The header's buttons and their two panels. The panels are not modal, so Blackout can always be clicked.
-const panels=[['projNew','newPanel'],['projOpen','openPanel']];
+// The project menu of the header, and the two panels it opens. The panels are not modal, so Blackout can always be clicked.
+const panels=[['projBtn','projMenu'],['projNew','newPanel'],['projOpen','openPanel']];
 // A hidden field must not keep the keys: the next B is Blackout.
 function closePanels(){for(const [b,p] of panels){if($(p).contains(document.activeElement))document.activeElement.blur();$(p).hidden=true;$(b).setAttribute('aria-expanded',false)}}
 for(const [b,p] of panels)$(b).onclick=()=>{
  const on=$(p).hidden;closePanels();$(p).hidden=!on;$(b).setAttribute('aria-expanded',on);$(b).blur();if(!on)return;
  for(const n of document.querySelectorAll('.liveNote'))n.hidden=!(syphon||projecting());
- if(p==='newPanel'){$('newName').value='';$('newName').focus()}else listProjects()
+ if(p==='newPanel'){$('newName').value='';$('newName').focus()}else if(p==='openPanel')listProjects()
 };
-addEventListener('pointerdown',e=>{if(!e.target.closest?.('.projPanel,#projNew,#projOpen'))closePanels()});
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('.projPanel,#projBtn'))closePanels()});
 addEventListener('keydown',e=>{if(e.code==='Escape')closePanels()});
 function listProjects(){
  autosave();
@@ -2791,7 +2821,7 @@ $('photoFile').onchange=async e=>{
  try{const b64=await readPhoto(f);if(proj.id!==id)return;setPhoto(b64);photoAt='file';filed=null;untouched='';$('reset').textContent='Clear mask';$('prior').hidden=true;autosave();storePhoto()}catch(x){say(x.message)}
 };
 $('openFile').onchange=e=>openInput(e.target);
-$('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{$('projSaveAs').blur();saveProject(true)};
+$('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{closePanels();saveProject(true)};
 $('projSaveAs').hidden=!bridge&&!window.showSaveFilePicker;
 $('projName').onchange=()=>{proj.name=$('projName').value.trim()||proj.name;$('projName').value=proj.name;autosave()};
 $('projName').onkeydown=$('newName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
@@ -2799,7 +2829,7 @@ $('projName').onkeydown=$('newName').onkeydown=e=>{if(e.key==='Enter'){e.prevent
 // The app's File menu.
 window.menuCommand=what=>{
  if(what==='new'){if($('newPanel').hidden)$('projNew').click()}
- else if(what==='save'||what==='saveAs')saveProject(what==='saveAs')
+ else if(what==='save'||what==='saveAs'){closePanels();saveProject(what==='saveAs')}
 };
 // A file from the app: a double-click in the Finder, or its open panel. The project's id goes back, so that Save writes into this file.
 window.openDocument=async(text,name,doc)=>{

@@ -104,12 +104,12 @@ $('doneMask').onclick=()=>{
 
 // The line under the header: in Map always, elsewhere when a draft waits.
 // Called on every frame too, with its time: then a look ten times a second is enough.
-const outWords={draft:'The output shows your draft and follows every edit. Scenes wait.',outline:'The output shows the outline of your draft. Scenes wait.',white:'The output shows your draft in white. Scenes wait.'};
 function showDraft(now){
  if(now){if(now-barAt<100)return;barAt=now}
  const draft=hasDraft(),key=[outMode,draft,editing,!!draftMap,!!airBefore,!!wantApply,black].join();if(key===barShownAs)return;barShownAs=key;
  $('draftBar').hidden=!editing&&!draft;$('draftBar').dataset.state=holding()?'follow':draft?'draft':'same';
- $('draftText').textContent=wantApply?'Applying the draft…':holding()?(draftMap?outWords[outMode]:'The draft is being computed. Until then the output keeps its picture.'):!draft?'The output has this map. Edits stay here until you apply them.':editing?'Draft: these edits are not on the output yet.':'The map has a draft that is not on the output.';
+ $('draftText').textContent=!editing?'The map has a draft that is not on the output.':wantApply?'Applying…':holding()&&!draftMap?'Computing…':draft?'Not applied yet':'Applied';
+ $('draftText').title=wantApply?'':holding()&&!draftMap?'The draft is being computed. Until then the output keeps its picture.':draft?'These edits are in the draft. “Apply map” makes it the map of the show.':'Edits stay in a draft until you apply them.';
  for(const id of ['applyMap','dropDraft']){$(id).disabled=!draft||!!wantApply;$(id).hidden=!editing}
  $('takeBack').hidden=!editing||!airBefore;$('modeBox').hidden=!editing;$('draftGo').hidden=editing;
  $('doneMask').textContent=draft?'Apply map and go to Live':'Done, back to Live';$('doneMask').disabled=!!wantApply;

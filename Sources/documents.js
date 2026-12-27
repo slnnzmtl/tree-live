@@ -2,7 +2,7 @@
 // The app's File menu.
 window.menuCommand=what=>{
  if(what==='new'){if($('newPanel').hidden)$('projNew').click()}
- else if(what==='save'||what==='saveAs')saveProject(what==='saveAs')
+ else if(what==='save'||what==='saveAs'){closePanels();saveProject(what==='saveAs')}
 };
 // A file from the app: a double-click in the Finder, or its open panel. The project's id goes back, so that Save writes into this file.
 window.openDocument=async(text,name,doc)=>{

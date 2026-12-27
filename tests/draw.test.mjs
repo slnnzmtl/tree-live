@@ -128,6 +128,7 @@ test("Escape for a panel of the header leaves the drawing alone, and B blacks ou
   await fresh();
   await button("drawBranch");
   await three();
+  await button("projBtn");
   await button("projNew");
   await page.press("Escape");
   assert.deepEqual(await page.eval("[$('newPanel').hidden,pen?.p.length]"), [true, 3]);
@@ -166,7 +167,7 @@ test("holding Escape closes only the dialog, and Enter afterwards finishes the d
   await fresh();
   await button("drawBranch");
   await three();
-  for (const [open, shown] of [["keysBtn", "$('keysCard').open"], ["projNew", "!$('newPanel').hidden"]]) {
+  for (const [open, shown] of [["keysBtn", "$('keysCard').open"], ["projBtn", "!$('projMenu').hidden"]]) {
     await button(open);
     assert.equal(await page.eval(shown), true);
     await page.down("Escape");

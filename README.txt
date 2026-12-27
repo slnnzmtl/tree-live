@@ -3,6 +3,7 @@ RAPTOM · 24 scenes · 1920 × 1080
 
 PROJECTS
 A project is one tree with everything that belongs to it: its photo, mask, circles, scenes, queues, sliders and tempo. The project that is open is named at the top left; click the name to change it.
+“Project” at the top holds “New”, “Open” and “Save As”; “Save” is beside it.
 “New” starts from a blank canvas, from a photo, or from the Tripfoundation sample. Take the photo from the place of the projector. It is fitted into 1920 × 1080; black bars fill the rest.
 “Save” writes the whole project, photo included, into one .treelive file. That file is all another Mac needs. In the Mac app and in Chrome “Save” writes into the same file again and “Save As” asks for a new one; other browsers make a new download each time. The Mac app remembers the file of every project. If the file was moved, deleted or changed by something else, it asks for a place instead of writing over it.
 “Open” takes a .treelive file and lists the projects kept on this Mac. A new or opened project goes to the output at once, so switch between shows, or turn Blackout on first. The strobe is always off after opening.
@@ -109,8 +110,8 @@ Open TreeLive.app. Press Syphon and wait until the output tag in the header says
 The Tree Live window can be minimised or covered by another window: the Syphon output keeps the same frame rate. The output picture in the app’s console updates half as often, to leave the graphics card to the output. The app keeps the Mac’s screen from sleeping.
 The app is built for Apple Silicon, macOS 13+. It is signed locally, without Apple notarization. Syphon uses the library from an installed rekordbox 7. rekordbox itself can stay closed. The library is not in the archive. If macOS does not open the app from the archive, use the HTML version or build the app from source.
 
-The output tag in the header shows three things. Where the picture goes: “Preview only”, “Syphon”, “Projector” or “Disconnected”. What is in it: “Program”, “Mask test” or “Blackout”. Whether it moves on: “Running”, “Paused”, “Next in 12 beats” or “Changes wait”. When a projector window was closed or Syphon stopped by itself, the tag turns red and the output button says “Reconnect”.
-“Blackout · B” stays in the header in every tab. It also ends the mask test and turns the strobe off, so “Restore” brings back the scene and nothing else. The time of the show runs on meanwhile. Blackout stays on when the page is loaded again or the app starts anew, until you press “Restore”. While a dialog of the Mac app is open, use “Blackout On or Off” in the Output menu, or Cmd+B, which works everywhere.
+The output tag in the header shows three things. Where the picture goes: “Preview only”, “Syphon”, “Projector” or “Disconnected”. What is in it: “Program”, “Draft”, “Outline”, “White mask” or “Blackout”. Whether it moves on: “Running”, “Paused”, “Next in 12 beats” or “Changes wait”. When a projector window was closed or Syphon stopped by itself, the tag turns red and the output button says “Reconnect”.
+“Blackout · B” stays in the header in every tab. It also puts the output back on “Program” and turns the strobe off, so “Restore” brings back the scene and nothing else. The time of the show runs on meanwhile. Blackout stays on when the page is loaded again or the app starts anew, until you press “Restore”. While a dialog of the Mac app is open, use “Blackout On or Off” in the Output menu, or Cmd+B, which works everywhere.
 
 2. Direct output
 Open Tree-Live.html in Chrome on a Mac with WebGL 2. Press “Projector ↗”. Move the new window to a free second screen and double-click it. The keys work in both windows, for the tab that is open in the console. The HTML version has no Syphon output. Do not use one screen for it and for a full-screen Arena output at the same time.
@@ -120,7 +121,7 @@ Two maps: the one on the output, and the draft you edit. The bar under the heade
 While “Map” is open, “Output” in that bar chooses what reaches the projector. “Program”: the applied map, and the show runs on, scene changes included; your edits of the wood and the circles stay in the draft. “Draft”: the scene on the map you are editing. “Outline”: the edges of the draft, white on black, for aligning on the tree. “White mask”: the draft in solid white. The last three follow every edit, and scenes and backgrounds wait. None of them changes the applied map: “Program” always brings it back. Leaving “Map” and Blackout put the output back on “Program”.
 “Apply map” makes the draft the applied map, wood and circles together. “Previous map” brings back the map from before that. “Discard draft” goes back to the applied map; Undo brings the edits back. A draft that waits is also shown in “Live”, and is saved with the project. A new project starts on “Draft” (during Blackout on “Program”), so apply its map before the show. While a map is being computed, the output keeps its last picture.
 Fix the projector in place. Open the “Map” tab, choose “Outline” or “White mask” as the output. Step 1 “Capture”: choose the photo of the tree; a new photo leaves the mask as it is. Step 2 “Align”: line up the base of the trunk and the main fork with the X, Y and mask scale sliders. Step 3 “Branches”: draw or adjust the trunk and branches. Step 4 “Circles”: arrange them. Step 5 “Verify”: look at the white mask on the tree, press “Apply map and go to Live”, then save the project at the top. The photo, points and controls stay on the console. The map updates with a short delay when you move points.
-Click to select a contour, drag to move a point; with Shift you move the whole branch. Double-click a line to add a point. Branches have a radius at each point. Scroll to zoom the view for precise work; the projection does not change. The arrow keys move a point, faster with Shift. Cmd+Z undoes.
+Click to select a contour, drag to move a point; with Shift you move the whole branch. Double-click a line to add a point. Branches have a radius at each point. Scroll to zoom the view for precise work; the projection does not change. “Overlay” above the picture sets how strongly the mask covers the photo in the “Photo + mask” view. “Hide panel” gives the picture the room of the side panel. The arrow keys move a point, faster with Shift. Cmd+Z undoes.
 “Draw trunk” in step 3: click around the trunk and close the outline on its first point or with Enter. “Draw branch”: click from the thick end to the tip, then press Enter or double-click. The branch gets thinner by itself; “Radius at the point” sets how thick it starts, and later the thickness at each point. While you draw, Undo takes back one point and Esc cancels. A contour joins the map when it is finished.
 “Set root”: click the wood where the tree grows from. Impulses and scenes run from there to the tips. Without it they start at the base of the first trunk; “Root at the base” goes back to that.
 The impulse and “Grow” run along the wood to the farthest tip that is connected with the root, on a small tree as on a large one. Contours with no wood between them and the root get an amber outline in step 3, with their number and arrows to step through them. They still light up: by their distance from the root, and at the latest together with the tips. To connect one, move its thick end onto the wood, or draw a branch between them.
@@ -143,6 +144,15 @@ F   strobe while held
 B   black frame in Tree Live, or back. It also works while the cursor is in the BPM field or a list is selected. Other Arena layers stay active
 Space   pause and resume
 ?   list of keys
+In “Map” other letters belong to the drawing, and the arrows, Space and Enter as described under ALIGNMENT:
+T   draw a trunk
+P   draw a branch
+C   add a cutout
+R   set the root
+V   back to selecting. A drawing under way is kept if it has points enough; Esc cancels it
+F   fit the picture to the view
+B   black frame, as everywhere
+Tab   hide or show the side panel, after a click on the picture. Otherwise it moves between the controls
 “Change” changes the scene every 8, 16, 32, 64, 128 or 256 beats. The transition is set in beats.
 “Demo” imitates the three bands. For a real reaction turn on “Sound” in the time strip, allow the microphone and choose the input of your sound card. Audio is analysed on this Mac, without recording or playback. The tempo is set separately, by hand or with Tap. There is no link to the Arena BPM or Ableton Link.
 

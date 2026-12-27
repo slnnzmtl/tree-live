@@ -213,13 +213,19 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #orbBar button{min-height:28px;padding:2px 10px;font-size:12px}
 
 /* Mask editor. */
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.steps button{display:flex;align-items:center;gap:10px;min-height:52px;text-align:left;border-radius:8px;background:#12171a;border-color:#263034;white-space:normal}
-.steps b{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px ui-monospace,Menlo,monospace;background:#263034}
-.steps .t{display:block;font-weight:700}
-.steps small{display:block;font:12px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#b9c5c3}
-.steps button.active{background:#1b2320;color:#e9efec;border-color:#bdff57;font-weight:400}
+.steps{display:flex;gap:2px}
+.steps button{display:flex;align-items:center;gap:6px;background:none;border-color:transparent}
+.steps b{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 11px ui-monospace,Menlo,monospace;background:#263034}
+.steps button.active{background:#1b2320;color:#e9efec;border-color:#bdff57}
 .steps button.active b{background:#bdff57;color:#101a06}
+body:not(.editing) .steps{display:none}
+/* Map: the picture gets what the panel and the bars can spare. Without the panel it is as large as the window lets it be. */
+#overlay{white-space:nowrap}#overlay input{width:90px;margin:0}#overlay output{margin:0;min-width:5ch}
+.editing article{padding:8px 12px;gap:8px}.editing #editBox{gap:8px}.editing aside{padding:8px 12px 12px 0}
+.editing #editBox .bar button,.editing #editBox .bar .btn{padding:4px 9px;min-height:32px;font-size:13px}.editing #editBox .bar{gap:6px}.editing #editBox .bar label{font-size:13px}
+.editing.wide aside{display:none}
+@media(min-width:821px){.editing main{grid-template-columns:minmax(0,1fr) 292px}.editing.wide main{grid-template-columns:minmax(0,1fr)}
+ .editing.wide #stage{max-width:max(480px,calc((100vh - 116px - var(--top,62px))*16/9));margin:0 auto}}
 .bar{margin:0}
 #editBox:not([hidden]){display:flex;flex-direction:column;gap:10px}
 #stage{border:1px solid #263034;border-radius:8px}
@@ -239,16 +245,17 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 /* Step 4 of the mask: the output picture takes the place of the mask canvas, so circles are placed on what the projector shows. */
 .editing.orbstep .stageRow{height:auto;margin-bottom:0;grid-template-columns:minmax(0,1fr);order:2}
 .editing.orbstep .monitor{position:relative;left:0;width:auto;pointer-events:auto;opacity:1}
-.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 188px - var(--top,62px)))}
+.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 100px - var(--top,62px)))}
 .editing.orbstep #orbRings{display:block}.editing.orbstep #orbBar:not([hidden]){display:flex}
 .editing.orbstep #editBox{order:1}.editing.orbstep #msg{order:3}
-.editing.orbstep #editBox .bar,.editing.orbstep #stage,.editing.orbstep #loc{display:none}
+.editing.orbstep #editBox .bar>:not(#panelBtn),.editing.orbstep #stage,.editing.orbstep #loc{display:none}
+.editing.orbstep #editBox{flex-direction:row-reverse;align-items:center}.editing.orbstep .hint{flex:1;margin:0}.editing.orbstep #stepHint{margin:0}
 .editing #msg{position:static;min-height:18px;max-width:none;padding:0;background:none;border:0}
 .editing #msg:empty{display:block}
 
 @media(min-width:821px){aside{max-height:calc(100vh - var(--top,62px));overflow-y:auto;position:sticky;top:var(--top,62px);scrollbar-width:thin}}
 @media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}#bank{grid-template-columns:repeat(6,minmax(0,1fr))}#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}.layerHead .count{display:none}.monitor canvas{max-height:max(200px,calc(100vh - 640px - var(--top,62px)))}}
-@media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.monitor canvas{max-height:56vh}}
+@media(max-width:820px){main{display:flex;flex-direction:column}aside{padding:0 16px 14px}.stageRow{grid-template-columns:minmax(0,1fr)}#bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}.steps{flex-wrap:wrap}.monitor canvas{max-height:56vh}}
 /* The open project: its name, where it is saved, and the panels for a new one and for opening one. */
 .proj{position:relative;display:flex;align-items:center;gap:6px;border-left:1px solid #465251;padding-left:14px}
 .proj input[type=text]{font:650 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#eff3ee;background:none;border:1px solid transparent;border-radius:7px;min-height:34px;padding:0 8px}
@@ -276,20 +283,23 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal}
 #mapStatus{min-width:9ch;white-space:nowrap}
 /* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
-@media(min-width:1181px){header{flex-wrap:nowrap}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
-@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:9px 12px}#projName{width:clamp(96px,100vw - 1150px,200px)}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
+@media(min-width:1181px){header{flex-wrap:nowrap;padding:3px 18px}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
+@media(min-width:1181px) and (max-width:1460px){header{gap:8px;padding:3px 12px}#projName{width:clamp(96px,100vw - 1090px,240px)}#projState{margin-right:0}.tabs button{padding:0 12px}header button{padding:6px 9px}button.alarm{padding:0 12px}.air{padding:4px 8px}}
 #brokenCard{border-color:#8a6a2f}#brokenNo{color:#ffb454}
 /* The name of the program gives way to the state of the output. */
-@media(min-width:1181px) and (max-width:1230px){#projName{width:76px}.tabs button{padding:0 7px}}
+@media(min-width:1181px) and (max-width:1230px){#projName{width:120px}.tabs button{padding:0 7px}}
 @media(max-width:1480px){header strong{font-size:0;letter-spacing:0}header strong::before{font-size:15px;margin:0}}
 /* The map: does the output follow the edits, and is there a draft? Under the header, in every view that needs it. */
-.topBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 18px;background:#12171a;border-bottom:1px solid #263034;font-size:13px}.topBar[hidden]{display:none}
+.topBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:5px 12px;background:#12171a;border-bottom:1px solid #263034;font-size:13px}.topBar[hidden]{display:none}
 .topBar[data-state=draft]{background:#1e1a10}.topBar[data-state=follow]{background:#3a2409;border-color:#ffb454}
-.topBar .push{margin-left:auto}.topBar button{padding:5px 12px}#modeBox{display:flex;align-items:center;gap:4px}#modeBox[hidden]{display:none}#modeBox small{margin-right:4px;color:#cfd8d6;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px}
+.topBar .push{margin-left:auto}.topBar button{padding:5px 10px}#modeBox{display:flex;align-items:center;gap:4px}#modeBox[hidden]{display:none}#modeBox small{margin-right:4px;color:#cfd8d6;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px}
 #branch{width:100%;height:auto;margin-bottom:8px}
 #modeBox button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}[data-state=follow] #modeBox button.active{background:#ffb454;border-color:#ffb454;color:#1e1a10}
 .seg{display:flex;gap:4px}.seg button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
 #tabSeq{position:relative}#tabSeq.dot::after{content:'';position:absolute;right:3px;top:4px;width:7px;height:7px;border-radius:50%;background:#ffb454}
+#keysCard .also{margin:16px 0 8px}
+/* Map on a narrower window: the bars stay on one line, down to the width where the header wraps too. */
+@media(max-width:1359px){#panelBtn kbd{display:none}#overlay input{width:50px}.editing #modeBox small{display:none}.editing .topBar button{padding:5px 6px}.editing #editBox .bar button,.editing #editBox .bar .btn{padding:4px 5px}.editing .topBar{gap:6px}}
 /* Sequence: the queue in order, and the pads to fill it from. */
 #seqBox,#seqTools{display:flex;flex-direction:column;gap:10px}#seqBox[hidden],#seqTools[hidden]{display:none}
 #sqList{display:flex;flex-wrap:wrap;gap:6px;min-height:92px;align-content:flex-start;margin:10px 0}
