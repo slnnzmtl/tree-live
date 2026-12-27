@@ -1,15 +1,16 @@
 // The Sequence tab: a queue is edited as a copy, and gets into the show only when it is applied.
 import assert from "node:assert/strict";
-import test, { after, before } from "node:test";
+import test, { after } from "node:test";
 import { buildPage, openPage } from "./tools.mjs";
 
 let page;
-before(async () => { page = await openPage({ still: true, dir: buildPage() }); });
+const open = async () => (page ??= await openPage({ still: true, dir: buildPage() }));
 after(() => page?.close());
 
 // Paused, on scene 1, with a queue 1 → 2 → 3 every 64 beats, 10.5 beats in. The background counts for itself.
 const show = "JSON.stringify([scene,back.mode,phrase,backPhrase,seqLayers.tree.live(),seqLayers.back.live()])";
 async function fresh() {
+  await open();
   await page.eval(`(()=>{const o=projectSettings({...newProject('Set')});o.route=[0,1,2];o.values.order='set';o.values.auto='64';o.scene=0;o.auto.seq=true;o.back.on=true;o.back.auto={...o.back.auto,seq:true,route:[3,4],order:'set',span:32};applyConfig(o)})();
     if(!paused)$('pause').click();phrase=10.5;backPhrase=4.5;openSequence('tree')`);
 }

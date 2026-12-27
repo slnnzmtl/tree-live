@@ -1,14 +1,15 @@
 // The Live tab: what the show runs on, the stills on the pads, and what stays in reach in a small window.
 import assert from "node:assert/strict";
-import test, { after, before } from "node:test";
+import test, { after } from "node:test";
 import { buildPage, openPage } from "./tools.mjs";
 
 const dir = buildPage();
 let page;
-before(async () => { page = await openPage({ still: true, dir }); });
+const open = async () => (page ??= await openPage({ still: true, dir }));
 after(() => page?.close());
 
 test("a tempo that is half typed never reaches the show, the file or the project", async () => {
+  await open();
   await page.eval("setControl('tempo',128);$('tempo').focus();$('tempo').select();0");
   await page.press("Digit9");
   // The browser types the digit only with text; what counts is the field and its event.
@@ -26,6 +27,7 @@ test("a tempo that is half typed never reaches the show, the file or the project
 });
 
 test("a slider, a double-click, a chip and a settings file all set the same value the show runs on", async () => {
+  await open();
   await page.eval("$('gain').value=80;$('gain').dispatchEvent(new Event('input',{bubbles:true}))");
   assert.equal(await page.eval("vals.gain"), 80);
   await page.eval("$('gain').dispatchEvent(new Event('dblclick'))");
@@ -37,6 +39,7 @@ test("a slider, a double-click, a chip and a settings file all set the same valu
 });
 
 test("the pads say what plays now and what comes next, and a layer that is off says what comes back", async () => {
+  await open();
   await page.eval("vals.order='all';setControl('auto',64);setLanes(true,false);select(4);phrase=50.5;if(!paused)$('pause').click();showNext()");
   const cues = () => page.eval("buttons.map(b=>b.querySelector('.cue')).flatMap((c,i)=>c.hidden?[]:[[i,c.textContent]])");
   assert.deepEqual(await cues(), [[4, "NOW"], [5, "NEXT · 14"]]);
