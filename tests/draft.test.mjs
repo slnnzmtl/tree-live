@@ -233,6 +233,17 @@ test("a settings file changes the circles on the output and leaves a draft of th
   assert.deepEqual(page.errors, []);
 });
 
+test("a saved settings file holds the circles on the output, so loading it never applies a draft", async () => {
+  await fresh();
+  const was = await page.eval("JSON.stringify(air.circles)");
+  await page.eval("saveState(true);orbs.count=2;placeOrbs();orbShow();setEditing(false)");
+  await page.until(IDLE);
+  const file = await page.eval("(async()=>{const real=download;let got;download=b=>{got=b};try{$('saveSet').click()}finally{download=real}return got.text()})()");
+  await page.eval(`openText(${JSON.stringify(file)},'s.json')`);
+  assert.equal(await page.eval("JSON.stringify(air.circles)"), was);
+  assert.deepEqual(await page.eval("[orbs.count,hasDraft()]"), [2, true]);
+});
+
 test("an old settings file takes over the circles on the output, not the ones of the draft", async () => {
   await fresh();
   const was = await page.eval("airCircles().list.slice(0,2)");
