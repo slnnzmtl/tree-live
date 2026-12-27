@@ -188,6 +188,7 @@ function applyConfig(o){
  if(typeof s.sound==='boolean')tSnd=s.sound;
  route=o.route.slice();phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
 }
-$('saveSet').onclick=()=>download(new Blob([JSON.stringify(config())],{type:'application/json'}),'Tree-Automation.json');
+// The file holds the show, so its circles are those on the output, not the ones of a draft.
+$('saveSet').onclick=()=>{const o=config();Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
 $('readSet').onchange=e=>openInput(e.target);
 resetRoute();
