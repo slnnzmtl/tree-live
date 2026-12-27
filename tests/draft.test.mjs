@@ -1,10 +1,10 @@
 // The map being edited and the one on the output: what the audience gets while somebody works on the mask.
 import assert from "node:assert/strict";
-import test, { after, before } from "node:test";
+import test, { after } from "node:test";
 import { buildPage, openPage } from "./tools.mjs";
 
 let page;
-before(async () => { page = await openPage({ still: true, dir: buildPage(), native: true }); });
+const open = async () => (page ??= await openPage({ still: true, dir: buildPage(), native: true }));
 after(() => page?.close());
 
 const IDLE = "!working&&!jobs.air&&!jobs.draft&&draftText===JSON.stringify(m)";
@@ -14,6 +14,7 @@ const out = () => page.eval(`[${SUM}(mapData),airCircles(),strikes]`);
 const BRANCH = "saveState();m.groups.push({n:'Late',g:1,poly:false,p:[[1000,900,40],[300,300,30]]});sync();0";
 const bar = () => page.eval("showDraft(),[$('draftBar').dataset.state,$('draftBar').hidden,$('applyMap').disabled]");
 async function fresh() {
+  await open();
   await page.eval("if(black)$('black').click();setOut('program');untouched=print(snapshot());createProject('sample')");
   await page.until(IDLE);
   await page.eval("setEditing(true);setStep(3);$('msg').textContent='';0");
