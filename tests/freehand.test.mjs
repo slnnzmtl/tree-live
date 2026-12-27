@@ -58,7 +58,7 @@ test("nothing reaches the mask or the map before the button is let go, and the m
 
 test("Escape, Undo, another window and leaving the step drop a line that is being traced, without a trace", async () => {
   await fresh();
-  for (const [how, stays] of [["Escape", "free"], ["undo", "free"], ["blur", "free"], ["step", null]]) {
+  for (const [how, stays] of [["Escape", "free"], ["undo", "free"], ["blur", "free"], ["cancel", "free"], ["step", null], ["tab", null]]) {
     await page.press("KeyD");
     await page.trace(limb, { up: false });
     await page.eval("draw()");
@@ -66,6 +66,8 @@ test("Escape, Undo, another window and leaving the step drop a line that is bein
     if (how === "undo") await page.press("KeyZ", { meta: true });
     if (how === "blur") await page.eval("dispatchEvent(new Event('blur'));0");
     if (how === "step") await page.eval("setStep(2);setStep(3)");
+    if (how === "cancel") await page.eval("stage.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));0");
+    if (how === "tab") await page.eval("setEditing(false);setEditing(true)");
     await page.letGo();
     assert.deepEqual(await state(), [0, stays, false, 0, 0], how);
   }
@@ -100,6 +102,9 @@ test("Keep drawing is on for tracing and off for the pen, can be changed for eac
   // The next one has no points yet, so Undo takes back the last.
   await page.press("KeyZ", { meta: true });
   assert.deepEqual(await state(), [1, "branch", false, 1, 1]);
+  await page.eval("draw()");
+  await page.press("KeyZ", { meta: true, shift: true });
+  assert.deepEqual(await state(), [2, "branch", false, 2, 0], "and Redo brings it back");
   await page.reload();
   assert.deepEqual(await page.eval("[brush,again]"), [{ start: 30, tip: 8 }, { free: false, branch: true }]);
   await page.eval("localStorage.removeItem(BRUSH);setEditing(true)");
@@ -122,4 +127,43 @@ test("zoomed in, the branch lies where it was traced and follows more closely; S
   await page.eval("zoom(.01);m.groups=Array.from({length:150},(_,i)=>({n:'B'+i,g:1,poly:false,p:[[900,500,9],[1000,400,5]]}));sync();draw();$('msg').textContent='';0");
   await page.trace(limb);
   assert.deepEqual([(await state())[0], await page.eval("$('msg').textContent")], [150, "The mask is full: it holds 150 contours."]);
+});
+
+test("Backspace takes back a point, ends an empty pen or trunk, and never takes a finished branch", async () => {
+  await fresh();
+  for (const key of ["KeyT", "KeyP"]) {
+    await page.press(key);
+    await page.click("#stage", 600, 600);
+    await page.press("Backspace");
+    assert.equal((await state())[1], key === "KeyT" ? "trunk" : "branch");
+    await page.press("Backspace");
+    assert.equal((await state())[1], null, key);
+  }
+  await page.press("KeyD");
+  await page.trace(limb);
+  await page.press("Backspace");
+  assert.deepEqual(await state(), [1, "free", false, 1, 0]);
+});
+
+test("a release the page did not hear of ends the line there", async () => {
+  await fresh();
+  await page.press("KeyD");
+  await page.trace(limb, { up: false });
+  await page.eval("stage.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:30,clientY:400,buttons:0}));0");
+  assert.deepEqual(await state(), [1, "free", false, 1, 0]);
+  const [x, y] = await page.eval("xy(m.groups[0].p.at(-1))");
+  assert.ok(Math.hypot(x - limb.at(-1)[0], y - limb.at(-1)[1]) < 3, `${x}, ${y}`);
+  await page.letGo();
+  assert.equal((await state())[0], 1);
+});
+
+test("the mask is painted again for every change of it or of the view, and for nothing else", async () => {
+  await fresh();
+  await page.press("KeyD");
+  await page.trace(limb);
+  await page.eval("draw();window.realRender=render;render=(...a)=>{if(a[0]===mask)painted++;realRender(...a)};0");
+  const painted = (change) => page.eval(`window.painted=0;${change};draw();draw();painted`);
+  for (const change of ["m.width[1]=1.2", "m.edge[1]=6", "m.on[1]=false", "m.on[1]=true", "m.dx=20", "m.groups[0].p[0][0]+=9", "$('mode').selectedIndex=2", "$('mode').selectedIndex=0", "mask.dispatchEvent(new Event('contextrestored'))"]) assert.equal(await painted(change), 1, change);
+  assert.equal(await painted("zoom(2);$('opacity').value=30"), 0);
+  await page.eval("render=realRender;0");
 });

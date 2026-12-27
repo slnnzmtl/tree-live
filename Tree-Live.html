@@ -1067,6 +1067,8 @@ const keepBrush=()=>{try{localStorage.setItem(BRUSH,JSON.stringify({...brush,...
 let pen=null,maskShown='',rooting=false,penClosed={at:-1e9,p:[0,0]};
 const MAXGROUPS=150,sameClick=p=>performance.now()-penClosed.at<600&&dist(penClosed.p,p)<20;
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
+// A browser may drop what is painted there; then it is painted again.
+mask.addEventListener('contextrestored',()=>{maskShown='';refresh()});
 // A step that changes the circles too keeps them with it.
 const circlesWas=new WeakMap;
 function saveState(circles){const was=copy(m);if(circles)circlesWas.set(was,circlesOf(orbs));historyStack.push(was);if(historyStack.length>70)historyStack.shift();future=[]}
@@ -1101,7 +1103,7 @@ function draw(){
  ctx.restore();
 queueField();
  $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. Esc or V ends drawing.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
- $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length;$('redo').disabled=!!pen&&pen.kind!=='free'||!!pen?.raw||!future.length;
+ $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
 }
 const lasting=()=>!!again[pen?.kind];
 // The contour a drawing makes. A branch gets thinner along its length.
@@ -1192,7 +1194,10 @@ stage.onpointerdown=e=>{
 stage.onpointermove=e=>{
  let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen&&pen.kind!=='free'){pen.at=drag?null:inv(p);refresh()}if(!drag)return;
  // Every place the mouse has been, also those between two frames.
- if(drag.stroke){if(!pen?.raw){drag=null;return}const all=e.getCoalescedEvents?.()||[];pen.raw.push(...(all.length?all:[e]).map(e=>inv(pos(e))));refresh();return}
+ if(drag.stroke){if(!pen?.raw){drag=null;return}
+  // The button was let go where the page did not hear of it.
+  if(!e.buttons){drag=null;return strokeEnd()}
+  const all=e.getCoalescedEvents?.()||[];pen.raw.push(...(all.length?all:[e]).map(e=>inv(pos(e))));refresh();return}
  if(drag.view){let a=pointer(e);view.x=drag.view.x+a[0]-drag.a[0];view.y=drag.view.y+a[1]-drag.a[1]}
  else{let q=inv(p);choose().p.forEach((v,i)=>{if(i===vertex||drag.all){for(let j of [0,1])v[j]=drag.old[i][j]+q[j]-drag.a[j]}})}
  refresh()
@@ -1240,7 +1245,7 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  }
  if(e.code==='Space'&&e.target.type==='range'){e.preventDefault();space=true;return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
- if(pen&&(e.key==='Delete'||e.key==='Backspace')){if(pen.p.length)$('undo').click();return}
+ if(pen&&(e.key==='Delete'||e.key==='Backspace')){if(pen.p.length||pen.kind!=='free'&&!lasting())$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
  // Held down, the key takes spare points of the contour it began with, and nothing else.
  if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&s.p.length>(s.poly?3:2))$('remove').click()}}
