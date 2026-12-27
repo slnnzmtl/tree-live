@@ -65,7 +65,7 @@ function seqRun(l,d){
 const seqWithTree=()=>back.auto.link==='scene';
 const seqCan=l=>l==='tree'?tSeq:back.on&&back.auto.seq&&(!seqWithTree()||tSeq);
 // What waits, in words.
-function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits while the output follows Map.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits: “Change” is off.')}
+function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits until the output is back on Program.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits: “Change” is off.')}
 function seqLeft(l){const [n,at]=l==='tree'||seqWithTree()?[num('auto'),phrase]:[back.auto.span,backPhrase];return Math.max(1,Math.ceil(n-at%n))}
 function applyNext(l=seqLayer){const d=seq[l].draft;if(!d||seqEmpty(d)||!seqCan(l))return;seq[l].pend=copy(d);seqDraw()}
 // At once. A scene that is in the new queue stays and its count runs on; another one gives way to the first of the queue.
@@ -73,7 +73,7 @@ function applyNow(l=seqLayer){
  const d=seq[l].draft;if(!d||seqEmpty(d))return;seqRun(l,copy(d));
  // A shorter length than what has passed must not make it change at once.
  if(l==='tree')phrase%=num('auto');else backPhrase%=back.auto.span;
- if(l==='tree'){if(seqUses(d)&&!d.route.includes(scene)&&!white)select(route[0])}
+ if(l==='tree'){if(seqUses(d)&&!d.route.includes(scene))select(route[0])}
  else if(d.link==='scene')backFollowScene(scene);else if(seqUses(d)&&!d.route.includes(back.mode))backSelect(d.route[0]);
  seqDraw()
 }

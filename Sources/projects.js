@@ -62,9 +62,8 @@ function showSaved(dirty=true){
  bridge?.postMessage({kind:'project',id:proj.id,name:proj.name,dirty:unfiled||!!fault})
 }
 
-// Puts a checked project on the page, and so on the output. dirty: it holds something its file does not. fresh: it is new and nothing was edited yet. setup: the output follows the edits, as there is no map to protect yet.
+// Puts a checked project on the page, and so on the output. dirty: it holds something its file does not. fresh: it is new and nothing was edited yet. setup: the output starts on the draft, as there is no map to protect yet.
 function showProject(p,at,dirty,fresh=false,setup=false){
- if(white)$('test').click();
  pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
@@ -132,7 +131,7 @@ async function openText(text,file){
  if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
  if(o?.version===1&&Array.isArray(o.groups)){
   const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);sel=vertex=0;Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
-  say('Mask loaded into “'+proj.name+'”'+(follow?'':' as a draft. Apply it in Map')+'. Undo in Map brings the earlier one back.');return
+  say('Mask loaded into “'+proj.name+'” as a draft. Apply it in Map. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
 }

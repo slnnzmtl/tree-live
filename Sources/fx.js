@@ -24,7 +24,7 @@ fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){
  strobeLeft=Math.max(0,strobeLeft-dt);strobeWait=Math.max(0,strobeWait-dt);
- if(!(fxs.strobe||strobeHold)||white)return [0,0,0,1];
+ if(!(fxs.strobe||strobeHold)||outMode==='outline'||outMode==='white')return [0,0,0,1];
  let flash;
  if(fxs.rate==='bass'){
   // A bass hit that stands out fires one flash; its length follows the same slider, 30 to 250 ms.

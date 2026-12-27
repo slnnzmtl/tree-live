@@ -18,7 +18,7 @@ function stillFrame(i){
 }
 // Called once a frame, after the output has its picture.
 function stills(now){
- if(!uniforms||gl.isContextLost()||document.hidden||testing||editing||sequencing)return;
+ if(!uniforms||gl.isContextLost()||document.hidden||editing||sequencing)return;
  const key=JSON.stringify(airCircles().list);
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){

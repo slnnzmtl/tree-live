@@ -224,7 +224,8 @@ test("a drawing left open stays with its project and does not get into the next 
   const id = await page.eval("proj.id");
   await fresh();
   assert.deepEqual(await page.eval("[m.groups.length,pen]"), [0, null]);
-  assert.equal(await page.eval(`savedProject('${id}').project.mask.groups.length`), 1);
+  // Nobody applied it, so it is kept as the draft of that project.
+  assert.deepEqual(await page.eval(`(p=>[p.mask.groups.length,p.draft.mask.groups.length])(savedProject('${id}').project)`), [0, 1]);
 });
 
 test("the root is set on the wood only, is saved, can be undone, and distance starts there", async () => {
@@ -250,7 +251,7 @@ test("the root is set on the wood only, is saved, can be undone, and distance st
   near(x, 960, 4, "root x");
   near(y, 760, 4, "root y");
   assert.equal(await page.eval("projectProblem(snapshot())"), "");
-  assert.deepEqual(await page.eval("[snapshot().mask.root,rooting]"), [await page.eval("m.root"), false]);
+  assert.deepEqual(await page.eval("[snapshot().draft.mask.root,rooting]"), [await page.eval("m.root"), false]);
   await press("undo");
   assert.equal(await page.eval("m.root??null"), null);
 });

@@ -89,7 +89,7 @@ const strobe = [
 const full = { ...back(2), ...put("fx", 0, 1, 1, 0), "audio.strobe": 7, "clockData.drop": 0.5, "backD.previous": 11, "backD.mix": 0.5 };
 /** Blackout during every scene and every background, with the flash and without it: the flash covers the picture, which could hide a leak. */
 export const blackouts = [["flash", {}], ["plain", put("fx", 0, 0, 0, 1)]].flatMap(([name, fx]) => all(24, (i) => [`blackout-${two(i + 1)}-${name}`, { ...full, ...fx, "show.scene": i, "backA.id": (i % 11) + 1, "show.master": 0 }]));
-const switches = [["white-mask", { ...full, "show.white": 1 }]];
+const switches = [["white-mask", { ...full, "show.white": 1 }], ["outline", { ...full, "show.white": 2 }]];
 
 const everything = [...scenes, ...bass, ...backgrounds, ...turned, ...change, ...switches, ...bolts, ...entry, ...impulse, ...strobe];
 // Scenes and moments that use the distance from the root.

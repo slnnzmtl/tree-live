@@ -25,7 +25,7 @@ enum FrameSlot{
  F_clockData_drop=19, // impulse, 1 when fired, falling to 0
  F_show_scene=20, // current scene, 0-23
  F_show_mix=21, // share of the scene being left, 1 to 0
- F_show_white=22, // 1 shows the white mask
+ F_show_white=22, // 1 shows the white mask, 2 its outline
  F_show_master=23, // 0 is blackout
  F_backA_id=24, // current background, 1-11, 0 for none
  F_backA_gain=25, // brightness, including the layer's fade
