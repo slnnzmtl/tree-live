@@ -242,7 +242,8 @@ test("the strobe has a button that keeps it on and one that works while held, an
 
 test("every slider of the right column is a bar that can be pressed anywhere, with its name and value inside", async () => {
   await open();
-  await page.eval("setEditing(false);if(!paused)$('pause').click();setLanes(false,false);setControl('gain',35);setControl('hue',-90);frame(performance.now());showPane('backPane',true)");
+  // The bars are drawn on every other frame.
+  await page.eval("setEditing(false);if(!paused)$('pause').click();setLanes(false,false);setControl('gain',35);setControl('hue',-90);frame(performance.now());frame(performance.now());showPane('backPane')");
   await settle(page);
   const sliders = await page.eval("[...document.querySelectorAll('#mixer input[type=range]')].map(s=>[s.id,!!s.closest('.sl')&&s.closest('.sl').querySelector('output')?.id===s.id+'O',!!s.getAttribute('aria-label')])");
   assert.equal(sliders.length, 22);
@@ -282,7 +283,7 @@ test("the dots on a bar are where Motion takes the value, and the white dot is w
   // The background's speed is moved half as far.
   await page.eval("Object.assign(back.auto,{mod:true,motion:'breath',depth:100});back.sets[back.mode][0]=100;back.sets[back.mode][1]=150;backShow()");
   near((await seen("backGain")).bands, [[66.7 * .47, 66.7 * .97]], "background brightness");
-  await page.eval("showPane('backPane',true)");
+  await page.eval("showPane('backPane')");
   near((await seen("backSpeed")).bands, [[50 * .66, 50 * 1.08]], "background speed");
   // The white dot is the value the output gets, without what sound adds. It walks through the range and stays in it.
   const walk = await page.eval(`(()=>{setControl('gain',100);setControl('speed',100);setControl('hue',0);const out=[];
