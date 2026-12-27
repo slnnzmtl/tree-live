@@ -115,8 +115,10 @@ const chipSets=[...document.querySelectorAll('.chips[data-for]')].map(box=>{
  })}
 });
 function syncChips(){for(const {list,keys} of chipSets)keys.forEach((b,i)=>{b.classList.toggle('active',i===list.selectedIndex);b.setAttribute('aria-pressed',i===list.selectedIndex)})}
+// A pad: a still of what it brings, its key, its place in the queue, and whether it plays now or comes next.
+function padInside(name,color,key){return '<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+color+'"></i><span class="marks"><em class="cue" hidden></em><i class="q" hidden></i>'+(key?'<kbd>'+key+'</kbd>':'')+'</span><b>'+name+'</b>'}
 const buttons=names.map((s,i)=>{
- let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML='<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+palette[i]+'"></i><em class="cue" hidden></em><span class="txt"><b>'+s+'</b><span class="meta"><span class="num">'+two(i+1)+'</span>'+(i<12?'<kbd>'+'1234567890−='[i]+'</kbd>':'')+'</span></span><i class="q" hidden></i>';
+ let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
  b.onclick=()=>{padTree(i);b.blur()};$('bank').append(b);return b
 });
 function select(i){
@@ -131,7 +133,7 @@ function select(i){
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
-$('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').textContent=paused?'Resume · Space':'Pause · Space'};
+$('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
 $('hit').onclick=()=>drop=1;
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
@@ -193,7 +195,6 @@ function shortcut(e){
  let i='1234567890-='.indexOf(e.key);
  if(i>=0)cueTree(i)
 }
-const ticks=Array.from({length:16},()=>{let dot=document.createElement('i');$('ticks').append(dot);return dot});
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
 const bars=['Bass','Mid','High'].map(n=>{let l=document.createElement('label'),d=document.createElement('div'),i=document.createElement('i');d.append(i);l.append(n,d);$('meters').append(l);return i});
 const chipBars=[...$('soundChip').querySelectorAll('.lv i')],barShown=[-1,-1,-1];
@@ -311,7 +312,7 @@ function band(id,on,depth){
 let sumKey='';
 function summaries(){
  const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
- const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,byBass,hit,bassHit,orbs.count,num('vignette')].join();
+ const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette')].join();
  if(key===sumKey)return;sumKey=key;
  const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.querySelector('.sum').textContent=text};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
@@ -319,6 +320,7 @@ function summaries(){
  set('fxPane',flash,flash?'strobe on':hit?'impulse every '+hit:bassHit?'impulse on bass':'impulse and strobe');
  set('soundPane',ok,src?'input listening':demo?'demo':'input off');
  set('outPane',false,kinds(orbs.count)+' · vignette '+num('vignette')+'%');
+ active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
  // The sound switch in the time strip turns amber when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
@@ -347,12 +349,13 @@ function frame(now){
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
  const span=num('auto')||64,at=Math.floor(phrase)%span;
- const tickAt=Math.floor(beat)%16,uiKey=tickAt+'/'+at+'/'+span;
+ const uiKey=at+'/'+span;
  if(uiKey!==uiShown){
-  uiShown=uiKey;ticks.forEach((t,i)=>t.classList.toggle('on',i===tickAt));$('beatNo').textContent='PHRASE '+two(1+at)+' / '+span;
-  phraseBars.forEach((b,i)=>b.classList.toggle('on',i<=Math.floor(at*16/span)))
+  uiShown=uiKey;$('beatNo').textContent='BEAT '+(1+at)+' / '+span;
+  // Each mark is a sixteenth of the phrase and fills up beat by beat.
+  phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();layerWords()}
+ showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();layerWords();showFills()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;

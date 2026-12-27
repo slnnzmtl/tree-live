@@ -28,7 +28,7 @@ const DARK='treelive.blackout';
 $('black').onclick=()=>{
  black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
  if(black){setOut('program');strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
- $('strobe').disabled=$('strobeArm').disabled=black;showDraft()
+ $('strobe').disabled=$('strobeF').disabled=$('strobeArm').disabled=black;showDraft()
 };
 
 // One place for the keys of both windows. In Map the arrows and Space belong to the drawing, everywhere else to the show; B is Blackout in both.

@@ -41,13 +41,13 @@ export async function capture() {
     await page.until("syphon&&!working&&!jobs.air&&!jobs.draft&&orbs.six&&mapData");
     await page.eval(`window.START={back:JSON.stringify(back),fxs:JSON.stringify(fxs),orbs:JSON.stringify(orbs),parts:JSON.stringify(parts),
       controls:Object.fromEntries(['gain','hue','pulse','vignette'].map(k=>[k,$(k).value]))};0`);
+    // The first frame packed is the output's; a still for a pad may follow it.
     // What frame() names, to be held against frame.json: a misspelt name would leave a 0.
-    await page.eval("window.given=null;const pack=packFrame;packFrame=u=>(given=u,pack(u));0");
+    await page.eval("window.given=null;const pack=packFrame;packFrame=u=>(given??=u,pack(u));0");
     for (const [name, code] of Object.entries(states)) {
       // In one go, so that no other frame comes between.
-      const v = await page.eval(`(()=>{const set=o=>{for(const k in o)setControl(k,o[k])};${reset};${code};
-        sending=false;last=performance.now();frame(last);return sent.at(-1).v})()`);
-      const given = await page.eval("Object.fromEntries(Object.entries(given).map(([k,x])=>[k,Array.isArray(x)?x.length:Object.keys(x)]))");
+      const [v, given] = await page.eval(`(()=>{const set=o=>{for(const k in o)setControl(k,o[k])};${reset};${code};
+        sending=false;given=null;last=performance.now();frame(last);return [sent.at(-1).v,Object.fromEntries(Object.entries(given).map(([k,x])=>[k,Array.isArray(x)?x.length:Object.keys(x)]))]})()`);
       assert.deepEqual(given, Object.fromEntries(Object.entries(layout).map(([k, f]) => [k, typeof given[k] === "number" ? 4 : f])), "the names frame() gives to packFrame");
       // Seven digits: what a float32 keeps.
       out[name] = Object.fromEntries(Object.entries(unpack(v)).map(([k, x]) => [k, +(+x).toPrecision(7)]));

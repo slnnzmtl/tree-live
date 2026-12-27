@@ -13,10 +13,9 @@ function applyBack(o){
 
 const backPads=backNames.map((n,i)=>{
  const b=document.createElement('button');b.title=i<10?n+' · Shift+'+(i+1)%10:n;b.style.setProperty('--c','#'+backColors[i]);
- b.innerHTML='<i class="bar" style="background:#'+backColors[i]+'"></i><span class="txt"><b>'+n+'</b><span class="num"></span></span><i class="q" hidden></i>';
+ b.innerHTML=padInside(n,backColors[i],i<10?'⇧'+(i+1)%10:'');
  b.onclick=()=>{padBack(i);b.blur()};$('backBank').append(b);return b
 });
-const backKey=i=>i<10?'⇧'+(i+1)%10:'click';
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
 function cueBack(i){seqCue('back');back.on=true;backSelect(i)}
@@ -31,17 +30,16 @@ function backShow(){
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
  $('backBank').classList.toggle('off',!back.on);
  sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
- $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background='#'+backColors[back.mode];
+ $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'NOW · ':'OFF · COMES BACK WITH ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
- active('bSeqPill',a.seq);$('bSeqPill').textContent='Change · '+(a.seq?(own?'every '+a.span:'with the tree'):'manual');$('bSeqPill').setAttribute('aria-pressed',a.seq);
+ sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(a.span)+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
- active('bModPill',a.mod);$('bModPill').textContent='Motion · '+(a.mod?optText('backMotion'):'off');$('bModPill').setAttribute('aria-pressed',a.mod);
+ sw('bModPill',a.mod);$('bModSay').textContent=a.mod?optText('backMotion')+' · '+a.period:'Off';
  $('bProgState').textContent=!any?'off':a.profile<0?'no program':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
  $('bModSum').textContent=a.mod?optText('backMotion')+' · cycle '+a.period+' · depth '+a.depth+'%':'off: the sliders stay put';
  $('bWave').setAttribute('d',wavePath(a.motion,a.depth));$('bWave').setAttribute('stroke',a.mod?'#bdff57':'#a9b5b9');
  $('backDepth').value=a.depth;$('backDepthO').textContent=a.depth+'%';
- const showQ=a.seq&&back.on&&backUsesQueue();
- backPads.forEach((b,i)=>{const q=b.querySelector('.q'),n=a.route.indexOf(i);q.hidden=!showQ||n<0;q.textContent=n+1});
+ padQueue(backPads,backUsesQueue()?a.route:null);
  backShown='';syncChips()
 }
 function backSelect(i){
@@ -114,9 +112,12 @@ function backShowNext(){
  let nx=-2,left=0;
  if(live&&own&&q.length){nx=backNext(false)??-1;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
  else if(live&&!own){const t=treeNext();nx=t>=0?a.pairs[t]:-2}
- const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length].join();if(key===backShown)return;backShown=key;
- backPads.forEach((b,i)=>{const nextUp=i===nx&&i!==back.mode;b.classList.toggle('next',nextUp);b.querySelector('.num').textContent=nextUp?'next':backKey(i)});
- $('backNext').textContent=!back.on?'Layer off · G':!a.seq?'You change the background':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):!q.length?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
+ const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
+ const waits=a.seq&&holding(),empty=own&&!q.length;
+ padCue(backPads,back.on?back.mode:-1,nx);
+ $('backNext').textContent=!live||empty?'NEXT':own?'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase():'NEXT · WITH THE TREE';
+ $('backNextName').textContent=!back.on?'Layer is off':!a.seq?'By hand':empty?'Queue is empty':waits?'Waits for Program':nx>=0?backNames[nx]:own?'Random':tSeq?'With the scene':'With your scene';
+ nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):!q.length?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
 }
 
 backIds.forEach((id,i)=>{
