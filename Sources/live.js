@@ -148,27 +148,19 @@ $('tap').onclick=()=>{
 for(let id of ['speed','gain','hue','pulse','sense','fade']){
  let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
-// Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
-const heads=[...document.querySelectorAll('.accHead[data-pane]')];
+// Details: one tab at a time, always in the same place. A dot on a tab shows that something in it is running; its title says what.
+const heads=[...document.querySelectorAll('.dtabs [data-pane]')];
 const paneOpen=id=>!$(id).hidden;
-// on: true opens, false closes, undefined flips.
-function showPane(id,on){
- const b=heads.find(h=>h.dataset.pane===id);if(!b)return;
- if(on===undefined)on=!paneOpen(id);
- $(id).hidden=!on;b.setAttribute('aria-expanded',on);b.querySelector('.mark').textContent=on?'−':'+';
- try{localStorage.setItem('treelive2.panes',JSON.stringify(heads.map(h=>h.dataset.pane).filter(paneOpen)))}catch{}
+function showPane(id){
+ for(const b of heads){const on=b.dataset.pane===id;b.setAttribute('aria-selected',on);$(b.dataset.pane).hidden=!on}
+ try{localStorage.setItem('treelive2.panes',JSON.stringify([id]))}catch{}
 }
-// A pad of one layer brings up that layer's section in place of the other layer's, when only the other one is open.
-function swapPane(from,to){if(paneOpen(from)&&!paneOpen(to)){showPane(from,false);showPane(to,true)}}
+// A pad of one layer brings up that layer's tab in place of the other layer's.
+function swapPane(from,to){if(paneOpen(from))showPane(to)}
 heads.forEach(b=>b.onclick=()=>{showPane(b.dataset.pane);b.blur()});
-let firstPanes=[];try{const p=JSON.parse(localStorage.getItem('treelive2.panes'));if(Array.isArray(p))firstPanes=p}catch{}
-for(const id of firstPanes)showPane(id,true);
-const lanes=['tMod','bMod'];
-function openLane(id,on){
- if(on===undefined)on=$(id+'Body').hidden;
- $(id+'Body').hidden=!on;$(id+'Open').setAttribute('aria-expanded',on)
-}
-for(const k of lanes)$(k+'Open').onclick=()=>{openLane(k);$(k+'Open').blur()};
+// Before the tabs this was a list of the open sections: the first of them comes back.
+let firstPane;try{firstPane=[].concat(JSON.parse(localStorage.getItem('treelive2.panes'))).find(id=>heads.some(b=>b.dataset.pane===id))}catch{}
+showPane(firstPane||'treePane');
 // Blurred first: a closing dialog gives the focus back to what had it.
 $('keysBtn').onclick=()=>{$('keysBtn').blur();$('keysCard').open?$('keysCard').close():$('keysCard').showModal()};$('keysClose').onclick=()=>$('keysCard').close();
 for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']){
@@ -299,22 +291,20 @@ function fft(dt){
 /*include:projects.js*/
 /*include:documents.js*/
 
-// The line on each section header, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
+/*include:bars.js*/
+
+// The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
 const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane']].map(([name,pane])=>{
  const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);
- b.onclick=()=>{showPane(pane,true);b.blur()};$('listeners').append(b);return st
+ b.onclick=()=>{showPane(pane);b.blur()};$('listeners').append(b);return st
 });
-function band(id,on,depth){
- const s=$(id),pos=(s.value-s.min)/(s.max-s.min)*100,half=depth*.2,a=Math.max(0,pos-half),b=Math.min(100,pos+half);
- $(id+'Tag').hidden=!on;$(id+'Band').hidden=!on;$(id+'Band').style.left=a+'%';$(id+'Band').style.width=(b-a)+'%'
-}
 let sumKey='';
 function summaries(){
  const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
- const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette')].join();
+ const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette')].join();
  if(key===sumKey)return;sumKey=key;
- const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.querySelector('.sum').textContent=text};
+ const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.title=text[0].toUpperCase()+text.slice(1)};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
  set('backPane',bAny&&back.on,!back.on?'layer off':backNames[back.mode]+' · auto '+(!bAny?'off':a.profile<0?'no program':backPrograms[a.profile][0]));
  set('fxPane',flash,flash?'strobe on':hit?'impulse every '+hit:bassHit?'impulse on bass':'impulse and strobe');
@@ -325,8 +315,7 @@ function summaries(){
  // The sound switch in the time strip turns amber when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
  [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
- for(const id of ['gain','speed','hue'])band(id,tMod,num('depth'));
- for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
+ showBands()
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';
 const vf=new Float32Array(FRAME_SIZE);
@@ -355,7 +344,7 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();layerWords();showFills()}
+ showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;

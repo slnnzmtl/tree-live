@@ -24,7 +24,7 @@ test("B switches blackout while the BPM field has focus, and leaves the field al
 
 test("B switches blackout while a list has focus", async () => {
   await open();
-  await page.eval("showPane('soundPane',true);$('device').focus()");
+  await page.eval("showPane('soundPane');$('device').focus()");
   assert.equal(await page.eval("document.activeElement.id"), "device");
   await page.press("KeyB");
   assert.equal(await page.eval("black"), true);

@@ -49,29 +49,37 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 
 .tag{position:absolute;left:10px;top:8px;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#cfd8d6;background:#0b0e0f;padding:2px 7px;border-radius:4px}
 #warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#c6ff76;white-space:pre-wrap}
-/* Right column: an accordion. */
+/* Right column: accents, Quick Mix and, in the room that is left, the tabs of Details. */
 #mixer{display:flex;flex-direction:column;gap:8px}
-.accHead{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 12px;text-align:left;border-radius:8px;background:#12171a;border:1px solid #263034}
-.accHead[aria-expanded=true]{border-color:#e9efec;border-radius:8px 8px 0 0}
-.accHead b{font-size:14px}
-.accHead .live{width:7px;height:7px;border-radius:50%;background:#bdff57;flex-shrink:0;visibility:hidden}
-.accHead.lit .live{visibility:visible}
-.accHead .sum{flex:1;min-width:0;text-align:right;font-size:12px;color:#a9b5b9;overflow:hidden;text-overflow:ellipsis}
-.accHead .mark{width:12px;text-align:center;color:#a9b5b9;font:15px ui-monospace,Menlo,monospace}
-.accBody{display:flex;flex-direction:column;margin-top:-8px;margin-bottom:2px;border:1px solid #e9efec;border-top:0;border-radius:0 0 8px 8px;background:#12171a}
+#details{gap:0;padding:8px 0 0;overflow:hidden}
+.dtabs{display:flex;gap:2px;margin:0 8px 8px;padding:2px;border:1px solid #2a3438;border-radius:8px}
+.dtabs button{position:relative;flex:1 1 auto;min-width:0;min-height:28px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;font-size:12.5px;font-weight:500}
+.dtabs button:hover{background:#222b2f}.dtabs [aria-selected=true],.dtabs [aria-selected=true]:hover{background:#e9efec;color:#0b0e0f}
+.dtabs .live{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#bdff57;display:none}.dtabs .lit .live{display:block}.dtabs [aria-selected=true] .live{background:#4a7a10}
+.pane{display:flex;flex-direction:column;border-top:1px solid #263034}
+@media(min-width:821px){#mixer{height:calc(100vh - var(--top,95px) - 28px)}#mixer>*{flex:none}#mixer>#details{flex:1 0 260px;height:0}.pane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}}
 .blk{display:flex;flex-direction:column;gap:8px;padding:11px 12px}
 .blk+.blk{border-top:1px solid #263034}
 .blkHead{display:flex;align-items:center;gap:8px;min-height:22px}
 .blkHead .note{font-size:12px}
 .blkHead button:not(.bare){min-height:28px;padding:2px 10px;font-size:13px}
 .blk .note{font-size:12px;line-height:1.45}
-.look{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-.look label{font-size:12.5px;gap:5px;white-space:nowrap}
+.look{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+@media(min-width:821px){.look{grid-template-columns:minmax(0,1fr)}}
+/* A slider as a bar. The control covers it; its handle is the line at the value. */
+.sl{position:relative;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid #2a3438;border-radius:6px;background:#161c1f;overflow:hidden;font-size:13px;white-space:nowrap}
+.sl:hover{border-color:#4a595e}.sl:focus-within:has(:focus-visible){outline:2px solid #fff;outline-offset:1px}
+.sl>*{position:relative;pointer-events:none}.sl>:is(span,em,output){z-index:1}.sl>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sl .fill{position:absolute;top:0;bottom:0;background:#2c3d18}
+.sl input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:auto;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize;outline:0}
+.sl input::-webkit-slider-runnable-track{height:100%;background:none}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:100%;border:0;border-radius:0;background:#bdff57}
+.sl input::-moz-range-track{background:none}.sl input::-moz-range-thumb{width:2px;height:100%;border:0;border-radius:0;background:#bdff57}
+/* Where Motion takes the value, and where it is now. */
+.sl .band{position:absolute;bottom:0;height:4px;background:repeating-linear-gradient(90deg,#bdff57 0 3px,transparent 3px 5px)}
+.sl .nowDot{position:absolute;bottom:0;width:0;height:0}.sl .nowDot::after{content:'';position:absolute;left:-4px;bottom:0;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #161c1f}
 output{color:#bdff57}
 .autoTag{font:10px ui-monospace,Menlo,monospace;font-style:normal;color:#101a06;background:#bdff57;border-radius:3px;padding:0 4px}
-/* The range a motion lane moves a slider through. */
-.rng{position:relative;padding-bottom:5px}
-.rng .band{position:absolute;bottom:0;height:3px;border-radius:2px;background:#bdff57}
 .opt{display:flex;flex-direction:column;gap:5px}
 .opt>span{font-size:12px;color:#a9b5b9}
 .opt.inline{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:6px}
@@ -86,15 +94,7 @@ output{color:#bdff57}
 .progs button{min-height:28px;padding:2px 6px;font-size:12.5px;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis}
 .progs button:first-child{grid-column:1/-1;text-align:center;font-weight:500}
 #explain,#backExplain{min-height:34px}
-.lane{border:1px solid #263034;border-radius:7px;background:#0f1416}
-.laneHead{display:flex;align-items:center;gap:4px;padding-right:6px}
-.laneOpen{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;border:0;background:none;text-align:left}
-.laneOpen b{font-size:13px;white-space:nowrap}
-.laneSum{flex:1;min-width:0;font-size:12px;color:#a9b5b9;overflow:hidden;text-overflow:ellipsis}
-.laneTxt{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
-.wave{width:52px;height:17px;flex-shrink:0}
-.laneBody{display:flex;flex-direction:column;gap:8px;padding:2px 10px 10px}
-.laneBody .opt.inline{grid-template-columns:84px minmax(0,1fr)}
+.wave{width:44px;height:15px;flex-shrink:0}
 #fxPane .opt.inline{grid-template-columns:92px minmax(0,1fr)}
 button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 .warnRow{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 9px;border:1px solid #6b5327;border-radius:7px;color:#ffd9a0;font-size:12px;line-height:1.35}
@@ -200,8 +200,8 @@ body:not(.editing) .steps{display:none}
 .air i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5a676b}
 .air.on{border-color:#5b7a2a}.air.on i{background:#b8f34a}.air.hold{border-color:#8a6a2f}.air.hold i{background:#ffb454}.air.bad{border-color:#c8372c;background:#2a1513}.air.bad i{background:#ff5a4c}
 button.lost{color:#ff9d92;border-color:#c8372c}
-/* A fault gets a line of its own under the header, so that it can be read whole at any width. */
-#nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal}
+/* A fault gets a line of its own under the header, so that it can be read whole at any width. What it lies over still takes the pointer. */
+#nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal;pointer-events:none}
 #mapStatus{min-width:9ch;white-space:nowrap}
 /* On a wide window the header stays on one line: a status that grows is cut short, and never pushes the panel down. */
 @media(min-width:1181px){header{flex-wrap:nowrap;padding:3px 18px}header>*{flex:none}header .status{display:grid;gap:0;font-size:11px;line-height:1.4;width:9ch;min-width:0;white-space:nowrap}header .air{margin-left:auto}}
@@ -231,10 +231,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #sqBank .q{position:absolute;right:5px;top:auto;bottom:4px;min-width:18px;height:16px;line-height:16px;padding:0 4px;border-radius:9px;background:#bdff57;color:#101a06;margin:0;font:700 11px/16px ui-monospace,Menlo,monospace;text-align:center}#sqBank .q[hidden]{display:none}
 #seqTools .opt{display:grid;gap:6px}#seqTools .opt[hidden]{display:none}
 @media(max-width:820px){#sqBank{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* Live: what is reached for all the time is on the panel; the rest is under Details, which gives way first. */
-.quick .look{margin-top:8px}#details{display:flex;flex-direction:column;gap:8px}#details[hidden]{display:none}
 @media(min-width:1181px) and (max-width:1300px){main{grid-template-columns:minmax(0,1fr) 300px}}
-@media(min-width:821px){.quick .look{grid-template-columns:minmax(0,1fr)}}
 /* Time, under the header in Live and in Sequence: tempo, the phrase as a ruler, the sound input, pause. */
 #timeBar{display:flex;align-items:center;gap:8px 12px;min-height:46px;padding:4px 14px;background:#0f1416;border-bottom:1px solid #263034;white-space:nowrap}
 #timeBar button{min-height:32px;padding:0 10px;font-size:13px}
@@ -373,48 +370,40 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 </div><div id="msg" role="status"></div></article><aside><div id="mixer">
 <section class="card hits" aria-label="Accents"><button id="hit" class="accent" title="A wave from the trunk to the branches">Impulse <kbd>D</kbd></button><button id="strobe" title="The strobe stays on until you press again"><span id="strobeTxt">Strobe</span><small>toggle <kbd>S</kbd></small></button><button id="strobeF" title="The strobe works only while the button or the key is held">Strobe<small>hold <kbd>F</kbd></small></button></section>
 <section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3></div><div class="look">
-<div><label>Tree brightness<em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output></label><div class="rng"><input id="gain" type="range" min="0" max="175" value="175"><i class="band" id="gainBand"></i></div></div>
-<div><label>Background brightness<em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output></label><div class="rng"><input id="backGain" type="range" min="0" max="150" value="45"><i class="band" id="backGainBand"></i></div></div>
-<div><label>Tree speed<em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output></label><div class="rng"><input id="speed" type="range" min="0" max="200" step="5" value="100"><i class="band" id="speedBand"></i></div></div>
-<div><label>Tree hue<em class="autoTag" id="hueTag" hidden>auto</em><output id="hueO"></output></label><div class="rng"><input id="hue" type="range" min="-180" max="180" value="0"><i class="band" id="hueBand"></i></div></div>
-<div><label>Transition<output id="fadeO"></output></label><input id="fade" type="range" min="0" max="8" step=".5" value="2"></div>
-<div><label>Tree to sound<output id="pulseO"></output></label><input id="pulse" type="range" min="0" max="180" value="72"></div>
+<label class="sl"><span>Tree brightness</span><em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output><input id="gain" type="range" min="0" max="175" value="175" aria-label="Tree brightness"></label>
+<label class="sl"><span>Background brightness</span><em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output><input id="backGain" type="range" min="0" max="150" value="45" aria-label="Background brightness"></label>
+<label class="sl"><span>Tree speed</span><em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output><input id="speed" type="range" min="0" max="200" step="5" value="100" aria-label="Tree speed"></label>
+<label class="sl"><span>Tree hue</span><em class="autoTag" id="hueTag" hidden>auto</em><output id="hueO"></output><input id="hue" type="range" min="-180" max="180" value="0" aria-label="Tree hue"></label>
+<label class="sl"><span>Transition</span><output id="fadeO"></output><input id="fade" type="range" min="0" max="8" step=".5" value="2" aria-label="Transition"></label>
+<label class="sl"><span>Tree to sound</span><output id="pulseO"></output><input id="pulse" type="range" min="0" max="180" value="72" aria-label="Tree to sound"></label>
 </div></section>
-<button id="detailsBtn" class="accHead" aria-controls="details" aria-expanded="false"><b>Details</b><span class="sum">transitions, motion, accents, sound, circles</span><span class="mark" aria-hidden="true">+</span></button>
-<div id="details">
-<button class="accHead" data-pane="treePane" aria-expanded="false"><b>Tree</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="treePane" class="accBody" hidden>
-<div class="blk"><h3>Scene transition</h3>
-<div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select>
+<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button></div>
+<div id="treePane" class="pane" role="tabpanel" aria-labelledby="treePaneTab" hidden>
+<div class="blk"><div class="opt inline"><span>Scenes enter</span><div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select></div>
 <p id="entryNote" class="note" hidden></p>
 </div>
 <div class="blk"><div class="blkHead"><h3>Audio reactive</h3><button id="tSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Tree reacts to sound"><i class="tgl"></i></button></div>
-<p class="note">Bass pushes speed and brightness, mids shift the hue. Works without auto.</p>
+<p class="note">Bass: speed and brightness. Mids: hue.</p>
 <div class="warnRow" id="tNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="tProgState"></span></div>
-<div class="lane">
-<div class="laneHead"><button class="laneOpen" id="tModOpen" aria-expanded="false" aria-controls="tModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="tModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="tWave" fill="none" stroke-width="1.6"/></svg></button><button id="tMod" class="switch bare" role="switch" aria-checked="false" aria-label="Tree motion"><i class="tgl"></i></button></div>
-<div class="laneBody" id="tModBody" hidden>
+<div class="blk"><div class="blkHead"><h3>Motion</h3><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="tWave" fill="none" stroke-width="1.6"/></svg><span class="note" id="tModSum"></span><button id="tMod" class="switch bare push" role="switch" aria-checked="false" aria-label="Tree motion"><i class="tgl"></i></button></div>
 <div class="chips" data-for="motion" role="group" aria-label="Motion shape"></div><select id="motion" hidden><option value="breath">Breath</option><option value="tide">Tide</option><option value="reverse">Reverse</option><option value="step">Sequencer</option><option value="build">Build</option><option value="drift">Drift</option><option value="pump">Pump</option><option value="drop">Drop</option><option value="gate">Gate</option><option value="heart">Heart</option><option value="bounce">Bounce</option><option value="ratchet">Ratchet</option><option value="acid">Acid</option><option value="glitch">Glitch</option><option value="spiral">Spiral</option><option value="triplet">Triplet</option></select>
 <div class="opt inline"><span title="The period in which brightness, speed and hue change within a scene">Cycle, beats</span><div class="chips" data-for="period" role="group" aria-label="Motion cycle, beats"></div><select id="period" hidden><option>4</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></div>
-<div><label>Depth<output id="depthO">70%</output></label><input id="depth" type="range" min="0" max="100" value="70"></div>
-</div></div>
+<label class="sl"><span>Depth</span><output id="depthO">70%</output><input id="depth" type="range" min="0" max="100" value="70" aria-label="Tree motion depth"></label>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="backPane" aria-expanded="false"><b>Background</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="backPane" class="accBody" hidden>
+<div id="backPane" class="pane" role="tabpanel" aria-labelledby="backPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3>Look · <span id="deckBackName"></span></h3><button id="backReset" class="mini push" title="Reset this background to its original values">↺ Reset</button></div>
 <p class="note">Each background keeps its own values.</p>
 <div class="look">
-<div><label>Speed<em class="autoTag" id="backSpeedTag" hidden>auto</em><output id="backSpeedO"></output></label><div class="rng"><input id="backSpeed" type="range" min="0" max="300" step="5" value="100"><i class="band" id="backSpeedBand"></i></div></div>
-<div><label>Hue<em class="autoTag" id="backHueTag" hidden>auto</em><output id="backHueO"></output></label><div class="rng"><input id="backHue" type="range" min="-180" max="180" value="0"><i class="band" id="backHueBand"></i></div></div>
-<div><label>Scale<output id="backScaleO"></output></label><input id="backScale" type="range" min="40" max="250" step="5" value="100"></div>
-<div><label title="A dark margin between the tree and the background">Gap around the tree<output id="backGapO"></output></label><input id="backGap" type="range" min="0" max="120" step="2" value="36"></div>
-<div><label title="A fixed angle for the background">Angle<output id="backRotO"></output></label><input id="backRot" type="range" min="-180" max="180" step="5" value="0"></div>
-<div><label title="The background turns slowly; the sign sets the direction">Spin<output id="backSpinO"></output></label><input id="backSpin" type="range" min="-100" max="100" step="5" value="0"></div>
-<div><label title="Movement towards the viewer: grids and stars fly faster, flat patterns grow out of the centre. 0 keeps the background at one depth">Flight to the viewer<output id="backFlyO"></output></label><input id="backFly" type="range" min="0" max="200" step="5" value="100"></div>
+<label class="sl"><span>Speed</span><em class="autoTag" id="backSpeedTag" hidden>auto</em><output id="backSpeedO"></output><input id="backSpeed" type="range" min="0" max="300" step="5" value="100" aria-label="Background speed"></label>
+<label class="sl"><span>Hue</span><em class="autoTag" id="backHueTag" hidden>auto</em><output id="backHueO"></output><input id="backHue" type="range" min="-180" max="180" value="0" aria-label="Background hue"></label>
+<label class="sl"><span>Scale</span><output id="backScaleO"></output><input id="backScale" type="range" min="40" max="250" step="5" value="100" aria-label="Background scale"></label>
+<label class="sl" title="A dark margin between the tree and the background"><span>Gap around the tree</span><output id="backGapO"></output><input id="backGap" type="range" min="0" max="120" step="2" value="36" aria-label="Background gap around the tree"></label>
+<label class="sl" title="A fixed angle for the background"><span>Angle</span><output id="backRotO"></output><input id="backRot" type="range" min="-180" max="180" step="5" value="0" aria-label="Background angle"></label>
+<label class="sl" title="The background turns slowly; the sign sets the direction"><span>Spin</span><output id="backSpinO"></output><input id="backSpin" type="range" min="-100" max="100" step="5" value="0" aria-label="Background spin"></label>
+<label class="sl" title="Movement towards the viewer: grids and stars fly faster, flat patterns grow out of the centre. 0 keeps the background at one depth"><span>Flight to the viewer</span><output id="backFlyO"></output><input id="backFly" type="range" min="0" max="200" step="5" value="100" aria-label="Background flight to the viewer"></label>
 </div>
 <button id="backFollow" class="switch wide" role="switch" aria-checked="false" title="The background takes the colour of the current tree scene">Colour from the tree scene<i class="tgl"></i></button>
 </div>
@@ -422,23 +411,18 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div class="opt inline"><span title="How many beats the new background takes to fade in over the old one">Length, beats</span><div class="chips" data-for="backFade" role="group" aria-label="Background transition, beats"></div><select id="backFade" hidden><option>0</option><option>1</option><option>2</option><option>4</option><option>8</option></select></div>
 </div>
 <div class="blk"><div class="blkHead"><h3>Audio reactive</h3><button id="bSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Background reacts to sound"><i class="tgl"></i></button></div>
-<div><label>Strength<output id="backReactO"></output></label><input id="backReact" type="range" min="0" max="200" step="5" value="60"></div>
-<p class="note">Bass pushes speed and brightness, mids shift the hue. Works without auto. Each background has its own strength.</p>
+<label class="sl"><span>Strength</span><output id="backReactO"></output><input id="backReact" type="range" min="0" max="200" step="5" value="60" aria-label="Background strength"></label>
+<p class="note">Bass: speed and brightness. Mids: hue. Each background has its own strength.</p>
 <div class="warnRow" id="bNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="bProgState"></span></div>
-<div class="lane">
-<div class="laneHead"><button class="laneOpen" id="bModOpen" aria-expanded="false" aria-controls="bModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="bModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="bWave" fill="none" stroke-width="1.6"/></svg></button><button id="bMod" class="switch bare" role="switch" aria-checked="false" aria-label="Background motion"><i class="tgl"></i></button></div>
-<div class="laneBody" id="bModBody" hidden>
+<div class="blk"><div class="blkHead"><h3>Motion</h3><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="bWave" fill="none" stroke-width="1.6"/></svg><span class="note" id="bModSum"></span><button id="bMod" class="switch bare push" role="switch" aria-checked="false" aria-label="Background motion"><i class="tgl"></i></button></div>
 <div class="chips" data-for="backMotion" role="group" aria-label="Background motion shape"></div><select id="backMotion" hidden><option value="breath">Breath</option><option value="tide">Tide</option><option value="reverse">Reverse</option><option value="step">Sequencer</option><option value="build">Build</option><option value="drift">Drift</option><option value="pump">Pump</option><option value="drop">Drop</option><option value="gate">Gate</option><option value="heart">Heart</option><option value="bounce">Bounce</option><option value="ratchet">Ratchet</option><option value="acid">Acid</option><option value="glitch">Glitch</option><option value="spiral">Spiral</option><option value="triplet">Triplet</option></select>
 <div class="opt inline"><span title="The period in which the background’s brightness, speed and hue change">Cycle, beats</span><div class="chips" data-for="backPeriod" role="group" aria-label="Background motion cycle, beats"></div><select id="backPeriod" hidden><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></div>
-<div><label>Depth<output id="backDepthO"></output></label><input id="backDepth" type="range" min="0" max="100" value="60" aria-label="Background motion depth"></div>
-</div></div>
+<label class="sl"><span>Depth</span><output id="backDepthO"></output><input id="backDepth" type="range" min="0" max="100" value="60" aria-label="Background motion depth"></label>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="fxPane" aria-expanded="false"><b>Accents</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="fxPane" class="accBody" hidden>
+<div id="fxPane" class="pane" role="tabpanel" aria-labelledby="fxPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note">a wave from the trunk to the branches · D</span></div>
 <div class="opt inline"><span title="An automatic impulse every N beats">Auto, every</span><div class="chips" data-for="punch" role="group" aria-label="Impulse every, beats"></div><select id="punch" hidden><option value="0">Off</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
 <button id="bassHit" class="switch wide" role="switch" aria-checked="false">On a bass hit<i class="tgl"></i></button>
@@ -449,44 +433,42 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div class="opt inline"><span title="“Tint” flashes in the colour of the current scene. “Picture” flashes the scene itself, without a fill">Flash colour</span><div class="chips" data-for="strobeColor" role="group" aria-label="Flash colour"></div><select id="strobeColor" hidden><option value="white">White</option><option value="tint">Tint</option><option value="scene">Picture</option></select></div>
 <div class="opt inline"><span title="You can turn on several. The background flashes only while it is on">What flashes</span><div class="chips" id="strobeTargets" role="group" aria-label="What flashes"><button data-t="t">Tree</button><button data-t="o">Circles</button><button data-t="b">Background</button></div></div>
 <div class="look">
-<div><label title="How much of the period the flash is lit">Flash length<output id="strobeDutyO"></output></label><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></div>
-<div><label title="100%: full darkness between flashes, 0%: the picture does not go dark">Darkness between<output id="strobeDarkO"></output></label><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Darkness between flashes"></div>
+<label class="sl" title="How much of the period the flash is lit"><span>Flash length</span><output id="strobeDutyO"></output><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></label>
+<label class="sl" title="100%: full darkness between flashes, 0%: the picture does not go dark"><span>Darkness between</span><output id="strobeDarkO"></output><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Darkness between flashes"></label>
 </div>
 <p class="note">Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.</p>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="soundPane" aria-expanded="false"><b>Sound</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="soundPane" class="accBody" hidden>
+<div id="soundPane" class="pane" role="tabpanel" aria-labelledby="soundPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3>Sound input</h3><button class="push" id="demo" aria-pressed="false" title="Simulated levels, no sound">Demo</button><button id="listen" class="switch" role="switch" aria-checked="false">Listen<i class="tgl"></i></button></div>
 <select id="device" class="full" aria-label="Audio device"><option value="">System input</option></select>
 <div id="meters"></div>
 <div id="audioStatus" class="note">Input is off. The beat follows the BPM.</div>
-<div><label>Sensitivity<output id="senseO"></output></label><input id="sense" type="range" min="10" max="300" value="120"></div>
+<label class="sl"><span>Sensitivity</span><output id="senseO"></output><input id="sense" type="range" min="10" max="300" value="120" aria-label="Sensitivity"></label>
 </div>
 <div class="blk"><h3>What listens to sound</h3>
 <div id="listeners"></div>
 <p class="note">Click a row to go to its settings. Audio reaction works without auto.</p>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="outPane" aria-expanded="false"><b>Circles and output</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="outPane" class="accBody" hidden>
+<div id="outPane" class="pane" role="tabpanel" aria-labelledby="outPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3 title="Up to six circles around the tree: eyes, rings, snowflakes">Circles</h3><button id="orbGo" class="push" title="Add, remove, move and resize circles: the “Map” tab, step 4">Arrange</button></div>
 <p class="note"><span id="orbCountO2"></span>. Arrange them in “Map”, step 4.</p>
 <div class="look">
-<div><label title="How far all circles float around their place. 0 keeps them still">Float<output id="orbMoveO"></output></label><input id="orbMove" type="range" min="0" max="100" step="5" value="40" aria-label="Circle motion"></div>
-<div><label title="A dark disc under a circle. 0: the background shows wherever the circle is not lit. 100: the background is hidden under the whole circle, and the disc is as big as the circle">Shadow under circles<output id="orbShadeO"></output></label><input id="orbShade" type="range" min="0" max="100" step="5" value="0" aria-label="Dark disc under circles"></div>
+<label class="sl" title="How far all circles float around their place. 0 keeps them still"><span>Float</span><output id="orbMoveO"></output><input id="orbMove" type="range" min="0" max="100" step="5" value="40" aria-label="Circle motion"></label>
+<label class="sl" title="A dark disc under a circle. 0: the background shows wherever the circle is not lit. 100: the background is hidden under the whole circle, and the disc is as big as the circle"><span>Shadow under circles</span><output id="orbShadeO"></output><input id="orbShade" type="range" min="0" max="100" step="5" value="0" aria-label="Dark disc under circles"></label>
 </div></div>
 <div class="blk"><h3>Output</h3>
-<div><label title="A soft fade to black at the edges of the whole projection">Edge vignette<output id="vignetteO"></output></label><input id="vignette" type="range" min="0" max="100" step="5" value="40"></div>
+<label class="sl" title="A soft fade to black at the edges of the whole projection"><span>Edge vignette</span><output id="vignetteO"></output><input id="vignette" type="range" min="0" max="100" step="5" value="40" aria-label="Edge vignette"></label>
 </div>
 <div class="blk"><h3>Settings file</h3>
 <p class="note">Scenes, backgrounds, auto, accents, circles and tempo in one file. The mask is saved separately. The strobe is always off after loading.</p>
 <div class="row"><button id="saveSet">Save</button><label class="btn">Load<input id="readSet" hidden type="file" accept=".json"></label></div>
 </div>
-</section>
-</div></div>
+</div>
+</section></div>
 <div id="seqTools" hidden><section class="card"><h3>Playing now</h3><p class="note" id="sqNow"></p><p class="note" id="sqBackNow"></p></section>
 <section class="card"><h3>Change</h3>
 <div class="opt" id="sqLinkRow"><span>When</span><div class="chips" data-for="sqLink" role="group" aria-label="When the background changes"></div><select id="sqLink" hidden><option value="scene">With the tree</option><option value="queue">Own count</option><option value="manual">By hand</option></select></div>
@@ -526,7 +508,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <p class="note">On the left is the draft. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
 <div class="row orbRow"><button id="orbAdd" title="A new circle goes into the largest free space">+ Add circle</button><button id="orbDel" title="Removes the circle you clicked, or the last one if none is selected">Remove</button><button class="push" id="orbAuto" title="Place all circles again in the largest free spaces">Arrange again</button></div>
 <div><label title="Size of the circles placed automatically">Auto size<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Circle size"></div>
-<p class="note">“Float” and “Shadow under circles” are in Live, under “Circles and output”. The strobe for circles is in “Accents”.</p></section>
+<p class="note">“Float” and “Shadow under circles” are in Live, under “Output”. The strobe for circles is in “Accents”.</p></section>
 <section class="card" data-step="5"><h3>Verify on the tree</h3>
 <p class="note">Choose “White mask” as the output and walk around the tree. It shows the trunk, branches and circles, not the cutouts.</p></section>
 <section class="card" data-step="5"><h3>Mask file</h3><p class="note" id="saveStatus"></p>
@@ -1629,27 +1611,19 @@ $('tap').onclick=()=>{
 for(let id of ['speed','gain','hue','pulse','sense','fade']){
  let s=$(id);s.oninput=()=>$(id+'O').textContent=id==='fade'?dol(s.value):s.value+(id==='hue'?'°':'%');s.oninput();s.onchange=()=>s.blur()
 }
-// Right column: every section opens and closes on its own. A dot on a header shows that something in it is running; the line next to it says what.
-const heads=[...document.querySelectorAll('.accHead[data-pane]')];
+// Details: one tab at a time, always in the same place. A dot on a tab shows that something in it is running; its title says what.
+const heads=[...document.querySelectorAll('.dtabs [data-pane]')];
 const paneOpen=id=>!$(id).hidden;
-// on: true opens, false closes, undefined flips.
-function showPane(id,on){
- const b=heads.find(h=>h.dataset.pane===id);if(!b)return;
- if(on===undefined)on=!paneOpen(id);
- $(id).hidden=!on;b.setAttribute('aria-expanded',on);b.querySelector('.mark').textContent=on?'−':'+';
- try{localStorage.setItem('treelive2.panes',JSON.stringify(heads.map(h=>h.dataset.pane).filter(paneOpen)))}catch{}
+function showPane(id){
+ for(const b of heads){const on=b.dataset.pane===id;b.setAttribute('aria-selected',on);$(b.dataset.pane).hidden=!on}
+ try{localStorage.setItem('treelive2.panes',JSON.stringify([id]))}catch{}
 }
-// A pad of one layer brings up that layer's section in place of the other layer's, when only the other one is open.
-function swapPane(from,to){if(paneOpen(from)&&!paneOpen(to)){showPane(from,false);showPane(to,true)}}
+// A pad of one layer brings up that layer's tab in place of the other layer's.
+function swapPane(from,to){if(paneOpen(from))showPane(to)}
 heads.forEach(b=>b.onclick=()=>{showPane(b.dataset.pane);b.blur()});
-let firstPanes=[];try{const p=JSON.parse(localStorage.getItem('treelive2.panes'));if(Array.isArray(p))firstPanes=p}catch{}
-for(const id of firstPanes)showPane(id,true);
-const lanes=['tMod','bMod'];
-function openLane(id,on){
- if(on===undefined)on=$(id+'Body').hidden;
- $(id+'Body').hidden=!on;$(id+'Open').setAttribute('aria-expanded',on)
-}
-for(const k of lanes)$(k+'Open').onclick=()=>{openLane(k);$(k+'Open').blur()};
+// Before the tabs this was a list of the open sections: the first of them comes back.
+let firstPane;try{firstPane=[].concat(JSON.parse(localStorage.getItem('treelive2.panes'))).find(id=>heads.some(b=>b.dataset.pane===id))}catch{}
+showPane(firstPane||'treePane');
 // Blurred first: a closing dialog gives the focus back to what had it.
 $('keysBtn').onclick=()=>{$('keysBtn').blur();$('keysCard').open?$('keysCard').close():$('keysCard').showModal()};$('keysClose').onclick=()=>$('keysCard').close();
 for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']){
@@ -1802,7 +1776,7 @@ function orderPick(order,q,cur,hues,st,commit){
  return pick
 }
 let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tMan=manual0(),tSnd=true;
-let phase=0,modGain=1,modHue=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
+let phase=0,modGain=1,modHue=0,modTurn=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
 function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
@@ -1833,8 +1807,7 @@ function displayAuto(){
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
  sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(span)+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
  sw('tModPill',tMod);$('tModSay').textContent=tMod?optText('motion')+' · '+num('period'):'Off';
- $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
- $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
+ $('tModSum').textContent=!tMod?'off: the sliders stay put':profile<0?'moves speed, brightness, hue':programs[profile][0]+(tDirty?' · edited':'');
  $('tWave').setAttribute('d',wavePath(vals.motion,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
  padQueue(buttons,usesQueue()?route:null);
@@ -1936,6 +1909,8 @@ function pattern(mode,x,p){
 }
 // How strongly the tree answers sound and the beat: the “Strength” slider, or nothing while the switch is off.
 const treeReact=()=>tSnd?num('pulse')/100:0;
+// What a shape's speed, brightness and hue come to at this depth.
+const leanTree=([r,g,h],d)=>[1+(r-1)*d,1+(g-1)*d,h*d];
 let progShown='';
 function advance(db,dt,dbc=db){
  const live=!holding();
@@ -1949,9 +1924,10 @@ function advance(db,dt,dbc=db){
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
  const p=phase/cycle,x=p%1,depth=tMod?num('depth')/100:0,k=treeReact();
- let [r,g,h]=pattern(vals.motion,x,p),s=1-Math.exp(-dt*15);
+ const [r,g,h]=leanTree(pattern(vals.motion,x,p),depth),s=1-Math.exp(-dt*15);
  // Sound works apart from automation: mids turn the hue here, bass pushes the scene clock below, and the picture's brightness follows the levels in the shader.
- rate+=(1+(r-1)*depth-rate)*s;modGain+=(1+(g-1)*depth-modGain)*s;modHue+=(h*depth+60*levels[1]*k-modHue)*s;
+ // modTurn is the hue without the sound, for the dot on the bar.
+ rate+=(r-rate)*s;modGain+=(g-modGain)*s;modHue+=(h+60*levels[1]*k-modHue)*s;modTurn+=(h-modTurn)*s;
  tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k);drift+=dt*.2*rate*num('speed')/100;
  if(uiNow){const w=(tMod?x*100:0).toFixed(1);if(w!==progShown){progShown=w;$('progress').style.width=w+'%'}}
 }
@@ -1982,7 +1958,7 @@ const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0
 const backUnits={backHue:'°',backGap:' px',backRot:'°'};
 const backHues=backColors.map(hueOf);
 let back={on:false,mode:0,follow:false,snd:true,sets:backDefaults.map(s=>s.slice()),auto:backAuto0()};
-let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
+let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backModTurn=0,backPace=1,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
 function backConfig(){return JSON.parse(JSON.stringify(back))}
 function backRestart(){backPhase=backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0}}
 function applyBack(o){
@@ -2014,8 +1990,7 @@ function backShow(){
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(a.span)+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
  sw('bModPill',a.mod);$('bModSay').textContent=a.mod?optText('backMotion')+' · '+a.period:'Off';
- $('bProgState').textContent=!any?'off':a.profile<0?'no program':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
- $('bModSum').textContent=a.mod?optText('backMotion')+' · cycle '+a.period+' · depth '+a.depth+'%':'off: the sliders stay put';
+ $('bModSum').textContent=!a.mod?'off: the sliders stay put':a.profile<0?'moves speed, brightness, hue':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
  $('bWave').setAttribute('d',wavePath(a.motion,a.depth));$('bWave').setAttribute('stroke',a.mod?'#bdff57':'#a9b5b9');
  $('backDepth').value=a.depth;$('backDepthO').textContent=a.depth+'%';
  padQueue(backPads,backUsesQueue()?a.route:null);
@@ -2065,17 +2040,20 @@ function backLive(){
  return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain,speed:L(1)/100*backRate,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
 }
 const backFlight=()=>[backFlown[back.mode],backFlown[backPrev],+(back.sets[back.mode][8]>0),+(back.sets[backPrev][8]>0)];
+// A motion shape only leans on the background's pace: half as far as on the tree's and never backwards.
+const leanBack=([r,g,h],d)=>[Math.max(.3,Math.min(2,1+(r-1)*d*.5)),1+(g-1)*d,h*d];
 function backAdvance(db,dt){
  const a=back.auto,live=!holding();
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
  if(live&&a.seq&&back.on&&a.link==='queue'&&backPhrase>=a.span){const rem=backPhrase%a.span;seqBoundary('back');if(a.seq&&a.link==='queue')backSelect(backNext(true));else backFollowScene(scene);backPhrase=rem}
  const p=backPhase/a.period,depth=a.mod?a.depth/100:0,s=1-Math.exp(-dt*15),k=backReactNow();
- const [r,g,h]=pattern(a.motion,p%1,p);
- // A motion shape only leans on the background's pace: half as far as on the tree's, never backwards, and eased over about a third of a second, so a pattern in flight does not lurch or run in reverse.
+ const [r,g,h]=leanBack(pattern(a.motion,p%1,p),depth);
+ // The pace is eased over about a third of a second, so a pattern in flight does not lurch.
  // Sound works apart from automation: bass nudges the pace, mids turn the hue; brightness follows the bass in the shader.
- const pace=Math.max(.3,Math.min(2,1+(r-1)*depth*.5))*(1+.25*levels[0]*k);
- backRate+=(pace-backRate)*(1-Math.exp(-dt*3));backModGain+=(1+(g-1)*depth-backModGain)*s;backModHue+=(h*depth+50*levels[1]*k-backModHue)*s;
+ // backPace and backModTurn are the pace and the hue without the sound, for the dots on the bars.
+ const e=1-Math.exp(-dt*3);
+ backRate+=(r*(1+.25*levels[0]*k)-backRate)*e;backPace+=(r-backPace)*e;backModGain+=(g-backModGain)*s;backModHue+=(h+50*levels[1]*k-backModHue)*s;backModTurn+=(h-backModTurn)*s;
  // The pair's colour shift comes in over the beats of the fade, the short way round the colour circle; with no fade it is there at once.
  const turn=((backPairShift()-backPairHue)%360+540)%360-180,fd=+a.fade;
  backPairHue=((backPairHue+turn*(fd>0?1-Math.exp(-db*3/fd):1))%360+540)%360-180;
@@ -2608,10 +2586,6 @@ function layerWords(){
  const n=airCircles().list.filter(Boolean).length,key=[parts.tree,parts.orbs,back.on,scene,back.mode,n].join();if(key===layersShown)return;layersShown=key;
  for(const [id,on,what] of [['treeOn',parts.tree,names[scene]],['orbsOn',parts.orbs,n+(n===1?' circle':' circles')],['backOn',back.on,backNames[back.mode]]]){$(id).dataset.title??=$(id).title;$(id).title=on?$(id).dataset.title:'Off. Comes back with '+what}
 }
-// Everything but the Quick Mix, closed at first where there is little room.
-function showDetails(on){$('details').hidden=!on;$('detailsBtn').setAttribute('aria-expanded',on);$('detailsBtn').querySelector('.mark').textContent=on?'−':'+'}
-$('detailsBtn').onclick=()=>{const on=$('details').hidden;showDetails(on);try{localStorage.setItem('treelive2.details',on?'1':'0')}catch{}$('detailsBtn').blur()};
-{let kept=null;try{kept=localStorage.getItem('treelive2.details')}catch{}showDetails(kept?kept==='1':innerWidth>1300&&innerHeight>820)}
 
 // The open project, its autosave on this Mac, and its file.
 // Everything that can be saved is read from the page once a second, so nothing else has to remember to save. Only a project that reads back replaces the last good autosave.
@@ -2860,22 +2834,78 @@ window.quitState=()=>{document.activeElement?.blur();penStop();autosave();return
 window.saveForQuit=async()=>{let sent;try{sent=await saveProject(false)}catch(e){say(e.message)}if(!sent)bridge.postMessage({kind:'staying'})};
 if(bridge)$('openFile').onclick=e=>{e.preventDefault();closePanels();bridge.postMessage({kind:'open'})};
 
-// The line on each section header, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
+// The sliders of the right column are bars: the whole bar takes the pointer, with the name and the value inside, filled from zero to the value. Where Motion moves a value, dots mark how far it goes and a white dot where it is now.
+const sliderBars=[...document.querySelectorAll('#mixer .sl')].map(el=>{
+ const s=el.querySelector('input'),fill=document.createElement('i');fill.className='fill';el.prepend(fill);
+ // The control lies over its label, so it says what the label would.
+ if(el.title)s.title=el.title+'. '+s.title;
+ return {s,fill,at:null}
+});
+const percent=(s,v)=>Math.max(0,Math.min(100,(v-s.min)/(s.max-s.min)*100));
+function fillBars(){
+ for(const b of sliderBars){
+  const v=b.s.value;if(v===b.at)continue;b.at=v;
+  const p=percent(b.s,+v),z=percent(b.s,0);b.fill.style.left=Math.min(p,z)+'%';b.fill.style.width=Math.abs(p-z)+'%'
+ }
+}
+document.addEventListener('input',fillBars);
+// How far a shape swings speed, brightness and hue at full depth: the lowest and the highest of each over many cycles, because “Drift” and “Glitch” are not the same in every one.
+const swings={};
+function swing(mode){
+ if(!swings[mode]){
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(let i=0;i<16384;i++){const p=i/256;pattern(mode,p%1,p).forEach((v,k)=>{if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v})}
+  swings[mode]=[lo,hi]
+ }
+ return swings[mode]
+}
+const treeMotion=()=>({on:tMod,depth:num('depth')/100,mode:vals.motion,lean:leanTree,now:[rate,modGain,modTurn]});
+const backMotionNow=()=>({on:back.auto.mod,depth:back.auto.depth/100,mode:back.auto.motion,lean:leanBack,now:[backPace,backModGain,backModTurn]});
+// The six values Motion moves, with their place in what a shape gives. Speed and brightness are multiplied, hue is added to.
+const moved=[['speed',0,treeMotion],['gain',1,treeMotion],['hue',2,treeMotion],['backSpeed',0,backMotionNow],['backGain',1,backMotionNow],['backHue',2,backMotionNow]].map(([id,k,of])=>{
+ const s=$(id),el=s.closest('.sl'),add=c=>{const e=document.createElement('i');e.className=c;e.hidden=true;s.before(e);return e};
+ return {id,k,of,s,bands:[add('band'),add('band')],dot:add('nowDot'),tag:$(id+'Tag'),at:''}
+});
+const movedBy=(w,x)=>w.k===2?+w.s.value+x:w.s.value*x;
+function motionSpan(id){
+ const w=moved.find(w=>w.id===id),{depth,mode,lean}=w.of();
+ return swing(mode).map(v=>movedBy(w,lean(v,depth)[w.k]))
+}
+// What Motion alone makes of the value at this moment. Sound is left out: it would shake the dot, and on brightness it only comes in with the picture.
+const motionNow=id=>{const w=moved.find(w=>w.id===id);return movedBy(w,w.of().now[w.k])};
+// Hue runs round: past the end of the bar it goes on from the other end.
+const wrapHue=v=>((v+180)%360+360)%360-180;
+function showBands(){
+ for(const w of moved){
+  const {on}=w.of();w.tag.hidden=!on;
+  let parts=[];
+  if(on){
+   const [lo,hi]=motionSpan(w.id);
+   if(w.k!==2)parts=[[lo,hi]];else if(hi-lo>=360)parts=[[-180,180]];
+   else{const a=wrapHue(lo),b=a+hi-lo;parts=b>180?[[a,180],[-180,b-360]]:[[a,b]]}
+  }
+  w.bands.forEach((e,i)=>{e.hidden=!parts[i];if(parts[i]){const [a,b]=parts[i].map(v=>percent(w.s,v));e.style.left=a+'%';e.style.width=(b-a)+'%'}})
+ }
+}
+function showNowDots(){
+ for(const w of moved){
+  const v=w.of().on?motionNow(w.id):null,at=v===null?'':percent(w.s,w.k===2?wrapHue(v):v).toFixed(1);if(at===w.at)continue;w.at=at;
+  w.dot.hidden=!at;if(at)w.dot.style.left='clamp(5px,'+at+'%,calc(100% - 5px))'
+ }
+}
+
+// The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
 const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane']].map(([name,pane])=>{
  const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);
- b.onclick=()=>{showPane(pane,true);b.blur()};$('listeners').append(b);return st
+ b.onclick=()=>{showPane(pane);b.blur()};$('listeners').append(b);return st
 });
-function band(id,on,depth){
- const s=$(id),pos=(s.value-s.min)/(s.max-s.min)*100,half=depth*.2,a=Math.max(0,pos-half),b=Math.min(100,pos+half);
- $(id+'Tag').hidden=!on;$(id+'Band').hidden=!on;$(id+'Band').style.left=a+'%';$(id+'Band').style.width=(b-a)+'%'
-}
 let sumKey='';
 function summaries(){
  const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
- const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette')].join();
+ const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette')].join();
  if(key===sumKey)return;sumKey=key;
- const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.querySelector('.sum').textContent=text};
+ const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.title=text[0].toUpperCase()+text.slice(1)};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
  set('backPane',bAny&&back.on,!back.on?'layer off':backNames[back.mode]+' · auto '+(!bAny?'off':a.profile<0?'no program':backPrograms[a.profile][0]));
  set('fxPane',flash,flash?'strobe on':hit?'impulse every '+hit:bassHit?'impulse on bass':'impulse and strobe');
@@ -2886,8 +2916,7 @@ function summaries(){
  // The sound switch in the time strip turns amber when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
  [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
- for(const id of ['gain','speed','hue'])band(id,tMod,num('depth'));
- for(const id of ['backGain','backSpeed','backHue'])band(id,a.mod,a.depth)
+ showBands()
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';
 const vf=new Float32Array(FRAME_SIZE);
@@ -2916,7 +2945,7 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();layerWords();showFills()}
+ showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
