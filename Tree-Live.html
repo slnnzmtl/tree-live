@@ -463,7 +463,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </section>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
 <div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Standard, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
-<h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>1 2 3</kbd><span>while drawing: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing: thinner or thicker</span><kbd>Shift</kbd><span>pen or trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
+<h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>1 2 3</kbd><span>while drawing: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing: thinner or thicker</span><kbd>Shift</kbd><span>pen or trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>Cmd+A</kbd><span>select all points</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card" id="sqAir" aria-label="On the output"><div class="airHead"><b>ON THE OUTPUT</b><span id="sqAirProg"></span></div><div id="sqAirList"></div><span class="mono count" id="sqAirRound"></span></section>
 <section class="card" id="sqDraft" aria-label="Draft queue"><div class="row"><h3>Draft queue</h3><span class="mono count push" id="sqCount"></span><button id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
 <div id="sqLanes"><div class="lane" data-lane="tree"><div class="laneName"><b>TREE</b><span id="sqTreeSay"></span></div><div class="rows" id="sqList" role="group" aria-label="The tree queue"></div></div>
@@ -618,7 +618,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div><label>Zone width<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
 <div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div></section>
 <section class="card" data-step="3" id="zonesCard"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
-<section class="card" data-step="3"><div class="keysGrid"><kbd>Click</kbd><span>selects a branch and shows its points</span><kbd>Drag</kbd><span>moves a branch with its twigs, or a point of the selected one</span><kbd>Option + drag</kbd><span>moves the branch alone</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>← ↑ → ↓</kbd><span>moves the point or branch by one pixel, faster with Shift, alone with Option</span><kbd>Delete</kbd><span>removes the point or the branch</span><kbd>Esc</kbd><span>selects nothing; during a drag, puts it back</span><kbd>M</kbd><span>points on or off; without them branches are only moved</span><kbd>1 2 3</kbd><span>while drawing a branch: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing a branch: thinner or thicker</span><kbd>Hold</kbd><span>with the pen or the trunk: moves the point until you let go</span><kbd>Shift</kbd><span>with the pen or the trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: starts a branch exactly at the pointer</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span><kbd>F</kbd><span>fits the view again</span><kbd>V</kbd><span>back to selecting</span><kbd>Tab</kbd><span>hides this panel, after a click on the picture</span></div></section>
+<section class="card" data-step="3"><div class="keysGrid"><kbd>Click</kbd><span>selects a branch and shows its points</span><kbd>Drag</kbd><span>moves a branch with its twigs, or a point of the selected one</span><kbd>Option + drag</kbd><span>moves the branch alone</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>Shift + click</kbd><span>adds a point or all points of a branch to the selection, or takes them out</span><kbd>Drag beside</kbd><span>selects the points in a box; with Shift it adds them, from anywhere</span><kbd>Cmd + A</kbd><span>all points of the selected branch, or of all</span><kbd>← ↑ → ↓</kbd><span>moves what is selected by one pixel, faster with Shift, alone with Option</span><kbd>Delete</kbd><span>removes the points or the branch</span><kbd>Esc</kbd><span>selects nothing; during a drag, puts it back</span><kbd>M</kbd><span>points on or off; without them branches are only moved</span><kbd>1 2 3</kbd><span>while drawing a branch: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing a branch: thinner or thicker</span><kbd>Hold</kbd><span>with the pen or the trunk: moves the point until you let go</span><kbd>Shift</kbd><span>with the pen or the trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: starts a branch exactly at the pointer</span><kbd>Scroll</kbd><span>zooms the view, the output stays</span><kbd>Space + drag</kbd><span>moves the view</span><kbd>F</kbd><span>fits the view again</span><kbd>V</kbd><span>back to selecting</span><kbd>Tab</kbd><span>hides this panel, after a click on the picture</span></div></section>
 
 <section class="card" data-step="4"><div class="row"><h3>Circles</h3><span class="note push" id="orbCountO"></span></div>
 <p class="note">On the left is the draft. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
@@ -1251,28 +1251,56 @@ function fitStroke(raw,tol,start,tip){
  if(at.length>STROKEMAX)at=[...at.slice(0,STROKEMAX-1),at.at(-1)];
  return at.map(i=>[...q[i],Math.max(1,start+(tip-start)*far[i]/far.at(-1))].map(v=>Math.round(v*100)/100))
 }
-// What is selected in step 3 of Map: nothing, a whole contour, or one of its points. It holds the contour itself and not its number, so after a change of the mask it can never mean another one.
+// What is selected in step 3 of Map: nothing, a whole contour, or points, of one contour or of several. It holds the contours themselves and not their numbers, so after a change of the mask it can never mean another one.
+// s and i are the contour and the point the panel speaks of; i is -1 for a whole contour. all has every selected point: a set of numbers for each contour. It is never changed, only replaced.
 // hushed: it was selected by a drag, and its points wait for a click. Near a thin tip they lie so close that the next drag would take one instead of the branch.
-let picked={s:null,i:-1};
+let picked={s:null,i:-1,all:new Map};
 const choose=()=>picked.s,pointNo=()=>picked.i;
-function pickNone(){picked={s:null,i:-1}}
-function pickWhole(s,hushed=false){picked={s:s||null,i:-1,hushed}}
-function pickPoint(s,i){picked={s,i}}
+function pickNone(){picked={s:null,i:-1,all:new Map}}
+function pickWhole(s,hushed=false){picked={s:s||null,i:-1,hushed,all:new Map}}
+function pickPoint(s,i){picked={s,i,all:new Map([[s,new Set([i])]])}}
+// Selects all of these points. The panel speaks of point i of s if it is one of them, else of the last. With no point left, s is selected whole.
+function pickSet(all,s,i){
+ for(const [c,l] of all)if(!l.size)all.delete(c);
+ if(!all.size)return s?pickWhole(s):pickNone();
+ if(!all.get(s)?.has(i)){if(!all.has(s))s=[...all.keys()].at(-1);i=[...all.get(s)].at(-1)}
+ picked={s,i,all}
+}
+const isPicked=(s,i)=>!!picked.all.get(s)?.has(i),pickedAll=()=>new Map([...picked.all].map(([s,l])=>[s,new Set(l)])),everyPoint=s=>new Set(s.p.keys());
+const pickedCount=()=>[...picked.all.values()].reduce((n,l)=>n+l.size,0),many=()=>pickedCount()>1;
+// Adds a point to the selection or takes it out.
+function togglePoint(s,i){const all=pickedAll(),l=all.get(s)||new Set,had=l.delete(i);if(!had)l.add(i);all.set(s,l);pickSet(all,s,had?-1:i)}
+// The same for all points of a contour. Another one that was selected whole stays, with all of its points.
+function toggleWhole(s){
+ const all=pickedAll(),before=choose();if(before&&pointNo()<0&&before!==s)all.set(before,everyPoint(before));
+ if(all.get(s)?.size===s.p.length){all.delete(s);return pickSet(all,null,-1)}
+ all.set(s,everyPoint(s));pickSet(all,s,0)
+}
+// All points of the selected contours, or with nothing selected of all that can be seen.
+function pickEvery(){const from=picked.all.size?[...picked.all.keys()]:choose()?[choose()]:seen();pickSet(new Map(from.map(s=>[s,everyPoint(s)])),choose(),pointNo())}
 // Only what is in the mask and visible can be selected, and a point only while points are shown.
 const seen=()=>m.groups.filter(s=>m.on[s.g]);
 function normalizeSelection(){
- const {s,i}=picked;if(!s)return;
- if(!m.groups.includes(s)||!m.on[s.g])pickNone();else if(i>=0&&!$('nodes').checked)pickWhole(s);else if(i>=s.p.length)pickPoint(s,s.p.length-1)
+ const {s,i,all}=picked,gone=c=>!m.groups.includes(c)||!m.on[c.g];if(!s)return;
+ if(i<0||!$('nodes').checked){if(gone(s))pickNone();else if(i>=0)pickWhole(s);return}
+ const left=new Map([...all].filter(([c])=>!gone(c)).map(([c,l])=>[c,new Set([...l].filter(j=>j<c.p.length))]).filter(([,l])=>l.size));
+ if(!left.size)gone(s)?pickNone():pickPoint(s,s.p.length-1);
+ else if([...left.values()].reduce((n,l)=>n+l.size,0)<pickedCount())pickSet(left,s,i)
 }
 // The step history keeps copies of the mask, and with each the selection of that moment, as numbers.
 const pickedWas=new WeakMap;
-const keepPicked=was=>pickedWas.set(was,[m.groups.indexOf(picked.s),picked.i,picked.hushed]);
-function pickAsWas(){const [n,i,hushed]=pickedWas.get(m)||[-1,-1];picked={s:m.groups[n]||null,i,hushed};normalizeSelection()}
+const keepPicked=was=>pickedWas.set(was,[m.groups.indexOf(picked.s),picked.i,picked.hushed,[...picked.all].map(([s,l])=>[m.groups.indexOf(s),[...l]])]);
+function pickAsWas(){
+ const [n,i,hushed,all]=pickedWas.get(m)||[-1,-1,false,[]];
+ picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};normalizeSelection()
+}
 const kindOf=s=>s.cut?'cutout':s.g===0?'trunk':s.g===1?'branch':'contour';
 // A contour down to its last points goes as a whole.
 const spare=s=>s.p.length>(s.poly?3:2);
 function selectionText(){
  const {s,i}=picked;if(!m.groups.length)return 'No wood drawn yet';if(!s)return 'No selection';
+ const n=pickedCount(),of=[...picked.all.keys()];
+ if(n>1)return of.length>1?n+' points · '+of.length+(of.every(s=>kindOf(s)==='branch')?' branches':' contours'):s.n+' · '+n+' of '+s.p.length+' points';
  return s.n+(i<0?'':' · point '+(i+1)+' of '+s.p.length)
 }
 
@@ -1318,11 +1346,14 @@ function draw(){
  const wanted=mode+JSON.stringify(m);if(mode!==3&&wanted!==maskShown){maskShown=wanted;render(mask,-1,mode!==1,mode===1,mode===2)}
  if(mode!==3){ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
  if(lineShown()){
- let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
- ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();
- // Dark under the white, for a branch in the view where wood is white.
- for(const [color,wide] of [['#111',3],['white',1]]){ctx.strokeStyle=color;ctx.lineWidth=u*wide;ctx.stroke()}
- if(pointsShown())p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===pointNo()?6.4:4)*u,0,7);ctx.fillStyle=i===pointNo()?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
+ const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k,boxed=drag?.box&&drag.moved?inBox():null;
+ for(const s of picked.all.size?picked.all.keys():[choose()]){
+  ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();
+  // Dark under the white, for a branch in the view where wood is white.
+  for(const [color,wide] of [['#111',3],['white',1]]){ctx.strokeStyle=color;ctx.lineWidth=u*wide;ctx.stroke()}
+  if(pointsShown())s.p.forEach((v,i)=>{if(!boxed?.get(s)?.has(i))drawPoint(v,isPicked(s,i)&&(!boxed||drag.shift),u)})
+ }}
+ drawBox();
  const loose=stepNo===3&&mode!==3?brokenNow().filter(i=>m.on[m.groups[i].g]):[];
  ctx.lineWidth=Math.max(1.3,W/(stage.clientWidth||960))*2/view.k;ctx.strokeStyle='#ffb454';
  for(const i of loose){const s=m.groups[i];ctx.beginPath();for(const z of polygon(s,m.width[s.g]))ctx.lineTo(...xy(z));ctx.closePath();ctx.stroke()}
@@ -1333,6 +1364,30 @@ function draw(){
  ctx.restore();
  $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk; drag a point to move it, Shift for 45°. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip; drag a point to move it, Shift for 45°. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':said||hints[stepNo-1];
  $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length&&!drag?.moved;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
+}
+function drawPoint(v,on,u){const [x,y]=xy(v);ctx.beginPath();ctx.arc(x,y,(on?6.4:4)*u,0,7);ctx.fillStyle=on?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()}
+// The points inside the box that is being drawn, by contour. Of what can be seen all count, selected or not.
+function inBox(){
+ const [a,b]=drag.box,[c,d]=drag.to,l=new Map;
+ for(const s of seen()){const on=new Set;s.p.forEach((v,i)=>{const [x,y]=xy(v);if(x>=Math.min(a,c)&&x<=Math.max(a,c)&&y>=Math.min(b,d)&&y<=Math.max(b,d))on.add(i)});if(on.size)l.set(s,on)}
+ return l
+}
+// The box around several selected points, and the place of its handle: over it, or under it where the view ends, and always in the view.
+function pickBox(){
+ if(!many()||!pointsShown())return null;
+ let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const [s,l] of picked.all)for(const i of l){const [x,y]=xy(s.p[i]);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+ const pad=onView(12),out=onView(18),edge=onView(14),[l,t]=pos0([0,0]),[r,e]=pos0([W,H]);a-=pad;b-=pad;c+=pad;d+=pad;
+ const y=b-out>=t+edge?b-out:d+out;return {a,b,c,d,at:[Math.max(l+edge,Math.min(r-edge,(a+c)/2)),Math.max(t+edge,Math.min(e-edge,y))]}
+}
+function drawBox(){
+ if(!canEdit())return;const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k,pulled=drag?.box&&drag.moved;
+ const dashed=(x,y,w,h)=>{for(const [color,wide] of [['#111',3],['#ff7a32',1.4]]){ctx.strokeStyle=color;ctx.lineWidth=u*wide;ctx.setLineDash(wide>2?[]:[6*u,4*u]);ctx.strokeRect(x,y,w,h)}ctx.setLineDash([])};
+ if(pulled){for(const [s,l] of inBox())for(const i of l)drawPoint(s.p[i],true,u);const [a,b]=drag.box,[c,d]=drag.to;dashed(Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b));return}
+ const box=drag?.box?null:pickBox();if(!box)return;
+ dashed(box.a,box.b,box.c-box.a,box.d-box.b);const [x,y]=box.at;
+ ctx.beginPath();ctx.arc(x,y,10*u,0,7);ctx.fillStyle='#ff7a32';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.6;ctx.stroke();
+ // Four arrows.
+ ctx.beginPath();for(const [i,j] of [[1,0],[0,1],[-1,0],[0,-1]]){ctx.moveTo(x,y);ctx.lineTo(x+i*6*u,y+j*6*u);ctx.moveTo(x+(i*4-j*2)*u,y+(j*4-i*2)*u);ctx.lineTo(x+i*6*u,y+j*6*u);ctx.lineTo(x+(i*4+j*2)*u,y+(j*4+i*2)*u)}ctx.stroke()
 }
 const lasting=()=>!!again[pen?.kind];
 // So many pixels of the screen, in mask coordinates.
@@ -1365,7 +1420,7 @@ function traced(){
 // Step 3 with nothing being drawn, in a view that shows the mask: only then do the mouse and the keys change contours.
 const canEdit=()=>editing&&stepNo===3&&!pen&&!rooting&&$('mode').selectedIndex!==3;
 // What the panel offers for the selection.
-function showCan(){const s=choose(),can=canEdit();$('radius').disabled=!can||!s||s.poly||pointNo()<0;$('remove').disabled=!can||!s}
+function showCan(){const s=choose(),can=canEdit();$('radius').disabled=!can||!s||s.poly||pointNo()<0||many();$('remove').disabled=!can||!s}
 const lineShown=()=>canEdit()&&!!choose()&&$('nodes').checked&&m.on[choose().g],pointsShown=()=>lineShown()&&!picked.hushed;
 // The contour a drawing makes. A branch gets thinner along its length.
 function penShape(p=pen.p){
@@ -1420,17 +1475,16 @@ function strokeEnd(){
 }
 // The line goes, the tool stays.
 function strokeDrop(){if(!pen?.raw)return false;pen.raw=drag=null;sync();return true}
-// What moves together: a point, or a contour with its twigs, or that contour alone. All of it is settled when the move begins. A root that was set on this wood goes along.
+// What moves together: the selected points if this is one of them, else this point, or a contour with its twigs, or that contour alone. All of it is settled when the move begins. A root that was set on this wood goes along.
 function partsOf(s,i,alone){
- if(i>=0)return {all:[s],i,root:null};
- const all=alone||s.g>1?[s]:familyOf(m,s),on=m.root&&s.g<2?woodNear(m,m.root,0):null;
- return {all,i,root:on&&all.includes(m.groups[on.i])?[...m.root]:null}
+ const on=m.root&&s?woodNear(m,m.root,0):null,only=i>=0?isPicked(s,i)?picked.all:new Map([[s,new Set([i])]]):null;
+ const all=only?[...only.keys()]:alone||s.g>1?[s]:familyOf(m,s),under=on&&m.groups[on.i],whole=under&&all.includes(under)&&(!only||only.get(under).size===under.p.length);
+ return {all,i,only,root:whole?[...m.root]:null}
 }
 // Moves the parts to so far from where they were (old), in mask coordinates.
-function moveParts({all,i,root},old,x,y){
- all.forEach((s,n)=>s.p.forEach((v,j)=>{if(i<0||j===i){v[0]=old[n][j][0]+x;v[1]=old[n][j][1]+y}}));if(root)m.root=[root[0]+x,root[1]+y]
+function moveParts({all,only,root},old,x,y){
+ all.forEach((s,n)=>s.p.forEach((v,j)=>{if(!only||only.get(s).has(j)){v[0]=old[n][j][0]+x;v[1]=old[n][j][1]+y}}));if(root)m.root=[root[0]+x,root[1]+y]
 }
-// What is being dragged goes back to where it was, and nothing is left of the drag.
 // A point that is held goes back to where it was; one that was only just placed goes.
 function pointDrop(){
  const {i,placed,was,fromWas}=drag,mine=drag.pen===pen;drag=null;if(!mine)return false;
@@ -1445,9 +1499,18 @@ function pointEnd(e){
  const {moved,add,a,shift}=drag,mine=drag.pen===pen;drag=null;if(!mine)return;
  if(!moved&&add)pen.extra=!!penAdd(straight(a,pen.p.at(-1),shift));pen.at=pointer(e);refresh()
 }
-function dragDrop(){if(drag?.pen)return pointDrop();if(!drag?.old)return false;const {parts,old}=drag;drag=null;moveParts(parts,old,0,0);sync();return true}
+// What is being dragged goes back to where it was, and nothing is left of the drag. A box is no selection yet, and several points that were selected before the press are again.
+function dragDrop(){if(drag?.pen)return pointDrop();if(drag?.box){drag=null;sync();return true}if(!drag?.old)return false;const {parts,old,had}=drag;drag=null;moveParts(parts,old,0,0);if(had)picked=had;sync();return true}
 // The drag is over. Only one that changed something is a step to undo.
-function dragEnd(){const {parts,old,was,moved}=drag;drag=null;if(!moved)picked.hushed=false;if(JSON.stringify(parts.all.map(s=>s.p))!==JSON.stringify(old))remember(was);sync()}
+function dragEnd(){const {parts,old,was,moved,tap}=drag;drag=null;if(!moved){picked.hushed=false;tap?.()}if(JSON.stringify(parts.all.map(s=>s.p))!==JSON.stringify(old))remember(was);sync()}
+// The box is let go. Without a movement it was a click: beside the wood it selects nothing, and with Shift on a contour it adds that or takes it out.
+function boxEnd(){
+ const {moved,shift,s}=drag,inside=moved?inBox():null;drag=null;
+ if(!moved){if(!shift)pickNone();else if(s)toggleWhole(s);return sync()}
+ if(!shift)pickSet(inside,null,-1);
+ else if(inside.size){const all=pickedAll();for(const [s,l] of inside)all.set(s,new Set([...all.get(s)||[],...l]));pickSet(all,choose(),pointNo())}
+ sync()
+}
 // Leaving the step keeps what can be kept.
 function penStop(){dragDrop();if(!pen&&!rooting)return;strokeDrop();rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
 function penCancel(){if(strokeDrop()||dragDrop())return;pen=null;rooting=false;sync()}
@@ -1455,8 +1518,8 @@ function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
 // The zone its two sliders work on: that of the selection, else the branches.
 const zone=()=>choose()?.g??1;
 function sync(){
- normalizeSelection();const s=choose(),i=pointNo(),z=zone(),point=s&&!s.poly&&i>=0,byHand=!!pen&&pen.kind!=='trunk',one=pen?.kind==='trunk'||pen?.kind==='branch';
- const list=$('branch');if(list.length!==m.groups.length||m.groups.some((s,i)=>list.options[i].text!==s.n))list.replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));m.groups.forEach((s,i)=>list.options[i].disabled=!m.on[s.g]);$('branchNo').textContent=selectionText();$('remove').textContent='Remove '+(s?i>=0&&spare(s)?'point':kindOf(s):'point');$('zoneName').textContent='Whole zone · '+labels[z];$('branch').selectedIndex=m.groups.indexOf(s);
+ normalizeSelection();const s=choose(),i=pointNo(),z=zone(),point=s&&!s.poly&&i>=0&&!many(),byHand=!!pen&&pen.kind!=='trunk',one=pen?.kind==='trunk'||pen?.kind==='branch';
+ const list=$('branch');if(list.length!==m.groups.length||m.groups.some((s,i)=>list.options[i].text!==s.n))list.replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));m.groups.forEach((s,i)=>list.options[i].disabled=!m.on[s.g]);$('branchNo').textContent=selectionText();$('remove').textContent='Remove '+(many()?pickedCount()+' points':s?i>=0&&spare(s)?'point':kindOf(s):'point');$('zoneName').textContent='Whole zone · '+labels[z];$('branch').selectedIndex=m.groups.indexOf(s);
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
  for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',point?s.p[i][2]:0,' px'],['startR',brush.start,' px'],['tipR',brush.tip,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
  $(n).value=v;$(n+'O').textContent=n==='radius'&&!point?'—':+v.toFixed(1)+unit}
@@ -1482,23 +1545,25 @@ const onView=n=>n*W/(stage.clientWidth||960)/view.k;
 // What was selected before the first press of what may become a double-click, and whether that press could edit: a double-click on a line is meant for that contour, also where the first press selected another. Which press is a first one the system says, with its own time for a double-click.
 let beforePress={s:null,edit:false},pressed=beforePress;
 stage.onmousedown=e=>{if(e.detail===1)pressed=beforePress};
-// The point of the selected contour under a place in the picture, or −1. Points that are not shown cannot be taken. The selected one is larger, and so is its reach.
+// The point under a place in the picture, as {s,i}, or null. Points that are not shown cannot be taken: only those of selected contours are. A selected one is larger, and so is its reach.
 function pointAt(p){
- if(!pointsShown())return -1;
- let best=1,at=-1;choose().p.forEach((v,i)=>{const d=dist(xy(v),p)/onView(i===pointNo()?8:6);if(d<=best){best=d;at=i}});return at
+ if(!pointsShown())return null;let best=1,at=null;
+ for(const s of picked.all.size?picked.all.keys():[choose()])s.p.forEach((v,i)=>{const d=dist(xy(v),p)/onView(isPicked(s,i)?8:6);if(d<=best){best=d;at={s,i}}});
+ return at
 }
-// What a press at a place in the picture takes: a point (i) of the selected contour, a contour (s), or null. The outline under the pointer and the press both ask here.
+// What a press at a place in the picture takes: the handle of the box around the selected points, a point (i) of a selected contour, a contour (s), or null. The outline under the pointer and the press both ask here.
 function hitAt(p){
- const i=pointAt(p);if(i>=0)return {s:choose(),i};
+ const box=pickBox();if(box&&dist(box.at,p)<=onView(12))return {s:choose(),i:pointNo(),handle:true};
+ const at=pointAt(p);if(at)return at;
  const s=contourAt(m,inv(p),onScreen(6));return s&&{s,i:-1}
 }
 // Where the pointer is, in pixels of the picture, and whether Option is held.
 let hover=null;
 // Outlines what would move, or what moves, and shows by the pointer what a press does. Returns what the line under the picture says.
 function drawMoved(under){
- const on=drag?.old?drag.parts:under&&partsOf(under.s,under.i,hover.alt),cursor=pen?drag?.pen?'grabbing':pen.at&&pen.kind!=='free'&&!space&&penHit(xy(penAt())).i>=0?'pointer':'':!canEdit()?'':drag?.view||space?'grab':drag?.old?'grabbing':!on?'default':on.i>=0?'pointer':'grab';
+ const on=drag?.old?drag.parts:under&&partsOf(under.s,under.i,hover.alt),cursor=pen?drag?.pen?'grabbing':pen.at&&pen.kind!=='free'&&!space&&penHit(xy(penAt())).i>=0?'pointer':'':!canEdit()?'':drag?.box?'crosshair':drag?.view||space?'grab':drag?.old?'grabbing':!on?'default':on.i>=0&&!under?.handle?'pointer':'grab';
  if(stage.style.cursor!==cursor)stage.style.cursor=cursor;
- if(!on||on.i>=0)return '';
+ if(!on||on.i>=0)return !drag&&on&&many()&&isPicked(under.s,under.i)?'Drag to move '+pickedCount()+' points. Shift+click adds or takes out.':'';
  const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  // Light blue over a wider dark line: it shows on the photo, on black, on a white mask and over its white outlines.
  on.all.forEach((s,n)=>{ctx.beginPath();for(const z of shapeOf(s,m.width[s.g]).line)ctx.lineTo(...xy(z));ctx.closePath();for(const [color,wide] of [['#111',n?3:5],['#4cc8ff',n?1.4:2.4]]){ctx.strokeStyle=color;ctx.lineWidth=u*wide;ctx.stroke()}});
@@ -1510,6 +1575,7 @@ function drawMoved(under){
 function hitContour(z,zones=[0,1,2,3]){for(const g of zones)for(const [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z))return i;return -1}
 stage.onpointerdown=e=>{
  stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);nudging=null;hover={at:pointer(e),alt:e.altKey};beforePress={s:choose(),edit:canEdit()};
+ if(beforePress.edit&&many()){const s=contourAt(m,inv(p),onScreen(6));if(picked.all.has(s))beforePress.s=s}
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
@@ -1527,9 +1593,15 @@ stage.onpointerdown=e=>{
  }
  if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
  if(!canEdit())return;
- const hit=hitAt(p);if(!hit){pickNone();sync();return}
- if(hit.i>=0)pickPoint(hit.s,hit.i);else pickWhole(hit.s,hit.s!==choose()||picked.hushed);
- const parts=partsOf(hit.s,hit.i,e.altKey);drag={a:inv(p),from:p,parts,old:copy(parts.all.map(s=>s.p)),was:maskNow()};sync()
+ const hit=hitAt(p),points=$('nodes').checked,shift=e.shiftKey&&points;if(!hit&&!points){pickNone();sync();return}
+ // Beside the wood a drag pulls a box; with Shift also from a contour, as there may be no place beside it.
+ if(!hit||shift&&hit.i<0){drag={box:p,to:p,shift,s:hit?.s};return}
+ // A press on one of several selected points may begin a drag of all of them. Only a click means that one: tap.
+ let tap=null;const {s,i}=hit,had=many()?picked:null;
+ if(hit.handle);else if(i<0)pickWhole(s,s!==choose()||picked.hushed);
+ else if(shift)isPicked(s,i)?tap=()=>togglePoint(s,i):togglePoint(s,i);
+ else if(isPicked(s,i)&&many())tap=()=>pickPoint(s,i);else pickPoint(s,i);
+ const parts=partsOf(hit.s,hit.i,e.altKey);drag={a:inv(p),from:p,parts,old:copy(parts.all.map(s=>s.p)),was:maskNow(),tap,had};sync()
 };
 stage.onpointermove=e=>{
  let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag&&!drag.stroke?null:pointer(e);pen.alt=e.altKey;pen.shift=e.shiftKey;refresh()}hover={at:pointer(e),alt:e.altKey};if(!drag){if(canEdit())refresh();return}
@@ -1539,6 +1611,7 @@ stage.onpointermove=e=>{
   if(!e.buttons){drag=null;return strokeEnd()}
   const all=e.getCoalescedEvents?.()||[];pen.raw.push(...(all.length?all:[e]).map(e=>inv(pos(e))));refresh();return}
  if(drag.pen){if(drag.pen!==pen){drag=null;return}if(!e.buttons)return pointEnd(e);pointMove(e);refresh();return}
+ if(drag.box){if(!e.buttons)return boxEnd();if(!drag.moved&&dist(p,drag.box)<onView(3))return;if(!drag.moved)pressed={s:null,edit:false};drag.moved=true;drag.to=p;refresh();return}
  if(drag.view){let a=pointer(e);view.x=drag.view.x+a[0]-drag.a[0];view.y=drag.view.y+a[1]-drag.a[1]}
  else{
   if(!e.buttons)return dragEnd();
@@ -1548,8 +1621,8 @@ stage.onpointermove=e=>{
  }
  refresh()
 };
-stage.onpointerup=e=>{if(drag?.pen)return pointEnd(e);if(drag?.old)return dragEnd();const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop()&&!dragDrop())drag=null};stage.onpointerleave=()=>{hover=null;if(pen)pen.at=null;refresh()};
-stage.ondblclick=e=>{if(pen){if(pen.kind!=='free'){if(pen.extra)pen.p.pop();pen.extra=false;penEnd()}return}if(sameClick(pos(e))||!canEdit()||!pressed.edit||!$('nodes').checked)return;let q=inv(pos(e)),{s}=pressed,best=Infinity,j=0;if(!s||!m.groups.includes(s)||!m.on[s.g])return;
+stage.onpointerup=e=>{if(drag?.pen)return pointEnd(e);if(drag?.box)return boxEnd();if(drag?.old)return dragEnd();const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop()&&!dragDrop())drag=null};stage.onpointerleave=()=>{hover=null;if(pen)pen.at=null;refresh()};
+stage.ondblclick=e=>{if(pen){if(pen.kind!=='free'){if(pen.extra)pen.p.pop();pen.extra=false;penEnd()}return}if(e.shiftKey||sameClick(pos(e))||!canEdit()||!pressed.edit||!$('nodes').checked)return;let q=inv(pos(e)),{s}=pressed,best=Infinity,j=0;if(!s||!m.groups.includes(s)||!m.on[s.g])return;
  const was=nearestOn(q,sample(s.p,s.poly),s.poly).d<=onScreen(6);
  if(!was&&s!==choose()||s.p.some((v,i)=>dist(xy(v),pos(e))<=onView(s===choose()&&i===pointNo()?8:6)))return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
@@ -1558,8 +1631,13 @@ function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
 $('undo').onclick=()=>{if(strokeDrop()||dragDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
-for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old)restore(future,historyStack)};
-$('remove').onclick=()=>{const s=choose();if(!s||!canEdit()||drag?.old)return;saveState();if(pointNo()>=0&&spare(s))s.p.splice(pointNo(),1);else{m.groups.splice(m.groups.indexOf(s),1);pickNone();say('“'+s.n+'” removed. Undo brings it back.')}sync()};
+for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old&&!drag?.box)restore(future,historyStack)};
+// Several points at once, of any contours. One that would keep too few of them goes as a whole.
+function removeMany(){
+ const s=choose(),n=pickedCount(),gone=[];for(const [c,l] of picked.all)if(c.p.length-l.size>=(c.poly?3:2))c.p=c.p.filter((_,i)=>!l.has(i));else{m.groups.splice(m.groups.indexOf(c),1);gone.push(c)}
+ m.groups.includes(s)?pickWhole(s):pickNone();say(n+' points removed'+(!gone.length?'':gone.length===1?', and “'+gone[0].n+'” with them':', and '+gone.length+' contours with them')+'. Undo brings them back.');sync()
+}
+$('remove').onclick=()=>{const s=choose();if(!s||!canEdit()||drag)return;saveState();if(many())return removeMany();if(pointNo()>=0&&spare(s))s.p.splice(pointNo(),1);else{m.groups.splice(m.groups.indexOf(s),1);pickNone();say('“'+s.n+'” removed. Undo brings it back.')}sync()};
 for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('free')],['drawPen',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
 /* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;pickWhole(m.groups.at(-1));sync()};
 // Is a button of the mouse down? And was the last press on the picture? Only then Tab belongs to it: whoever came with Tab goes on with Tab.
@@ -1589,6 +1667,7 @@ function toolKey(code){
 function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type==='text')return;e.preventDefault();$(e.shiftKey?'redo':'undo').click();return}
  // Keys in a name, a dialog or an open panel of the header are meant for that.
  const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
+ if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.code==='KeyA'&&!elsewhere&&e.target.type!=='number'){e.preventDefault();if(!e.repeat&&!drag&&canEdit()&&$('nodes').checked&&m.groups.length){pickEvery();sync()}return}
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
  if(e.code==='Escape'&&!e.repeat&&!elsewhere){if(!dragDrop()&&canEdit()){pickNone();sync()}return}
  if(pen&&pen.kind!=='free'&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
@@ -1609,7 +1688,7 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){if(pen.p.length||pen.kind!=='free'&&!lasting())$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(!canEdit()||drag)return;
  if(e.key.startsWith('Arrow')&&choose()){
-  e.preventDefault();if(!e.repeat||nudging?.parts.all[0]!==choose()||nudging.parts.i!==pointNo()){saveState();const parts=partsOf(choose(),pointNo(),e.altKey);nudging={parts,old:copy(parts.all.map(s=>s.p)),x:0,y:0}}const l=(e.shiftKey?10:1)/k(),x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
+  e.preventDefault();if(!e.repeat||nudging?.picked!==picked){saveState();const parts=partsOf(choose(),pointNo(),e.altKey);nudging={parts,picked,old:copy(parts.all.map(s=>s.p)),x:0,y:0}}const l=(e.shiftKey?10:1)/k(),x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
   nudging.x+=x*l;nudging.y+=y*l;moveParts(nudging.parts,nudging.old,nudging.x,nudging.y);refresh()
  }
  // Held down, the key takes spare points of the contour it began with, and nothing else.
@@ -2034,7 +2113,7 @@ function setEditing(on){
  if(!on){leaving=false;setOut('program')}showDraft();refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=()=>setEditing(false);
-const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Drag a branch to move it. Click it to see and drag its points; double-click its line to add one. Esc selects nothing.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
+const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Drag a branch to move it, click it for its points. Shift+click or drag beside the wood to select several. Esc selects nothing.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
 function setStep(n){
  if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
