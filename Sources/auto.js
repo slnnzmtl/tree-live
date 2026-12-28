@@ -37,7 +37,7 @@ function orderPick(order,q,cur,hues,st,commit){
  return pick
 }
 let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tMan=manual0(),tSnd=true;
-let phase=0,modGain=1,modHue=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
+let phase=0,modGain=1,modHue=0,modTurn=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
 function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
@@ -68,8 +68,7 @@ function displayAuto(){
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
  sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(span)+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
  sw('tModPill',tMod);$('tModSay').textContent=tMod?optText('motion')+' · '+num('period'):'Off';
- $('tProgState').textContent=!any?'off':profile<0?'no program':programs[profile][0]+(tDirty?' · edited':'');
- $('tModSum').textContent=tMod?optText('motion')+' · cycle '+num('period')+' · depth '+num('depth')+'%':'off: the sliders stay put';
+ $('tModSum').textContent=!tMod?'off: the sliders stay put':profile<0?'moves speed, brightness, hue':programs[profile][0]+(tDirty?' · edited':'');
  $('tWave').setAttribute('d',wavePath(vals.motion,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
  $('depthO').textContent=num('depth')+'%';
  padQueue(buttons,usesQueue()?route:null);
@@ -171,6 +170,8 @@ function pattern(mode,x,p){
 }
 // How strongly the tree answers sound and the beat: the “Strength” slider, or nothing while the switch is off.
 const treeReact=()=>tSnd?num('pulse')/100:0;
+// What a shape's speed, brightness and hue come to at this depth.
+const leanTree=([r,g,h],d)=>[1+(r-1)*d,1+(g-1)*d,h*d];
 let progShown='';
 function advance(db,dt,dbc=db){
  const live=!holding();
@@ -184,9 +185,10 @@ function advance(db,dt,dbc=db){
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
  const p=phase/cycle,x=p%1,depth=tMod?num('depth')/100:0,k=treeReact();
- let [r,g,h]=pattern(vals.motion,x,p),s=1-Math.exp(-dt*15);
+ const [r,g,h]=leanTree(pattern(vals.motion,x,p),depth),s=1-Math.exp(-dt*15);
  // Sound works apart from automation: mids turn the hue here, bass pushes the scene clock below, and the picture's brightness follows the levels in the shader.
- rate+=(1+(r-1)*depth-rate)*s;modGain+=(1+(g-1)*depth-modGain)*s;modHue+=(h*depth+60*levels[1]*k-modHue)*s;
+ // modTurn is the hue without the sound, for the dot on the bar.
+ rate+=(r-rate)*s;modGain+=(g-modGain)*s;modHue+=(h+60*levels[1]*k-modHue)*s;modTurn+=(h-modTurn)*s;
  tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k);drift+=dt*.2*rate*num('speed')/100;
  if(uiNow){const w=(tMod?x*100:0).toFixed(1);if(w!==progShown){progShown=w;$('progress').style.width=w+'%'}}
 }
