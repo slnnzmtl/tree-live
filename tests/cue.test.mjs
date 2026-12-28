@@ -204,3 +204,12 @@ test("a cue for the scene that was due keeps the order's round, and a file that 
   await page.eval("try{applyConfig({version:'TreeLive-2'})}catch{}");
   assert.deepEqual(await cues(), [9, -1]);
 });
+
+test("Go with “By hand” waiting leaves the background, also when the tree's next scene is not known", async () => {
+  await fresh("back.auto.link='scene';back.auto.pairs[3]=5;seqEdit(d=>{d.order='random';d.route=[7,9]},'tree');applyNext('tree');seqEdit(d=>d.link='manual','back');applyNext('back')");
+  await page.eval("goBack()");
+  assert.deepEqual([await now(), await page.eval("[back.auto.seq,seq.back.pend]")], [[3, 1], [false, null]]);
+  // With Change off, “Go” is what a waiting queue waits for, and the line says so.
+  await fresh("seqEdit(d=>d.route=[7],'tree');applyNext('tree');setLanes(false,false)");
+  assert.equal(await page.eval("seqWaits('tree')"), "The new tree queue waits for “Go”: “Change” is off.");
+});

@@ -49,6 +49,6 @@ function goBack(){
  if(p){seqRun('back',p);if(!was[0]){a.seq=false;a.mod=was[1]}seqDraw()}
  back.on=true;
  if(cue.back>=0)playBackCue();
- else backSelect((p?p.link==='queue':!follows)?backNext(true):n<0?a.pairs[scene]:n)
+ else backSelect((p?p.link==='queue':!follows)?backNext(true):n>=0?n:p?.link==='manual'?back.mode:a.pairs[scene])
 }
 for(const [id,run] of [['goTree',goTree],['goBack',goBack],['uncueTree',()=>cue.tree=-1],['uncueBack',()=>cue.back=-1]])$(id).onclick=()=>{$(id).blur();run()};
