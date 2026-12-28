@@ -293,14 +293,42 @@ test("every branch of the sample moves by a second drag near its tip", async () 
 
 test("Points switched on, or M, shows the points of a branch that was dragged; its line is there before", async () => {
   await fresh();
-  // On the middle line of the limb, in the view of outlines, where nothing else is.
-  const line = () => page.eval("(()=>{$('mode').selectedIndex=2;hover=null;draw();const d=ctx.getImageData(1040,512,1,16).data;let n=0;for(let i=0;i<64;i+=4)n=Math.max(n,Math.min(d[i],d[i+1],d[i+2]));$('mode').selectedIndex=0;return n>200})()");
-  assert.equal(await line(), false);
-  await drag([1000, 508], [1000, 528]);
-  assert.deepEqual([await line(), await page.eval("pointsShown()")], [true, false]);
+  // Across the middle line of the limb, in all three views: white beside dark, on a photo, on white wood and on black.
+  const lines = () => page.eval("[0,1,2].map(v=>{$('mode').selectedIndex=v;hover=null;draw();const d=ctx.getImageData(1040,500,1,16).data;let hi=0,lo=255;for(let i=0;i<64;i+=4){hi=Math.max(hi,Math.min(d[i],d[i+1],d[i+2]));lo=Math.min(lo,Math.max(d[i],d[i+1],d[i+2]))}$('mode').selectedIndex=0;return hi>200&&lo<60})");
+  assert.deepEqual(await lines(), [false, false, false]);
+  await drag([1000, 508], [1000, 516]);
+  assert.deepEqual([await lines(), await page.eval("pointsShown()")], [[true, true, true], false]);
   await page.press("KeyM");
   await page.press("KeyM");
-  assert.deepEqual([await line(), await page.eval("pointsShown()")], [true, true]);
+  assert.deepEqual([await lines(), await page.eval("pointsShown()")], [[true, true, true], true]);
+});
+
+test("a branch that was dragged shows its points when it is chosen in the list, also by its own row", async () => {
+  await fresh();
+  const row = async (i) => {
+    const [x, y] = await page.eval(`(()=>{const l=$('branch');l.scrollIntoView();l.scrollTop=0;const r=l.options[${i}].getBoundingClientRect(),b=l.getBoundingClientRect();return [r.x+30-b.x,r.y+r.height/2-b.y]})()`);
+    await page.click("#branch", x, y);
+  };
+  const now = () => page.eval("[choose().n,pointNo(),pointsShown()]");
+  await drag([1000, 508], [1020, 508]);
+  assert.deepEqual(await now(), ["Limb", -1, false]);
+  await row(1);
+  assert.deepEqual(await now(), ["Limb", -1, true]);
+  // A point that is selected stays so.
+  await page.eval("pickPoint(m.groups[1],2);sync()");
+  await row(1);
+  assert.deepEqual(await now(), ["Limb", 2, true]);
+  for (const [a, b, name] of [[[900, 700], [930, 700], "Trunk"], [[1500, 700], [1530, 700], "Cutout 1"]]) {
+    await drag(a, b);
+    assert.deepEqual(await now(), [name, -1, false]);
+    await page.press("KeyZ", { meta: true });
+    await page.eval("draw()");
+    await page.press("KeyZ", { meta: true, shift: true });
+    assert.deepEqual(await now(), [name, -1, false], "after Undo and Redo");
+  }
+  await row(2);
+  assert.deepEqual(await now(), ["Twig", -1, true]);
+  await page.eval("scrollTo(0,0)");
 });
 
 test("a point deleted, or another branch chosen, while an arrow is held does not mix up what moves", async () => {

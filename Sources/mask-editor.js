@@ -40,7 +40,9 @@ function draw(){
  if(mode!==3){ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
  if(lineShown()){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
- ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
+ ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();
+ // Dark under the white, for a branch in the view where wood is white.
+ for(const [color,wide] of [['#111',3],['white',1]]){ctx.strokeStyle=color;ctx.lineWidth=u*wide;ctx.stroke()}
  if(pointsShown())p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===pointNo()?6.4:4)*u,0,7);ctx.fillStyle=i===pointNo()?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
  const loose=stepNo===3&&mode!==3?brokenNow().filter(i=>m.on[m.groups[i].g]):[];
  ctx.lineWidth=Math.max(1.3,W/(stage.clientWidth||960))*2/view.k;ctx.strokeStyle='#ffb454';
@@ -163,7 +165,9 @@ for(let n of ['width','edge','radius','startR','tipR','dx','dy','zoom','opacity'
  let a=$(n);const own=['opacity','startR','tipR'].includes(n),keep=()=>{maskBefore=own?null:maskNow()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
  a.oninput=()=>{const s=choose(),v=+a.value;if(n==='radius'&&!canEdit())return sync();if(maskBefore){remember(maskBefore);maskBefore=null}if(n==='width')m.width[zone()]=v/100;else if(n==='edge')m.edge[zone()]=v;else if(n==='radius'){if(canEdit()&&s?.p[pointNo()]&&!s.poly)s.p[pointNo()][2]=v}else if(n==='startR'||n==='tipR'){brush[n==='tipR'?'tip':'start']=v;keepBrush()}else if(!own)m[n]=n==='zoom'?v/100:v;sync()}
 }
-$('branch').onchange=e=>{pickWhole(m.groups[e.target.value]);sync()};$('mode').onchange=sync;$('nodes').onchange=()=>{picked.hushed=false;sync()};
+$('branch').onchange=e=>{pickWhole(m.groups[e.target.value]);sync()};
+// The row that is chosen already sends no change.
+$('branch').onclick=()=>{if(picked.hushed){picked.hushed=false;sync()}};$('mode').onchange=sync;$('nodes').onchange=()=>{picked.hushed=false;sync()};
 function pointer(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
 const pos0=([x,y])=>[(x-view.x)/view.k,(y-view.y)/view.k],pos=e=>pos0(pointer(e));
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
