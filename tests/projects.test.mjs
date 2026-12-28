@@ -91,7 +91,7 @@ test("a file that is damaged, newer or something else changes nothing", async ()
     ["null", /not a Tree Live file/],
     [{ hello: 1 }, /not a Tree Live file/],
     [{ ...full, circles: { ...full.circles, count: 9 } }, /circles\.count must be/],
-    [{ ...full, version: 2 }, /newer version/],
+    [{ ...full, version: 3 }, /newer version/],
     [{ version: 1, groups: [] }, /not a Tree Live mask file/],
     [{ version: "TreeLive-2" }, /not a Tree Live settings file/],
   ]) assert.match(await openFile(file), message);
@@ -462,6 +462,37 @@ test("the Mac app is told what is open, whether its file is up to date, and whic
     // Cancelled: nothing is said and nothing counts as saved.
     await app.eval("$('msg').textContent='';exportState('',false,'Garden.treelive',saveNo)");
     assert.deepEqual(await app.eval("[$('msg').textContent,$('projState').textContent]"), ["", "Autosaved"]);
+  } finally { app.close(); }
+});
+
+test("what an older version kept on this Mac opens, is saved, and goes into its file before quitting", async () => {
+  const app = await openPage({ still: true, dir, native: true });
+  const full = JSON.parse(fs.readFileSync(new URL("./fixtures/projects/full.treelive", import.meta.url), "utf8"));
+  assert.equal(full.version, 1);
+  const kept = (id) => app.eval(`JSON.parse(localStorage.getItem('treelive.project.${id}'))`);
+  // As 2.1 left it: the project that was open, and another one in the list.
+  const put = (p, dirty) => `localStorage.setItem('treelive.project.${p.id}',JSON.stringify({time:1,photo:null,dirty:${dirty},fresh:false,project:${JSON.stringify({ ...p, photo: null })}}));`;
+  try {
+    await app.eval(`autosave=()=>{};localStorage.clear();${put({ ...full, id: "open-one", name: "Open one" }, false)}${put({ ...full, id: "other-one", name: "Other one" }, true)}localStorage.setItem('treelive.current','open-one')`);
+    await app.reload();
+    assert.deepEqual(await app.eval("[proj.name,proj.version===PROJECT_VERSION,quitState()]"), ["Open one", true, { name: "Open one", dirty: false, fault: "" }]);
+    // An edit is kept, and “Save and Quit” sends the whole project to its file.
+    await app.eval("setControl('gain',111);sent.length=0;0");
+    assert.deepEqual(await app.eval("quitState()"), { name: "Open one", dirty: true, fault: "" });
+    assert.equal((await kept("open-one")).project.show.sliders.gain, 111);
+    await app.eval("saveForQuit()");
+    await app.until("sent.some(m=>m.kind==='save'||m.kind==='staying')");
+    assert.deepEqual(await app.eval("sent.filter(m=>m.kind==='save'||m.kind==='staying').map(m=>[m.kind,m.id])"), [["save", "open-one"]]);
+    // The other one, from the list.
+    await app.eval("listProjects();[...$('projList').querySelectorAll('button')].find(b=>b.textContent.startsWith('Other one')).click()");
+    await app.until("proj.name==='Other one'");
+    await app.eval("setControl('gain',122);autosave()");
+    assert.deepEqual([await app.eval("fault"), (await kept("other-one")).project.show.sliders.gain], ["", 122]);
+    // Its file as 2.1 wrote it holds the same as what is kept here: no second copy “earlier” appears.
+    await app.eval(`${put({ ...full, id: "third-one", name: "Third" }, true)}openText(${JSON.stringify(JSON.stringify({ ...full, id: "third-one", name: "Third", photo: null }))},'Third.treelive')`);
+    await app.until("proj.name==='Third'");
+    assert.deepEqual(await app.eval("savedProjects().map(r=>r.project.name).filter(n=>/earlier/.test(n))"), []);
+    assert.deepEqual(app.errors, []);
   } finally { app.close(); }
 });
 

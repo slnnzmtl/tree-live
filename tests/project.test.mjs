@@ -1,6 +1,7 @@
 // The .treelive file and the import of what 2.0 saved. Sources/project.js runs here
 // without a page; the last tests hold it against the page itself.
 //   fixtures/projects/blank.treelive, full.treelive   version 1, frozen: every later version must open them
+//   fixtures/projects/items.treelive                  version 2, frozen: a queue with repeats and blocks of their own
 //   fixtures/projects/legacy-settings.json            written by the released 2.0 page, every value moved
 //   fixtures/projects/legacy-mask.json                a made-up tree with crowns, a cutout and a periphery
 import assert from "node:assert/strict";
@@ -12,7 +13,7 @@ import { ROOT, SOURCES, buildPage, openPage } from "./tools.mjs";
 const P = new Function(["paths.js", "lists.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
   ";return {newProject,upgradeProject,projectProblem,projectSettings,importLegacyMask,importLegacySettings,jpegSize}")();
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8"));
-const blank = read("blank.treelive"), full = read("full.treelive"), mask = read("legacy-mask.json"), settings = read("legacy-settings.json");
+const blank1 = read("blank.treelive"), full1 = read("full.treelive"), blank = P.upgradeProject(blank1), full = read("items.treelive"), mask = read("legacy-mask.json"), settings = read("legacy-settings.json");
 const clone = (x) => structuredClone(x);
 /** A copy with one place changed: change(full, "show.tree.span", 5). undefined takes the field out. */
 function change(o, where, value) {
@@ -31,9 +32,22 @@ let page;
 const open = async () => (page ??= await openPage({ still: true, dir }));
 after(() => page?.close());
 
-test("a project of version 1 reads back exactly as it was written", () => {
-  assert.deepEqual(P.upgradeProject(blank), blank);
+test("a project of version 2 reads back exactly as it was written, one of version 1 with every block as long as its queue", () => {
   assert.deepEqual(P.upgradeProject(full), full);
+  for (const old of [blank1, full1]) {
+    const before = clone(old), now = P.upgradeProject(old), bare = clone(now);
+    assert.deepEqual(old, before, "the file itself is left alone");
+    for (const h of [bare.show.tree, bare.show.tree.manual, bare.show.background, bare.show.background.manual]) { assert.deepEqual(h.items, []); delete h.items; }
+    assert.deepEqual(bare, { ...old, version: 2 });
+    assert.deepEqual(P.upgradeProject(now), now);
+  }
+});
+
+test("blocks of a queue keep what they have of their own through the page's shape and back", () => {
+  const s = P.projectSettings(full);
+  assert.deepEqual([s.route, s.auto.own], [[3, 12, 103, 19], { 103: { len: 128, back: 6, shift: -30 }, 19: { len: 16 } }]);
+  assert.deepEqual([s.back.auto.route, s.back.auto.own], [[4, 104, 1], { 104: { len: 256 } }]);
+  assert.deepEqual(P.importLegacySettings(s, full), full);
 });
 
 test("a new project is valid, has no wood, and gets an id of its own", () => {
@@ -78,7 +92,8 @@ test("damaged values are refused, and the message names the place", () => {
     ["circles.manual.0", [1, 2, 3, 100], [1, 2, 600, 100]],
     ["show.scene", 24, -1, 1.5],
     ["show.sliders.tempo", 0, 261, "128"],
-    ["show.tree.route", [1, 1], [24], [0.5], "all"],
+    ["show.tree.route", Array(65).fill(1), [24], [0.5], "all"],
+    ["show.tree.items", [{ at: 9, span: null, background: null, shift: null }], [{ at: 0, span: 24, background: null, shift: null }], [{ at: 0, span: null, background: 11, shift: null }], [{ at: 0, span: null, background: null, shift: 200 }], [0, 0].map((at) => ({ at, span: 8, background: null, shift: null })), "all"],
     ["show.tree.order", "toString", "manual"],
     ["show.tree.motion", "sound"],
     ["show.tree.span", 0, 5, "64"],
@@ -135,7 +150,7 @@ test("a mask with endless lines is refused before anything has to draw it", () =
 });
 
 test("a project from a newer version is refused in its own words", () => {
-  assert.match(P.projectProblem({ ...full, version: 2, show: "something new" }), /newer version of Tree Live/);
+  assert.match(P.projectProblem({ ...full, version: 3, show: "something new" }), /newer version of Tree Live/);
   for (const version of [undefined, 0, 1.5, "1"]) assert.match(P.projectProblem({ ...full, version }), /version must be/);
 });
 

@@ -121,8 +121,9 @@ const buttons=names.map((s,i)=>{
  let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
  b.onclick=e=>{if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
 });
-function select(i){
- i=(i+names.length)%names.length;
+// id: which item of the queue it is, when the queue itself goes on to it.
+function select(i,id){
+ i=(i+names.length)%names.length;item=id??(i===scene&&sceneOf(item)===i?item:itemFor(route,item,i));
  if(i!==scene){
   // The shader gets the scene clock as a 32-bit number, which turns coarse after hours. At a scene change the incoming scene starts on a clock brought back under 4000, and the outgoing one keeps its own (tmOldOff) until it has faded.
   if(fade>0&&i===previous&&tmOldOff){tmBase-=tmOldOff;tmOldOff=-tmOldOff}
@@ -130,7 +131,7 @@ function select(i){
   previous=scene;scene=i;fade=duration=num('fade')
  }
  if(cue.tree===scene)cue.tree=-1;
- backFollowScene(scene);
+ seqSum();backFollowScene();
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
@@ -347,7 +348,7 @@ function frame(now){
  }
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
- const span=num('auto')||64,at=Math.floor(phrase)%span;
+ const span=treeSpan(),at=Math.floor(phrase)%span;
  const uiKey=at+'/'+span;
  if(uiKey!==uiShown){
   uiShown=uiKey;$('beatNo').textContent='BEAT '+(1+at)+' / '+span;

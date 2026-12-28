@@ -8,9 +8,9 @@ let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'
 try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
 // What the next change shows, whether it comes by itself or waits for “Go”: a scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
- const scene=goPeek('tree');if(scene<0)return null;
+ const id=goItem('tree'),scene=sceneOf(id);if(id<0)return null;
  if(!back.on)return {scene,back:-1,shift:0};
- const b=backComes(scene);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
+ const b=backComes(id);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
 const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift()});
 function lookFrame({scene:i,back:k,shift}){
@@ -30,7 +30,7 @@ function lookDue(now){
 function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=key;look.map=mapData;look.pair=pair;lookShown=''}
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
 function showLook(){
- const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,auto=treeNext()>-2,c=cue.tree>=0||cue.back>=0&&pair?.back===cue.back,random=goPeek('tree')===-1;
+ const pair=nextPair(),left=pair?Math.max(1,Math.ceil(treeSpan()-phrase%treeSpan())):0,auto=treeNext()>-2,c=cue.tree>=0||cue.back>=0&&pair?.back===cue.back,random=goPeek('tree')===-1;
  const d=black?darkPair():null,key=JSON.stringify([pair,left,auto,c,random,onHold.tree,holding(),black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
  const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none')+(c?' cued':'');
  $('lookWhen').textContent=pair&&!folded()?auto?(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase():onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':'NEXT';
