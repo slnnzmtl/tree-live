@@ -268,3 +268,64 @@ test("a program chosen again as a later draft keeps that choice while an earlier
   await page.eval("applyNow()");
   assert.equal(await page.eval("num('depth')"), await page.eval("programs[4][3]"));
 });
+
+/** Two queues that wait, with later edits, and Map open on step 3. */
+const waiting = async (back = true) => {
+  await fresh();
+  await page.eval(`seqEdit(d=>d.route=[7,8]);applyNext('tree');${back ? "openSequence('back');seqEdit(d=>d.route=[1,2]);applyNext('back');seqEdit(d=>d.route=[1,2,5]);openSequence('tree');seqEdit(d=>d.route=[7,8,9]);" : ""}setEditing(true);setStep(3);seqShow();0`);
+};
+const barNow = () => page.eval("(seqShow(),[$('seqBar').hidden,$('seqText').textContent,['seqGo','seqCancel','seqClose'].filter(id=>$(id).offsetWidth>0)])");
+
+test("the picture in Map stays where it is while waiting queues count down and come in", async () => {
+  try {
+    for (const w of [760, 900, 1000, 1180, 1360]) for (const both of [true, false]) {
+      await page?.width(w);
+      await waiting(both);
+      const top = () => page.eval("seqShow(),Math.round(stage.getBoundingClientRect().y)");
+      const was = await top(), tops = [];
+      for (const b of [54, 63.5]) { await page.eval(`phrase=${b};0`); tops.push(await top()); }
+      await page.eval("phrase=64.25;0");
+      await beats(0);
+      assert.equal(await page.eval("scene"), 7, "the queue came in");
+      tops.push(await top());
+      await page.eval("backPhrase=32.25;0");
+      await beats(0);
+      if (both) assert.equal(await page.eval("back.mode"), 1, "the background's too");
+      tops.push(await top());
+      assert.deepEqual(tops, [was, was, was, was], `at ${w}, ${both ? "both" : "one"}`);
+    }
+  } finally {
+    await page.width(1360);
+  }
+});
+
+test("in Map the bar says what came in, and goes with Close or on leaving Map", async () => {
+  await waiting(false);
+  assert.deepEqual(await barNow(), [false, "The new tree queue comes in at the next change, in 54 beats.", ["seqGo", "seqCancel"]]);
+  const comeIn = async () => { await page.eval("phrase=64.25;0"); await beats(0); };
+  await comeIn();
+  assert.deepEqual(await barNow(), [false, "The new tree queue plays now.", ["seqGo", "seqClose"]]);
+  await page.eval("$('seqClose').click()");
+  assert.equal((await barNow())[0], true);
+  await waiting(false);
+  await comeIn();
+  await page.eval("setEditing(false);seqShow();setEditing(true)");
+  assert.equal((await barNow())[0], true, "it is not there when Map opens again");
+  // One of two: the other still waits and can be called off, and that closes the bar.
+  await waiting();
+  await comeIn();
+  const [, text, buttons] = await barNow();
+  assert.match(text, /^The new tree queue plays now\. The new background queue comes in at the next change/);
+  assert.deepEqual(buttons, ["seqGo", "seqCancel"]);
+  await page.eval("$('seqCancel').click()");
+  assert.deepEqual([(await barNow())[0], await page.eval("[seq.tree.pend,seq.back.pend]")], [true, [null, null]]);
+  // Called off before anything came in, and another project.
+  await waiting(false);
+  await page.eval("$('seqCancel').click()");
+  assert.equal((await barNow())[0], true);
+  await waiting(false);
+  await comeIn();
+  await page.eval("createProject('sample')");
+  assert.equal((await barNow())[0], true);
+  assert.deepEqual(page.errors, []);
+});
