@@ -73,7 +73,7 @@ test("Draft, Outline and White mask show the draft as it is edited, and Program 
     assert.deepEqual(await page.eval(`[${SUM}(mapData)===${SUM}(draftMap),${sent},onDraft(),airCircles().list[0]]`), [true, name, true, [300, 300, 90, 90]]);
     assert.notEqual((await out())[0], was[0], name);
     assert.deepEqual(await bar(), ["follow", false, false], name);
-    assert.equal(await page.eval("window.given=null,window.realPack??=packFrame,packFrame=u=>(given=u,realPack(u)),frame(performance.now()),packFrame=realPack,given.show.white"), white, name);
+    assert.equal(await page.eval("window.given=null,window.realSend??=sendFrame,sendFrame=v=>{given=v},frame(performance.now()),sendFrame=realSend,given[FRAME['show.white']]"), white, name);
     await page.eval("$('outProgram').click()");
     assert.deepEqual(await out(), was, name);
     assert.equal(await page.eval("JSON.stringify([air.mask,air.circles,air.list])"), applied, "the applied map is not touched");

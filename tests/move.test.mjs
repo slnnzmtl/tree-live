@@ -247,6 +247,90 @@ test("the arrows move the branch with its twigs, with Option alone; held down it
   assert.deepEqual([moved(was, now), now.Limb[1] - was.Limb[1]], [["Limb"], 10]);
 });
 
+test("a branch can be dragged again and again by any place, near its tip too; its points come with a click", async () => {
+  await fresh();
+  const limb = () => page.eval("m.groups[1].p.map(p=>xy(p).map(Math.round))"), shown = () => page.eval("pointsShown()");
+  const by = (x, y) => [[900, 500], [1100, 500], [1300, 500]].map((p) => [p[0] + x, p[1] + y]);
+  // The last point of the limb, three times.
+  await drag([1300, 500], [1340, 520]);
+  assert.deepEqual([await limb(), await shown()], [by(40, 20), false]);
+  await drag([1340, 520], [1360, 560]);
+  assert.deepEqual([await limb(), await shown()], [by(60, 60), false]);
+  // Undo keeps it that way, and so do the arrow keys and a drag that is given up.
+  await page.press("KeyZ", { meta: true });
+  assert.deepEqual([await limb(), await shown()], [by(40, 20), false]);
+  await page.press("ArrowRight");
+  await drag([1341, 520], [1400, 600], { up: false });
+  await page.press("Escape");
+  await page.eval("release()");
+  assert.deepEqual([await limb(), await shown()], [by(41, 20), false]);
+  await drag([1341, 520], [1301, 500]);
+  assert.deepEqual(await limb(), by(1, 0));
+  // A click brings the points; now the same drag takes one, and a drag of the body leaves them there.
+  await drag([1301, 500], [1301, 500]);
+  assert.deepEqual([await shown(), await page.eval("[choose().n,pointNo()]")], [true, ["Limb", -1]]);
+  await drag([1301, 500], [1330, 540]);
+  assert.deepEqual(await limb(), [...by(1, 0).slice(0, 2), [1330, 540]]);
+  await page.press("KeyZ", { meta: true });
+  await drag([1000, 508], [1020, 508]);
+  assert.equal(await shown(), true);
+  assert.deepEqual(page.errors, []);
+});
+
+test("every branch of the sample moves by a second drag near its tip", async () => {
+  await fresh();
+  await page.eval("createProject('sample').then(()=>{setEditing(true);setStep(3);draw()})");
+  const stuck = await page.eval(`(()=>{const b=stage.getBoundingClientRect(),real=stage.setPointerCapture;stage.setPointerCapture=()=>{};const bad=[];let all=0;
+    const send=(type,[x,y],buttons)=>stage.dispatchEvent(new PointerEvent(type,{bubbles:true,button:type==='pointermove'?-1:0,buttons,clientX:b.x+x*b.width/1920,clientY:b.y+y*b.height/1080}));
+    for(const s of seen().filter(s=>s.g===1&&!s.poly))for(const part of [.93,1]){pickNone();
+      const place=()=>{const l=sample(s.p,false);return xy(l[Math.min(l.length-1,Math.floor(l.length*part))])};
+      if(hitAt(place())?.s!==s)continue;all++;
+      for(const d of [30,-30]){const was=xy(s.p[0])[0],[x,y]=place();send('pointerdown',[x,y],1);send('pointermove',[x+d,y],1);send('pointerup',[x+d,y],0);if(Math.abs(xy(s.p[0])[0]-was-d)>1)bad.push(s.n+' '+part+' '+d)}}
+    stage.setPointerCapture=real;return [all,bad]})()`);
+  assert.ok(stuck[0] > 40, `${stuck[0]} places`);
+  assert.deepEqual(stuck[1], []);
+});
+
+test("Points switched on, or M, shows the points of a branch that was dragged; its line is there before", async () => {
+  await fresh();
+  // Across the middle line of the limb, in all three views: white beside dark, on a photo, on white wood and on black.
+  const lines = () => page.eval("[0,1,2].map(v=>{$('mode').selectedIndex=v;hover=null;draw();const d=ctx.getImageData(1040,500,1,16).data;let hi=0,lo=255;for(let i=0;i<64;i+=4){hi=Math.max(hi,Math.min(d[i],d[i+1],d[i+2]));lo=Math.min(lo,Math.max(d[i],d[i+1],d[i+2]))}$('mode').selectedIndex=0;return hi>200&&lo<60})");
+  assert.deepEqual(await lines(), [false, false, false]);
+  await drag([1000, 508], [1000, 516]);
+  assert.deepEqual([await lines(), await page.eval("pointsShown()")], [[true, true, true], false]);
+  await page.press("KeyM");
+  await page.press("KeyM");
+  assert.deepEqual([await lines(), await page.eval("pointsShown()")], [[true, true, true], true]);
+});
+
+test("a branch that was dragged shows its points when it is chosen in the list, also by its own row", async () => {
+  await fresh();
+  const row = async (i) => {
+    const [x, y] = await page.eval(`(()=>{const l=$('branch');l.scrollIntoView();l.scrollTop=0;const r=l.options[${i}].getBoundingClientRect(),b=l.getBoundingClientRect();return [r.x+30-b.x,r.y+r.height/2-b.y]})()`);
+    await page.click("#branch", x, y);
+  };
+  const now = () => page.eval("[choose().n,pointNo(),pointsShown()]");
+  await drag([1000, 508], [1020, 508]);
+  assert.deepEqual(await now(), ["Limb", -1, false]);
+  await row(1);
+  assert.deepEqual(await now(), ["Limb", -1, true]);
+  // A point that is selected stays so.
+  await page.eval("pickPoint(m.groups[1],2);sync()");
+  await row(1);
+  assert.deepEqual(await now(), ["Limb", 2, true]);
+  for (const [a, b, name] of [[[900, 700], [930, 700], "Trunk"], [[1500, 700], [1530, 700], "Cutout 1"]]) {
+    await drag(a, b);
+    assert.deepEqual(await now(), [name, -1, false]);
+    await page.press("KeyZ", { meta: true });
+    await page.eval("draw()");
+    await page.press("KeyZ", { meta: true, shift: true });
+    assert.deepEqual(await now(), [name, -1, false], "after Undo and Redo");
+  }
+  await row(2);
+  assert.deepEqual(await now(), ["Twig", -1, true]);
+  await page.eval("scrollTo(0,0)");
+});
+
 test("a point deleted, or another branch chosen, while an arrow is held does not mix up what moves", async () => {
   await fresh();
   await drag([1000, 508], [1000, 508]);

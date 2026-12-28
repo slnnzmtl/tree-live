@@ -484,7 +484,8 @@ test("the pictures of the next look and of Blackout are what the output will sho
     const first = await sum("next");
     assert.ok(first > 200000, "the next look is dark: " + first);
     // The numbers that make the look are those the output gets once the change is through, with no Motion and no sound.
-    const same = await p.eval(`(()=>{const now=()=>{let v;const real=packFrame;packFrame=u=>v=real(u);frame(performance.now());packFrame=real;return v};
+    const same = await p.eval(`(()=>{// What is sent: the pads' stills are packed in the same frame.
+      const now=()=>{let v;const real=sendFrame;sendFrame=x=>{v=x};frame(performance.now());sendFrame=real;return v};
       setControl('gain',120);setControl('hue',35);back.sets[back.auto.pairs[4]][0]=77;back.sets[back.auto.pairs[4]][2]=-20;setLanes(true,false);
       const look=lookFrame(nextPair());select(4);fade=0;backFade=0;backPairHue=backPairShift();treeLevel=orbLevel=backLevel=1;modGain=backModGain=1;modHue=backModHue=0;const out=now();
       return ['knobs.gain','knobs.hue','show.scene','show.master','backA.id','backA.gain','backA.hue','backB.scale','backB.gap','backB.follow','backC.r','backC.g','backC.b','backC.vignette','backD.shade','parts.tree','parts.circles','clk.reach'].map(n=>[n,look[FRAME[n]],out[FRAME[n]]]).filter(([,a,b])=>!(Math.abs(a-b)<1e-6))})()`);
