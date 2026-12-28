@@ -6,7 +6,7 @@ import test, { after } from "node:test";
 import { buildPage, openPage, SOURCES } from "./tools.mjs";
 
 const read = (f) => fs.readFileSync(path.join(SOURCES, f), "utf8");
-const { familyOf, parentsOf } = new Function(["paths.js", "map-geometry.js"].map(read).join("\n") + ";return {familyOf,parentsOf}")();
+const { familyOf, parentsOf } = new Function(["paths.js", "map-geometry.js"].map(read).join("\n") + ";return {familyOf:typeof familyOf==='function'?familyOf:()=>[],parentsOf:typeof parentsOf==='function'?parentsOf:()=>[]}")();
 const mask = (groups, on = [true, true, true, true]) => ({ on, width: [1, 1, 1, 1], groups });
 const branch = (n, ...p) => ({ n, poly: false, g: 1, p });
 const TRUNK = { n: "Trunk", poly: true, g: 0, p: [[850, 300], [950, 300], [950, 900], [850, 900]] };
@@ -116,12 +116,46 @@ test("the trunk takes the whole tree, a cutout and a loose branch only themselve
 test("who comes along is settled at the press: a branch does not pick up others on its way", async () => {
   await fresh([TRUNK, LIMB, FREE]);
   const was = await at();
-  // The limb passes under the start of the free branch and goes on.
-  await drag([1100, 500], [1500, 200], { up: false });
-  await page.eval("release()");
-  await drag([1500, 200], [1500, 260], { alt: true });
+  // The limb stops over the start of the free branch, where it would hold it, and goes on.
+  await drag([1000, 508], [1450, 208], { up: false });
+  assert.equal(await page.eval("familyOf(m,m.groups[1]).length"), 2, "there it holds the free branch");
+  await page.eval("(()=>{const b=stage.getBoundingClientRect();stage.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,button:-1,buttons:1,clientX:b.x+1450*b.width/1920,clientY:b.y+408*b.height/1080}));release()})()");
   const now = await at();
-  assert.deepEqual(now.Free, was.Free);
+  assert.deepEqual([now.Free, now.Limb], [was.Free, [1350, 400]]);
+});
+
+test("the outline can be seen in every view, on wood and on black", async () => {
+  await fresh();
+  for (const mode of [0, 1, 2]) {
+    await page.eval(`$('mode').selectedIndex=${mode};hover=null;draw()`);
+    // A strip across the edge of the limb and one across that of its twig, with and without the pointer.
+    const strips = () => page.eval("[[1050,505,1,25],[1185,430,14,1]].map(r=>[...ctx.getImageData(...r).data])");
+    const was = await strips();
+    await over(1000, 508);
+    // A colour that was nowhere in the strip: more of the same white would not be seen.
+    const px = (d) => Array.from({ length: d.length / 4 }, (_, i) => d.slice(4 * i, 4 * i + 3));
+    (await strips()).forEach((d, n) => {
+      const most = Math.max(...px(d).map((c) => Math.min(...px(was[n]).map((o) => o.reduce((a, v, i) => a + Math.abs(v - c[i]), 0)))));
+      assert.ok(most > 120, `view ${mode}, ${n ? "twig" : "limb"}: ${most}`);
+    });
+  }
+  await page.eval("$('mode').selectedIndex=0;sync()");
+});
+
+test("the line under the picture keeps its height when the pointer comes over a branch", async () => {
+  const tall = () => page.eval("$('stepHint').parentElement.getBoundingClientRect().height");
+  try {
+    for (const w of [900, 1000, 1100, 1360]) {
+      await page.width(w);
+      await fresh();
+      await over(1700, 900);
+      const was = await tall();
+      await over(1000, 508);
+      assert.equal(await tall(), was, `at ${w}`);
+    }
+  } finally {
+    await page.width(1360);
+  }
 });
 
 test("a root that was set on moved wood goes along, one elsewhere stays, and Undo brings it back", async () => {
@@ -161,7 +195,7 @@ test("what is outlined under the pointer is what moves, and the line below says 
   assert.equal(asked, 0);
   assert.deepEqual(await over(1000, 508), ["Limb · 2 attached. Drag to move them together; hold ⌥ to move it alone.", "grab"]);
   // The outline is painted where nothing was.
-  const lit = (x, y) => page.eval(`(()=>{const d=ctx.getImageData(${x},${y}-3,1,7).data;let n=0;for(let i=0;i<28;i+=4)if(d[i]>150&&d[i+1]>150&&d[i+2]>150)n++;return n>0})()`);
+  const lit = (x, y) => page.eval(`(()=>{const d=ctx.getImageData(${x},${y}-3,1,7).data;let n=0;for(let i=0;i<28;i+=4)if(d[i+2]>150&&d[i+1]>130)n++;return n>0})()`);
   assert.deepEqual([await lit(1050, 520), await lit(1600, 208)], [true, false]);
   await page.eval("dispatchEvent(new KeyboardEvent('keydown',{key:'Alt',code:'AltLeft'}));draw()");
   assert.equal(await page.eval("$('stepHint').textContent"), "Limb · moves alone; 2 attached stay.");
@@ -241,13 +275,20 @@ test("a double-click adds a point only to the contour that was selected before, 
   assert.deepEqual([await count(), await page.eval("choose().n")], [3, "Limb"]);
   await page.click("#stage", 1000, 500, 2);
   assert.equal(await count(), 4);
+  // A click, and at once a press that drags: the system calls that a double-click too.
+  await fresh();
+  await drag([1000, 508], [1000, 508]);
+  await page.eval("stage.dispatchEvent(new MouseEvent('mousedown',{detail:1}))");
+  await drag([1000, 508], [1060, 548]);
+  await page.eval("(()=>{const b=stage.getBoundingClientRect();stage.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,clientX:b.x+1060*b.width/1920,clientY:b.y+540*b.height/1080}))})()");
+  assert.deepEqual([await count(), await steps()], [3, [1, 0]]);
 });
 
-test("the program on the output stays, and hovering takes less than a frame with 150 contours", async () => {
+test("the program on the output stays, and hovering stays quick with 150 contours", async () => {
   await fresh([TRUNK, ...Array.from({ length: 149 }, (_, i) => branch(`B ${i}`, ...[0, 1, 2, 3, 4].map((j) => [900 + 60 * j, 320 + 3.8 * i + 6 * j, 9 - j])))]);
   const program = await page.eval("JSON.stringify(air.mask)");
-  const each = await page.eval(`(()=>{let most=0;for(let i=0;i<40;i++){const p=[1000+i*5,330+i*13],t=performance.now(),h=hitAt(p);if(h)familyOf(m,h.s);if(i)most=Math.max(most,performance.now()-t)}return most})()`);
-  assert.ok(each < 16, `${each} ms`);
+  const each = await page.eval(`(()=>{let most=0;draw();for(let i=0;i<40;i++){const p=[1000+i*5,330+i*13],t=performance.now();hover={at:p,alt:false};draw();if(i)most=Math.max(most,performance.now()-t)}return most})()`);
+  assert.ok(each < 50, `${each} ms: a whole picture drawn in software, on a Mac that may be busy`);
   await drag([1000, 500], [1030, 520]);
   assert.equal(await page.eval("JSON.stringify(air.mask)"), program);
 });

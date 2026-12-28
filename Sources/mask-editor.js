@@ -189,8 +189,9 @@ function drawMoved(under){
  const on=drag?.old?drag.parts:under&&partsOf(under.s,under.i,hover.alt),cursor=!canEdit()?'':drag?.view||space?'grab':drag?.old?'grabbing':!on?'default':on.i>=0?'pointer':'grab';
  if(stage.style.cursor!==cursor)stage.style.cursor=cursor;
  if(!on||on.i>=0)return '';
- const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;ctx.strokeStyle='#fff';ctx.setLineDash([]);
- on.all.forEach((s,n)=>{ctx.lineWidth=u*(n?1:2);ctx.globalAlpha=n?.7:1;ctx.beginPath();for(const z of shapeOf(s,m.width[s.g]).line)ctx.lineTo(...xy(z));ctx.closePath();ctx.stroke()});ctx.globalAlpha=1;
+ const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
+ // Light blue over a wider dark line: it shows on the photo, on black, on a white mask and over its white outlines.
+ on.all.forEach((s,n)=>{ctx.beginPath();for(const z of shapeOf(s,m.width[s.g]).line)ctx.lineTo(...xy(z));ctx.closePath();for(const [color,wide] of [['#111',n?3:5],['#4cc8ff',n?1.4:2.4]]){ctx.strokeStyle=color;ctx.lineWidth=u*wide;ctx.stroke()}});
  if(drag)return '';
  const [s]=on.all,twigs=s.g>1?0:familyOf(m,s).length-1;
  return s.n+(!twigs?' · drag to move it.':on.all.length>1?' · '+twigs+' attached. Drag to move them together; hold ⌥ to move it alone.':' · moves alone; '+twigs+' attached stay'+(twigs===1?'s':'')+'.')
