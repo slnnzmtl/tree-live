@@ -5,7 +5,8 @@ const seqLayers={
  back:{names:backNames,colors:backColors,one:'background',many:'backgrounds',full:backAll,programs:backPrograms,live:()=>{const a=back.auto;return {profile:a.profile,route:a.route.slice(),own:copy(a.own||{}),order:a.order,span:a.span,link:a.seq?a.link:'manual',pairs:a.pairs.slice(),shifts:a.shifts.slice()}}}
 };
 const seq={tree:{draft:null,pend:null,past:[],future:[]},back:{draft:null,pend:null,past:[],future:[]}};
-let sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
+// The program that is looked at in the browser of programs, −1 for “No program”, null while it is closed.
+let seqSeen=null,sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
 // The queues that came in while Map was open. Their bar stays there until it is closed: going by itself, it would move the picture under the hand.
 let seqIn=[];
 const sameSeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),seqNow=l=>seq[l].draft||seqLayers[l].live();
@@ -119,9 +120,9 @@ function seqBoundary(l){
  if(ran)seqDraw();
  return own
 }
-function openSequence(l){if(l)seqLayer=l;setEditing(false);sequencing=true;seqAt=-1;showSpace();seqDraw()}
+function openSequence(l){if(l)seqLayer=l;const seen=sequencing?seqSeen:null;setEditing(false);sequencing=true;seqSeen=seen;seqAt=-1;showSpace();seqDraw()}
 function showSpace(){
- $('seqBox').hidden=$('seqTools').hidden=!sequencing;$('mixer').hidden=editing||sequencing;document.body.classList.toggle('sequencing',sequencing);
+ $('seqBox').hidden=$('seqTools').hidden=!sequencing;$('mixer').hidden=editing||sequencing;if(!sequencing)seqSeen=null;document.body.classList.toggle('sequencing',sequencing);
  active('tabLive',!editing&&!sequencing);active('tabSeq',sequencing);active('edit',editing);seqShown='';showLayout()
 }
 $('tabSeq').onclick=()=>openSequence();$('tSetup').onclick=()=>openSequence('tree');$('bSetup').onclick=()=>openSequence('back');
@@ -172,7 +173,7 @@ function seqPer(tree,back){
 function seqRows(items,per){const rows=[];let used=per;for(const x of items){if(used+x.len>per){rows.push([]);used=0}rows.at(-1).push(x);used+=x.len}return rows}
 function stillOn(c,i){c.dataset.still=i;c.getContext('2d').drawImage(stillPads[i].canvas,0,0)}
 // A still that was made again, see stills.js.
-function seqStill(i){for(const c of document.querySelectorAll('#seqBox [data-still="'+i+'"]'))stillOn(c,i);if(sequencing)seqPic()}
+function seqStill(i){for(const c of document.querySelectorAll(':is(#seqBox,#seqTools) [data-still="'+i+'"]'))stillOn(c,i);if(sequencing)seqPic()}
 const seqItems=(l,d)=>{const q=seqPlaces(l,d),timed=seqTimed(d),round=timed?null:seqRound(l,d);let at=0;return seqOrderOnScreen(l,d).map(i=>{const x={x:sceneOf(q[i]),id:q[i],own:seqUses(d)&&d.own?.[q[i]]||{},i,len:lenOf(d,q[i]),at:timed?at:-1,no:timed?i+1:d.order==='random'?'':round.indexOf(q[i])+1};at+=x.len;return x})};
 // What the chosen block has of its own; without a value it takes the queue's length, or its scene's background and shift again.
 const seqOwn=(k,v,id=seqNow(seqLayer).route[seqAt],l=seqLayer)=>seqEdit(d=>{if(!d.route.includes(id)||!seqUses(d))return;const o=d.own[id]??={};if(v===undefined||k==='len'&&v===d.span)delete o[k];else o[k]=v},l);
@@ -262,7 +263,6 @@ function seqDraw(){
  for(const b of document.querySelectorAll('[data-layer]')){b.classList.toggle('active',b.dataset.layer===l);b.setAttribute('aria-pressed',b.dataset.layer===l)}
  if(seqBankOf!==l){
   seqBankOf=l;$('sqBank').className=l;$('sqBank').replaceChildren(...L.names.map((n,i)=>{const b=document.createElement('button');b.style.setProperty('--c','#'+L.colors[i]);b.innerHTML='<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar"></i><span class="marks"><i class="q" hidden></i></span><b></b>';b.querySelector('b').textContent=n;stillOn(b.querySelector('canvas'),(l==='tree'?0:names.length)+i);b.onclick=()=>{seqPick(i);b.blur()};seqTake(b,{l,from:-1,x:i},n);return b}));
-  $('sqPrograms').replaceChildren();[null,...L.programs].forEach((p,i)=>button('sqPrograms',p?p[0]:'No program',e=>{const now=seqNow(l),same=now.profile===i-1,edited=progEdited(l,now),to=same&&!edited?-1:i-1;seqEdit(d=>{for(const k in d)delete d[k];Object.assign(d,seqProgram(l,to),same&&edited?{again:true}:{})});e.currentTarget?.blur()}))
  }
  [...$('sqBank').children].forEach((b,i)=>{const at=uses?d.route.flatMap((x,k)=>sceneOf(x)===i?[k+1]:[]):[],q=b.querySelector('.q');q.hidden=!at.length;q.textContent=!seqPlaced(d)?'✓':at.length>3?at.length+'×':at.join(' · ');b.setAttribute('aria-pressed',!!at.length);b.title=seqPlaced(d)||!at.length?'Add to the queue':'Take out of the set'});
  const own=B.link==='queue';
@@ -302,9 +302,8 @@ function seqDraw(){
  $('sqItemPair').hidden=x<0||!tree||!with_;if(!$('sqItemPair').hidden){$('sqItemBack').selectedIndex=pair.back;if(!$('sqItemShift').matches(':active')){$('sqItemShift').value=pair.shift;$('sqItemShiftO').textContent=degrees(pair.shift)}$('sqBackOwn').disabled=!uses||mine.back===undefined;$('sqShiftOwn').disabled=!uses||mine.shift===undefined}
  $('sqItemLen').hidden=x<0||!uses;if(x>=0&&uses){$('sqLen8').hidden=!tree;[...$('sqLens').children].forEach(b=>{const n=+b.textContent;b.classList.toggle('active',n===it.len);b.setAttribute('aria-pressed',n===it.len)});$('sqLenOwn').disabled=mine.len===undefined}
  seqPic();
- [...$('sqPrograms').children].forEach((b,i)=>{b.classList.toggle('active',d.profile===i-1);b.setAttribute('aria-pressed',d.profile===i-1)});
- $('sqProgHead').textContent=tree?'Tree program':'Background program';$('sqProgState').textContent=progSay(l,d);
- $('sqExplain').textContent=d.profile<0?'Your own queue. By default, every '+L.one+' in order.':L.programs[d.profile][tree?8:9]+' It brings its own motion and transition length.';
+ $('sqProg').textContent=progSay(l,d)?'Program: '+progSay(l,d):'Programs';$('sqProg').title='Choose a program for the '+(tree?'tree':'background');
+ seqBrowser();
  $('sqEverySay').textContent=dol(T.span)+' = '+beatsTime(T.span);$('sqAuto').value=String(T.span);$('sqOrder').value=T.order;$('sqOrderSay').textContent=optSay('sqOrder',T.order)+' '+orderSay[T.order];
  $('sqLink').value=B.link;$('sqSpan').value=String(B.span);$('sqBackOrder').value=B.order;$('sqSpanRow').hidden=$('sqBackOrderRow').hidden=!own;$('sqPairs').hidden=!with_;
  seqPairs.forEach(([a,h],i)=>{a.selectedIndex=B.pairs[i];if(h!==document.activeElement)h.value=B.shifts[i]});
@@ -313,9 +312,9 @@ function seqDraw(){
 }
 const progSay=(l,d)=>d.profile<0?'':seqLayers[l].programs[d.profile][0]+(progEdited(l,d)?' · edited':'');
 // What applying changes, in words: + comes in, − goes, ~ is different.
-function seqDiff(){
+function seqDiff(ls=seqDrafts()){
  const out=[];
- for(const l of seqDrafts()){
+ for(const l of ls){
   const L=seqLayers[l],a=L.live(),b=seq[l].draft,tree=l==='tree',who=tree?'':'Background: ',name=i=>L.names[sceneOf(i)],p=seqPlaces(l,a),q=seqPlaces(l,b);
   if(a.profile!==b.profile||b.again)out.push(['~',who+(tree?'Program: ':'program ')+(L.programs[a.profile]?.[0]||'none')+' → '+(L.programs[b.profile]?.[0]||'none')+', with its motion']);
   if(a.link!==b.link)out.push(['~',who+optSay('sqLink',a.link).toLowerCase()+' → '+optSay('sqLink',b.link).toLowerCase()+(b.link==='queue'?', every '+dol(b.span)+', '+optSay('sqOrder',b.order).toLowerCase():'')]);
@@ -344,18 +343,18 @@ function seqThen(){
  const d=seqDrafts().includes('tree')&&seq.tree.draft;if(!d||seqEmpty(d))return '';
  if(!seqCan('tree'))return '“Change” of the tree is off. “Apply now” turns it on.';
  if(holding())return 'Changes wait until the output is back on Program.';
- const n=cue.tree>=0?cue.tree:peekNext(d);return (onHold.tree?'With “Go” ':'At the next change ')+names[scene]+' ends as planned, and '+(n<0?'a random scene of the new queue':names[sceneOf(n)]+(cue.tree>=0?', the cued scene,':''))+' starts.'
+ const n=cue.tree>=0?cue.tree:peekNext(d);return (seq.tree.pend&&!sameSeq(seqSays(d),seqSays(seq.tree.pend))?'If you apply this instead: ':'')+(onHold.tree?'With “Go” ':'At the next change ')+names[scene]+' ends as planned, and '+(n<0?'a random scene of the new queue':names[sceneOf(n)]+(cue.tree>=0?', the cued scene,':''))+' starts.'
 }
 // Up to five scenes from a place on. “Back and forth” turns round at the ends.
 function seqAhead(q,from,bounce){const out=[];for(let at=from,step=direction||1;out.length<Math.min(5,q.length);at+=step){if(!bounce){out.push(q[at%q.length]);step=1;continue}out.push(q[at]);if(at===0)step=1;if(at===q.length-1)step=-1}return out}
 // The queue on the output, with the place it is at.
 function seqAir(){
- const d=seqLayers.tree.live(),q=seqPlaces('tree',d),i=q.indexOf(item),nx=treeNext(),timed=seqTimed(d),with_=back.on&&back.auto.seq&&back.auto.link==='scene',span=treeSpan();
+ const d=seqLayers.tree.live(),q=seqPlaces('tree',d),now=usesQueue()?item:scene,i=q.indexOf(now),nx=treeNext(),timed=seqTimed(d),with_=back.on&&back.auto.seq&&back.auto.link==='scene',span=treeSpan();
  // Up to five: a window that starts where the show is, or only now and next when the order is not by place.
- const from=q.length>5?Math.max(0,i):0,list=i<0||!timed?[item,...(nx>-2?[goItem('tree')]:[])]:seqAhead(q,from,d.order==='bounce'&&q.length>5);
+ const from=q.length>5?Math.max(0,i):0,list=i<0||!timed?[now,...(nx>-2?[goItem('tree')]:[])]:seqAhead(q,from,d.order==='bounce'&&q.length>5);
  $('sqAirProg').textContent=d.profile<0?'Your own queue':'Program '+progSay('tree',d);
  $('sqAirList').replaceChildren(...list.map((id,k)=>{
-  const x=sceneOf(id),s=document.createElement('span'),on=id===item&&(timed&&i>=0||!k);s.className='airItem'+(on?' on':'')+(id===goItem('tree')&&!on?' next':'');
+  const x=sceneOf(id),s=document.createElement('span'),on=id===now&&(timed&&i>=0||!k);s.className='airItem'+(on?' on':'')+(id===goItem('tree')&&!on?' next':'');
   s.innerHTML='<i class="fill"></i><i class="dot"></i><b></b><span></span><em></em>';s.querySelector('b').textContent=x<0?'Random':names[x];s.querySelector('.dot').style.background=x<0?'#a9b5b9':'#'+palette[x];
   s.querySelector('span').textContent=x<0||!with_?'':backNames[on?back.mode:pairOf(id,usesQueue()?treeOwn:{},back.auto.pairs,back.auto.shifts).back];
   if(on&&tSeq){s.querySelector('em').textContent=Math.floor(phrase%span)+1+' / '+span;s.querySelector('.fill').style.width=phrase%span/span*100+'%'}
@@ -405,6 +404,7 @@ const seqPairs=names.map((n,i)=>{
 });
 // The keys of this tab. Digits, brackets and arrows never launch anything here; the ones for time, impulse, strobe and Blackout work as in Live.
 function seqKey(e){
+ if(seqSeen!==null&&seqBrowseKey(e))return;
  const field=e.target?.type==='text'||e.target?.type==='number'||e.target?.tagName==='SELECT';
  if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(!field){e.preventDefault();seqStep(...(e.shiftKey?['future','past']:['past','future']))}return}
  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){

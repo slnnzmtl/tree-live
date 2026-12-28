@@ -288,6 +288,7 @@ function fft(dt){
 /*include:back.js*/
 
 /*include:sequence.js*/
+/*include:programs.js*/
 
 /*include:fx.js*/
 
