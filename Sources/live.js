@@ -181,7 +181,7 @@ function shortcut(e){
   if(e.code==='Slash'){e.preventDefault();$('keysBtn').click();return}
  }
  if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();stepBack(e.code==='BracketLeft'?-1:1);return}
- let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
+ let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe',KeyN:'lookFold'}[e.code];
  if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
  let i='1234567890-='.indexOf(e.key);
@@ -287,6 +287,7 @@ function fft(dt){
 /*include:output.js*/
 
 /*include:stills.js*/
+/*include:look.js*/
 
 /*include:projects.js*/
 /*include:documents.js*/
@@ -344,7 +345,7 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills()}
+ showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;

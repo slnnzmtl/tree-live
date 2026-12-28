@@ -265,6 +265,19 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 .stageRow{display:flex;gap:10px;align-items:flex-start}
 .monitor{position:relative;flex:0 1 calc(var(--mon)*16/9);min-width:0;aspect-ratio:16/9;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .monitor canvas{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+/* The next look in a corner of the console's picture, and what Blackout hides, in its middle. */
+.monitor :is(#nextStill,#darkStill){width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;transition:none}.late{opacity:.25}
+.peek{position:absolute;width:172px;padding:4px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
+.peek.br{right:8px;bottom:8px}.peek.bl{left:8px;bottom:8px}.peek.tl{left:8px;top:34px}.peek.tr{right:8px;top:8px}
+.lookText{padding:3px 3px 1px;line-height:15px;white-space:nowrap}.lookText small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px}
+.lookNames{display:block;font-size:11px;color:#cfd8d6;overflow:hidden;text-overflow:ellipsis}.lookNames b{color:#fff}
+.lookKeys{position:absolute;right:6px;top:6px;display:flex;gap:3px}.lookKeys button{width:24px;min-height:22px;padding:0;font-size:13px;line-height:1;background:#0b0e0fd9}
+.peek:is(.fold,.none){display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100% - 16px);padding:3px 4px 3px 8px}.peek:is(.fold,.none) canvas,.peek.none #lookFold{display:none}
+.peek:is(.fold,.none) .lookText{display:flex;align-items:center;gap:8px;min-width:0;padding:0}.peek:is(.fold,.none) .lookKeys{position:static}
+#darkCard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;text-align:center;font-size:13px;color:#cfd8d6}
+.darkHead{font:700 15px ui-monospace,Menlo,monospace;letter-spacing:3px;color:#ff9d92}.darkBring b{color:#fff}#darkCard small{line-height:1.3}
+.darkPic{position:relative;width:min(230px,46%);padding:3px;border:1px dashed #5a676b;border-radius:6px}.darkPic small{position:absolute;left:7px;top:6px;padding:1px 5px;border-radius:3px;background:#0b0e0fd9;font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.4px}
+.dark .monitor{border-color:#c8372c}.editing :is(#nextLook,#darkCard){display:none}
 .decks{flex:1 0 372px;min-width:0;min-height:var(--mon);display:flex;flex-direction:column;gap:10px}
 .deck{flex:1;justify-content:space-between;gap:5px;padding:7px 12px 9px}
 .deckHead{display:flex;align-items:center;gap:6px}.deckHead .push{margin-left:auto}
