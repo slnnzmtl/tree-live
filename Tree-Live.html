@@ -3573,9 +3573,9 @@ function storePhoto(){
  const {id,photo:b64}=proj;
  return photoStored=Promise.resolve().then(()=>keepPhoto(id,b64)).then(()=>{if(proj.id===id&&proj.photo===b64){photoAt='kept';photoFailed=false;autosave()}},()=>{if(proj.id===id){photoFailed=true;autosave();if(fault)say(fault)}})
 }
-// An autosave that reads, or null.
+// An autosave that reads, or null. One of an older version comes as a project of this version, or it could not be saved again.
 function savedProject(id){
- try{const r=JSON.parse(keep.get(SAVED+id));return r&&!projectProblem(r.project)&&r.project.id===id?r:null}catch{return null}
+ try{const r=JSON.parse(keep.get(SAVED+id));return r?.project?.id===id?{...r,project:upgradeProject(r.project)}:null}catch{return null}
 }
 function savedProjects(){
  const list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(SAVED)){const r=savedProject(k.slice(SAVED.length));if(r)list.push(r)}}}catch{}
