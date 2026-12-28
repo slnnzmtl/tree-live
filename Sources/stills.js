@@ -20,7 +20,7 @@ function stillFrame(n){
 }
 // Called once a frame, after the output has its picture.
 function stills(now){
- if(!uniforms||gl.isContextLost()||document.hidden||editing||sequencing)return;
+ if(!uniforms||gl.isContextLost()||document.hidden||editing)return;
  const key=JSON.stringify(airCircles().list);
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){
@@ -30,7 +30,7 @@ function stills(now){
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,raw);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   if(map!==mapData)return;
   for(let y=0;y<h;y++)img.data.set(raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);
-  if(due)lookDone(due,img);else stillPads[i].putImageData(img,0,0)
+  if(due)lookDone(due,img);else{stillPads[i].putImageData(img,0,0);seqStill(i)}
  }
  // The next look, or what Blackout hides, goes before the pads.
  const due=lookDue(now);

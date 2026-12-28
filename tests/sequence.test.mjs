@@ -98,13 +98,13 @@ test("a choice by hand leaves a queue that waits alone: it comes in at the next 
 
 test("the switch in the time strip keeps the background's sheet true, and its queue comes back whole", async () => {
   await fresh();
-  const sheet = () => page.eval("[$('sqCount').textContent,$('sqLink').value,$('sqList').children.length,/only by hand/.test($('sqHint').textContent)]");
+  const sheet = () => page.eval("[seqPlaces('back',seqNow('back')).length,$('sqLink').value,$('sqBackList').querySelectorAll('.sqItem:not(.ghost)').length,/only by hand/.test($('sqHint').textContent)]");
   await page.eval("openSequence('back');$('run-auto').click()");
-  assert.deepEqual(await sheet(), ["2 backgrounds", "queue", 2, false]);
+  assert.deepEqual(await sheet(), [2, "queue", 2, false]);
   await page.eval("$('run-manual').click()");
-  assert.deepEqual(await sheet(), ["", "manual", 0, true]);
+  assert.deepEqual(await sheet(), [0, "manual", 0, true]);
   await page.eval("$('run-auto').click()");
-  assert.deepEqual(await sheet(), ["2 backgrounds", "queue", 2, false]);
+  assert.deepEqual(await sheet(), [2, "queue", 2, false]);
   // Another background, or one that is in the queue: nothing of it is lost.
   for (const [i, want] of [[8, [3, 4, 8]], [4, [3, 4]]]) {
     await page.eval("$('run-motion').click()");
@@ -207,7 +207,7 @@ test("when a waiting queue comes in, the tab shows what plays now", async () => 
   assert.equal(await page.eval("$('tabSeq').classList.contains('dot')"), false);
   await page.eval("seqEdit(d=>d.route=[4,5]);applyNext();seqShow();$('seqDiscard').click();phrase=64;0");
   await beats(0);
-  assert.deepEqual(await page.eval("[...$('sqList').children].map(b=>b.querySelector('b').textContent)"), await page.eval("[names[4],names[5]]"));
+  assert.deepEqual(await page.eval("[...$('sqList').querySelectorAll('.sqItem')].map(b=>b.querySelector('b').textContent)"), await page.eval("[names[4],names[5]]"));
 });
 
 test("two queues that wait are counted each by its own change", async () => {

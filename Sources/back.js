@@ -131,7 +131,6 @@ function backShowNext(){
  padCue(backPads,back.on?back.mode:-1,nx,cue.back);
  $('backNext').textContent=holding()||empty||!back.on&&!c?'NEXT':!live?onHold.back?'HELD · GO':c?'CUED · GO':'NEXT · GO':own?(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase():(c?'CUED':'NEXT')+' · WITH THE TREE';
  $('backNextName').textContent=c&&!waits?backNames[cue.back]:!back.on?'Layer is off':empty?'Queue is empty':holding()?'Waits for Program':nx>=0?backNames[nx]:own||!a.seq?'Random':tSeq?'With the scene':'With your scene';
- nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':onHold.back?'Held until “Go” in Live':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):empty?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
 }
 
 backIds.forEach((id,i)=>{
