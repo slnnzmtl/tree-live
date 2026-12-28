@@ -140,6 +140,47 @@ test("a queue that is not in use makes no draft, and every draft has a change to
   assert.deepEqual(odd, []);
 });
 
+test("a queue that is out of use for a moment is still there", async () => {
+  await fresh("vals.order='all';0");
+  const q = (l) => page.eval(`[seqNow('${l}').order,seqNow('${l}').route]`);
+  const pick = (id, v) => page.eval(`$('${id}').value='${v}';$('${id}').onchange()`);
+  for (const i of [3, 6, 8]) await bankClick("tree", i);
+  await pick("sqOrder", "all");
+  assert.deepEqual(await page.eval("seqDrafts()"), []);
+  assert.match(await page.eval("seqShow();$('seqText').textContent"), /^This is what plays/);
+  await pick("sqOrder", "set");
+  assert.deepEqual(await q("tree"), ["set", [3, 6, 8]]);
+  await page.eval("seqForget();0");
+  for (const i of [7, 8]) await bankClick("back", i);
+  await pick("sqLink", "scene");
+  assert.deepEqual(await page.eval("seqDrafts()"), []);
+  await pick("sqLink", "queue");
+  assert.deepEqual((await q("back"))[1], [7, 8]);
+  // The show comes to what the draft says by itself: nothing is left to apply.
+  await page.eval("seqForget();0");
+  await pick("sqLink", "manual");
+  assert.deepEqual(await page.eval("seqDrafts()"), ["back"]);
+  await page.eval("back.auto.seq=false;seqShow()");
+  assert.match(await page.eval("$('seqText').textContent"), /^This is what plays/);
+  assert.equal(await page.eval("$('seqNow').disabled"), true);
+});
+
+test("a pull of the colour shift belongs to the scene it began on", async () => {
+  await fresh("seqEdit(d=>d.route=[1,8],'tree');seqAt=0;seqDraw()");
+  await page.eval("(s=>{s.onpointerdown();s.value=90;s.oninput();seq.tree.draft.route=[8,1];seqDraw();s.value=90;s.onchange()})($('sqItemShift'))");
+  assert.deepEqual(await page.eval("[seqNow('back').shifts[1],seqNow('back').shifts[8]===back.auto.shifts[8]]"), [90, true]);
+});
+
+test("a short round is repeated to the end of the long one, and says when both meet", async () => {
+  await fresh("seqEdit(d=>{d.route=[0,1];d.span=256},'tree');seqEdit(d=>{d.link='queue';d.order='set';d.route=[1];d.span=16},'back')");
+  assert.equal(await page.eval("$('sqBackList').querySelectorAll('.sqItem').length"), 32);
+  await page.eval("seqEdit(d=>d.order='all','back');openSequence('back')");
+  assert.match(await page.eval("$('sqHint').textContent"), /^The two rounds start together again/);
+  // Blocks without a number still say something.
+  await page.eval("seqEdit(d=>d.route=allScenes.slice(0,12),'tree');seqEdit(d=>d.order='random','back')");
+  assert.deepEqual(await page.eval("[...$('sqBackList').querySelectorAll('.sqItem.tiny')].filter(b=>!b.innerText.trim()).length"), 0);
+});
+
 test("both lanes keep one scale, whatever their rows", async () => {
   for (const [t, b, span] of [[5, 11, 32], [12, 2, 128], [9, 3, 64]]) {
     await fresh(`seqEdit(d=>d.route=allScenes.slice(0,${t}),'tree');seqEdit(d=>{d.link='queue';d.order='set';d.route=backAll.slice(0,${b});d.span=${span}},'back')`);
@@ -169,6 +210,7 @@ test("Sequence fits the window with every program, from 1181 px and 1280 × 720 
       const over = await page.eval(`(()=>{seqForget();setLanes(${lanes},false);back.auto.seq=${lanes};const bad=[];
         for(let i=0;i<programs.length;i++){seq.tree.draft=seqProgram('tree',i);seq.back.draft=${own}?{...seqLayers.back.live(),link:'queue',order:'all',span:32}:null;seqDraw();seqShow();
           document.documentElement.style.setProperty('--top',$('top').offsetHeight+'px');
+          const box=$('sqLanes');if(seqPlaces('tree',seqNow('tree')).length<=8&&innerHeight>=800&&box.scrollHeight>box.clientHeight+1)bad.push([programs[i][0],'lanes',box.scrollHeight]);
           if(document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth)bad.push([programs[i][0],document.documentElement.scrollHeight])}return bad})()`);
       assert.deepEqual(over, [], `${w}×${h}, own ${own}, lanes ${lanes}`);
     }

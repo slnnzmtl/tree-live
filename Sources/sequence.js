@@ -14,7 +14,7 @@ function seqEdit(change,l=seqLayer){
 }
 // What of a queue has a say in the show: one that is not in use does not, nor does the order in a set.
 const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
-function seqPut(l,d){seq[l].draft=sameSeq(seqSays(d),seqSays(seqLayers[l].live()))?null:d;seqDraw()}
+function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seqDraw()}
 // Undo and redo go through the edits of both layers in the order they were made.
 let seqNo=0;const seqWhen=new WeakMap(),seqMark=(d,n)=>(seqWhen.set(d,n),d);
 function seqStep(a,b){
@@ -115,7 +115,9 @@ const seqMove=(from,to)=>seqEdit(d=>{if(!seqUses(d)||!(from in d.route)||to<0||t
 const seqDrop=()=>seqEdit(d=>{if(!seqUses(d)||!(seqAt in d.route))return;d.route.splice(seqAt,1);seqAt=Math.min(seqAt,d.route.length-1)});
 // The draft, drawn. Blocks are as long as they last.
 const beatsTime=n=>{const s=Math.round(n*60/num('tempo'));return s<60?s+' s':Math.floor(s/60)+' min '+two(s%60)+' s'},beatsAt=n=>{const s=Math.floor(n*60/num('tempo')+1e-6);return Math.floor(s/60)+':'+two(s%60)};
-const degrees=n=>(n>0?'+':n<0?'−':'')+Math.abs(n)+'°',seqDrafts=()=>Object.keys(seq).filter(l=>seq[l].draft);
+const degrees=n=>(n>0?'+':n<0?'−':'')+Math.abs(n)+'°';
+// The layers whose draft would change the show. A draft that differs only in a queue that is not in use is kept, but not counted.
+const seqDrafts=()=>Object.keys(seq).filter(l=>seq[l].draft&&!sameSeq(seqSays(seq[l].draft),seqSays(seqLayers[l].live())));
 // The scenes a queue goes through, by place: none for a background without a count of its own.
 const seqPlaces=(l,d)=>d.link==='scene'||d.link==='manual'?[]:d.order==='all'?seqLayers[l].names.map((_,i)=>i):d.route;
 // The orders that go by place, and so have a time for every block; the others only have a set. Two of those go by colour.
@@ -185,7 +187,7 @@ function seqLane(box,l,items,per,{pairs,under,ghosts=[],slim}={}){
     b.setAttribute('aria-pressed',on);b.onclick=e=>{const same=l===seqLayer&&seqAt===it.i;seqLayer=l;seqAt=same&&!pairs?-1:it.i;seqDraw();if(!e.detail)[...box.querySelectorAll('.sqItem')].find(x=>x.dataset.at===String(it.i))?.focus()};b.dataset.at=it.i;
     if(!pairs&&seqPlaced(d)){seqTake(b,{l,from:it.i,x:it.x},L.names[x]);seqDropOn(b,l,it.i)}
    }
-   if(it.len*12.5<per)b.classList.add('tiny');
+   if(it.len*12.5<per)b.classList.add('tiny',...(it.no===''&&!pairs?['bare']:[]));
    c.append(b);r.append(c)
   }
   if(used<per){const f=document.createElement('div');f.style.flexGrow=per-used;r.append(f)}
@@ -222,7 +224,7 @@ function seqDraw(){
  const tAll=ti.length*T.span,bAll=bi.length*B.span,rows=ti.length?seqRows(ti,per).length:1,bRows=bi.length?seqRows(bi,per).length:1;
  const straight=d=>d.order==='set'||d.order==='all',one=ti.length&&bi.length&&rows===1&&bRows===1&&seqTimed(T)&&seqTimed(B);
  // The start of the shorter round again, faded, as far as it fits under the longer one.
- const again=(items,all,to)=>{const out=[];for(let at=all,i=0;at+items[i].len<=to&&out.length<24;at+=items[i].len,i=(i+1)%items.length)out.push({...items[i],at,ghost:true});return out};
+ const again=(items,all,to)=>{const out=[];for(let at=all,i=0;at+items[i].len<=to&&out.length<64;at+=items[i].len,i=(i+1)%items.length)out.push({...items[i],at,ghost:true});return out};
  seqLane($('sqList'),'tree',ti,per,{under:with_&&rows>1?B:null,slim:rows>2,ghosts:one&&straight(T)&&tAll<bAll?again(ti,tAll,bAll):[]});
  if(with_&&rows===1&&ti.length)seqLane($('sqBackList'),'tree',ti,per,{pairs:B});else if(bi.length||B.link==='queue')seqLane($('sqBackList'),'back',bi,per,{slim:bRows>1,ghosts:one&&straight(B)&&bAll<tAll?again(bi,bAll,tAll):[]});else $('sqBackList').replaceChildren();
  document.querySelector('.lane[data-lane=back]').classList.toggle('named',!own&&!(with_&&rows===1&&ti.length));
@@ -235,7 +237,7 @@ function seqDraw(){
  const tr=seqRound('tree',T).length*T.span,br=seqRound('back',B).length*B.span;
  $('sqCount').textContent=own?'Tree '+dol(tr)+' · Background '+dol(br):ti.length+' '+(ti.length===1?'scene':'scenes')+' · '+dol(tr)+' · '+beatsTime(tr);
  const meet=own&&tr&&br&&tr!==br&&seqTimed(T)&&seqTimed(B)?lcm(tr,br):0;
- $('sqHint').textContent=!uses&&l==='back'?(d.link==='manual'?'The background changes only by hand. Click one below to give it a queue of its own.':with_?'The background changes with the tree scene. Click a block to choose its background.':'All 11 backgrounds in order. Click one below to start a queue of your own.')
+ $('sqHint').textContent=!uses&&l==='back'?(d.link==='manual'?'The background changes only by hand. Click one below to give it a queue of its own.':with_?'The background changes with the tree scene. Click a block to choose its background.':meet?'The two rounds start together again after '+dol(meet)+', '+beatsTime(meet)+'.':'All 11 backgrounds in order. Click one below to start a queue of your own.')
   :!places.length?'The queue is empty. Click '+L.many+' below in the order you want.':seqTimed(d)?(meet?'The two rounds start together again after '+dol(meet)+', '+beatsTime(meet)+'.':!uses?'All 24 scenes in order. Click one below to start a queue of your own.':'Drag blocks to reorder, or click one and use the buttons or Shift+← →.')
   :d.order==='random'?'Shuffle draws a new order each round.':'A round from '+L.names[d.route[0]]+': '+seqRound(l,d).map(i=>L.names[i]).join(' → ')+'.';
  $('sqHint').title=$('sqHint').textContent;
@@ -326,8 +328,10 @@ for(const [id,key,l] of [['sqAuto','span','tree'],['sqOrder','order','tree'],['s
 $('sqItemBack').append(...backNames.map(x=>new Option(x)));
 $('sqItemBack').onchange=()=>{const i=seqChosen(),v=$('sqItemBack').selectedIndex;$('sqItemBack').blur();if(i>=0)seqEdit(d=>d.pairs[i]=v,'back')};
 // The draft follows the slider only when it is let go, so that one pull is one step back.
+// The scene that was chosen when the pull began gets it, whatever comes in meanwhile.
+let seqPull=-1;$('sqItemShift').onpointerdown=()=>{seqPull=seqChosen()};$('sqItemShift').onkeydown=()=>{seqPull=-1};
 $('sqItemShift').oninput=()=>{$('sqItemShiftO').textContent=degrees(+$('sqItemShift').value)};
-$('sqItemShift').onchange=()=>{const i=seqChosen(),v=+$('sqItemShift').value;$('sqItemShift').blur();if(i>=0)seqEdit(d=>d.shifts[i]=v,'back')};
+$('sqItemShift').onchange=()=>{const i=seqPull<0?seqChosen():seqPull,v=+$('sqItemShift').value;$('sqItemShift').blur();seqPull=-1;if(i>=0)seqEdit(d=>d.shifts[i]=v,'back')};
 // One row a tree scene: its background and how far that background's colour is turned while the pair is on screen.
 const seqPairs=names.map((n,i)=>{
  const l=document.createElement('div'),t=document.createElement('span'),s=document.createElement('select'),h=document.createElement('input');
