@@ -162,6 +162,16 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
         await mouse("mouseReleased", n);
       }
     },
+    /** Trace a line over the picture of the mask with the button held, through points in output pixels. up: false holds it at the end; let go with letGo(). */
+    async trace(points, { up = true } = {}) {
+      const at = await page.eval(`(()=>{const b=stage.getBoundingClientRect();return ${JSON.stringify(points)}.map(([x,y])=>[b.x+(x*view.k+view.x)*b.width/1920,b.y+(y*view.k+view.y)*b.height/1080])})()`);
+      const mouse = (type, [x, y], buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" && !buttons ? "none" : "left", buttons, clickCount: type === "mouseMoved" ? 0 : 1 });
+      await mouse("mouseMoved", at[0], 0);
+      await mouse("mousePressed", at[0], 1);
+      for (const p of at.slice(1)) await mouse("mouseMoved", p, 1);
+      page.letGo = () => mouse("mouseReleased", at.at(-1), 0);
+      if (up) await page.letGo();
+    },
     /** Give the window another size, in CSS pixels. */
     width: (width, height = 855) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }),
     /** Load the page again, as after a crash or a new start. */
