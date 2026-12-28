@@ -106,6 +106,7 @@ test("a click on a point, a drag that comes back and a touched slider are no ste
   // A slider is one step from the touch to the release.
   await page.eval("$('radius').onpointerdown();for(const v of [12,14,18]){$('radius').value=v;$('radius').oninput()}");
   assert.deepEqual([await steps(), await page.eval("choose().p[pointNo()][2]")], [[2, 0], 18]);
+  await page.eval("draw()");
   await page.press("KeyZ", { meta: true });
   assert.equal(await page.eval("choose().p[pointNo()][2]"), 20);
 });
@@ -230,4 +231,108 @@ test("the width of a zone can be set with nothing selected: that of the branches
   assert.deepEqual(await page.eval("[$('zoneName').textContent,$('width').disabled,$('radius').disabled]"), ["Whole zone · Branches", false, true]);
   await page.eval("$('width').onpointerdown();$('width').value=120;$('width').oninput()");
   assert.deepEqual([await page.eval("m.width"), await steps()], [[1, 1.2, 1, 1], [1, 0]]);
+});
+
+test("the radius slider and the Remove button rest where contours cannot be changed", async () => {
+  await fresh();
+  await click(1000, 510);
+  await click(1100, 500);
+  const off = () => page.eval("draw();[$('radius').disabled,$('remove').disabled]");
+  assert.deepEqual(await off(), [false, false]);
+  const was = await mask();
+  for (const [there, back] of [["$('mode').selectedIndex=3;$('mode').onchange()", "$('mode').selectedIndex=0;$('mode').onchange()"], ["$('setRoot').click()", "penCancel()"]]) {
+    await page.eval(there + ";0");
+    assert.deepEqual(await off(), [true, true], there);
+    await page.eval("$('radius').onpointerdown();$('radius').value=3;$('radius').oninput()");
+    assert.deepEqual([await mask(), await steps()], [was, [0, 0]], there);
+    await page.eval(back + ";0");
+    assert.deepEqual(await off(), [false, false], there);
+  }
+  await page.eval("setEditing(false);setEditing(true)");
+  assert.deepEqual(await off(), [false, false]);
+});
+
+test("a drag of any point of the sample that comes back to its pixel is no step", async () => {
+  await page.eval("createProject('sample').then(()=>{setEditing(true);setStep(3);future=[copy(m)];draw()})");
+  const bad = await page.eval(`(()=>{let bad=0,all=0;const b=stage.getBoundingClientRect(),send=(type,x,y,buttons)=>stage.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,button:type==='pointermove'?-1:0,buttons,clientX:x,clientY:y})),real=stage.setPointerCapture;stage.setPointerCapture=()=>{};
+   for(const s of seen())s.p.forEach((v,i)=>{pickPoint(s,i);const [x,y]=xy(v),X=Math.round(b.x+x*b.width/1920),Y=Math.round(b.y+y*b.height/1080);if(Math.hypot(b.x+x*b.width/1920-X,b.y+y*b.height/1080-Y)>5)return;
+    all++;send('pointerdown',X,Y,1);send('pointermove',X+37,Y+21,1);if(!drag?.moved)bad+=1000;send('pointermove',X,Y,1);send('pointerup',X,Y,0);if(historyStack.length){bad++;historyStack=[]}});
+   stage.setPointerCapture=real;return [bad,all,future.length]})()`);
+  assert.ok(bad[1] > 150, `${bad[1]} points`);
+  assert.deepEqual([bad[0], bad[2]], [0, 1]);
+});
+
+test("Redo during a drag waits, and the drag is one step", async () => {
+  await fresh();
+  await click(1000, 510);
+  await click(1100, 500, 1, [40, 40]);
+  await page.press("KeyZ", { meta: true });
+  await page.eval("draw()");
+  await page.trace([[1300, 500], [1330, 560], [1350, 600]], { up: false });
+  await page.eval("draw()");
+  await page.press("KeyZ", { meta: true, shift: true });
+  assert.deepEqual(await steps(), [0, 1]);
+  await page.letGo();
+  assert.deepEqual([await steps(), (await points("Limb"))[2]], [[1, 0], [1350, 600]]);
+  await page.eval("draw()");
+  await page.press("KeyZ", { meta: true });
+  assert.deepEqual([(await points("Limb"))[2], await steps()], [[1300, 500], [0, 1]]);
+});
+
+test("a double-click on the line of the selected contour goes into it, beside its outline and under others too", async () => {
+  const px = await page.eval("W/stage.clientWidth");
+  for (const [name, at, places] of [
+    ["Trunk", [900, 700], [[950, 700], [950 + 5 * px, 700], [950 - 5 * px, 700], [950, 500]]],
+    ["Cutout 1", [1500, 700], [[1400, 700], [1400 - 4 * px, 700]]],
+    ["Limb", [1000, 510], [[1200, 500]]],
+  ]) for (const [x, y] of places) {
+    await fresh();
+    // The outline of a closed contour is a curve through its points: take the place on it.
+    await click(...at);
+    const [X, Y] = await page.eval(`(()=>{const s=choose(),l=sample(s.p,s.poly).map(xy),q=l.filter(p=>Math.abs(p[1]-${y})<3&&Math.abs(p[0]-${x})<40)[0];return s.poly?[q[0]+${x}-${name === "Trunk" ? 950 : 1400},${y}]:[${x},${y}]})()`);
+    const n = (await points(name)).length;
+    await click(X, Y, 2);
+    assert.deepEqual([(await points(name)).length, (await picked())[0], await steps()], [n + 1, name, [1, 0]], `${name} at ${x}, ${y}`);
+  }
+});
+
+test("with Points off a selected point becomes the whole branch, for the keys too", async () => {
+  await fresh();
+  await click(1000, 510);
+  await click(1100, 500);
+  await page.eval("$('nodes').click();$('nodes').blur()");
+  assert.deepEqual(await picked(), ["Limb", -1]);
+  await page.press("ArrowRight", { shift: true });
+  assert.deepEqual(await points("Limb"), [[910, 500], [1110, 500], [1310, 500]]);
+  await page.eval("$('nodes').click();draw()");
+  await click(1110, 500);
+  await page.press("ArrowUp", { shift: true });
+  await page.eval("$('nodes').click();$('nodes').blur();draw()");
+  await page.press("KeyZ", { meta: true });
+  assert.deepEqual(await picked(), ["Limb", -1], "Undo brings no hidden point");
+});
+
+test("an arrow held across a click is a step of its own", async () => {
+  await fresh();
+  await click(1000, 510);
+  await page.trace([[1100, 500], [1100, 500]], { up: false });
+  await page.down("ArrowRight");
+  await page.letGo();
+  assert.deepEqual(await steps(), [0, 0]);
+  for (let i = 0; i < 4; i++) await page.down("ArrowRight", { repeat: true });
+  await page.up("ArrowRight");
+  assert.deepEqual(await steps(), [1, 0]);
+  await page.eval("draw()");
+  await page.press("KeyZ", { meta: true });
+  assert.deepEqual((await points("Limb"))[1], [1100, 500]);
+});
+
+test("a thin twig that lies on thick wood is taken from 6 pixels beside its middle too", async () => {
+  await fresh();
+  await page.eval("m.groups.push({n:'Thread',poly:false,g:1,p:[[...inv([870,650]),2],[...inv([870,800]),2]]});sync()");
+  const px = await page.eval("W/stage.clientWidth");
+  for (const [off, name] of [[0, "Thread"], [5, "Thread"], [8, "Trunk"]]) {
+    await click(870 + off * px, 720);
+    assert.equal((await picked())[0], name, `${off} pixels beside`);
+  }
 });

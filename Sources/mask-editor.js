@@ -12,12 +12,14 @@ const MAXGROUPS=150,sameClick=p=>performance.now()-penClosed.at<600&&dist(penClo
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
 // A browser may drop what is painted there; then it is painted again.
 mask.addEventListener('contextrestored',()=>{maskShown='';refresh()});
+// An arrow key is moving the selection, and its step is made: one for as long as it is held.
+let nudging=false;
 // A step that changes the circles too keeps them with it.
 const circlesWas=new WeakMap;
 function maskNow(circles){const was=copy(m);keepPicked(was);if(circles)circlesWas.set(was,circlesOf(orbs));return was}
 function remember(was){historyStack.push(was);if(historyStack.length>70)historyStack.shift();future=[]}
 function saveState(circles){remember(maskNow(circles))}
-function restore(a,b){if(!a.length)return;const now=maskNow();b.push(now);m=a.pop();pickAsWas();const c=circlesWas.get(m);if(c){circlesWas.set(now,circlesOf(orbs));Object.assign(orbs,copy(c));placeOrbs();orbShow()}sync()}
+function restore(a,b){if(!a.length)return;const now=maskNow();nudging=false;b.push(now);m=a.pop();pickAsWas();const c=circlesWas.get(m);if(c){circlesWas.set(now,circlesOf(orbs));Object.assign(orbs,copy(c));placeOrbs();orbShow()}sync()}
 function say(s){$('msg').textContent=s}
 function render(target,g=-1,colored=false,black=false,lines=false,soft=false){
  let b=target.getContext('2d'),a=tmp.getContext('2d');b.clearRect(0,0,W,H);if(black){b.fillStyle='#000';b.fillRect(0,0,W,H)}
@@ -44,7 +46,7 @@ function draw(){
  ctx.lineWidth=Math.max(1.3,W/(stage.clientWidth||960))*2/view.k;ctx.strokeStyle='#ffb454';
  for(const i of loose){const s=m.groups[i];ctx.beginPath();for(const z of polygon(s,m.width[s.g]))ctx.lineTo(...xy(z));ctx.closePath();ctx.stroke()}
  $('brokenCard').hidden=!loose.length;$('brokenNo').textContent=loose.length+(loose.length===1?' contour is':' contours are')+' not connected to the root';
- queueField();
+ queueField();showCan();
  drawPen();
  ctx.restore();
  $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
@@ -69,6 +71,8 @@ function traced(){
 }
 // Step 3 with nothing being drawn, in a view that shows the mask: only then do the mouse and the keys change contours.
 const canEdit=()=>editing&&stepNo===3&&!pen&&!rooting&&$('mode').selectedIndex!==3;
+// What the panel offers for the selection.
+function showCan(){const s=choose(),can=canEdit();$('radius').disabled=!can||!s||s.poly||pointNo()<0;$('remove').disabled=!can||!s}
 const pointsShown=()=>canEdit()&&!!choose()&&$('nodes').checked&&m.on[choose().g];
 // The contour a drawing makes. A branch gets thinner along its length.
 function penShape(p=pen.p){
@@ -138,7 +142,7 @@ function sync(){
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
  for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',point?s.p[i][2]:0,' px'],['startR',brush.start,' px'],['tipR',brush.tip,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
  $(n).value=v;$(n+'O').textContent=n==='radius'&&!point?'—':+v.toFixed(1)+unit}
- $('radius').disabled=!point;$('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('fitParent').checked=attach.fit;$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=!m.groups.length||!!pen;$('remove').disabled=!s||!!pen;
+ $('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('fitParent').checked=attach.fit;$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=!m.groups.length||!!pen;showCan();
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
@@ -146,21 +150,25 @@ labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.
 let maskBefore=null;
 for(let n of ['width','edge','radius','startR','tipR','dx','dy','zoom','opacity']){
  let a=$(n);const own=['opacity','startR','tipR'].includes(n),keep=()=>{maskBefore=own?null:maskNow()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
- a.oninput=()=>{const s=choose(),v=+a.value;if(maskBefore){remember(maskBefore);maskBefore=null}if(n==='width')m.width[zone()]=v/100;else if(n==='edge')m.edge[zone()]=v;else if(n==='radius'){if(s?.p[pointNo()]&&!s.poly)s.p[pointNo()][2]=v}else if(n==='startR'||n==='tipR'){brush[n==='tipR'?'tip':'start']=v;keepBrush()}else if(!own)m[n]=n==='zoom'?v/100:v;sync()}
+ a.oninput=()=>{const s=choose(),v=+a.value;if(n==='radius'&&!canEdit())return sync();if(maskBefore){remember(maskBefore);maskBefore=null}if(n==='width')m.width[zone()]=v/100;else if(n==='edge')m.edge[zone()]=v;else if(n==='radius'){if(canEdit()&&s?.p[pointNo()]&&!s.poly)s.p[pointNo()][2]=v}else if(n==='startR'||n==='tipR'){brush[n==='tipR'?'tip':'start']=v;keepBrush()}else if(!own)m[n]=n==='zoom'?v/100:v;sync()}
 }
-$('branch').onchange=e=>{pickWhole(m.groups[e.target.value]);sync()};$('mode').onchange=$('nodes').onchange=refresh;
+$('branch').onchange=e=>{pickWhole(m.groups[e.target.value]);sync()};$('mode').onchange=$('nodes').onchange=sync;
 function pointer(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
 function pos(e){let [x,y]=pointer(e);return [(x-view.x)/view.k,(y-view.y)/view.k]}
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+// So many pixels of the screen, in the picture.
+const onView=n=>n*W/(stage.clientWidth||960)/view.k;
+// The first press of what may become a double-click, and what was selected before it: a double-click on a line is meant for that contour, also where the first press selected another.
+let pressed={at:-1e9,p:[0,0],s:null};
 // The point of the selected contour under a place in the picture, or −1. Points that are not shown cannot be taken. The selected one is larger, and so is its reach.
 function pointAt(p){
  if(!pointsShown())return -1;
- let best=1,at=-1;choose().p.forEach((v,i)=>{const d=dist(xy(v),p)/((i===pointNo()?8:6)*W/(stage.clientWidth||960)/view.k);if(d<=best){best=d;at=i}});return at
+ let best=1,at=-1;choose().p.forEach((v,i)=>{const d=dist(xy(v),p)/onView(i===pointNo()?8:6);if(d<=best){best=d;at=i}});return at
 }
 // The contour under a point in mask coordinates, or −1.
 function hitContour(z,zones=[0,1,2,3]){for(const g of zones)for(const [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z))return i;return -1}
 stage.onpointerdown=e=>{
- stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);
+ stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);nudging=false;
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
@@ -176,6 +184,7 @@ stage.onpointerdown=e=>{
  if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
  if(!canEdit())return;
  const i=pointAt(p),s=choose();
+ if(performance.now()-pressed.at>600||dist(pressed.p,p)>onView(8))pressed={at:performance.now(),p,s};
  if(i>=0){pickPoint(s,i);drag={a:inv(p),from:p,s,i,old:copy(s.p),was:maskNow(),all:e.shiftKey};sync();return}
  pickWhole(contourAt(m,inv(p),onScreen(6)));sync()
 };
@@ -190,20 +199,22 @@ stage.onpointermove=e=>{
  else{
   if(!e.buttons)return dragEnd();
   // A hand that only clicks moves a little too.
-  if(!drag.moved&&dist(p,drag.from)<3*W/(stage.clientWidth||960)/view.k)return;
-  const q=inv(p),{s,old,a}=drag;drag.moved=true;s.p.forEach((v,i)=>{if(i===drag.i||drag.all){for(let j of [0,1])v[j]=old[i][j]+q[j]-a[j]}})
+  if(!drag.moved&&dist(p,drag.from)<onView(3))return;
+  const q=inv(p),{s,old,a}=drag;drag.moved=true;s.p.forEach((v,i)=>{if(i===drag.i||drag.all){for(let j of [0,1])v[j]=old[i][j]+(q[j]-a[j])}})
  }
  refresh()
 };
 stage.onpointerup=()=>{if(drag?.old)return dragEnd();const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop()&&!dragDrop())drag=null};stage.onpointerleave=()=>{if(pen){pen.at=null;refresh()}};
-stage.ondblclick=e=>{if(pen){if(pen.kind!=='free')penEnd();return}if(sameClick(pos(e))||!canEdit()||pointAt(pos(e))>=0)return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;if(!s)return;
+stage.ondblclick=e=>{if(pen){if(pen.kind!=='free')penEnd();return}if(sameClick(pos(e))||!canEdit())return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;
+ const online=s=>s&&m.groups.includes(s)&&m.on[s.g]&&nearestOn(q,sample(s.p,s.poly),s.poly).d<=onScreen(6),was=online(pressed.s);if(was)s=pressed.s;
+ if(!s||$('nodes').checked&&s.p.some(v=>dist(xy(v),pos(e))<=onView(6)))return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
- if(best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);pickPoint(s,j+1);sync()};
+ if(!was&&best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);pickPoint(s,j+1);sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
 $('undo').onclick=()=>{if(strokeDrop()||dragDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
-for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
+for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old)restore(future,historyStack)};
 $('remove').onclick=()=>{const s=choose();if(!s||!canEdit()||drag?.old)return;saveState();if(pointNo()>=0&&spare(s))s.p.splice(pointNo(),1);else{m.groups.splice(m.groups.indexOf(s),1);pickNone();say('“'+s.n+'” removed. Undo brings it back.')}sync()};
 for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('free')],['drawPen',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
 /* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;pickWhole(m.groups.at(-1));sync()};
@@ -244,12 +255,13 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){if(pen.p.length||pen.kind!=='free'&&!lasting())$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(!canEdit()||drag)return;
  if(e.key.startsWith('Arrow')&&choose()){
-  e.preventDefault();if(!e.repeat)saveState();const l=(e.shiftKey?10:1)/k(),x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
+  e.preventDefault();if(!e.repeat||!nudging)saveState();nudging=true;const l=(e.shiftKey?10:1)/k(),x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
   choose().p.forEach((v,i)=>{if(pointNo()<0||i===pointNo()){v[0]+=x*l;v[1]+=y*l}});refresh()
  }
  // Held down, the key takes spare points of the contour it began with, and nothing else.
  if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&pointNo()>=0&&spare(s))$('remove').click()}}
 let thinning=null;
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))nudging=false});
 // Enter held on a button would press it again and again.
 addEventListener('keydown',e=>{if(e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter')&&e.target.closest?.('button'))e.preventDefault()},true);
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}
