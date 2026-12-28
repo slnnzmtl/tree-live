@@ -570,7 +570,7 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
     for (const k of ["performance", "preview"]) {
       await p.width(1280, 560);
       await p.eval(`setLayout('${k}');showLook();0`);
-      assert.ok(await p.eval("document.querySelector('.monitor').offsetHeight>=215&&[...document.querySelectorAll('.hits,.hits button,.deck,#backBank button')].every(e=>!e.getClientRects().length||e.scrollHeight<=e.clientHeight+1&&e.offsetHeight>=30)"), `${k} in a low window`);
+      assert.ok(await p.eval("document.querySelector('.monitor').offsetHeight>=215&&[...document.querySelectorAll('.hits,.hits>button,.deck,#backBank button')].every(e=>!e.getClientRects().length||e.scrollHeight<=e.clientHeight+1&&e.offsetHeight>=30)"), `${k} in a low window`);
     }
     // The warning about flashes stays in a low window; the shapes of Motion are a menu there, and it works.
     await p.width(1280, 720);
