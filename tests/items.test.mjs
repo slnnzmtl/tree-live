@@ -98,6 +98,14 @@ test("“In order” goes on from the scene, whichever block that was", async ()
   }
 });
 
+test("the strip of the output counts on from the scene also when a block of a queue is still on", async () => {
+  await fresh("runTree({profile:-1,order:'set',span:64,route:[5,1,105,2],own:{}});select(5,105);setControl('order','all')");
+  assert.deepEqual(await page.eval("seqAir();[...$('sqAirList').querySelectorAll('b')].map(b=>names.indexOf(b.textContent))"), [5, 6, 7, 8, 9]);
+  // While one queue waits, the words about a later draft say so.
+  await fresh("seqEdit(d=>d.route=[0,7],'tree');applyNext('tree');seqEdit(d=>d.route=[0,8],'tree')");
+  assert.match(await page.eval("$('sqThen').textContent"), /^If you apply this instead: At the next change/);
+});
+
 test("what is announced is what comes, with cues, waiting queues and blocks of their own", async () => {
   await fresh();
   const bad = await page.eval(`(()=>{let n=11;const r=k=>(n=n*16807%2147483647)%k,bad=[],turn=k=>{phrase=treeSpan();advance(0,0)};

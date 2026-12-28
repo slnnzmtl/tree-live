@@ -193,7 +193,7 @@ test("only a change uses up a cued background: not Auto, a click on a scene, or 
 });
 
 test("Go in Manual turns on no lane, whatever comes in with it", async () => {
-  await fresh("openSequence('back');$('sqPrograms').children[3].click();seqEdit(d=>d.link='manual','back');applyNext('back');setEditing(false);$('run-manual').click();goBack()");
+  await fresh("openSequence('back');openPrograms();$('sqPrograms').children[3].click();$('sqUse').click();seqEdit(d=>d.link='manual','back');applyNext('back');setEditing(false);$('run-manual').click();goBack()");
   assert.deepEqual(await page.eval("[tSeq,tMod,back.auto.seq,back.auto.mod,seq.back.pend]"), [false, false, false, false, null]);
 });
 
