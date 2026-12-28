@@ -277,14 +277,19 @@ const waiting = async (back = true) => {
 const barNow = () => page.eval("(seqShow(),[$('seqBar').hidden,$('seqText').textContent,['seqGo','seqCancel','seqClose'].filter(id=>$(id).offsetWidth>0)])");
 
 test("the picture in Map stays where it is while waiting queues count down and come in", async () => {
+  await open();
   try {
     for (const w of [760, 900, 1000, 1180, 1360]) for (const both of [true, false]) {
-      await page?.width(w);
+      await page.width(w);
       await waiting(both);
       const top = () => page.eval("seqShow(),Math.round(stage.getBoundingClientRect().y)");
       const was = await top(), tops = [];
       for (const b of [54, 63.5]) { await page.eval(`phrase=${b};0`); tops.push(await top()); }
-      await page.eval("phrase=64.25;0");
+      // The longest the bar gets.
+      await page.eval("setOut('draft')");
+      if (both) assert.match((await barNow())[1], /Program\. The new background queue waits until the output is back on Program\. Later edits/);
+      tops.push(await top());
+      await page.eval("setOut('program');phrase=64.25;0");
       await beats(0);
       assert.equal(await page.eval("scene"), 7, "the queue came in");
       tops.push(await top());
@@ -292,7 +297,7 @@ test("the picture in Map stays where it is while waiting queues count down and c
       await beats(0);
       if (both) assert.equal(await page.eval("back.mode"), 1, "the background's too");
       tops.push(await top());
-      assert.deepEqual(tops, [was, was, was, was], `at ${w}, ${both ? "both" : "one"}`);
+      assert.deepEqual(tops, [was, was, was, was, was], `at ${w}, ${both ? "both" : "one"}`);
     }
   } finally {
     await page.width(1360);
@@ -328,4 +333,18 @@ test("in Map the bar says what came in, and goes with Close or on leaving Map", 
   await page.eval("createProject('sample')");
   assert.equal((await barNow())[0], true);
   assert.deepEqual(page.errors, []);
+});
+
+test("Open Sequence in Map opens the queue the bar speaks of, and later edits are named after it came in too", async () => {
+  const come = { tree: "phrase=64.25;0", back: "backPhrase=32.25;0" };
+  for (const [first, then, layer] of [[["tree"], [], "tree"], [["back"], [], "back"], [["tree", "back"], [], "tree"], [["tree"], ["back"], "back"], [["back"], ["tree"], "tree"], [[], ["tree", "back"], "tree"]]) {
+    await fresh();
+    for (const l of [...first, ...then]) await page.eval(`openSequence('${l}');seqEdit(d=>d.route=[1,2]);applyNext('${l}');seqEdit(d=>d.route=[1,2,5])`);
+    await page.eval("setEditing(true);seqShow();0");
+    for (const l of first) { await page.eval(come[l]); await beats(0); }
+    const said = (await barNow())[1];
+    assert.match(said, /Later edits are only in the draft\.$/, `${first} in, ${then} waiting`);
+    await page.eval("$('seqGo').click()");
+    assert.equal(await page.eval("seqLayer"), layer, `${first} in, ${then} waiting: ${said}`);
+  }
 });
