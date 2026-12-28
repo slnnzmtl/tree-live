@@ -1493,7 +1493,7 @@ stage.onpointerdown=e=>{
    // Held, the point follows the mouse. extra: this press added one beside the last, which a double-click takes back.
    const a=inv(p),{i,add}=penHit(p),from=pen.from,placed=i<0,last=pen.p.length;pen.extra=false;
    if(placed){if(pen.kind==='branch'&&!last)pen.from=startAt(a,e.altKey);if(!penAdd(last||!pen.from?straight(a,pen.p.at(-1),e.shiftKey):pen.from.p))return}
-   const n=placed?last:i;drag={pen,i:n,placed,add:!placed&&add,from:p,a,base:placed?a:!n&&from?from.press:[...pen.p[n]],was:[...pen.p[n]],fromWas:from,shift:e.shiftKey}
+   const n=placed?last:i;drag={pen,i:n,placed,add:!placed&&add,from:p,a,base:placed?a:dist(xy(pen.p[n]),p)>onView(6)?from.press:[...pen.p[n]],was:[...pen.p[n]],fromWas:from,shift:e.shiftKey}
   }
   return
  }
@@ -1564,13 +1564,14 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
  if(e.code==='Escape'&&!e.repeat&&!elsewhere){if(!dragDrop()&&canEdit()){pickNone();sync()}return}
  if(pen&&pen.kind!=='free'&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
+ // Shift and Option may be held for what they do to a drawing.
+ if(pen&&pen.kind!=='trunk'&&!elsewhere&&!e.metaKey&&!e.ctrlKey&&e.target.type!=='number'){
+  const i=['Digit1','Digit2','Digit3'].indexOf(e.code),way=e.code==='BracketLeft'?-1:e.code==='BracketRight'?1:0;
+  if(i>=0||way){e.preventDefault();if(way)byStep(way);else setBrush(...brushes[i].slice(1));return}
+ }
  // From a slider or a list too, but never in the middle of a drag, which would go on with another contour.
  if(!elsewhere&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){
   if(e.code in tools||e.code==='KeyF'){e.preventDefault();if(e.repeat||mouseDown)return;if(e.code==='KeyF')$('fit').click();else toolKey(e.code);return}
-  if(pen&&pen.kind!=='trunk'&&e.target.type!=='number'){
-   const i=['Digit1','Digit2','Digit3'].indexOf(e.code),way=e.code==='BracketLeft'?-1:e.code==='BracketRight'?1:0;
-   if(i>=0||way){e.preventDefault();if(way)byStep(way);else setBrush(...brushes[i].slice(1));return}
-  }
   // Without points, contours are only moved.
   if(e.code==='KeyM'){e.preventDefault();if(e.repeat||mouseDown)return;const was=pen||rooting||stepNo!==3;penStop();if(stepNo!==3)setStep(3);if(!was||$('nodes').checked)$('nodes').click();return}
   if(e.code==='Tab'&&onPicture){e.preventDefault();if(!e.repeat&&!mouseDown)$('panelBtn').click();return}

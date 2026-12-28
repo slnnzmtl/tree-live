@@ -63,6 +63,9 @@ test("the brackets make a branch thinner or thicker within the limits, also unde
   assert.deepEqual(await brush(), [1, 1]);
   await page.press("BracketRight");
   assert.deepEqual(await brush(), [1.5, 1.5], "it gets thicker again from the thinnest");
+  await page.press("Digit3", { shift: true });
+  assert.deepEqual(await brush(), [7, 2], "also with Shift held for a straight line");
+  await page.eval("setBrush(1.5,1.5)");
   await page.press("Escape");
   await page.press("BracketRight"); await page.press("Digit1");
   assert.deepEqual(await brush(), [1.5, 1.5], "only while a branch is drawn");
@@ -151,7 +154,7 @@ test("the first point of a branch follows the wood while it is dragged, and goes
   const start = (await open())[0], cap = await page.eval("pen.from.cap");
   assert.ok(start[1] < 510);
   await page.trace([[start[0], start[1]], [1250, 700]], { up: false });
-  near((await open())[0][1], 700, 20);
+  same([(await open())[0]], [[1250, 700]]);
   assert.equal(await page.eval("pen.from.cap===Infinity"), true, "away from wood it is as thick as set");
   await page.press("Escape");
   same(await open(), [start, [1340, 640]], 0.1);
@@ -161,7 +164,25 @@ test("the first point of a branch follows the wood while it is dragged, and goes
   const moved = (await open())[0];
   near(moved[0], 1400, 3);
   assert.ok(moved[1] < 510, `${moved} is inside the limb`);
+  // Zoomed in, the place that was pressed is far from the wood. The point moves from where it is seen all the same.
   await page.press("Escape");
+  await page.press("KeyP");
+  await at(1300, 516); await at(1340, 640);
+  const u = await page.eval("zoom(3,[1300,510]);draw();1920/stage.clientWidth/view.k");
+  const from = (await open())[0];
+  await page.trace([from, [from[0] + 4 * u, from[1]]]);
+  same([(await open())[0]], [[from[0] + 4 * u, from[1]]]);
+  assert.equal(await page.eval("holds(pen.from)"), true);
+  // With Option it is exactly at the pointer, also beside the wood; a cancelled pointer puts it back.
+  const held = (await open())[0], to = [1300, 530];
+  await page.trace([held, [1300, 525]], { up: false });
+  await page.eval(`(()=>{const b=stage.getBoundingClientRect();stage.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,altKey:true,buttons:1,clientX:b.x+(${to[0]}*view.k+view.x)*b.width/1920,clientY:b.y+(${to[1]}*view.k+view.y)*b.height/1080}));return 0})()`);
+  same([(await open())[0]], [to]);
+  await page.eval("stage.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));0");
+  same([(await open())[0]], [held], 0.1);
+  await page.letGo();
+  await page.press("Escape");
+  await page.eval("zoom(.01);draw()");
 });
 
 test("Shift keeps a segment to steps of 45 degrees, in the preview and in the point", async () => {
