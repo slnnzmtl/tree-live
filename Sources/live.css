@@ -151,6 +151,9 @@ body:not(.editing) .steps{display:none}
 #editBox:not([hidden]){display:flex;flex-direction:column;gap:10px}
 #stage{border:1px solid #263034;border-radius:8px}
 .hint{padding:0}
+/* What the line says changes under the pointer; its height must not. */
+.editing:not(.orbstep) #stepHint{flex:1;min-width:0;text-align:right}
+@media(max-width:1100px){.editing:not(.orbstep) #stepHint{min-height:43px}}
 #livePreview{background:#000;width:100%;display:block;border-radius:5px}
 .sw{flex:1;justify-content:center;min-height:36px;border:1px solid #2a3438;border-radius:6px;background:#161c1f;cursor:pointer;font-size:13px}
 .sel{border-top:3px solid #bdff57}
