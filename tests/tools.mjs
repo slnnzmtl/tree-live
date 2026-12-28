@@ -163,9 +163,9 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       }
     },
     /** Trace a line over the picture of the mask with the button held, through points in output pixels. up: false holds it at the end; let go with letGo(). */
-    async trace(points, { up = true } = {}) {
+    async trace(points, { up = true, shift = false } = {}) {
       const at = await page.eval(`(()=>{const b=stage.getBoundingClientRect();return ${JSON.stringify(points)}.map(([x,y])=>[b.x+(x*view.k+view.x)*b.width/1920,b.y+(y*view.k+view.y)*b.height/1080])})()`);
-      const mouse = (type, [x, y], buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" && !buttons ? "none" : "left", buttons, clickCount: type === "mouseMoved" ? 0 : 1 });
+      const mouse = (type, [x, y], buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" && !buttons ? "none" : "left", buttons, modifiers: shift ? 8 : 0, clickCount: type === "mouseMoved" ? 0 : 1 });
       await mouse("mouseMoved", at[0], 0);
       await mouse("mousePressed", at[0], 1);
       for (const p of at.slice(1)) await mouse("mouseMoved", p, 1);
