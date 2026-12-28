@@ -26,7 +26,7 @@ function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'
 // The page as a project, without the photo. Throws when a value cannot be saved.
 function snapshot(){
  const mask=maskShape(projectMask(m),'mask'),draft=hasDraft()?{mask,circles:circlesOf(orbs)}:null,o=config();if(draft)Object.assign(o.orbs,copy(air.circles));
- const p=importLegacySettings(o,{...proj,photo:null,mask:draft?air.mask:mask,draft});
+ const p=importLegacySettings(o,{...proj,photo:null,mask:draft?airLocked():mask,draft});
  p.show.tree.bassImpulse=bassHit;return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.

@@ -48,6 +48,7 @@ A contour:
 | `g` | its zone, 0 to 2 |
 | `poly` | `true` for a closed outline, `false` for a branch |
 | `p` | for an outline, 3 to 799 points `[x, y]`. For a branch, 2 to 799 points `[x, y, radius]` from the thick end to the tip |
+| `lock` | `true` on a contour that is locked in the editor; left out on all others, also for any other value. It changes nothing on the output, so the version stays: an older Tree Live opens the file without its locks |
 | `cut` | `true` on every contour of zone 2. Written for programs that read mask files of 2.0; not needed when reading a project |
 
 Both kinds are drawn as a smooth curve through their points (Catmull-Rom). Point coordinates run from −9000 to 9000, a radius from 0 to 9000. All lines of a mask together may be 500000 units long, counted from point to point, plus the radius times the width of its zone at every point of a branch; the built-in tree has about 40000. A longer mask is refused.

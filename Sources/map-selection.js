@@ -19,19 +19,20 @@ const pickedCount=()=>[...picked.all.values()].reduce((n,l)=>n+l.size,0),many=()
 function togglePoint(s,i){const all=pickedAll(),l=all.get(s)||new Set,had=l.delete(i);if(!had)l.add(i);all.set(s,l);pickSet(all,s,had?-1:i)}
 // The same for all points of a contour. Another one that was selected whole stays, with all of its points.
 function toggleWhole(s){
- const all=pickedAll(),before=choose();if(before&&pointNo()<0&&before!==s)all.set(before,everyPoint(before));
+ if(s.lock)return;
+ const all=pickedAll(),before=choose();if(before&&pointNo()<0&&before!==s&&!before.lock)all.set(before,everyPoint(before));
  if(all.get(s)?.size===s.p.length){all.delete(s);return pickSet(all,null,-1)}
  all.set(s,everyPoint(s));pickSet(all,s,0)
 }
-// All points of the selected contours, or with nothing selected of all that can be seen.
-function pickEvery(){const from=picked.all.size?[...picked.all.keys()]:choose()?[choose()]:seen();pickSet(new Map(from.map(s=>[s,everyPoint(s)])),choose(),pointNo())}
+// All points of the selected contours, or with nothing selected of all that can be seen. Locked ones have none to select.
+function pickEvery(){const from=picked.all.size?[...picked.all.keys()]:choose()?[choose()]:seen();pickSet(new Map(from.filter(s=>!s.lock).map(s=>[s,everyPoint(s)])),choose(),pointNo())}
 // Only what is in the mask and visible can be selected, and a point only while points are shown.
 const seen=()=>m.groups.filter(s=>m.on[s.g]);
 function normalizeSelection(){
  const {s,i,all}=picked,gone=c=>!m.groups.includes(c)||!m.on[c.g];if(!s)return;
  if(i<0||!$('nodes').checked){if(gone(s))pickNone();else if(i>=0)pickWhole(s);return}
- const left=new Map([...all].filter(([c])=>!gone(c)).map(([c,l])=>[c,new Set([...l].filter(j=>j<c.p.length))]).filter(([,l])=>l.size));
- if(!left.size)gone(s)?pickNone():pickPoint(s,s.p.length-1);
+ const left=new Map([...all].filter(([c])=>!gone(c)&&!c.lock).map(([c,l])=>[c,new Set([...l].filter(j=>j<c.p.length))]).filter(([,l])=>l.size));
+ if(!left.size)gone(s)?pickNone():s.lock?pickWhole(s):pickPoint(s,s.p.length-1);
  else if([...left.values()].reduce((n,l)=>n+l.size,0)<pickedCount())pickSet(left,s,i)
 }
 // The step history keeps copies of the mask, and with each the selection of that moment, as numbers.
@@ -41,12 +42,22 @@ function pickAsWas(){
  const [n,i,hushed,all]=pickedWas.get(m)||[-1,-1,false,[]];
  picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};normalizeSelection()
 }
+// Locks what is selected, or unlocks it when all of it is locked: a contour, or every one with selected points.
+// Locked ones show no points, so shut keeps which were selected: another L unlocks the same ones and selects them again.
+function toggleLock(){
+ const {s,i}=picked,all=picked.shut||picked.all,of=all.size?[...all.keys()]:s?[s]:[];if(!of.length)return;
+ const on=!of.every(s=>s.lock);saveState();for(const s of of)if(on)s.lock=true;else delete s.lock;
+ if(!on&&all.size)pickSet(new Map(all),s,i);else{pickWhole(s);if(all.size)picked.shut=all}
+ say((of.length===1?'“'+of[0].n+'” is ':of.length+' contours are ')+(on?'locked. L unlocks what is selected.':'unlocked.'));sync()
+}
+const rowOf=s=>s.n+(s.lock?' · locked':'');
 const kindOf=s=>s.cut?'cutout':s.g===0?'trunk':s.g===1?'branch':'contour';
 // A contour down to its last points goes as a whole.
 const spare=s=>s.p.length>(s.poly?3:2);
 function selectionText(){
  const {s,i}=picked;if(!m.groups.length)return 'No wood drawn yet';if(!s)return 'No selection';
- const n=pickedCount(),of=[...picked.all.keys()];
- if(n>1)return of.length>1?n+' points · '+of.length+(of.every(s=>kindOf(s)==='branch')?' branches':' contours'):s.n+' · '+n+' of '+s.p.length+' points';
- return s.n+(i<0?'':' · point '+(i+1)+' of '+s.p.length)
+ const n=pickedCount(),of=[...picked.all.keys()],shut=picked.shut?[...picked.shut.keys()]:[],some=l=>l.length+(l.every(s=>kindOf(s)==='branch')?' branches':' contours');
+ if(shut.length>1)return some(shut)+' · locked';
+ if(n>1)return of.length>1?n+' points · '+some(of):s.n+' · '+n+' of '+s.p.length+' points';
+ return s.n+(i<0?s.lock?' · locked':'':' · point '+(i+1)+' of '+s.p.length)
 }
