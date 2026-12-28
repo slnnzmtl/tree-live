@@ -249,7 +249,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #sqList.slim .sqItem{height:44px}#sqList.slim .sqItem b{bottom:auto;top:20px;left:7px;font-size:11.5px;letter-spacing:-.2px}#sqList .sqItem:has(small) b{bottom:18px}#sqList .sqItem small{left:8px;right:4px;bottom:3px;text-align:left;font:10.5px -apple-system,sans-serif;color:#cfd8d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sqList.slim .sqItem:has(small) b{top:14px}#sqList.slim .marks{top:2px;left:auto;right:3px}.slim .fresh{width:7px;height:7px;padding:0;border-radius:50%;font-size:0}.slim .sqItem{height:44px}.lane.named .rows{display:none}.lane.named .laneName{flex-direction:row;justify-content:flex-start;gap:8px}.lane.named{grid-template-columns:minmax(0,1fr)}
 .sqEnd{position:absolute;right:0;bottom:0;width:30px;height:38px;display:grid;place-items:center;border:1px dashed #3a474b;border-radius:7px;color:#a9b5b9;font-size:12.5px}.sqEnd.only{position:static;width:auto;height:64px}
 #sqWheel{position:relative;height:9px;margin:2px 34px 12px 108px;border-radius:5px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}#sqWheel[hidden]{display:none}#sqWheel i{position:absolute;top:-3px;min-width:15px;height:15px;transform:translateX(-50%);border-radius:4px;background:#0b0e0f;color:#fff;font:700 10px/15px ui-monospace,Menlo,monospace;text-align:center}
-#sqHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-height:780px){#seqBox .airHead~*,#sqDraft>.row button{min-height:28px}#seqBox{gap:7px}#seqBox .card{padding-top:8px;padding-bottom:8px}}
+#sqHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-height:780px){#seqBox{gap:7px}#seqBox .card{padding-top:8px;padding-bottom:8px}}
 #sqDraft .row button,#seqBox .seg button{min-height:28px;padding:0 10px;font-size:12.5px}#sqSel{min-width:96px;font-size:13px}
 #sqBank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#sqBank.back{grid-template-columns:repeat(11,minmax(0,1fr))}#sqBank button{height:clamp(40px,calc((100vh - 635px)/3),84px)}#sqBank.back b{font-size:11.5px}
 #sqItemCard{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}#sqPic{width:112px;border-radius:6px;background:#000}#sqItemCard.none #sqPic{opacity:.3}#sqItemPair,#sqItemLen{grid-column:1/-1;display:grid;grid-template-columns:78px minmax(0,1fr) 28px;align-items:center;gap:6px 8px;font-size:12.5px;color:#a9b5b9}#sqItemPair[hidden],#sqItemLen[hidden]{display:none}#sqItemCard .mini{min-height:26px;padding:0;color:#ffb454}#sqLens{display:flex;flex-wrap:nowrap;gap:4px}#sqLens button{flex:1;min-width:0;min-height:26px;padding:0;font-size:12px}.shift{display:flex;gap:6px;align-items:center}.shift input{min-width:0;flex:1}#sqItemShiftO{width:40px}.len{margin-left:auto;font:10px ui-monospace,Menlo,monospace;color:#ffb454;text-shadow:0 0 3px #000}.sqItem.tiny :is(b,small,.len,.fresh){display:none}.sqItem.tiny.bare b{display:block;left:5px;right:0;font-size:10.5px;text-overflow:clip}.narrow .fresh{width:7px;height:7px;padding:0;border-radius:50%;font-size:0}#sqBackList .narrow small{display:none}#sqBackList .narrow.pairOf b{right:4px}.lane[data-lane=tree] .laneName{justify-content:flex-start;padding-top:16px}#sqItemShiftO{font:12px ui-monospace,Menlo,monospace;color:#bdff57;text-align:right}
@@ -2712,7 +2712,20 @@ function seqEdit(change,l=seqLayer){
 }
 // What of a queue has a say in the show: one that is not in use does not, nor does the order in a set.
 const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,own:q&&d.own||{},order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
-function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seqDraw()}
+function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seq[l].idle=null;seqFollow();seqDraw()}
+// A draft that changes nothing goes along when the show is changed elsewhere, so that it never becomes a change nobody made. idle: the show it was last the same as.
+function seqFollow(){
+ let moved=false;
+ for(const l of Object.keys(seq)){
+  const s=seq[l],live=s.draft&&seqLayers[l].live();
+  if(live&&s.idle&&!sameSeq(s.idle,live)){
+   const d={...s.draft};const same=sameSeq(d.route,s.idle.route);for(const k in live)if(sameSeq(d[k],s.idle[k])&&(k!=='own'||same))d[k]=live[k];
+   s.draft=d;if(seqDrafts().includes(l))s.draft=null;moved=true
+  }
+  s.idle=s.draft&&!seqDrafts().includes(l)?live:null
+ }
+ return moved
+}
 // Undo and redo go through the edits of both layers in the order they were made.
 let seqNo=0;const seqWhen=new WeakMap(),seqMark=(d,n)=>(seqWhen.set(d,n),d);
 function seqStep(a,b){
@@ -3020,7 +3033,7 @@ function seqDiff(){
 }
 function seqThen(){
  if(!seqDrafts().length)return 'Nothing: the draft is what plays.';
- const d=seq.tree.draft;if(!d||seqEmpty(d))return '';
+ const d=seqDrafts().includes('tree')&&seq.tree.draft;if(!d||seqEmpty(d))return '';
  if(!seqCan('tree'))return '“Change” of the tree is off. “Apply now” turns it on.';
  if(holding())return 'Changes wait until the output is back on Program.';
  const n=cue.tree>=0?cue.tree:peekNext(d);return (onHold.tree?'With “Go” ':'At the next change ')+names[scene]+' ends as planned, and '+(n<0?'a random scene of the new queue':names[sceneOf(n)]+(cue.tree>=0?', the cued scene,':''))+' starts.'
@@ -3045,7 +3058,8 @@ function seqAir(){
 }
 // The bar under the header, for both layers, and the state of the show in the tab. Once a frame.
 function seqShow(){
- const pend=Object.keys(seq).filter(l=>seq[l].pend),drafts=seqDrafts(),show=sequencing||!!pend.length,todo=drafts.filter(l=>!sameSeq(seq[l].draft,seq[l].pend)),can=todo.filter(seqCan),empty=drafts.find(l=>seqEmpty(seq[l].draft)),left=can.length?Math.min(...can.map(seqLeft)):0;
+ if(seqFollow())seqDraw();
+ const pend=Object.keys(seq).filter(l=>seq[l].pend),drafts=seqDrafts(),show=sequencing||!!pend.length,todo=drafts.filter(l=>!seq[l].pend||!sameSeq(seqSays(seq[l].draft),seqSays(seq[l].pend))),can=todo.filter(seqCan),empty=drafts.find(l=>seqEmpty(seq[l].draft)),left=can.length?Math.min(...can.map(seqLeft)):0;
  if(sequencing&&num('tempo')!==seqTempo&&!seqDrag)seqDraw();
  const key=[show,holding(),onHold.tree,onHold.back,back.on,pend.map(seqWaits),drafts,todo,can,left,empty,sequencing&&[scene,back.mode,back.auto.seq,treeNext(),Math.floor(phrase),tSeq,tDirty,cue.tree,direction]].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=pend.length?'follow':drafts.length?'draft':'same';if(!show)return;

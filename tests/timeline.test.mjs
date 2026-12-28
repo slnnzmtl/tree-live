@@ -165,6 +165,25 @@ test("a queue that is out of use for a moment is still there", async () => {
   assert.equal(await page.eval("$('seqNow').disabled"), true);
 });
 
+test("a queue out of use is no change, whatever else is edited or happens", async () => {
+  // Beside a real change of the background, the words are about that one alone.
+  await fresh("vals.order='all';0");
+  for (const i of [3, 6, 8]) await bankClick("tree", i);
+  await page.eval("$('sqOrder').value='all';$('sqOrder').onchange();seqEdit(d=>d.pairs[2]=(d.pairs[2]+1)%11,'back');setLanes(false,false);seqShow()");
+  assert.deepEqual(await page.eval("[seqDrafts(),$('sqThen').textContent]"), [["back"], ""]);
+  await fresh("runTree({...seqLayers.tree.live(),profile:-1,order:'contrast',route:[1,2,3]});seqEdit(d=>d.route=[1,3],'tree');seqEdit(d=>d.route=[1,3,2],'tree');seqEdit(d=>d.pairs[2]=(d.pairs[2]+1)%11,'back');seqShow()");
+  assert.deepEqual(await page.eval("[seqDrafts(),$('sqThen').textContent]"), [["back"], ""]);
+  // The show is changed elsewhere: the time strip, then a program.
+  await fresh();
+  await bankClick("back", 7);
+  await page.eval("$('sqLink').value='scene';$('sqLink').onchange();seqShow();back.auto.seq=false;seqShow()");
+  assert.deepEqual(await page.eval("[seqDrafts(),seqNow('back').link,seqNow('back').route]"), [[], "manual", [7]]);
+  await fresh("vals.order='all';0");
+  await bankClick("tree", 5);
+  await page.eval("$('sqOrder').value='all';$('sqOrder').onchange();seqShow();runTree(seqProgram('tree',3));seqShow()");
+  assert.deepEqual(await page.eval("[seqDrafts(),seq.tree.draft]"), [[], null]);
+});
+
 test("a pull of the colour shift belongs to the scene it began on", async () => {
   await fresh("seqEdit(d=>d.route=[1,8],'tree');seqAt=0;seqDraw()");
   await page.eval("(s=>{s.onpointerdown();s.value=90;s.oninput();seq.tree.draft.route=[8,1];seqDraw();s.value=90;s.onchange()})($('sqItemShift'))");
