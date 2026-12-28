@@ -14,10 +14,15 @@ function seqBrief(l,d){
 }
 function openPrograms(){seqSeen=seqNow(seqLayer).profile;seqDraw();$('sqPrograms').children[seqSeen+1].scrollIntoView({block:'nearest'})}
 function closePrograms(){if(seqSeen===null)return;seqSeen=null;seqDraw();$('sqProg').focus({preventScroll:true})}
+// The motion on air, in the same words.
+function airMotion(l){const a=back.auto,m=l==='tree'?grabManual():a,o={motion:m.motion,period:+m.period,depth:+m.depth,fade:+m.fade};return l==='tree'?{...o,punch:+m.punch}:o}
+// The program on air was changed by hand: it has to be brought in again to be as it comes, although the show has it already.
+const progAgain=(l,i)=>i>=0&&seqLayers[l].live().profile===i&&((l==='tree'?tDirty:back.auto.dirty)||!sameSeq(airMotion(l),progMotion(l,i)));
+const sameQueue=(a,b)=>{const x=seqSays(a),y=seqSays(b);return Object.keys({...x,...y}).every(k=>k==='again'||sameSeq(x[k],y[k]))};
 // Whether using it would change nothing: the draft is this program as it comes.
-const progSame=(l,i)=>{const d=seqNow(l);return d.profile===i&&(i<0||!!d.again||!progEdited(l,d))};
+const progSame=(l,i)=>{const d=seqNow(l);return d.profile===i&&sameQueue(d,seqProgram(l,i))&&(!!d.again||!progAgain(l,i))};
 function useProgram(l,i){
- if(progSame(l,i))return;const again=seqNow(l).profile===i;
+ if(progSame(l,i))return;const again=progAgain(l,i);
  seqEdit(d=>{const p=seqProgram(l,i);for(const k in d)delete d[k];Object.assign(d,p,again?{again:true}:{})},l);seqAt=-1
 }
 const progPics=(l,ids,named)=>ids.map(id=>{
@@ -29,13 +34,13 @@ function seqBrowser(){
  $('seqBox').classList.toggle('browsing',open);$('seqTools').classList.toggle('browsing',open);$('sqProg').setAttribute('aria-expanded',open);if(!open)return;
  if(seqSeenOf!==l){
   seqSeenOf=l;seqSeen=now.profile;$('sqPrograms').replaceChildren(...[null,...L.programs].map((p,k)=>{
-   const b=document.createElement('button');b.className='progCard';b.innerHTML='<span class="progHead"><b></b><i class="inDraft" hidden>IN DRAFT</i><i class="flashes" hidden>FLASHES</i><em></em></span><span class="progPics"></span><span class="progSum"></span><span class="progSay"></span>';
+   const b=document.createElement('button');b.className='progCard';b.innerHTML='<span class="progHead"><b></b><em></em></span><i class="inDraft" hidden>IN DRAFT</i><span class="progPics"></span><span class="progLine"><span class="progSum"></span><i class="flashes" hidden>FLASHES</i></span><span class="progSay"></span>';
    b.querySelector('b').textContent=progName(l,k-1);const say=p?p[tree?8:9]:'The queue and motion you set by hand.';b.querySelector('.progSay').textContent=say;b.querySelector('.flashes').hidden=!/It flashes/.test(say);
-   b.onclick=()=>{seqSeen=k-1;seqDraw()};return b
+   b.title=say;b.onclick=()=>{seqSeen=k-1;seqDraw()};return b
   }))
  }
  [...$('sqPrograms').children].forEach((b,k)=>{
-  const i=k-1,d=seqProgram(l,i),m=progMotion(l,i),q=seqPlaces(l,d),key=q.join();
+  const i=k-1,d=seqProgram(l,i),m=progMotion(l,i),q=seqPlaces(l,d),key=d.link+' '+q.join();
   b.classList.toggle('active',i===seqSeen);b.setAttribute('aria-pressed',i===seqSeen);
   b.querySelector('.inDraft').hidden=now.profile!==i;b.querySelector('em').textContent=q.length?beatsTime(roundBeats(l,d)):'';
   const pics=b.querySelector('.progPics');if(pics.dataset.of!==key){pics.dataset.of=key;if(q.length)pics.replaceChildren(...progPics(l,q.slice(0,8)));else pics.textContent=d.link==='manual'?'Changes only by hand':d.link==='scene'?'Goes with the tree':'Empty'}
@@ -44,7 +49,7 @@ function seqBrowser(){
  const i=seqSeen,d=seqProgram(l,i),m=progMotion(l,i),q=seqPlaces(l,d),same=progSame(l,i),beats=roundBeats(l,d);
  $('sqLookName').textContent=progName(l,i);$('sqLookSay').textContent=i<0?'The queue and motion you set by hand, without a program.':L.programs[i][tree?8:9];
  $('sqLookPics').replaceChildren(...progPics(l,q.slice(0,5),true));
- const rows=(id,list)=>$(id).replaceChildren(...list.flatMap(([a,b,c])=>{const t=document.createElement('dt'),x=document.createElement('dd');t.textContent=a;if(c)t.className=c;x.textContent=b;return [t,x]})),lens=Object.keys(d.own||{}).some(id=>d.own[id].len);
+ const rows=(id,list)=>$(id).replaceChildren(...list.flatMap(([a,b,c])=>{const t=document.createElement('dt'),x=document.createElement('dd');t.textContent=a;if(c)t.className=c;x.textContent=b;return [t,x]})),lens=d.order!=='all'&&Object.keys(d.own||{}).some(id=>d.own[id].len);
  rows('sqLookFacts',[['Queue',q.length?q.length+' '+(q.length===1?L.one:L.many)+', a change every '+dol(d.span)+(lens?', some with a length of their own':''):d.link==='scene'?'the background goes with the tree':d.link==='manual'?'changes only by hand':'empty'],
   ...(q.length?[['A round',dol(beats)+' · '+beatsTime(beats)+' at '+num('tempo')+' BPM'],['Order',optSay('sqOrder',d.order)]]:[]),
   ['Motion',optSay('motion',m.motion)+', cycle '+m.period+', depth '+m.depth+'%'],['Transition',m.fade?m.fade===.5?'half a beat':dol(m.fade):'none'],...(tree?[['Impulse',m.punch?'every '+dol(m.punch):'none']]:[])]);
@@ -55,8 +60,11 @@ function seqBrowser(){
  if(same)out.push(['=','The draft has this program already.']);
  else{
   if(n)out.push(['−',(n===1?'The change':'The '+n+' changes')+' in the draft of the '+(tree?'tree':'background')+' '+(n===1?'goes':'go')+'. Undo brings '+(n===1?'it':'them')+' back.']);
+  else if(drafted&&pend)out.push(['−','The later edits in the draft go. Undo brings them back.']);
   if(was&&beats&&was!==beats)out.push(['~','The draft’s round: '+beatsTime(was)+' → '+beatsTime(beats)]);
-  if(i>=0&&!(tree?tSeq&&tMod:back.auto.seq&&back.auto.mod))out.push(['~','Applying it turns on “Change” and “Motion” of the '+(tree?'tree':'background')+'.']);
+  // What applying does besides the queue, see runTree and runBack. A draft like the show has nothing to apply.
+  const anew=live.profile!==i||progAgain(l,i),on=anew||!sameQueue(d,live)?[...((tree?!tSeq:!back.auto.seq&&d.link!=='manual')?['“Change”']:[]),...(i>=0&&anew&&!(tree?tMod:back.auto.mod)?['“Motion”']:[])]:[];
+  if(on.length)out.push(['~','Applying it turns on '+on.join(' and ')+' of the '+(tree?'tree':'background')+'.']);
   out.push(['=','The output keeps its queue until you apply.'])
  }
  $('sqLookDiff').replaceChildren(...out.map(([k,text])=>{const x=document.createElement('li');x.dataset.k=k;x.textContent=text;return x}));
