@@ -58,6 +58,7 @@ static Class sourceClass(){
  BOOL hasMap;
  id activity;
  BOOL outputWanted,audioWanted,restoring,asking,quitAfterSave,pageReady;
+ int scrollKind;
  NSString*projectId;NSURL*waiting;double keptAt;
  os_unfair_lock levelLock;float pend[4];BOOL pendFresh;std::atomic<double> lastAck;NSString*audioUid;
  dispatch_source_t tickTimer;
@@ -243,7 +244,7 @@ static Class sourceClass(){
  if([m[@"kind"] isEqual:@"opened"]){
  NSDictionary*doc=m[@"doc"];if([doc isKindOfClass:NSDictionary.class]&&[m[@"id"] isKindOfClass:NSString.class])[self remember:doc for:m[@"id"]];
  return;}
- if([m[@"kind"] isEqual:@"ready"]){pageReady=YES;[self openWaiting];return;}
+ if([m[@"kind"] isEqual:@"ready"]){pageReady=YES;scrollKind=-1;[self openWaiting];return;}
  if([m[@"kind"] isEqual:@"open"]){[self openFile:nil];return;}
  if([m[@"kind"] isEqual:@"staying"]){if(quitAfterSave)[self quit:NO];return;}
  if([m[@"kind"] isEqual:@"atlas"]){[self readMap:m[@"data"]];return;}
@@ -363,6 +364,8 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  if(@available(macOS 14.0,*)){cfg.preferences.inactiveSchedulingPolicy=WKInactiveSchedulingPolicyNone;}
  [cfg.userContentController addScriptMessageHandler:self name:@"tree"];
  view=[[WKWebView alloc]initWithFrame:window.contentView.bounds configuration:cfg];view.UIDelegate=self;view.navigationDelegate=self;
+ // A trackpad scrolls in fine steps, a wheel in notches. The page cannot tell them apart, so it hears of every change before the event itself comes.
+ scrollKind=-1;[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskScrollWheel handler:^NSEvent*(NSEvent*e){int fine=e.hasPreciseScrollingDeltas;if(e.window==self->window&&fine!=self->scrollKind){self->scrollKind=fine;[self->view evaluateJavaScript:fine?@"window.fineScroll=true":@"window.fineScroll=false" completionHandler:nil];}return e;}];
  window.contentView=view;
  [window setFrameOrigin:NSMakePoint(round(NSMidX(r)-window.frame.size.width/2),round(NSMidY(r)-window.frame.size.height/2))];
  [window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];

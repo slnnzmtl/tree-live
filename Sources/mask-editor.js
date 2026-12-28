@@ -322,7 +322,25 @@ stage.ondblclick=e=>{if(pen){if(pen.kind!=='free'){if(pen.extra)pen.p.pop();pen.
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
  if(!was&&best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);pickPoint(s,j+1);sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
-stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
+// Moves the view, but not off the picture. Where Space + drag has gone farther, it only comes back.
+function pan(dx,dy){
+ const keep=(to,least,now)=>Math.max(Math.min(least,now),Math.min(Math.max(0,now),to)),u=W/(stage.clientWidth||960);
+ view.x=keep(view.x-dx*u,W*(1-view.k),view.x);view.y=keep(view.y-dy*u,H*(1-view.k),view.y);refresh()
+}
+// fineScroll is true for a trackpad and false for a wheel with notches. The app sets it before each event of another kind (main.mm), as macOS knows the device. A page alone cannot tell in WebKit, where both look the same, so in a browser every scroll zooms.
+stage.onwheel=e=>{
+ e.preventDefault();const fine=window.fineScroll===true;
+ // Chrome and Firefox send a pinch as a scroll with Ctrl.
+ if(e.ctrlKey||e.metaKey&&fine)return zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.01))),pointer(e));
+ if(!fine){if(e.deltaY)zoom(e.deltaY<0?1.14:1/1.14,pointer(e))}
+ else if(!drag?.view)pan(e.deltaX,e.deltaY)
+};
+// WebKit has events of its own for a pinch. scale is the distance of the fingers against that at the start.
+let pinchFrom=1;
+stage.addEventListener('gesturestart',e=>{e.preventDefault();pinchFrom=view.k});
+stage.addEventListener('gesturechange',e=>{e.preventDefault();zoom(pinchFrom*e.scale/view.k,pointer(e))});
+stage.addEventListener('gestureend',e=>e.preventDefault());
+$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
 $('undo').onclick=()=>{if(strokeDrop()||dragDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
 for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old&&!drag?.box)restore(future,historyStack)};
