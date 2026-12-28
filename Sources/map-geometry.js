@@ -76,3 +76,25 @@ function contourAt(m,p,reach){
  }
  return best
 }
+// The contour each branch grows from, by number, or −1: the visible wood its first point lies in. Of several the trunk comes first, then the one the point is deepest in, then the earlier one. No branch grows from its own twigs, so two that begin in each other are still parent and child.
+function parentsOf(m){
+ const up=m.groups.map(()=>-1),wood=m.groups.map(s=>s.g<2&&m.on[s.g]?shapeOf(s,m.width[s.g]):null);
+ m.groups.forEach((s,i)=>{
+  if(!wood[i]||s.g!==1||s.poly)return;
+  const p=s.p[0],held=[];
+  wood.forEach((o,j)=>{
+   if(!o||j===i)return;const [l,t,r,b]=o.box;if(p[0]<l||p[0]>r||p[1]<t||p[1]>b||!within(p,o.line))return;
+   held.push({j,g:m.groups[j].g,d:nearestOn(p,o.line,true).d})
+  });
+  held.sort((a,b)=>a.g-b.g||b.d-a.d||a.j-b.j);
+  for(const {j} of held){let n=j;while(n>=0&&n!==i)n=up[n];if(n<0){up[i]=j;break}}
+ });
+ return up
+}
+// A contour with all that hangs on it, itself first. Hidden contours do not come along.
+let family={key:'',up:[]};
+function familyOf(m,s){
+ const key=JSON.stringify([m.groups.map(s=>[s.p,s.g,s.poly]),m.on,m.width]);if(key!==family.key)family={key,up:parentsOf(m)};
+ const all=[m.groups.indexOf(s)];for(const n of all)family.up.forEach((u,i)=>{if(u===n)all.push(i)});
+ return all.map(i=>m.groups[i])
+}

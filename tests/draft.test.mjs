@@ -277,3 +277,50 @@ test("a map with a cutout is applied whole, and leaves no draft behind", async (
   assert.equal((await bar())[0], "same");
   assert.equal(await page.eval("snapshot().draft"), null);
 });
+
+test("the picture stays where it is while a map is edited, computed, applied and dropped, at any width", async () => {
+  await fresh();
+  try {
+    for (const w of [760, 900, 960, 1000, 1040, 1100, 1180, 1181, 1200, 1360]) {
+      await page.width(w);
+      const top = () => page.eval("showDraft(),Math.round(stage.getBoundingClientRect().y)");
+      const tops = {};
+      await page.eval("airBefore=null;createProject('sample')");
+      await page.until(IDLE);
+      await page.eval("setEditing(true);setStep(3);0");
+      tops["nothing changed"] = await top();
+      await page.eval(BRANCH);
+      tops["being computed"] = await top();
+      await page.until(IDLE);
+      tops.edited = await top();
+      await page.eval("$('outDraft').click()");
+      tops["draft on the output"] = await top();
+      await page.eval("$('outProgram').click();$('applyMap').click()");
+      await page.until("!wantApply&&!hasDraft()");
+      tops["applied, with an earlier map to go back to"] = await top();
+      await page.eval(BRANCH);
+      await page.until(IDLE);
+      tops["edited again"] = await top();
+      await page.eval("$('dropDraft').click()");
+      tops.dropped = await top();
+      const was = tops["nothing changed"];
+      assert.deepEqual(tops, Object.fromEntries(Object.keys(tops).map((k) => [k, was])), `at ${w}`);
+    }
+  } finally {
+    await page.width(1360);
+  }
+});
+
+test("the bar of a waiting queue keeps its one line in Map, where the bar of the map has two", async () => {
+  await fresh();
+  try {
+    for (const w of [900, 1180]) {
+      await page.width(w);
+      const tall = await page.eval("(()=>{const b=$('seqBar'),was=b.hidden;b.hidden=false;const h=['seqBar','draftBar'].map(id=>$(id).offsetHeight);b.hidden=was;return h})()");
+      assert.ok(tall[0] > 30 && tall[0] <= 48, `the queue's bar is ${tall[0]} high at ${w}`);
+      assert.ok(tall[1] > 60, `the map's bar is ${tall[1]} high at ${w}`);
+    }
+  } finally {
+    await page.width(1360);
+  }
+});
