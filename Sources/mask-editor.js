@@ -193,8 +193,8 @@ function pointEnd(e){
  const {moved,add,a,shift}=drag,mine=drag.pen===pen;drag=null;if(!mine)return;
  if(!moved&&add)pen.extra=!!penAdd(straight(a,pen.p.at(-1),shift));pen.at=pointer(e);refresh()
 }
-// What is being dragged goes back to where it was, and nothing is left of the drag. A box is no selection yet.
-function dragDrop(){if(drag?.pen)return pointDrop();if(drag?.box){drag=null;sync();return true}if(!drag?.old)return false;const {parts,old}=drag;drag=null;moveParts(parts,old,0,0);sync();return true}
+// What is being dragged goes back to where it was, and nothing is left of the drag. A box is no selection yet, and several points that were selected before the press are again.
+function dragDrop(){if(drag?.pen)return pointDrop();if(drag?.box){drag=null;sync();return true}if(!drag?.old)return false;const {parts,old,had}=drag;drag=null;moveParts(parts,old,0,0);if(had)picked=had;sync();return true}
 // The drag is over. Only one that changed something is a step to undo.
 function dragEnd(){const {parts,old,was,moved,tap}=drag;drag=null;if(!moved){picked.hushed=false;tap?.()}if(JSON.stringify(parts.all.map(s=>s.p))!==JSON.stringify(old))remember(was);sync()}
 // The box is let go. Without a movement it was a click: beside the wood it selects nothing, and with Shift on a contour it adds that or takes it out.
@@ -269,6 +269,7 @@ function drawMoved(under){
 function hitContour(z,zones=[0,1,2,3]){for(const g of zones)for(const [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z))return i;return -1}
 stage.onpointerdown=e=>{
  stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);nudging=null;hover={at:pointer(e),alt:e.altKey};beforePress={s:choose(),edit:canEdit()};
+ if(beforePress.edit&&many()){const s=contourAt(m,inv(p),onScreen(6));if(picked.all.has(s))beforePress.s=s}
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
@@ -290,11 +291,11 @@ stage.onpointerdown=e=>{
  // Beside the wood a drag pulls a box; with Shift also from a contour, as there may be no place beside it.
  if(!hit||shift&&hit.i<0){drag={box:p,to:p,shift,s:hit?.s};return}
  // A press on one of several selected points may begin a drag of all of them. Only a click means that one: tap.
- let tap=null;const {s,i}=hit;
+ let tap=null;const {s,i}=hit,had=many()?picked:null;
  if(hit.handle);else if(i<0)pickWhole(s,s!==choose()||picked.hushed);
  else if(shift)isPicked(s,i)?tap=()=>togglePoint(s,i):togglePoint(s,i);
  else if(isPicked(s,i)&&many())tap=()=>pickPoint(s,i);else pickPoint(s,i);
- const parts=partsOf(hit.s,hit.i,e.altKey);drag={a:inv(p),from:p,parts,old:copy(parts.all.map(s=>s.p)),was:maskNow(),tap};sync()
+ const parts=partsOf(hit.s,hit.i,e.altKey);drag={a:inv(p),from:p,parts,old:copy(parts.all.map(s=>s.p)),was:maskNow(),tap,had};sync()
 };
 stage.onpointermove=e=>{
  let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag&&!drag.stroke?null:pointer(e);pen.alt=e.altKey;pen.shift=e.shiftKey;refresh()}hover={at:pointer(e),alt:e.altKey};if(!drag){if(canEdit())refresh();return}
@@ -324,7 +325,7 @@ function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
 $('undo').onclick=()=>{if(strokeDrop()||dragDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
-for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old)restore(future,historyStack)};
+for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old&&!drag?.box)restore(future,historyStack)};
 // Several points at once, of any contours. One that would keep too few of them goes as a whole.
 function removeMany(){
  const s=choose(),n=pickedCount(),gone=[];for(const [c,l] of picked.all)if(c.p.length-l.size>=(c.poly?3:2))c.p=c.p.filter((_,i)=>!l.has(i));else{m.groups.splice(m.groups.indexOf(c),1);gone.push(c)}

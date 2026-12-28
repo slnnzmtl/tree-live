@@ -140,6 +140,41 @@ test("a point that is not selected moves alone, with Shift it joins the others a
   assert.deepEqual([now.Limb.slice(1), await picks()], [["0,0", "0,0"], { Limb: [0] }]);
 });
 
+test("a drag that is dropped gives back the whole selection from before the press", async () => {
+  await fresh();
+  await go([[1050, 250], [1350, 540]]);
+  const was = await places(), had = await picks(), panel = await main();
+  const drops = [() => page.press("Escape"), undo, () => page.eval("dispatchEvent(new Event('blur'));0"), () => page.eval("stage.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));0")];
+  for (const drop of drops) for (const [from, shift] of [[[900, 500], false], [[900, 500], true], [[900, 700], false], [[1000, 510], false]]) {
+    await go([from, [from[0] + 40, from[1] + 60]], { shift, up: false });
+    assert.notDeepEqual(await places(), was);
+    await drop();
+    await letGo();
+    assert.deepEqual([await places(), await picks(), await main(), await steps()], [was, had, panel, [0, 0]], `from ${from}, Shift ${shift}`);
+  }
+});
+
+test("a double-click adds a point on the line of any branch with selected points, and Redo waits for a box to end", async () => {
+  await fresh();
+  await go([[1050, 250], [1350, 540]]);
+  for (const [n, x, y] of [["Limb", 1000, 500], ["Twig", 1200, 350]]) {
+    const count = (await places())[n].length;
+    await page.click("#stage", x, y, 2);
+    await page.eval("draw()");
+    assert.deepEqual([(await places())[n].length, await main()], [count + 1, [n, n === "Limb" ? 1 : 2]]);
+    await undo(); await page.eval("draw()");
+    await page.press("Escape");
+    await go([[1050, 250], [1350, 540]]);
+  }
+  const was = await places();
+  await go([[1050, 250], [1350, 540]], { up: false });
+  await page.press("KeyZ", { meta: true, shift: true });
+  assert.deepEqual(await places(), was);
+  await letGo();
+  await page.press("KeyZ", { meta: true, shift: true });
+  assert.equal((await places()).Twig.length, was.Twig.length + 1);
+});
+
 test("the handle of the box moves the points, wherever the view is, and never lies outside of it", async () => {
   await fresh();
   await go([[1050, 250], [1350, 540]]);
