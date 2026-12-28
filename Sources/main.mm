@@ -31,6 +31,13 @@ static Class sourceClass(){
  if(![c instancesRespondToSelector:@selector(initWithName:context:options:)]||![c instancesRespondToSelector:@selector(publishFrameTexture:textureTarget:imageRegion:textureDimensions:flipped:)]||![c instancesRespondToSelector:@selector(stop)])return Nil;
  return c;
 }
+// The page uses Esc to close and to cancel, and hears it first. After that the web view hands it to the window as cancelOperation:, and in full screen NSWindow answers this command by leaving full screen, in the middle of a show, before its own cancelOperation: is even called.
+@interface TreeWindow : NSWindow
+@end
+@implementation TreeWindow
+-(void)doCommandBySelector:(SEL)s{if(s!=@selector(cancelOperation:))[super doCommandBySelector:s];}
+-(void)cancelOperation:(id)s{}
+@end
 @interface TreeApp : NSObject<NSApplicationDelegate,NSWindowDelegate,WKScriptMessageHandler,WKUIDelegate,WKNavigationDelegate,AVCaptureAudioDataOutputSampleBufferDelegate>{
 @public
  AVCaptureSession *capture;
@@ -350,7 +357,7 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  NSScreen*home=NSScreen.screens.firstObject;
  for(NSScreen*s in NSScreen.screens){NSNumber*num=s.deviceDescription[@"NSScreenNumber"];if(num&&CGDisplayIsBuiltin(num.unsignedIntValue)){home=s;break;}}
  NSRect r=home.visibleFrame;
- window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,MIN(1360,r.size.width-24),MIN(855,r.size.height-50)) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
+ window=[[TreeWindow alloc]initWithContentRect:NSMakeRect(0,0,MIN(1360,r.size.width-24),MIN(855,r.size.height-50)) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
  window.releasedWhenClosed=NO;window.delegate=self;window.title=@"TRIPFOUNDATION  /  Tree Live";window.minSize=NSMakeSize(760,550);
  WKWebViewConfiguration*cfg=[WKWebViewConfiguration new];
  if(@available(macOS 14.0,*)){cfg.preferences.inactiveSchedulingPolicy=WKInactiveSchedulingPolicyNone;}

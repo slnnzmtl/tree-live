@@ -21,9 +21,11 @@ for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
 // Each target is switched on its own; the last one stays on.
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
 for(const id of ['strobe','strobeArm','strobeChip'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
-// Held with the pointer, like F. The pointer stays with the button, so letting go is heard wherever it happens.
-$('strobeF').onpointerdown=e=>{if(e.button||e.ctrlKey)return;strobeHold=!black;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
-$('strobeF').onpointerup=$('strobeF').onpointercancel=$('strobeF').onlostpointercapture=()=>strobeHold=false;$('strobeF').onclick=()=>$('strobeF').blur();
+// Held with the pointer, like F. The pointer stays with the button, so letting go is heard wherever it happens. A change of the layout can take the button away from under it: WebKit then tells the page, not the button.
+let strobePress=null;
+$('strobeF').onpointerdown=e=>{if(e.button||e.ctrlKey)return;strobeHold=!black;strobePress=e.pointerId;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
+for(const k of ['pointerup','pointercancel','lostpointercapture'])addEventListener(k,e=>{if(e.pointerId===strobePress){strobePress=null;strobeHold=false}},true);
+$('strobeF').onclick=()=>$('strobeF').blur();
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){
