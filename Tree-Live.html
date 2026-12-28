@@ -267,9 +267,10 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 :root{--pad:clamp(46px,calc((100vh - var(--top,95px) - 481px)/4),max(68px,8vh));--mon:max(296px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
 .stageRow{display:flex;gap:10px;align-items:flex-start}
 .monitor{position:relative;flex:0 1 calc(var(--mon)*16/9);min-width:0;aspect-ratio:16/9;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.monitor canvas{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.monitor #gpu{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 /* The next look in a corner of the console's picture, and what Blackout hides, in its middle. */
-.monitor :is(#nextStill,#darkStill){width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;transition:none}.late{opacity:.25}
+#nextStill,#darkStill{width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;transition:none}.late{opacity:.25}
+.peek canvas,.darkPic canvas{display:block}
 .peek{position:absolute;width:172px;padding:4px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
 .peek.br{right:8px;bottom:8px}.peek.bl{left:8px;bottom:8px}.peek.tl{left:8px;top:34px}.peek.tr{right:8px;top:8px}
 .lookText{padding:3px 3px 1px;line-height:15px;white-space:nowrap}.lookText small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px}
@@ -284,6 +285,12 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 .monitor{container-type:inline-size}
 /* Such a container gives the column no width, so in a stacked window the column takes the window's. */
 @media(max-width:920px){article{align-self:stretch}}
+/* The three layouts, chosen on the picture. */
+#layoutPick{position:absolute;right:8px;top:7px;display:flex;align-items:center;gap:1px;padding:2px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
+#layoutPick button{min-height:22px;padding:0 6px;border:0;background:none;font-size:11.5px}#layoutPick button:hover{background:#222b2f}#layoutPick button.active{background:#e9efec;color:#0b0e0f}#layoutPick kbd{margin:0 3px}
+.editing #layoutPick{display:none}@media(max-width:1180px){#layoutPick{display:none}}
+@media(min-width:1181px){.peek.tr{top:42px}#darkCard{padding-top:36px}}
+@container (max-width:500px){.tag{font-size:10px;letter-spacing:0}#layoutPick button{padding:0 5px;font-size:11px}}
 @container (max-width:430px){#darkSay{display:none}}
 @container (max-width:360px){.peek.tr{top:34px}}
 @container (max-width:340px){
@@ -336,6 +343,40 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  body:not(.editing):not(.sequencing) #top{display:contents}header{position:sticky;top:0;z-index:6;background:#0d1012}
  .hits{order:-1}main>aside>#mixer>*{align-self:stretch}.stageRow{flex-direction:column;align-items:stretch}.monitor{order:1;flex:none}.decks{flex:none;min-height:0}#timeBar{gap:6px 8px}.phraseBox{order:1;flex-basis:100%;border:0;padding:0}}
 .editing.orbstep .monitor{flex:1;aspect-ratio:auto}.editing.orbstep .monitor canvas{height:auto}
+/* A low window: the decks take less, so that Live fits 720 px without scrolling. */
+@media(min-width:1181px) and (max-height:759px){
+ :root{--pad:clamp(46px,calc((100vh - var(--top,95px) - 425px)/4),68px);--mon:max(236px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
+ #mixer .sl{height:26px}.look{gap:5px 10px}.blk{padding:8px 12px;gap:7px}
+ .chips:is([data-for=motion],[data-for=backMotion]){display:none!important}#motion,#backMotion{display:block!important;width:100%;min-height:30px;padding:3px 10px}
+ .pane .note:not([id],.blkHead .note,.keep){display:none}
+}
+@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
+#detClose{display:none}
+@media(min-width:1181px){
+ /* A deck as one line of names with the switches of the layer beside it. */
+ :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}
+ :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
+ .lay-performance main{grid-template-columns:minmax(0,1fr) 316px}.lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
+ :is(.lay-performance,.lay-preview) .stageRow{display:grid;grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(var(--side),1fr);align-items:stretch}
+ :is(.lay-performance,.lay-preview) .monitor{align-self:start}
+ :is(.lay-performance,.lay-preview) .decks{grid-column:1/-1;min-height:0;flex-direction:row}
+ /* Impulse is the largest target; the strobe that stays on stands apart. */
+ :is(.lay-performance,.lay-preview) .hits{display:flex;flex-direction:column;min-height:0}
+ :is(.lay-performance,.lay-preview) #hit{flex:1;font-size:19px}:is(.lay-performance,.lay-preview) #strobeF{order:1}
+ :is(.lay-performance,.lay-preview) #strobe{order:2;margin-top:13px;overflow:visible;position:relative}:is(.lay-performance,.lay-preview) #strobe::before{content:'';position:absolute;left:0;right:0;top:-12px;border-top:1px solid #3a474b}
+ .lay-performance{--side:190px;--pad:clamp(38px,5.4vh,64px);--mon:max(220px,calc(100vh - var(--top,95px) - 187px - 3*var(--pad)))}
+ .lay-performance #treeLayer .layerHead{display:none}
+ .lay-performance #backLayer{flex:1 1 0!important;min-height:210px;max-height:calc(4*84px + 70px)}.lay-performance #backBank{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}.lay-performance #backBank button{height:auto}
+ .lay-performance #mixer>#details{flex:none;height:auto;padding-bottom:0}
+ .lay-performance:not(.detOpen) .pane{display:none}.lay-performance:not(.detOpen) .dtabs [aria-selected=true]{background:none;color:inherit}
+ .lay-performance.detOpen #details{position:absolute;z-index:4;inset:14px 16px 14px 0;box-shadow:0 0 0 1px #4a595e}
+ .lay-performance .dtabs{display:grid;grid-template-columns:repeat(3,1fr)}.detOpen #detClose{display:flex}
+ .lay-preview{--side:150px;--mon:max(400px,calc(100vh - var(--top,95px) - 98px))}
+ .lay-preview .laneRow,.lay-preview .deckHead button{display:none}
+ .lay-preview .deck{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.lay-preview .deckHead{position:static}.lay-preview .deck .prog{grid-area:1/2}
+ .lay-preview .hits{padding:8px}.lay-preview #hit{flex:0 1 180px;margin-top:auto}
+ .lay-preview .peek{position:relative;inset:auto;width:auto;max-width:none;flex-wrap:wrap}.lay-preview #lookMove{display:none}.lay-preview .lookNames{white-space:normal}.lay-preview .peek canvas{max-width:200px}
+}
 </style><div id="top"><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projBtn" aria-expanded="false">Project ▾</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button>
@@ -360,6 +401,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
 <main><article><div class="stageRow">
 <div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span>
+<div id="layoutPick" role="group" aria-label="Layout of Live"><button id="lay-standard" aria-pressed="false" title="Everything at hand · L">Standard</button><button id="lay-performance" aria-pressed="false" title="A larger picture, Impulse beside it · L">Performance</button><button id="lay-preview" aria-pressed="false" title="Little but the picture · L">Preview</button><kbd>L</kbd></div>
 <div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
 <div id="darkCard" hidden><b class="darkHead">BLACKOUT</b><span id="darkSay"></span><div class="darkPic"><canvas id="darkStill" width="384" height="216" aria-hidden="true"></canvas><small>ONLY ON THIS SCREEN</small></div><span class="darkBring"><kbd>B</kbd> brings back <b id="darkName"></b> <span id="darkBack"></span></span><small id="darkStrobe" hidden>Blackout turned the strobe off.</small></div></div>
 <div class="decks">
@@ -377,16 +419,16 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </section>
 </div>
 </div>
-<section class="card layer" aria-label="Scenes">
+<section class="card layer" id="treeLayer" aria-label="Scenes">
 <div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
 <div id="bank" role="group" aria-label="Scenes"></div>
 </section>
-<section class="card layer" aria-label="Backgrounds">
+<section class="card layer" id="backLayer" aria-label="Backgrounds">
 <div class="layerHead"><h3>Backgrounds</h3><button id="backPrev" class="sq" title="[" aria-label="Previous background">[</button><button id="backFwd" class="sq" title="]" aria-label="Next background">]</button><button id="bSetup" class="push" title="Edit the background’s queue, pairs and program in Sequence">Queue ↗</button></div>
 <div id="backBank" role="group" aria-label="Backgrounds"></div>
 </section>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Standard, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card"><div class="row"><span class="seg" role="group" aria-label="Layer"><button data-layer="tree">Tree</button><button data-layer="back">Background</button></span><h3 id="sqTitle"></h3><span class="mono count" id="sqCount"></span><button class="push" id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
 <div id="sqList" role="group" aria-label="The queue, in order"></div>
@@ -406,7 +448,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="sl"><span>Transition</span><output id="fadeO"></output><input id="fade" type="range" min="0" max="8" step=".5" value="2" aria-label="Transition"></label>
 <label class="sl"><span>Tree to sound</span><output id="pulseO"></output><input id="pulse" type="range" min="0" max="180" value="72" aria-label="Tree to sound"></label>
 </div></section>
-<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button></div>
+<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button><button id="detClose">Close · Esc</button></div>
 <div id="treePane" class="pane" role="tabpanel" aria-labelledby="treePaneTab" hidden>
 <div class="blk"><div class="opt inline"><span>Scenes enter</span><div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select></div>
 <p id="entryNote" class="note" hidden></p>
@@ -465,7 +507,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="sl" title="How much of the period the flash is lit"><span>Flash length</span><output id="strobeDutyO"></output><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></label>
 <label class="sl" title="100%: full darkness between flashes, 0%: the picture does not go dark"><span>Darkness between</span><output id="strobeDarkO"></output><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Darkness between flashes"></label>
 </div>
-<p class="note">Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.</p>
+<p class="note keep">Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.</p>
 </div>
 </div>
 
@@ -1777,6 +1819,7 @@ function shortcut(e){
  let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe',KeyN:'lookFold'}[e.code];
  if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
+ if(e.code==='KeyL'){e.preventDefault();nextLayout();return}
  let i='1234567890-='.indexOf(e.key);
  if(i>=0)cueTree(i)
 }
@@ -2352,7 +2395,7 @@ function seqCue(l){
 function openSequence(l){if(l)seqLayer=l;setEditing(false);sequencing=true;seqAt=-1;showSpace();seqDraw()}
 function showSpace(){
  $('seqBox').hidden=$('seqTools').hidden=!sequencing;$('mixer').hidden=editing||sequencing;document.body.classList.toggle('sequencing',sequencing);
- active('tabLive',!editing&&!sequencing);active('tabSeq',sequencing);active('edit',editing);seqShown=''
+ active('tabLive',!editing&&!sequencing);active('tabSeq',sequencing);active('edit',editing);seqShown='';showLayout()
 }
 $('tabSeq').onclick=()=>openSequence();$('tSetup').onclick=()=>openSequence('tree');$('bSetup').onclick=()=>openSequence('back');
 const seqPick=i=>seqEdit(d=>{
@@ -2734,8 +2777,10 @@ function layerWords(){
 const LOOK_W=384,LOOK_H=216,CORNERS=['br','bl','tl','tr'];
 // key: the numbers of the frame that was drawn; pair: what it shows.
 const looks={};for(const [k,id] of [['next','nextStill'],['dark','darkStill']])looks[k]={ctx:$(id).getContext('2d'),key:'',map:null,pair:''};
-let lookAt=0,lookShown='',lookKept={fold:false,at:'br'};
-try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
+// Each layout remembers for itself whether the look is folded.
+const foldOf=()=>({performance:'foldWide',preview:'foldView'}[layoutNow()]||'fold'),folded=()=>lookKept[foldOf()];
+let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'br'};
+try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
 // A scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
  const scene=treeNext();if(scene<0)return null;
@@ -2753,7 +2798,7 @@ function lookFrame({scene:i,back:k,shift}){
 // The picture that has to be drawn, looked for five times a second.
 function lookDue(now){
  if(now-lookAt<200)return null;lookAt=now;
- const look=looks[black?'dark':'next'],pair=black?darkPair():lookKept.fold?null:nextPair();if(!pair)return null;
+ const look=looks[black?'dark':'next'],pair=black?darkPair():folded()?null:nextPair();if(!pair)return null;
  const v=lookFrame(pair),key=v.join();
  return key===look.key&&look.map===mapData?null:{v,key,look,pair:JSON.stringify(pair)}
 }
@@ -2761,14 +2806,14 @@ function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=k
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
 function showLook(){
  const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,empty=usesQueue()&&!route.length,random=treeNext()===-1;
- const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,paused]);if(key===lookShown)return;lookShown=key;
- const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(lookKept.fold?' fold':'')+(pair?'':' none');
- $('lookWhen').textContent=pair&&!lookKept.fold?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
+ const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
+ const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none');
+ $('lookWhen').textContent=pair&&!folded()?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
  $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program';
  $('lookBack').textContent=pair?over(pair.back):'';
  // Until the picture has caught up with the words it steps back.
  $('nextStill').classList.toggle('late',!!pair&&looks.next.pair!==JSON.stringify(pair));
- $('lookFold').setAttribute('aria-expanded',!lookKept.fold);$('lookFold').textContent=lookKept.fold?'+':'−';
+ $('lookFold').setAttribute('aria-expanded',!folded());$('lookFold').textContent=folded()?'+':'−';
  $('darkCard').hidden=!black;document.body.classList.toggle('dark',black);
  if(!d)return;
  const what=parts.tree?names[scene]:parts.orbs?'the circles':'';
@@ -2777,8 +2822,34 @@ function showLook(){
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
-$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!lookKept.fold})};
+$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({[foldOf()]:!folded()})};
 $('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};
+// Three layouts of Live on the same parts: Standard; Performance, with a larger picture and Impulse beside it; Preview, with little but the picture. They need a window over 1180 px wide: a narrower one is always Standard. The canvas of the output never moves in the page.
+const LAYOUTS=['standard','performance','preview'],layoutRoom=matchMedia('(min-width:1181px)');
+let layoutKept='standard',detailsOpen=false;
+try{const k=localStorage.getItem('treelive2.layout');if(LAYOUTS.includes(k))layoutKept=k}catch{}
+const layoutNow=()=>layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
+function showLayout(){
+ const now=layoutNow(),plain=now==='standard',hits=document.querySelector('.hits'),grounds=$('backLayer'),row=document.querySelector('.stageRow');
+ // Only what is somewhere else is moved, so that nothing loses the focus for no reason.
+ const put=(el,box,before)=>{if(el.parentNode!==box||el.nextElementSibling!==before)box.insertBefore(el,before)};
+ if(plain)put(hits,$('mixer'),document.querySelector('.quick'));else put(hits,row,row.querySelector('.decks'));
+ if(now==='performance')put(grounds,$('mixer'),$('details'));else put(grounds,$('treeLayer').parentNode,$('keysCard'));
+ if(now==='preview')put($('nextLook'),hits,$('hit'));else put($('nextLook'),document.querySelector('.monitor'),$('darkCard'));
+ if(now!=='performance')detailsOpen=false;
+ for(const k of LAYOUTS){document.body.classList.toggle('lay-'+k,k===now);const b=$('lay-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
+ document.body.classList.toggle('detOpen',detailsOpen);lookShown='';if(uniforms)showLook()
+}
+function setLayout(k){if(!layoutRoom.matches)return;layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
+const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%3]);
+for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();setLayout(k)};
+layoutRoom.addEventListener('change',showLayout);
+// In Performance the tabs of Details open over the column.
+function openDetails(on){detailsOpen=on&&layoutNow()==='performance';document.body.classList.toggle('detOpen',detailsOpen)}
+heads.forEach(b=>b.addEventListener('click',()=>openDetails(true)));
+$('detClose').onclick=()=>{$('detClose').blur();openDetails(false)};
+addEventListener('keydown',e=>{if(e.code==='Escape'&&detailsOpen&&!document.querySelector('dialog[open]')){document.activeElement?.blur();openDetails(false)}});
+showLayout();
 
 // The open project, its autosave on this Mac, and its file.
 // Everything that can be saved is read from the page once a second, so nothing else has to remember to save. Only a project that reads back replaces the last good autosave.

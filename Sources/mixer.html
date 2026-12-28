@@ -8,7 +8,7 @@
 <label class="sl"><span>Transition</span><output id="fadeO"></output><input id="fade" type="range" min="0" max="8" step=".5" value="2" aria-label="Transition"></label>
 <label class="sl"><span>Tree to sound</span><output id="pulseO"></output><input id="pulse" type="range" min="0" max="180" value="72" aria-label="Tree to sound"></label>
 </div></section>
-<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button></div>
+<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button><button id="detClose">Close · Esc</button></div>
 <div id="treePane" class="pane" role="tabpanel" aria-labelledby="treePaneTab" hidden>
 <div class="blk"><div class="opt inline"><span>Scenes enter</span><div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select></div>
 <p id="entryNote" class="note" hidden></p>
@@ -67,7 +67,7 @@
 <label class="sl" title="How much of the period the flash is lit"><span>Flash length</span><output id="strobeDutyO"></output><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></label>
 <label class="sl" title="100%: full darkness between flashes, 0%: the picture does not go dark"><span>Darkness between</span><output id="strobeDarkO"></output><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Darkness between flashes"></label>
 </div>
-<p class="note">Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.</p>
+<p class="note keep">Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.</p>
 </div>
 </div>
 

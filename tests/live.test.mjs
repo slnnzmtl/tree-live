@@ -534,3 +534,110 @@ test("NEXT and the next look go by a queue that waits for this change, and it is
     assert.equal(own[0], own[1]);
   } finally { p.close(); }
 });
+
+test("each layout of Live fits the window from 1280 × 720 on, with nothing cut or covered", async () => {
+  const p = await openPage({ still: true, dir });
+  try {
+    await p.eval("back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});select(7);setLanes(true,true);displayAuto();backShow();0");
+    const picture = {};
+    for (const [w, h] of [[1280, 720], [1360, 759], [1360, 760], [1360, 855], [1440, 900], [1920, 1080], [1181, 800]])
+      for (const k of ["standard", "performance", "preview"]) {
+        const at = `${k} at ${w}×${h}`;
+        await p.width(w, h);
+        await p.eval(`setLayout('${k}');showNext();backShowNext();showLook();0`);
+        await p.until("document.documentElement.style.getPropertyValue('--top')===$('top').offsetHeight+'px'");
+        assert.deepEqual(await p.eval("[document.documentElement.scrollHeight<=innerHeight,document.documentElement.scrollWidth<=innerWidth]"), [true, true], at);
+        // The parts of the console do not lie on one another, and stay inside the window.
+        const parts = await p.eval("['.monitor','#treeDeck','#backNow','#treeLayer','#backLayer','.hits','.quick','#details'].map(s=>[s,document.querySelector(s)]).filter(([,e])=>e.getClientRects().length).map(([s,e])=>{const r=e.getBoundingClientRect();return [s,r.left,r.top,r.right,r.bottom]})");
+        for (const [s, l, t, r, b] of parts) {
+          assert.ok(l >= 0 && r <= w && b <= h && r - l > 60 && b - t > 30, `${s} ${at}`);
+          for (const [s2, l2, t2, r2, b2] of parts) assert.ok(s === s2 || l >= r2 || l2 >= r || t >= b2 || t2 >= b, `${s} on ${s2}, ${at}`);
+        }
+        assert.deepEqual(parts.map((x) => x[0]).sort(), k === "preview" ? [".hits", ".monitor", "#backNow", "#treeDeck"].sort() : [".monitor", "#treeDeck", "#backNow", "#treeLayer", "#backLayer", ".hits", ".quick", "#details"].sort(), at);
+        assert.ok(await p.eval("[...document.querySelectorAll('.hits button,.deck button,.laneSw span,#layoutPick,#layoutPick button,.quick label,.deck,.hits,#backBank,#bank')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)"), "cut, " + at);
+        assert.ok(await p.eval("[...document.querySelectorAll('#bank button,#backBank button')].every(b=>!b.getClientRects().length||b.offsetHeight>=34)"), "pads, " + at);
+        // On the picture: the tag with its longest text, the layouts and the next look in each corner, open and folded.
+        const clash = await p.eval("(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.width&&b.width&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,out=[],was={...lookKept};$('outTag').textContent='DRAFT · NOT THE OUTPUT';if(hit(box($('outTag')),box($('layoutPick'))))out.push('tag');for(const at of CORNERS)for(const fold of [false,true]){keepLook({at,[foldOf()]:fold});for(const id of ['outTag','layoutPick','hit'])if(hit(box($('nextLook')),box($(id))))out.push(at+fold+id);const m=box($('nextLook').parentNode),r=box($('nextLook'));if(r.left<m.left||r.right>m.right+1||r.top<m.top||r.bottom>m.bottom)out.push('out '+at+fold)}keepLook(was);return out})()");
+        assert.deepEqual(clash, [], at);
+        // During Blackout the card is clear of the layouts too.
+        await p.eval("if(!fxs.strobe)$('strobe').click();$('black').click();showLook()");
+        assert.ok(await p.eval("(()=>{const m=document.querySelector('.monitor').getBoundingClientRect(),l=$('layoutPick').getBoundingClientRect();return [...$('darkCard').children].filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=l.bottom||r.right<=l.left)})})()"), "Blackout, " + at);
+        await p.eval("$('black').click()");
+        picture[at] = await p.eval("document.querySelector('.monitor').offsetWidth");
+      }
+    for (const size of ["1280×720", "1360×855", "1920×1080"]) assert.ok(picture["performance at " + size] > picture["standard at " + size] * 1.3 && picture["preview at " + size] > picture["performance at " + size] * 1.3, size);
+    // Lower than that the page scrolls, and no part is squashed.
+    for (const k of ["performance", "preview"]) {
+      await p.width(1280, 560);
+      await p.eval(`setLayout('${k}');showLook();0`);
+      assert.ok(await p.eval("document.querySelector('.monitor').offsetHeight>=215&&[...document.querySelectorAll('.hits,.hits button,.deck,#backBank button')].every(e=>!e.getClientRects().length||e.scrollHeight<=e.clientHeight+1&&e.offsetHeight>=30)"), `${k} in a low window`);
+    }
+    // The warning about flashes stays in a low window; the shapes of Motion are a menu there, and it works.
+    await p.width(1280, 720);
+    await p.eval("setLayout('standard');showPane('fxPane')");
+    assert.ok(await p.eval("[...document.querySelectorAll('#fxPane .note')].some(n=>n.getClientRects().length&&/epilepsy/.test(n.textContent))"));
+    await p.eval("showPane('treePane')");
+    assert.deepEqual(await p.eval("[$('motion').getClientRects().length>0,document.querySelector('.chips[data-for=motion]').getClientRects().length]"), [true, 0]);
+    await p.eval("$('motion').value='pump';$('motion').dispatchEvent(new Event('input',{bubbles:true}));$('motion').dispatchEvent(new Event('change',{bubbles:true}))");
+    assert.equal(await p.eval("vals.motion"), "pump");
+    assert.deepEqual(p.errors, []);
+  } finally { p.close(); }
+});
+
+test("L goes through the layouts, the choice is remembered, and Details open over the column in Performance", async () => {
+  const p = await openPage({ still: true, dir });
+  try {
+    const now = () => p.eval("[layoutNow(),...LAYOUTS.filter(k=>$('lay-'+k).getAttribute('aria-pressed')==='true')]");
+    const pane = () => p.eval("[...document.querySelectorAll('.pane')].filter(x=>x.getClientRects().length).map(x=>x.id)");
+    assert.deepEqual(await now(), ["standard", "standard"]);
+    await p.eval("setLanes(true,false);showLook();0");
+    const before = await p.eval("[[...$('mixer').children].map(e=>e.className+e.id),[...document.querySelector('article').children].map(e=>e.id),[...document.querySelector('.stageRow').children].map(e=>e.className)]");
+    await p.press("KeyL");
+    assert.deepEqual(await now(), ["performance", "performance"]);
+    // Details are closed, open over the column by a tab, and close with Esc or their button.
+    assert.deepEqual(await pane(), []);
+    await p.eval("$('backPaneTab').click()");
+    assert.deepEqual(await pane(), ["backPane"]);
+    await p.press("Escape");
+    assert.deepEqual(await pane(), []);
+    await p.eval("$('fxPaneTab').click();$('detClose').click()");
+    assert.deepEqual(await pane(), []);
+    // The next look is folded here and open in the others; N counts for this layout alone.
+    assert.deepEqual(await p.eval("[lookKept.fold,folded()]"), [false, true]);
+    await p.press("KeyN");
+    assert.deepEqual(await p.eval("[lookKept.fold,folded()]"), [false, false]);
+    await p.press("KeyL");
+    assert.deepEqual(await now(), ["preview", "preview"]);
+    // Every key works on what is not shown.
+    await p.press("Digit3");
+    await p.press("Digit4", { shift: true });
+    await p.press("ArrowRight");
+    assert.deepEqual(await p.eval("[scene,back.mode]"), [3, 3]);
+    await p.press("KeyA");
+    assert.equal(await p.eval("tSeq||tMod"), false);
+    await p.reload();
+    assert.deepEqual(await now(), ["preview", "preview"]);
+    // Map, Sequence and a narrow window have their own order; coming back brings the layout back.
+    await p.eval("$('edit').click()");
+    assert.equal((await now())[0], "standard");
+    assert.equal(await p.eval("$('layoutPick').getClientRects().length"), 0);
+    await p.press("KeyL");
+    await p.eval("$('tabSeq').click()");
+    await p.press("KeyL");
+    assert.equal((await now())[0], "standard");
+    assert.ok(await p.eval("$('seqTools').getClientRects().length>0"));
+    await p.eval("$('tabLive').click()");
+    assert.equal((await now())[0], "preview");
+    await p.width(1100, 855);
+    await p.until("layoutNow()==='standard'");
+    await p.press("KeyL");
+    await p.width(1360, 855);
+    await p.until("layoutNow()==='preview'");
+    await p.press("KeyL");
+    assert.deepEqual(await p.eval("[[...$('mixer').children].map(e=>e.className+e.id),[...document.querySelector('article').children].map(e=>e.id),[...document.querySelector('.stageRow').children].map(e=>e.className)]"), before);
+    await p.eval("localStorage.setItem('treelive2.layout','round')");
+    await p.reload();
+    assert.deepEqual(await now(), ["standard", "standard"]);
+    assert.deepEqual(p.errors, []);
+  } finally { p.close(); }
+});
