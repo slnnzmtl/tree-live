@@ -3,28 +3,31 @@ const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0
 const backUnits={backHue:'°',backGap:' px',backRot:'°'};
 const backHues=backColors.map(hueOf);
 let back={on:false,mode:0,follow:false,snd:true,sets:backDefaults.map(s=>s.slice()),auto:backAuto0()};
+// Which item of its queue the background is, as `item` for the tree, and how long that lasts.
+let backItem=0;const backSpan=()=>{const a=back.auto;return a.order!=='all'&&a.route.includes(backItem)&&a.own?.[backItem]?.len||a.span};
 let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backModTurn=0,backPace=1,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
 function backConfig(){return JSON.parse(JSON.stringify(back))}
 function backRestart(){backPhase=backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0}}
 function applyBack(o){
  if(!validBack(backUpgrade(o)))return false;
- back=JSON.parse(JSON.stringify(o));backPrev=back.mode;backFade=backDur=0;backRestart();backShow();return true
+ back=JSON.parse(JSON.stringify(o));backItem=itemFor(back.auto.route,-1,back.mode);backPrev=back.mode;backFade=backDur=0;backRestart();backShow();return true
 }
 
 const backPads=backNames.map((n,i)=>{
  const b=document.createElement('button');b.title=i<10?n+' · Shift+'+(i+1)%10:n;b.style.setProperty('--c','#'+backColors[i]);
  b.innerHTML=padInside(n,backColors[i],i<10?'⇧'+(i+1)%10:'');
- b.onclick=()=>{padBack(i);b.blur()};$('backBank').append(b);return b
+ b.onclick=e=>{if(e.altKey)setCue('back',i);else padBack(i);b.blur()};$('backBank').append(b);return b
 });
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
-function cueBack(i){byHand(()=>{back.on=true;backSelect(i)})}
+function cueBack(i){byHand('back',()=>{back.on=true;backSelect(i)})}
 // The layer stays off when it is.
-function stepBack(d){byHand(()=>backSelect(back.mode+d))}
+function stepBack(d){byHand('back',()=>backSelect(back.mode+d))}
 const backTouch=()=>{if(back.auto.profile>=0)back.auto.dirty=true};
 const backUsesQueue=()=>back.auto.link==='queue'&&back.auto.order!=='all';
 
 function backShow(){
+ if(back.on&&cue.back===back.mode)cue.back=-1;
  const a=back.auto,any=a.seq||a.mod,own=a.link==='queue';
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
@@ -32,7 +35,7 @@ function backShow(){
  sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
  $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'NOW · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
- sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(a.span)+' · '+(backUsesQueue()?'Queue':'All');
+ sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(backSpan())+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
  sw('bModPill',a.mod);$('bModSay').textContent=a.mod?optText('backMotion')+' · '+a.period:'Off';
  $('bModSum').textContent=!a.mod?'off: the sliders stay put':a.profile<0?'moves speed, brightness, hue':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
@@ -41,8 +44,8 @@ function backShow(){
  padQueue(backPads,backUsesQueue()?a.route:null);
  backShown='';syncChips()
 }
-function backSelect(i){
- i=(i+backNames.length)%backNames.length;
+function backSelect(i,id){
+ i=(i+backNames.length)%backNames.length;backItem=id??(i===back.mode&&sceneOf(backItem)===i?backItem:itemFor(back.auto.route,backItem,i));
  if(i!==back.mode){
   // Same care as for the scene clock: the shader's 32-bit numbers turn coarse after hours. A background coming on starts with its clock and its flight brought back to small values; the one being left keeps its own clock (backOldOff) until it has faded.
   const seen=backFade>0&&i===backPrev;
@@ -55,12 +58,13 @@ function backSelect(i){
 }
 // Called on every tree scene change: in “With the tree” the background follows the pair table.
 // The colour shift of the pair on screen: only while the background follows the tree and shows that scene's own background.
-const backPairShift=()=>{const a=back.auto;return a.seq&&back.on&&a.link==='scene'&&a.pairs[scene]===back.mode?a.shifts[scene]:0};
-function backFollowScene(i){const a=back.auto;if(a.seq&&a.link==='scene'&&a.pairs[i]!==back.mode)backSelect(a.pairs[i])}
-const backGrab=()=>{const a=back.auto;return {route:a.route.slice(),order:a.order,link:a.link,span:a.span,motion:a.motion,period:a.period,fade:a.fade,depth:a.depth}};
+const backPairShift=()=>{const a=back.auto;return a.seq&&back.on&&a.link==='scene'&&pairNow().back===back.mode?pairNow().shift:0};
+// A cue takes the place of the pair, once; a background that is held stays.
+function backFollowScene(){const a=back.auto,k=turning&&back.on&&cue.back>=0?cue.back:pairNow().back;if(a.seq&&a.link==='scene'&&!onHold.back&&k!==back.mode)backSelect(k)}
+const backGrab=()=>{const a=back.auto;return {route:a.route.slice(),...(a.own?{own:copy(a.own)}:{}),order:a.order,link:a.link,span:a.span,motion:a.motion,period:a.period,fade:a.fade,depth:a.depth}};
 // The next background in the queue. A peek (commit false) changes nothing the listener can see; p is a queue that waits, which starts afresh.
 function backNext(commit,p){
- const a=p||back.auto,q=a.order==='all'?backAll:a.route,cur=back.mode;
+ const a=p||back.auto,q=a.order==='all'?backAll:a.route,cur=q.includes(backItem)&&sceneOf(backItem)===back.mode?backItem:itemFor(q,-1,back.mode);
  if(!q.length)return cur;
  if(q.length===1)return q[0];
  const i=q.indexOf(cur);
@@ -92,7 +96,7 @@ function backAdvance(db,dt){
  const a=back.auto,live=!holding();
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
- if(live&&a.seq&&back.on&&a.link==='queue'&&backPhrase>=a.span){const rem=backPhrase%a.span;seqBoundary('back');if(a.seq&&a.link==='queue')backSelect(backNext(true));else backFollowScene(scene);backPhrase=rem}
+ if(live&&a.seq&&back.on&&a.link==='queue'&&!onHold.back&&backPhrase>=backSpan()){const rem=backPhrase%backSpan();seqBoundary('back');if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backGoOn(backNext(true));else backFollowScene();backPhrase=rem}
  const p=backPhase/a.period,depth=a.mod?a.depth/100:0,s=1-Math.exp(-dt*15),k=backReactNow();
  const [r,g,h]=leanBack(pattern(a.motion,p%1,p),depth);
  // The pace is eased over about a third of a second, so a pattern in flight does not lurch.
@@ -109,24 +113,26 @@ function backAdvance(db,dt){
  // Each preset keeps its own spin angle, in turns; a spin of zero stands it upright again.
  for(const i of new Set([back.mode,backPrev])){const spin=back.sets[i][7];backTurn[i]=spin?((backTurn[i]+dt*spin/100*.05*backRate)%1+1)%1:0}
 }
-// The background after the next change, -1 for a random one, and the turn of its colour: when the tree goes to scene t, or without t at the background's own change. A queue that waits for that change comes in with it.
-function backComes(t){
- const a=back.auto,own=t===undefined,p=own||seqWithTree()&&seqCan('back')?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?scene:t;
- if(link==='scene')return {back:pairs[i],shift:shifts[i]};
- return {back:link==='queue'&&(own||p)?backNext(false,p)??-1:back.mode,shift:0}
+// The background after the next change, -1 for a random one, and the turn of its colour: when the tree goes to scene t, or without t at the background's own change. go: “Go” asks, which ends a hold. A queue that waits for that change comes in with it.
+function backComes(t,go){
+ const a=back.auto,own=t===undefined,p=own||go||backWithTree()?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?item:t,{back:pair,shift:turn}=pairOf(i,t===undefined?{[item]:itemOwn()}:(o=>o.order==='all'?{}:o.own)(seq.tree.pend||{order:vals.order,own:treeOwn}),pairs,shifts);
+ if(!own&&onHold.back&&!go)return {back:back.mode,shift:0};
+ if(cue.back>=0&&back.on&&(own||p||link==='scene'))return {back:cue.back,shift:link==='scene'&&pair===cue.back?turn:0};
+ if(link==='scene')return {back:pair,shift:turn};
+ return {back:link==='queue'&&(own||p)?sceneOf(backNext(false,p)??-1):back.mode,shift:0}
 }
 function backShowNext(){
- const a=back.auto,live=a.seq&&back.on&&!holding(),own=a.link==='queue',q=a.order==='all'?backAll:a.route;
+ const a=back.auto,live=a.seq&&back.on&&!holding()&&!onHold.back,own=a.link==='queue',c=cue.back>=0,q=a.order==='all'?backAll:a.route;
  // -1 is a random one, -2 none.
  let nx=-2,left=0;
- if(live&&own&&(q.length||seq.back.pend)){nx=backComes().back;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
- else if(live&&!own){const t=treeNext();nx=t>=0?backComes(t).back:-2}
- const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
- const waits=a.seq&&holding(),empty=own&&!q.length&&!seq.back.pend;
- padCue(backPads,back.on?back.mode:-1,nx);
- $('backNext').textContent=!live||empty?'NEXT':own?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT · WITH THE TREE';
- $('backNextName').textContent=!back.on?'Layer is off':!a.seq?'By hand':empty?'Queue is empty':waits?'Waits for Program':nx>=0?backNames[nx]:own?'Random':tSeq?'With the scene':'With your scene';
- nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):empty?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
+ if(live&&own&&(q.length||seq.back.pend||c)){nx=backComes().back;left=Math.max(1,Math.ceil(backSpan()-backPhrase%backSpan()))}
+ else nx=goPeek('back');
+ const key=[c,onHold.back,onHold.tree,back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
+ const waits=(a.seq||c)&&holding(),empty=nx===-2&&(own||!a.seq)&&!q.length;
+ $('backNow').classList.toggle('cued',c);$('uncueBack').hidden=!c;$('goBack').disabled=goPeek('back')<-1;
+ padCue(backPads,back.on?back.mode:-1,nx,cue.back);
+ $('backNext').textContent=holding()||empty||!back.on&&!c?'NEXT':!live?onHold.back?'HELD · GO':c?'CUED · GO':'NEXT · GO':own?(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase():(c?'CUED':'NEXT')+' · WITH THE TREE';
+ $('backNextName').textContent=c&&!waits?backNames[cue.back]:!back.on?'Layer is off':empty?'Queue is empty':holding()?'Waits for Program':nx>=0?backNames[nx]:own||!a.seq?'Random':tSeq?'With the scene':'With your scene';
 }
 
 backIds.forEach((id,i)=>{
@@ -150,7 +156,7 @@ for(const [id,key,numeric] of [['backMotion','motion'],['backPeriod','period',1]
 }
 function backLanes(seq,mod){
  const a=back.auto;
- if(seq!==a.seq){a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
+ if(seq!==a.seq){onHold.back=false;a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene()}
  if(mod!==a.mod){a.mod=mod;backPhase=0}
  // The sheet in Sequence shows whether the background changes by itself.
  backShow();seqDraw()

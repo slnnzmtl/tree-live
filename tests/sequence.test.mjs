@@ -23,7 +23,7 @@ test("editing, reordering, undoing and discarding a queue leave the show and bot
   await fresh();
   const was = await page.eval(show);
   await bank(8);
-  await bank(0);
+  await page.eval("seqAt=0;seqDrop()");
   assert.deepEqual(await queue(), [1, 2, 8]);
   await page.eval("seqAt=2;seqDraw();$('sqEarlier').click()");
   assert.deepEqual(await queue(), [1, 8, 2]);
@@ -33,7 +33,7 @@ test("editing, reordering, undoing and discarding a queue leave the show and bot
   assert.deepEqual(await queue(), [1, 2, 8]);
   await page.eval("$('sqRedo').click()");
   assert.deepEqual(await queue(), [1, 8, 2]);
-  await page.eval("$('sqPrograms').children[3].click();$('sqAuto').value='16';$('sqAuto').onchange();$('sqOrder').value='random';$('sqOrder').onchange()");
+  await page.eval("openPrograms();$('sqPrograms').children[3].click();$('sqUse').click();$('sqAuto').value='16';$('sqAuto').onchange();$('sqOrder').value='random';$('sqOrder').onchange()");
   assert.equal(await page.eval(show), was);
   await page.eval("openSequence('back');$('sqLink').value='scene';$('sqLink').onchange()");
   await page.eval("seqPairs[0][0].selectedIndex=7;seqPairs[0][0].onchange()");
@@ -98,13 +98,13 @@ test("a choice by hand leaves a queue that waits alone: it comes in at the next 
 
 test("the switch in the time strip keeps the background's sheet true, and its queue comes back whole", async () => {
   await fresh();
-  const sheet = () => page.eval("[$('sqCount').textContent,$('sqLink').value,$('sqList').children.length,/only by hand/.test($('sqHint').textContent)]");
+  const sheet = () => page.eval("[seqPlaces('back',seqNow('back')).length,$('sqLink').value,$('sqBackList').querySelectorAll('.sqItem:not(.ghost)').length,/only by hand/.test($('sqHint').textContent)]");
   await page.eval("openSequence('back');$('run-auto').click()");
-  assert.deepEqual(await sheet(), ["2 backgrounds", "queue", 2, false]);
+  assert.deepEqual(await sheet(), [2, "queue", 2, false]);
   await page.eval("$('run-manual').click()");
-  assert.deepEqual(await sheet(), ["", "manual", 0, true]);
+  assert.deepEqual(await sheet(), [0, "manual", 0, true]);
   await page.eval("$('run-auto').click()");
-  assert.deepEqual(await sheet(), ["2 backgrounds", "queue", 2, false]);
+  assert.deepEqual(await sheet(), [2, "queue", 2, false]);
   // Another background, or one that is in the queue: nothing of it is lost.
   for (const [i, want] of [[8, [3, 4, 8]], [4, [3, 4]]]) {
     await page.eval("$('run-motion').click()");
@@ -156,14 +156,14 @@ test("“Apply now” keeps a scene that is in the queue, and leaves for the fir
 test("a program brings its queue, motion and transition; “No program” brings back what was set by hand", async () => {
   await fresh();
   const was = await page.eval("grabManual()");
-  await page.eval("$('sqPrograms').children[5].click();applyNow()");
+  await page.eval("openPrograms();$('sqPrograms').children[5].click();$('sqUse').click();applyNow()");
   assert.deepEqual(await page.eval("[profile,tMod,$('motion').value,num('depth'),num('fade'),num('punch'),route.map(x=>x+1),num('auto'),tDirty]"),
     await page.eval("(p=>[4,true,p[1],p[3],p[5],p[6],p[7],p[4],false])(programs[4])"));
   await page.eval("seqEdit(d=>d.route.reverse());applyNow()");
   assert.deepEqual(await page.eval("[profile,tDirty]"), [4, true]);
-  await page.eval("$('sqPrograms').children[0].click();applyNow()");
+  await page.eval("openPrograms();$('sqPrograms').children[0].click();$('sqUse').click();applyNow()");
   assert.deepEqual(await page.eval("grabManual()"), was);
-  await page.eval("openSequence('back');$('sqPrograms').children[2].click();applyNow()");
+  await page.eval("openSequence('back');openPrograms();$('sqPrograms').children[2].click();$('sqUse').click();applyNow()");
   assert.deepEqual(await page.eval("[back.auto.profile,back.auto.mod,back.auto.motion]"), await page.eval("[1,true,backPrograms[1][1]]"));
   assert.equal(await page.eval("projectProblem(snapshot())"), "");
 });
@@ -207,7 +207,7 @@ test("when a waiting queue comes in, the tab shows what plays now", async () => 
   assert.equal(await page.eval("$('tabSeq').classList.contains('dot')"), false);
   await page.eval("seqEdit(d=>d.route=[4,5]);applyNext();seqShow();$('seqDiscard').click();phrase=64;0");
   await beats(0);
-  assert.deepEqual(await page.eval("[...$('sqList').children].map(b=>b.querySelector('b').textContent)"), await page.eval("[names[4],names[5]]"));
+  assert.deepEqual(await page.eval("[...$('sqList').querySelectorAll('.sqItem')].map(b=>b.querySelector('b').textContent)"), await page.eval("[names[4],names[5]]"));
 });
 
 test("two queues that wait are counted each by its own change", async () => {
@@ -215,7 +215,7 @@ test("two queues that wait are counted each by its own change", async () => {
   await page.eval("seqEdit(d=>d.route=[7],'tree');seqEdit(d=>d.route=[1],'back');applyNext('tree');applyNext('back');setEditing(false);seqShow()");
   assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue comes in at the next change, in 54 beats. The new background queue comes in at the next change, in 28 beats.");
   await page.eval("setLanes(false,false);seqShow()");
-  assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue waits: “Change” is off. The new background queue comes in at the next change, in 28 beats.");
+  assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue waits for “Go”: “Change” is off. The new background queue comes in at the next change, in 28 beats.");
 });
 
 test("a click on a pad that is in no queue always starts one with it", async () => {
@@ -223,23 +223,23 @@ test("a click on a pad that is in no queue always starts one with it", async () 
   await page.eval("seqEdit(d=>d.order='all')");
   await bank(1);
   assert.deepEqual(await queue(), [1]);
-  await page.eval("openSequence('back');$('sqPrograms').children[6].click()");
+  await page.eval("openSequence('back');openPrograms();$('sqPrograms').children[6].click();$('sqUse').click()");
   await bank(4);
   assert.ok((await queue("back")).includes(4));
 });
 
 test("choosing an edited program again brings it back as it was", async () => {
   await fresh();
-  await page.eval("$('sqPrograms').children[5].click();applyNow();$('depth').value=1;$('depth').dispatchEvent(new Event('input'));seqDraw()");
+  await page.eval("openPrograms();$('sqPrograms').children[5].click();$('sqUse').click();applyNow();$('depth').value=1;$('depth').dispatchEvent(new Event('input'));seqDraw()");
   assert.equal(await page.eval("tDirty"), true);
-  await page.eval("$('sqPrograms').children[5].click();seqShow();$('seqNow').click()");
+  await page.eval("openPrograms();$('sqPrograms').children[5].click();$('sqUse').click();seqShow();$('seqNow').click()");
   assert.deepEqual(await page.eval("[profile,tDirty,num('depth'),seq.tree.draft]"), await page.eval("[4,false,programs[4][3],null]"));
 });
 
 test("a queue edit never touches the motion set by hand, whenever that was", async () => {
   // Tree: the depth is changed while the queue waits; then the lane is off and a later draft is applied.
   await fresh();
-  await page.eval("$('sqPrograms').children[5].click();applyNow();seqEdit(d=>d.route=[7,8]);applyNext();$('depth').value=10;$('depth').dispatchEvent(new Event('input'));setLanes(true,false);phase=20;phrase=num('auto')");
+  await page.eval("openPrograms();$('sqPrograms').children[5].click();$('sqUse').click();applyNow();seqEdit(d=>d.route=[7,8]);applyNext();$('depth').value=10;$('depth').dispatchEvent(new Event('input'));setLanes(true,false);phase=20;phrase=num('auto')");
   await beats(0);
   assert.deepEqual(await page.eval("[route,num('depth'),tMod,phase]"), [[7, 8], 10, false, 20]);
   await page.eval("seqEdit(d=>d.route=[7,8,9]);applyNow()");
@@ -248,13 +248,13 @@ test("a queue edit never touches the motion set by hand, whenever that was", asy
   await page.eval("seqEdit(d=>d.route=[1]);$('depth').value=30;$('depth').dispatchEvent(new Event('input'));$('sqUndo').click()");
   assert.equal(await page.eval("seq.tree.draft"), null);
   // A program chosen again is applied once; what is edited after it does not bring its motion back again.
-  await page.eval("$('sqPrograms').children[5].click();applyNext();seqEdit(d=>d.route=[3,4]);phrase=num('auto')");
+  await page.eval("openPrograms();$('sqPrograms').children[5].click();$('sqUse').click();applyNext();seqEdit(d=>d.route=[3,4]);phrase=num('auto')");
   await beats(0);
   assert.equal(await page.eval("num('depth')"), await page.eval("programs[4][3]"));
   await page.eval("$('depth').value=20;$('depth').dispatchEvent(new Event('input'));applyNow()");
   assert.deepEqual(await page.eval("[route,num('depth')]"), [[3, 4], 20]);
   // Background.
-  await page.eval("openSequence('back');$('sqPrograms').children[1].click();applyNow();seqEdit(d=>{d.link='queue';d.route=[1,2];d.order='set'});applyNext();$('backDepth').value=5;$('backDepth').dispatchEvent(new Event('input'));back.on=true;0");
+  await page.eval("openSequence('back');openPrograms();$('sqPrograms').children[1].click();$('sqUse').click();applyNow();seqEdit(d=>{d.link='queue';d.route=[1,2];d.order='set'});applyNext();$('backDepth').value=5;$('backDepth').dispatchEvent(new Event('input'));back.on=true;0");
   await page.eval("if(seqWithTree())phrase=num('auto');else backPhrase=back.auto.span");
   await beats(0);
   assert.deepEqual(await page.eval("[back.auto.route,back.auto.depth]"), [[1, 2], 5]);
@@ -262,7 +262,7 @@ test("a queue edit never touches the motion set by hand, whenever that was", asy
 
 test("a program chosen again as a later draft keeps that choice while an earlier queue comes in", async () => {
   await fresh();
-  await page.eval("$('sqPrograms').children[5].click();applyNow();seqEdit(d=>d.route=[7,8]);applyNext();setControl('depth',10);tDirty=true;seqDraw();$('sqPrograms').children[5].click();phrase=num('auto')");
+  await page.eval("openPrograms();$('sqPrograms').children[5].click();$('sqUse').click();applyNow();seqEdit(d=>d.route=[7,8]);applyNext();setControl('depth',10);tDirty=true;seqDraw();openPrograms();$('sqPrograms').children[5].click();$('sqUse').click();phrase=num('auto')");
   await beats(0);
   assert.equal(await page.eval("num('depth')"), 10);
   await page.eval("applyNow()");

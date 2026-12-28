@@ -44,7 +44,7 @@ test("the pads say what plays now and what comes next; Queue view shows the plac
   const cues = (pads = "buttons") => page.eval(`${pads}.map(b=>b.querySelector('.cue')).flatMap((c,i)=>c.hidden?[]:[[i,c.textContent]])`);
   assert.deepEqual(await cues(), [[4, "NOW"], [5, "NEXT"]]);
   await page.eval("setLanes(false,false);showNext()");
-  assert.deepEqual(await cues(), [[4, "NOW"]]);
+  assert.deepEqual(await cues(), [[4, "NOW"], [5, "NEXT"]], "by hand: what Go plays");
   assert.deepEqual(await page.eval("[buttons,backPads].map(l=>l.map(b=>b.querySelector('kbd')?.textContent??'').join(' ').trim())"), ["1 2 3 4 5 6 7 8 9 0 − =", "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9 ⇧0"]);
   // The number of the scene is gone from the pad.
   assert.equal(await page.eval("buttons[12].innerText.trim()"), await page.eval("names[12]"));
@@ -84,8 +84,8 @@ test("each deck says what plays, what comes next and when, and what its two lane
   assert.equal((await tree())[3], "Waits for Program");
   assert.equal((await ground())[3], "Waits for Program");
   await page.eval("outMode='program';setLanes(false,false);backLanes(false,false)");
-  assert.deepEqual((await tree()).slice(2), ["NEXT", "By hand", "Off: you change it", "Off"]);
-  assert.deepEqual((await ground()).slice(2), ["NEXT", "By hand", "Off: you change it", "Off"]);
+  assert.deepEqual((await tree()).slice(2), ["NEXT · GO", "Random", "Off: you change it", "Off"]);
+  assert.deepEqual((await ground()).slice(2), ["NEXT · GO", b3, "Off: you change it", "Off"]);
   // Switching the tree's lane alone changes what the background waits for: no redraw is asked for here.
   await page.eval("Object.assign(back.auto,{seq:true,link:'scene'});vals.order='random';bag=[];setLanes(true,false);backShow();backShowNext()");
   const follows = (seq) => page.eval(`setLanes(${seq},false);backShowNext();$('backNextName').textContent`);
@@ -379,12 +379,12 @@ test("the next look names the scene and the background that come next and the be
   await page.eval("back.on=false");
   assert.equal((await card())[3], "");
   await page.eval("back.on=true;setLanes(false,false)");
-  assert.deepEqual(await card(), [true, "NEXT", "You change the scene", "", false]);
+  assert.deepEqual(await card(), [true, "NEXT · GO", abyss, "over " + own, true]);
+  await page.eval("setLanes(true,false);vals.order='set';route=[]");
+  assert.deepEqual(await card(), [true, "NEXT", "The queue is empty", "", false]);
   // With nothing to fold, N changes nothing.
   await page.press("KeyN");
   assert.equal(await page.eval("lookKept.fold"), false);
-  await page.eval("setLanes(true,false);vals.order='set';route=[]");
-  assert.deepEqual(await card(), [true, "NEXT", "The queue is empty", "", false]);
   await page.eval("vals.order='random';route=[1,2,3];bag=[]");
   assert.deepEqual(await card(), [true, "NEXT", "A random scene", "", false]);
   await page.eval("vals.order='all';outMode='white'");
@@ -484,7 +484,8 @@ test("the pictures of the next look and of Blackout are what the output will sho
     const first = await sum("next");
     assert.ok(first > 200000, "the next look is dark: " + first);
     // The numbers that make the look are those the output gets once the change is through, with no Motion and no sound.
-    const same = await p.eval(`(()=>{const now=()=>{let v;const real=packFrame;packFrame=u=>v=real(u);frame(performance.now());packFrame=real;return v};
+    const same = await p.eval(`(()=>{// What is sent: the pads' stills are packed in the same frame.
+      const now=()=>{let v;const real=sendFrame;sendFrame=x=>{v=x};frame(performance.now());sendFrame=real;return v};
       setControl('gain',120);setControl('hue',35);back.sets[back.auto.pairs[4]][0]=77;back.sets[back.auto.pairs[4]][2]=-20;setLanes(true,false);
       const look=lookFrame(nextPair());select(4);fade=0;backFade=0;backPairHue=backPairShift();treeLevel=orbLevel=backLevel=1;modGain=backModGain=1;modHue=backModHue=0;const out=now();
       return ['knobs.gain','knobs.hue','show.scene','show.master','backA.id','backA.gain','backA.hue','backB.scale','backB.gap','backB.follow','backC.r','backC.g','backC.b','backC.vignette','backD.shade','parts.tree','parts.circles','clk.reach'].map(n=>[n,look[FRAME[n]],out[FRAME[n]]]).filter(([,a,b])=>!(Math.abs(a-b)<1e-6))})()`);
@@ -698,7 +699,7 @@ test("after a click the count starts again, or is kept for both layers, and the 
     for (const act of back) assert.deepEqual(await count(act), [40, 0], act);
     // A press in the page: it leaves no list with the focus, where the keys of the show would do nothing.
     const chips = () => p.eval("[...document.querySelectorAll('#afterBox button')].map(b=>[b.textContent,b.classList.contains('active')])");
-    assert.deepEqual(await chips(), [["Start again", true], ["Keep the count", false]]);
+    assert.deepEqual(await chips(), [["Start again", true], ["Keep the count", false], ["Hold", false]]);
     const pick = async (v) => { await p.eval(`document.querySelectorAll('#afterBox button')[${v === "keep" ? 1 : 0}].click()`); assert.equal(await p.eval("document.activeElement===document.body"), true); };
     await pick("keep");
     for (const act of [...tree, ...back]) assert.deepEqual(await count(act), [40, 20], act);
@@ -709,7 +710,7 @@ test("after a click the count starts again, or is kept for both layers, and the 
     // It belongs to this computer, not to the show.
     assert.equal(await p.eval("JSON.stringify(config()).includes('afterClick')"), false);
     await p.reload();
-    assert.deepEqual(await chips(), [["Start again", false], ["Keep the count", true]]);
+    assert.deepEqual(await chips(), [["Start again", false], ["Keep the count", true], ["Hold", false]]);
     assert.deepEqual(await count("buttons[7].click()"), [40, 20]);
     await pick("again");
     assert.deepEqual(await count("buttons[7].click()"), [0, 20]);
