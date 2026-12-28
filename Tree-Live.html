@@ -280,7 +280,15 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #darkCard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;text-align:center;font-size:13px;color:#cfd8d6}
 .darkHead{font:700 15px ui-monospace,Menlo,monospace;letter-spacing:3px;color:#ff9d92}.darkBring b{color:#fff}#darkCard small{line-height:1.3}
 .darkPic{position:relative;width:min(230px,46%);padding:3px;border:1px dashed #5a676b;border-radius:6px}.darkPic small{position:absolute;left:7px;top:6px;padding:1px 5px;border-radius:3px;background:#0b0e0fd9;font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.4px}
-.dark .monitor{border-color:#c8372c}.editing :is(#nextLook,#darkCard){display:none}
+/* A small picture keeps the words and drops the stills. */
+.monitor{container-type:inline-size}
+@container (max-width:430px){#darkSay{display:none}}
+@container (max-width:360px){.peek.tr{top:34px}}
+@container (max-width:340px){
+ .darkPic,.peek canvas,#lookFold{display:none}#darkCard{font-size:12px}
+ .peek{display:flex;align-items:center;gap:6px;width:auto;max-width:calc(100% - 16px);padding:3px 4px 3px 8px}.lookText{min-width:0;padding:0}.lookKeys{position:static}
+}
+body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c}.editing :is(#nextLook,#darkCard){display:none}
 .decks{flex:1 0 372px;min-width:0;min-height:var(--mon);display:flex;flex-direction:column;gap:10px}
 .deck{flex:1;justify-content:space-between;gap:5px;padding:7px 12px 9px}
 .deckHead{display:flex;align-items:center;gap:6px}.deckHead .push{margin-left:auto}
@@ -2651,7 +2659,7 @@ function showLook(){
  const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,empty=usesQueue()&&!route.length,random=treeNext()===-1;
  const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,paused]);if(key===lookShown)return;lookShown=key;
  const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(lookKept.fold?' fold':'')+(pair?'':' none');
- $('lookWhen').textContent=pair&&!lookKept.fold?'NEXT · '+dol(left).toUpperCase():'NEXT';
+ $('lookWhen').textContent=pair&&!lookKept.fold?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
  $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program';
  $('lookBack').textContent=pair?over(pair.back):'';
  // Until the picture has caught up with the words it steps back.
@@ -2665,7 +2673,7 @@ function showLook(){
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
-$('lookFold').onclick=()=>{$('lookFold').blur();if(!black)keepLook({fold:!lookKept.fold})};
+$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!lookKept.fold})};
 $('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};
 
 // The open project, its autosave on this Mac, and its file.

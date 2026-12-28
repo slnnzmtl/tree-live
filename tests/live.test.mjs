@@ -365,7 +365,10 @@ test("the next look names the scene and the background that come next and the be
   await page.eval("setEditing(false);if(black)$('black').click();if(!paused)$('pause').click();keepLook({fold:false,at:'br'});vals.order='all';setControl('auto',64);setLanes(true,false);select(4);phrase=50.5;back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});displayAuto();backShow();0");
   const card = () => page.eval("(()=>{showLook();const c=$('nextLook');return [c.getClientRects().length>0,$('lookWhen').textContent,$('lookName').textContent,$('lookBack').textContent,$('nextStill').getClientRects().length>0]})()");
   const [abyss, pair, own] = await page.eval("[names[5],backNames[back.auto.pairs[5]],backNames[back.mode]]");
-  assert.deepEqual(await card(), [true, "NEXT · 14 BEATS", abyss, "over " + pair, true]);
+  assert.deepEqual(await card(), [true, "PAUSED · 14 BEATS", abyss, "over " + pair, true]);
+  await page.eval("paused=false");
+  assert.equal((await card())[1], "NEXT · 14 BEATS");
+  await page.eval("paused=true");
   // On its own count, or by hand, the background that plays now.
   await page.eval("back.auto.link='queue'");
   assert.equal((await card())[3], "over " + own);
@@ -375,6 +378,9 @@ test("the next look names the scene and the background that come next and the be
   assert.equal((await card())[3], "");
   await page.eval("back.on=true;setLanes(false,false)");
   assert.deepEqual(await card(), [true, "NEXT", "You change the scene", "", false]);
+  // With nothing to fold, N changes nothing.
+  await page.press("KeyN");
+  assert.equal(await page.eval("lookKept.fold"), false);
   await page.eval("setLanes(true,false);vals.order='set';route=[]");
   assert.deepEqual(await card(), [true, "NEXT", "The queue is empty", "", false]);
   await page.eval("vals.order='random';route=[1,2,3];bag=[]");
@@ -388,8 +394,8 @@ test("the next look folds with N, goes round the corners, and is found again as 
   const p = await openPage({ still: true, dir });
   try {
     await p.eval("$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);showLook();0");
-    const inside = () => p.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect();return r.width>0&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.left>=t.right)})()");
-    for (const w of [1360, 1280, 760]) {
+    const inside = () => p.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.left>=t.right)})()");
+    for (const w of [1360, 1280, 1181, 1110, 1050, 1000, 960, 930, 760]) {
       await p.width(w, 855);
       const seen = new Set();
       for (let i = 0; i < 4; i++) {
@@ -448,9 +454,9 @@ test("during Blackout the console says so and shows what Restore brings back, wh
   assert.equal((await card())[2], "nothing: every layer is off");
   // The card stays inside the picture, also in a small window.
   await page.eval("applyParts({tree:true,orbs:true});back.on=true;0");
-  for (const [w, h] of [[1360, 855], [1181, 700], [760, 700]]) {
+  for (const [w, h] of [[1360, 855], [1181, 700], [1110, 855], [1050, 855], [1000, 700], [960, 855], [930, 855], [760, 700]]) {
     await page.width(w, h);
-    assert.ok(await page.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),t=$('outTag').getBoundingClientRect();return [...$('darkCard').children].filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.top>=m.top&&r.bottom<=m.bottom&&r.left>=m.left&&r.right<=m.right&&(r.top>=t.bottom||r.left>=t.right)})})()"), `${w}×${h}`);
+    assert.ok(await page.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),seen=[...$('darkCard').children].filter(e=>e.getClientRects().length);return seen.includes($('darkStrobe'))&&!$('outTag').getClientRects().length&&seen.every(e=>{const r=e.getBoundingClientRect();return r.top>=m.top&&r.bottom<=m.bottom&&r.left>=m.left&&r.right<=m.right})})()"), `${w}×${h}`);
   }
   await page.width(1360, 855);
   // Without a strobe there is nothing to say about it.

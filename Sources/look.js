@@ -31,7 +31,7 @@ function showLook(){
  const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,empty=usesQueue()&&!route.length,random=treeNext()===-1;
  const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,paused]);if(key===lookShown)return;lookShown=key;
  const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(lookKept.fold?' fold':'')+(pair?'':' none');
- $('lookWhen').textContent=pair&&!lookKept.fold?'NEXT · '+dol(left).toUpperCase():'NEXT';
+ $('lookWhen').textContent=pair&&!lookKept.fold?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
  $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program';
  $('lookBack').textContent=pair?over(pair.back):'';
  // Until the picture has caught up with the words it steps back.
@@ -45,5 +45,5 @@ function showLook(){
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
-$('lookFold').onclick=()=>{$('lookFold').blur();if(!black)keepLook({fold:!lookKept.fold})};
+$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!lookKept.fold})};
 $('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};
