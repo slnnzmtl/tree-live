@@ -141,8 +141,8 @@ function showNext(){
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=!auto&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
- $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · COMES BACK WITH ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
- $('nextWhen').textContent=!auto?'NEXT':'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase();
+ $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
+ $('nextWhen').textContent=!auto?'NEXT':(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase();
  $('nextName').textContent=!tSeq?'By hand':empty?'Queue is empty':!auto?'Waits for Program':nx<0?'Random':names[nx];
  nextSaid.tree=!tSeq?'You change the scene':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
  $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program on the output';

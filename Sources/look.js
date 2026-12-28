@@ -2,8 +2,10 @@
 const LOOK_W=384,LOOK_H=216,CORNERS=['br','bl','tl','tr'];
 // key: the numbers of the frame that was drawn; pair: what it shows.
 const looks={};for(const [k,id] of [['next','nextStill'],['dark','darkStill']])looks[k]={ctx:$(id).getContext('2d'),key:'',map:null,pair:''};
-let lookAt=0,lookShown='',lookKept={fold:false,at:'br'};
-try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
+// Each layout remembers for itself whether the look is folded.
+const foldOf=()=>({performance:'foldWide',preview:'foldView'}[layoutNow()]||'fold'),folded=()=>lookKept[foldOf()];
+let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'br'};
+try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
 // A scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
  const scene=treeNext();if(scene<0)return null;
@@ -21,7 +23,7 @@ function lookFrame({scene:i,back:k,shift}){
 // The picture that has to be drawn, looked for five times a second.
 function lookDue(now){
  if(now-lookAt<200)return null;lookAt=now;
- const look=looks[black?'dark':'next'],pair=black?darkPair():lookKept.fold?null:nextPair();if(!pair)return null;
+ const look=looks[black?'dark':'next'],pair=black?darkPair():folded()?null:nextPair();if(!pair)return null;
  const v=lookFrame(pair),key=v.join();
  return key===look.key&&look.map===mapData?null:{v,key,look,pair:JSON.stringify(pair)}
 }
@@ -29,14 +31,14 @@ function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=k
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
 function showLook(){
  const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,empty=usesQueue()&&!route.length,random=treeNext()===-1;
- const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,paused]);if(key===lookShown)return;lookShown=key;
- const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(lookKept.fold?' fold':'')+(pair?'':' none');
- $('lookWhen').textContent=pair&&!lookKept.fold?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
+ const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
+ const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none');
+ $('lookWhen').textContent=pair&&!folded()?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
  $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program';
  $('lookBack').textContent=pair?over(pair.back):'';
  // Until the picture has caught up with the words it steps back.
  $('nextStill').classList.toggle('late',!!pair&&looks.next.pair!==JSON.stringify(pair));
- $('lookFold').setAttribute('aria-expanded',!lookKept.fold);$('lookFold').textContent=lookKept.fold?'+':'−';
+ $('lookFold').setAttribute('aria-expanded',!folded());$('lookFold').textContent=folded()?'+':'−';
  $('darkCard').hidden=!black;document.body.classList.toggle('dark',black);
  if(!d)return;
  const what=parts.tree?names[scene]:parts.orbs?'the circles':'';
@@ -45,5 +47,5 @@ function showLook(){
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
-$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!lookKept.fold})};
+$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({[foldOf()]:!folded()})};
 $('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};

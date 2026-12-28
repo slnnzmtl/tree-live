@@ -184,6 +184,7 @@ function shortcut(e){
  let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe',KeyN:'lookFold'}[e.code];
  if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
+ if(e.code==='KeyL'){e.preventDefault();nextLayout();return}
  let i='1234567890-='.indexOf(e.key);
  if(i>=0)cueTree(i)
 }
@@ -288,6 +289,7 @@ function fft(dt){
 
 /*include:stills.js*/
 /*include:look.js*/
+/*include:layouts.js*/
 
 /*include:projects.js*/
 /*include:documents.js*/
