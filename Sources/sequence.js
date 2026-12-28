@@ -7,6 +7,8 @@ const seqLayers={
 const seq={tree:{draft:null,pend:null,past:[],future:[]},back:{draft:null,pend:null,past:[],future:[]}};
 // The program that is looked at in the browser of programs, −1 for “No program”, null while it is closed.
 let seqSeen=null,sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
+// The queues that came in while Map was open. Their bar stays there until it is closed: going by itself, it would move the picture under the hand.
+let seqIn=[];
 const sameSeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),seqNow=l=>seq[l].draft||seqLayers[l].live();
 // What a queue's items have of their own, without the ones that are gone.
 function seqTidy(d){const own={};for(const id of d.route){const o={};for(const k of ['len','back','shift'])if(d.own?.[id]?.[k]!==undefined)o[k]=d.own[id][k];if(Object.keys(o).length)own[id]=o}d.own=own}
@@ -40,7 +42,7 @@ function seqStep(a,b){
  const l=has.length<2||(a==='past'?at('tree')>at('back'):at('tree')<at('back'))?has[0]:has[1],n=at(l);
  seq[l][b].push(seqMark(seqNow(l),n));seqPut(l,seq[l][a].pop())
 }
-function seqForget(){dropCues();for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqDraw()}
+function seqForget(){dropCues();for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqIn=[];seqDraw()}
 // A program as a queue. −1 is “No program”: the queue set by hand comes back.
 function seqProgram(l,i){
  if(l==='tree'){
@@ -82,7 +84,7 @@ function runBack(d){
  backDir=1;backBag=[];backOrd={left:[],at:0};if(!a.route.includes(backItem))backItem=itemFor(a.route,-1,back.mode);backShow()
 }
 function seqRun(l,d){
- const s=seq[l],all=s.draft&&sameSeq(s.draft,d);seqDrag=null;(l==='tree'?runTree:runBack)(d);s.pend=null;
+ const s=seq[l],all=s.draft&&sameSeq(s.draft,d);seqDrag=null;(l==='tree'?runTree:runBack)(d);if(editing&&s.pend)seqIn=['tree','back'].filter(x=>x===l||seqIn.includes(x));s.pend=null;
  // What was edited after “Apply” stays a draft.
  if(all){s.draft=null;s.past=[];s.future=[]}
  else if(d.again)for(const x of [s.draft,...s.past,...s.future])if(x)delete x.again
@@ -361,21 +363,24 @@ function seqAir(){
  const more=q.length-list.length,n=seqRound('tree',d).length,beats=roundBeats('tree',d);if(more>0&&i>=0&&timed){const m=document.createElement('small');m.textContent=more+' more';$('sqAirList').append(m)}
  $('sqAirRound').innerHTML=tSeq?(beats===n*d.span?n+' × '+dol(d.span):n+' blocks, '+dol(beats))+'<br>'+beatsTime(beats)+' a round':'“Change” is off'
 }
+// The layer the bar speaks of, and that “Open Sequence” opens: what waits comes before what came in.
+const seqTold=()=>seq.tree.pend?'tree':seq.back.pend?'back':seqIn[0]||'tree';
 // The bar under the header, for both layers, and the state of the show in the tab. Once a frame.
 function seqShow(){
+ if(!editing)seqIn=[];
  if(seqFollow())seqDraw();
- const pend=Object.keys(seq).filter(l=>seq[l].pend),drafts=seqDrafts(),show=sequencing||!!pend.length,todo=drafts.filter(l=>!seq[l].pend||!sameSeq(seqSays(seq[l].draft),seqSays(seq[l].pend))),can=todo.filter(seqCan),empty=drafts.find(l=>seqEmpty(seq[l].draft)),left=can.length?Math.min(...can.map(seqLeft)):0;
+ const pend=Object.keys(seq).filter(l=>seq[l].pend),drafts=seqDrafts(),show=sequencing||!!pend.length||seqIn.length>0,todo=drafts.filter(l=>!seq[l].pend||!sameSeq(seqSays(seq[l].draft),seqSays(seq[l].pend))),can=todo.filter(seqCan),empty=drafts.find(l=>seqEmpty(seq[l].draft)),left=can.length?Math.min(...can.map(seqLeft)):0;
  if(sequencing&&num('tempo')!==seqTempo&&!seqDrag&&!$('sqTable').contains(document.activeElement))seqDraw();
- const key=[show,holding(),onHold.tree,onHold.back,back.on,pend.map(seqWaits),drafts,todo,can,left,empty,sequencing&&[scene,back.mode,back.auto.seq,treeNext(),Math.floor(phrase),tSeq,tDirty,cue.tree,direction]].join();if(key===seqShown)return;seqShown=key;
+ const key=[show,seqIn.join('+'),holding(),onHold.tree,onHold.back,back.on,pend.map(seqWaits),drafts,todo,can,left,empty,sequencing&&[scene,back.mode,back.auto.seq,treeNext(),Math.floor(phrase),tSeq,tDirty,cue.tree,direction]].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=pend.length?'follow':drafts.length?'draft':'same';if(!show)return;
  const n=drafts.length?seqDiff().filter(x=>x[0]!=='=').length:0,no=l=>l==='back'&&!back.on?' No next change for the background: its layer is off.':' No next change for the '+(l==='tree'?'tree':'background')+': “Change” is off.';
- $('seqText').textContent=pend.length?pend.map(seqWaits).join(' ')+(todo.length?' Later edits are only in the draft.':''):empty?'The '+(empty==='tree'?'':'background ')+'queue is empty: add '+seqLayers[empty].many+' before you apply it.':drafts.length?'Draft: '+n+(n===1?' change':' changes')+'. The output keeps its queue until you apply.'+todo.filter(l=>!seqCan(l)).map(no).join(''):'This is what plays. Edits stay here until you apply them.';
- $('seqCancel').hidden=!pend.length;$('seqGo').hidden=sequencing;for(const id of ['seqDiscard','seqNow','seqNext'])$(id).hidden=!sequencing;
+ $('seqText').textContent=pend.length||seqIn.length?['tree','back'].flatMap(x=>seq[x].pend?seqWaits(x):seqIn.includes(x)?'The new '+(x==='tree'?'tree':'background')+' queue plays now.':[]).join(' ')+(todo.length?' Later edits are only in the draft.':''):empty?'The '+(empty==='tree'?'':'background ')+'queue is empty: add '+seqLayers[empty].many+' before you apply it.':drafts.length?'Draft: '+n+(n===1?' change':' changes')+'. The output keeps its queue until you apply.'+todo.filter(l=>!seqCan(l)).map(no).join(''):'This is what plays. Edits stay here until you apply them.';
+ $('seqCancel').hidden=!pend.length;$('seqClose').hidden=!!pend.length||!seqIn.length;$('seqGo').hidden=sequencing;for(const id of ['seqDiscard','seqNow','seqNext'])$(id).hidden=!sequencing;
  $('seqDiscard').disabled=!drafts.length;$('seqNow').disabled=!drafts.length||!!empty;$('seqNext').disabled=!can.length||!!empty;$('seqNext').title=can.length||!drafts.length?'':'It does not change by itself now. Use “Apply now”';
  $('seqNext').textContent=(pend.length&&todo.length?'Apply this instead':'Apply at next change')+(can.length&&!holding()&&!can.some(seqHeld)?' · '+dol(left):'');
  if(sequencing){seqAir();$('sqThen').textContent=seqThen()}
 }
-for(const [id,run] of [['seqCancel',()=>{seq.tree.pend=seq.back.pend=null;seqDraw()}],['seqGo',()=>openSequence(seq.tree.pend?'tree':'back')],['seqNow',()=>{applyNow(...seqDrafts())}],['seqNext',()=>{for(const l of seqDrafts())applyNext(l)}],
+for(const [id,run] of [['seqCancel',()=>{seq.tree.pend=seq.back.pend=null;seqIn=[];seqDraw()}],['seqClose',()=>{seqIn=[];seqDraw()}],['seqGo',()=>openSequence(seqTold())],['seqNow',()=>{applyNow(...seqDrafts())}],['seqNext',()=>{for(const l of seqDrafts())applyNext(l)}],
  ['seqDiscard',()=>{const n=++seqNo;for(const l of seqDrafts()){const s=seq[l];s.past.push(seqMark(s.draft,n));s.draft=null}seq.tree.future=[];seq.back.future=[];seqDraw()}],['sqUndo',()=>seqStep('past','future')],['sqRedo',()=>seqStep('future','past')],['sqEarlier',()=>seqMove(seqAt,seqAt-1)],['sqLater',()=>seqMove(seqAt,seqAt+1)],['sqRemove',seqDrop],['sqTwice',seqTwice],['sqLenOwn',()=>seqOwn('len')],['sqBackOwn',()=>seqOwn('back')],['sqShiftOwn',()=>seqOwn('shift')],
  ['sqClear',()=>seqEdit(d=>d.route=[])],['sqAll',()=>seqEdit(d=>{d.route=seqLayers[seqLayer].full.slice();if(d.link)d.link='queue';if(d.order==='all')d.order='set'})],['sqPairsReset',()=>seqEdit(d=>{d.pairs=backPairs0.slice();d.shifts=backShifts0.slice()},'back')]])$(id).onclick=()=>{$(id).blur();run()};
 for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>{b.blur();openSequence(b.dataset.layer)};
