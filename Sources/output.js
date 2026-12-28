@@ -37,8 +37,8 @@ $('black').onclick=()=>{
 // One place for the keys of both windows. In Map the arrows and Space belong to the drawing, everywhere else to the show; B is Blackout in both.
 function keyDown(e){if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)}
 function keyUp(e){if(e.code==='KeyF')strobeHold=false;if(e.code==='Space')space=false}
-// A key that is released while another window has the focus is never heard of.
-function keysLost(){strobeHold=space=false;drag=null}
+// A key that is released while another window has the focus is never heard of. What is being dragged or traced in Map goes back: without its end it would stay moved, with no step to undo.
+function keysLost(){strobeHold=space=false;strokeDrop();dragDrop();drag=null}
 onkeydown=keyDown;onkeyup=keyUp;onblur=keysLost;
 
 if(bridge){

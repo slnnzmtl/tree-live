@@ -170,7 +170,8 @@ $('backArm').onclick=()=>{
  $('backArm').blur()
 };
 $('bSnd').onclick=()=>{back.snd=!back.snd;backShow();$('bSnd').blur()};
-$('backOn').onclick=()=>{back.on=!back.on;backShow();$('backOn').blur()};
+// While the layer was off its count meant nothing: it comes back with the background the deck names, for its whole length.
+$('backOn').onclick=()=>{back.on=!back.on;if(back.on)backPhrase=0;backShow();$('backOn').blur()};
 $('backPrev').onclick=()=>{stepBack(-1);$('backPrev').blur()};$('backFwd').onclick=()=>{stepBack(1);$('backFwd').blur()};
 $('backFollow').onclick=()=>{back.follow=!back.follow;backShow();$('backFollow').blur()};
 $('backReset').onclick=()=>{back.sets[back.mode]=backDefaults[back.mode].slice();backShow();$('backReset').blur()};

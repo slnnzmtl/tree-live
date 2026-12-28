@@ -1,6 +1,6 @@
 // The open project, its autosave on this Mac, and its file.
 // Everything that can be saved is read from the page once a second, so nothing else has to remember to save. Only a project that reads back replaces the last good autosave.
-const SAVED='treelive.project.',CURRENT='treelive.current';
+const SAVED='treelive.project.',UNREAD='treelive.unread.',CURRENT='treelive.current';
 // proj is the project as it was opened, with its photo in base64. photoAt says where the photo is kept: 'sample' comes with the page, 'kept' is in the browser's database, 'file' is only in the project's file, null is none.
 let proj=newProject(),photoAt=null,photoReady=Promise.resolve();
 // autosaved is the text saved last, filed what the project's file holds (null: something is not in a file), fault why the last save failed.
@@ -138,7 +138,7 @@ async function openText(text,file){
 async function openFile(p){
  await leave();
  // The same project may have newer edits here that never went into a file. They stay, as a project of their own.
- const old=savedProject(p.id);let kept='';
+ const old=savedProject(p.id),raw=keep.get(SAVED+p.id);let kept='';
  if(old?.dirty&&print(old.project)!==print(p)){
   const id=projectId();kept=old.project.name.slice(0,190)+' · earlier';
   try{
@@ -147,9 +147,13 @@ async function openFile(p){
    keep.set(SAVED+id,JSON.stringify({...old,photo:own?'kept':old.photo,project:{...old.project,id,name:kept}}))
   }catch{throw Error('Not opened: this project has edits on this Mac that are not in a file, and there is no room to keep both. Save it first.')}
  }
+ // A save that is damaged or from a newer version is not lost either: it is kept as it is, with its photo, under a key of its own.
+ if(raw&&!old)try{
+  const id=p.id+'.'+Date.now(),b64=await loadPhoto(p.id);if(b64)await keepPhoto(id,b64);keep.set(UNREAD+id,raw)
+ }catch{throw Error('Not opened: this Mac has a save of this project that cannot be read, and there is no room to keep both.')}
  const sample=p.photo===samplePhoto;
  showProject(p,sample?'sample':p.photo?'file':null,false);if(p.photo&&!sample)storePhoto();
- closePanels();say('Opened “'+p.name+'”.'+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':''))
+ closePanels();say('Opened “'+p.name+'”.'+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
 }
 async function openInput(input){
  const f=input.files[0];if(!f)return;

@@ -58,13 +58,14 @@ test("nothing reaches the mask or the map before the button is let go, and the m
 
 test("Escape, Undo, another window and leaving the step drop a line that is being traced, without a trace", async () => {
   await fresh();
-  for (const [how, stays] of [["Escape", "free"], ["undo", "free"], ["blur", "free"], ["cancel", "free"], ["step", null], ["tab", null]]) {
+  for (const [how, stays] of [["Escape", "free"], ["undo", "free"], ["blur", "free"], ["lost", "free"], ["cancel", "free"], ["step", null], ["tab", null]]) {
     await page.press("KeyD");
     await page.trace(limb, { up: false });
     await page.eval("draw()");
     if (how === "Escape") await page.press("Escape");
     if (how === "undo") await page.press("KeyZ", { meta: true });
     if (how === "blur") await page.eval("dispatchEvent(new Event('blur'));0");
+    if (how === "lost") await page.eval("loseOutput('Syphon stopped answering.');lost='';0");
     if (how === "step") await page.eval("setStep(2);setStep(3)");
     if (how === "cancel") await page.eval("stage.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));0");
     if (how === "tab") await page.eval("setEditing(false);setEditing(true)");

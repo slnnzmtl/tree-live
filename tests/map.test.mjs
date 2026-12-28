@@ -207,3 +207,16 @@ test("Tab hides the panel after a click on the picture, and otherwise moves on",
   await page.eval("setEditing(false)");
   assert.equal(await shown(), true);
 });
+
+test("the ? key opens and closes the list of keys in Map, and is only a character in a name", async () => {
+  await fresh();
+  const open = () => page.eval("$('keysCard').open");
+  await page.press("Slash", { shift: true });
+  assert.equal(await open(), true);
+  await page.press("Slash", { shift: true });
+  assert.equal(await open(), false);
+  await page.eval("$('projName').focus()");
+  await page.press("Slash", { shift: true });
+  assert.equal(await open(), false);
+  await page.eval("document.activeElement.blur()");
+});

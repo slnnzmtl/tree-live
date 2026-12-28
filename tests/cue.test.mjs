@@ -192,6 +192,22 @@ test("only a change uses up a cued background: not Auto, a click on a scene, or 
   assert.deepEqual(await now(), [7, 4]);
 });
 
+test("a background layer that was off comes back with what its deck says, and its count starts again", async () => {
+  // On its own count, off for longer than a background lasts.
+  const off = (first = "0") => `back.auto.link='queue';back.auto.span=32;back.auto.route=[1,2,3];setLanes(false,false);backLanes(true,false);backSelect(1);${first};$('backOn').click();for(let i=0;i<9;i++)backAdvance(4.5,.25)`;
+  await fresh(off());
+  await page.eval("$('backOn').click();backAdvance(.1,.02)");
+  assert.deepEqual(await page.eval("[back.on,back.mode,backFade]"), [true, 1, 0]);
+  await page.eval("backAdvance(31,.25)");
+  assert.equal(await page.eval("back.mode"), 1);
+  await page.eval("backAdvance(1,.25)");
+  assert.equal(await page.eval("back.mode"), 2);
+  // A cue and a queue that wait are not used up by turning the layer on.
+  await fresh(off("seqEdit(d=>d.route=[5,6],'back');applyNext('back');setCue('back',8)"));
+  await page.eval("$('backOn').click();backAdvance(.1,.02)");
+  assert.deepEqual(await page.eval("[back.mode,cue.back,!!seq.back.pend]"), [1, 8, true]);
+});
+
 test("Go in Manual turns on no lane, whatever comes in with it", async () => {
   await fresh("openSequence('back');openPrograms();$('sqPrograms').children[3].click();$('sqUse').click();seqEdit(d=>d.link='manual','back');applyNext('back');setEditing(false);$('run-manual').click();goBack()");
   assert.deepEqual(await page.eval("[tSeq,tMod,back.auto.seq,back.auto.mod,seq.back.pend]"), [false, false, false, false, null]);
