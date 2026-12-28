@@ -38,10 +38,10 @@ function draw(){
  // The mask is the costly part, and stays as it is while only the drawing over it changes.
  const wanted=mode+JSON.stringify(m);if(mode!==3&&wanted!==maskShown){maskShown=wanted;render(mask,-1,mode!==1,mode===1,mode===2)}
  if(mode!==3){ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
- if(pointsShown()){
+ if(lineShown()){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
- p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===pointNo()?6.4:4)*u,0,7);ctx.fillStyle=i===pointNo()?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
+ if(pointsShown())p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===pointNo()?6.4:4)*u,0,7);ctx.fillStyle=i===pointNo()?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
  const loose=stepNo===3&&mode!==3?brokenNow().filter(i=>m.on[m.groups[i].g]):[];
  ctx.lineWidth=Math.max(1.3,W/(stage.clientWidth||960))*2/view.k;ctx.strokeStyle='#ffb454';
  for(const i of loose){const s=m.groups[i];ctx.beginPath();for(const z of polygon(s,m.width[s.g]))ctx.lineTo(...xy(z));ctx.closePath();ctx.stroke()}
@@ -74,7 +74,7 @@ function traced(){
 const canEdit=()=>editing&&stepNo===3&&!pen&&!rooting&&$('mode').selectedIndex!==3;
 // What the panel offers for the selection.
 function showCan(){const s=choose(),can=canEdit();$('radius').disabled=!can||!s||s.poly||pointNo()<0;$('remove').disabled=!can||!s}
-const pointsShown=()=>canEdit()&&!!choose()&&$('nodes').checked&&m.on[choose().g];
+const lineShown=()=>canEdit()&&!!choose()&&$('nodes').checked&&m.on[choose().g],pointsShown=()=>lineShown()&&!picked.hushed;
 // The contour a drawing makes. A branch gets thinner along its length.
 function penShape(p=pen.p){
  const [start,tip]=pen.kind==='trunk'?[]:ends();
@@ -140,7 +140,7 @@ function moveParts({all,i,root},old,x,y){
 // What is being dragged goes back to where it was, and nothing is left of the drag.
 function dragDrop(){if(!drag?.old)return false;const {parts,old}=drag;drag=null;moveParts(parts,old,0,0);sync();return true}
 // The drag is over. Only one that changed something is a step to undo.
-function dragEnd(){const {parts,old,was}=drag;drag=null;if(JSON.stringify(parts.all.map(s=>s.p))!==JSON.stringify(old))remember(was);sync()}
+function dragEnd(){const {parts,old,was,moved}=drag;drag=null;if(!moved)picked.hushed=false;if(JSON.stringify(parts.all.map(s=>s.p))!==JSON.stringify(old))remember(was);sync()}
 // Leaving the step keeps what can be kept.
 function penStop(){dragDrop();if(!pen&&!rooting)return;strokeDrop();rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
 function penCancel(){if(strokeDrop())return;pen=null;rooting=false;sync()}
@@ -163,7 +163,7 @@ for(let n of ['width','edge','radius','startR','tipR','dx','dy','zoom','opacity'
  let a=$(n);const own=['opacity','startR','tipR'].includes(n),keep=()=>{maskBefore=own?null:maskNow()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
  a.oninput=()=>{const s=choose(),v=+a.value;if(n==='radius'&&!canEdit())return sync();if(maskBefore){remember(maskBefore);maskBefore=null}if(n==='width')m.width[zone()]=v/100;else if(n==='edge')m.edge[zone()]=v;else if(n==='radius'){if(canEdit()&&s?.p[pointNo()]&&!s.poly)s.p[pointNo()][2]=v}else if(n==='startR'||n==='tipR'){brush[n==='tipR'?'tip':'start']=v;keepBrush()}else if(!own)m[n]=n==='zoom'?v/100:v;sync()}
 }
-$('branch').onchange=e=>{pickWhole(m.groups[e.target.value]);sync()};$('mode').onchange=$('nodes').onchange=sync;
+$('branch').onchange=e=>{pickWhole(m.groups[e.target.value]);sync()};$('mode').onchange=sync;$('nodes').onchange=()=>{picked.hushed=false;sync()};
 function pointer(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
 const pos0=([x,y])=>[(x-view.x)/view.k,(y-view.y)/view.k],pos=e=>pos0(pointer(e));
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
@@ -215,7 +215,7 @@ stage.onpointerdown=e=>{
  if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
  if(!canEdit())return;
  const hit=hitAt(p);if(!hit){pickNone();sync();return}
- if(hit.i>=0)pickPoint(hit.s,hit.i);else pickWhole(hit.s);
+ if(hit.i>=0)pickPoint(hit.s,hit.i);else pickWhole(hit.s,hit.s!==choose()||picked.hushed);
  const parts=partsOf(hit.s,hit.i,e.altKey);drag={a:inv(p),from:p,parts,old:copy(parts.all.map(s=>s.p)),was:maskNow()};sync()
 };
 stage.onpointermove=e=>{
