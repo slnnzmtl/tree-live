@@ -87,7 +87,7 @@ function setEditing(on){
  if(!on){leaving=false;setOut('program')}showDraft();refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=()=>setEditing(false);
-const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click to select a contour, drag to move a point.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
+const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Click a branch to select it, then drag its points. Double-click its line to add one; Esc selects nothing.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
 function setStep(n){
  if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
@@ -98,12 +98,12 @@ function setStep(n){
 }
 [1,2,3,4,5].forEach(i=>$('step'+i).onclick=()=>setStep(i));
 $('orbGo').onclick=()=>{setEditing(true);setStep(4)};
-for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{if(!m.groups.length)return;sel=(sel+d+m.groups.length)%m.groups.length;vertex=0;sync()};
+for(const [id,d] of [['branchPrev',-1],['branchNext',1]])$(id).onclick=()=>{const l=seen(),i=l.indexOf(choose());if(!l.length)return;pickWhole(l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length]);sync()};
 // Contours that hang in the air: the map finds no wood between them and the root.
 const brokenNow=()=>(draftMap?.broken||[]).filter(i=>m.groups[i]);
 for(const [id,d] of [['brokenPrev',-1],['brokenNext',1]])$(id).onclick=()=>{
  const l=brokenNow();if(!l.length)return;
- sel=d>0?l.find(i=>i>sel)??l[0]:l.findLast(i=>i<sel)??l.at(-1);vertex=0;sync()
+ const now=m.groups.indexOf(choose());pickWhole(m.groups[d>0?l.find(i=>i>now)??l[0]:l.findLast(i=>i<now)??l.at(-1)]);sync()
 };
 $('centerMask').onclick=()=>{saveState();m.dx=m.dy=0;m.zoom=1;sync()};
 const chipSets=[...document.querySelectorAll('.chips[data-for]')].map(box=>{

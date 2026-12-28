@@ -67,7 +67,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
- historyStack=[];future=[];sel=vertex=0;zoom(.01);
+ historyStack=[];future=[];pickNone();zoom(.01);
  applyConfig({...projectSettings(p),orbs:null});loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();
@@ -130,7 +130,7 @@ async function openText(text,file){
  if(o?.format==='treelive'){await openFile(upgradeProject(o));return 'project'}
  if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
  if(o?.version===1&&Array.isArray(o.groups)){
-  const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);sel=vertex=0;Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
+  const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);pickNone();Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
   say('Mask loaded into “'+proj.name+'” as a draft. Apply it in Map. Undo in Map brings the earlier one back.');return
  }
  throw Error('“'+file+'” is not a Tree Live file.')
@@ -182,9 +182,9 @@ function exported(text,ok,name,n){
 }
 
 // The mask alone: back to the sample's own, or no wood at all.
-$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};sel=vertex=0;zoom(.01);sync()};
+$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};pickNone();zoom(.01);sync()};
 const priorMask=()=>{try{const t=JSON.parse(keep.get('treelive2.mask'));return validMap(t)?t:null}catch{return null}};
-$('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);sel=vertex=0;sync()}};
+$('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);pickNone();sync()}};
 
 // The project menu of the header, and the two panels it opens. The panels are not modal, so Blackout can always be clicked.
 const panels=[['projBtn','projMenu'],['projNew','newPanel'],['projOpen','openPanel']];

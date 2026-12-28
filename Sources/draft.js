@@ -16,7 +16,6 @@ const airCircles=()=>onDraft()?{count:orbs.count,list:orbList}:{count:air.list.l
 
 // One request at a time. A newer draft takes the place of one that still waits.
 function queueField(){
- $('branchNo').textContent=m.groups.length?'CONTOUR '+(sel+1)+' OF '+m.groups.length:'NO WOOD DRAWN YET';
  const text=JSON.stringify(m);if(text===latest)return;latest=text;
  // The project's own map is on its way and is the draft too.
  if([jobs.air,working].some(j=>j?.air&&j.epoch===epoch&&j.text===text)){jobs.draft=null;return}

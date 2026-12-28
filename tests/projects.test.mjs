@@ -39,7 +39,7 @@ test("a new project is edited, saved, and opens again exactly as it was", async 
   await open();
   await create("blank", "Oak");
   await drawn();
-  assert.deepEqual(await page.eval("[m.groups.length,photo.naturalWidth,editing,$('branchNo').textContent]"), [0, 0, true, "NO WOOD DRAWN YET"]);
+  assert.deepEqual(await page.eval("[m.groups.length,photo.naturalWidth,editing,$('branchNo').textContent]"), [0, 0, true, "No wood drawn yet"]);
   await page.eval(BRANCH + BRANCH + "m.dx=25;sync();setEditing(false);select(7);setControl('tempo',131.5);seqEdit(d=>Object.assign(d,seqProgram('tree',4)),'tree');applyNow('tree');back.on=true;backSelect(3);orbs.shade=45;bassHit=true");
   await page.eval("saveProject()");
   const before = await state(), file = await page.eval("files.at(-1)");
@@ -280,7 +280,7 @@ const NO_QUESTIONS = "window.asked=0;for(const k of ['confirm','alert','prompt']
 test("removing a whole contour asks nothing, and Undo brings it back", async () => {
   await open();
   await create("blank", "Contours");
-  await page.eval(NO_QUESTIONS + ";" + BRANCH + BRANCH + "sel=1;vertex=0;$('remove').click()");
+  await page.eval(NO_QUESTIONS + ";" + BRANCH + BRANCH + "pickPoint(m.groups[1],0);sync();$('remove').click()");
   assert.deepEqual(await page.eval("[asked,m.groups.length]"), [0, 1]);
   assert.match(await page.eval("$('msg').textContent"), /Undo/);
   await page.eval("draw();$('undo').click()");
@@ -290,19 +290,19 @@ test("removing a whole contour asks nothing, and Undo brings it back", async () 
 test("Delete held down takes the points of a contour, but never the contour or the next one", async () => {
   await open();
   await create("blank", "Held");
-  await page.eval(BRANCH + "penStart('branch');for(let i=0;i<5;i++)penAdd([600+i*60,500]);penEnd();sel=1;vertex=0;document.activeElement?.blur()");
+  await page.eval(BRANCH + "penStart('branch');for(let i=0;i<5;i++)penAdd([600+i*60,500]);penEnd();pickPoint(m.groups[1],0);sync();document.activeElement?.blur()");
   await page.down("Delete");
   for (let i = 0; i < 9; i++) await page.down("Delete", { repeat: true });
   await page.up("Delete");
   assert.deepEqual(await page.eval("m.groups.map(s=>s.p.length)"), [2, 2]);
   // The first press may take a contour that is down to its last points. The rest of the hold takes nothing else.
-  await page.eval("penStart('branch');for(let i=0;i<5;i++)penAdd([600+i*60,300]);penEnd();sel=1;vertex=0;document.activeElement?.blur()");
+  await page.eval("penStart('branch');for(let i=0;i<5;i++)penAdd([600+i*60,300]);penEnd();pickPoint(m.groups[1],0);sync();document.activeElement?.blur()");
   await page.down("Delete");
   for (let i = 0; i < 9; i++) await page.down("Delete", { repeat: true });
   await page.up("Delete");
   assert.deepEqual(await page.eval("m.groups.map(s=>s.p.length)"), [2, 5]);
   // Enter held on the button counts once.
-  await page.eval("sel=0;vertex=0;draw();$('remove').focus()");
+  await page.eval("pickPoint(m.groups[0],0);sync();draw();$('remove').focus()");
   await page.down("Enter");
   for (let i = 0; i < 9; i++) await page.down("Enter", { repeat: true });
   await page.up("Enter");
