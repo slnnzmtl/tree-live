@@ -31,6 +31,12 @@ static Class sourceClass(){
  if(![c instancesRespondToSelector:@selector(initWithName:context:options:)]||![c instancesRespondToSelector:@selector(publishFrameTexture:textureTarget:imageRegion:textureDimensions:flipped:)]||![c instancesRespondToSelector:@selector(stop)])return Nil;
  return c;
 }
+// The page uses Esc to close and to cancel. What it leaves over comes here, where macOS would take the window out of full screen in the middle of a show.
+@interface TreeWindow : NSWindow
+@end
+@implementation TreeWindow
+-(void)cancelOperation:(id)s{}
+@end
 @interface TreeApp : NSObject<NSApplicationDelegate,NSWindowDelegate,WKScriptMessageHandler,WKUIDelegate,WKNavigationDelegate,AVCaptureAudioDataOutputSampleBufferDelegate>{
 @public
  AVCaptureSession *capture;
@@ -350,7 +356,7 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  NSScreen*home=NSScreen.screens.firstObject;
  for(NSScreen*s in NSScreen.screens){NSNumber*num=s.deviceDescription[@"NSScreenNumber"];if(num&&CGDisplayIsBuiltin(num.unsignedIntValue)){home=s;break;}}
  NSRect r=home.visibleFrame;
- window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,MIN(1360,r.size.width-24),MIN(855,r.size.height-50)) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
+ window=[[TreeWindow alloc]initWithContentRect:NSMakeRect(0,0,MIN(1360,r.size.width-24),MIN(855,r.size.height-50)) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
  window.releasedWhenClosed=NO;window.delegate=self;window.title=@"TRIPFOUNDATION  /  Tree Live";window.minSize=NSMakeSize(760,550);
  WKWebViewConfiguration*cfg=[WKWebViewConfiguration new];
  if(@available(macOS 14.0,*)){cfg.preferences.inactiveSchedulingPolicy=WKInactiveSchedulingPolicyNone;}
