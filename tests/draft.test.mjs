@@ -277,3 +277,36 @@ test("a map with a cutout is applied whole, and leaves no draft behind", async (
   assert.equal((await bar())[0], "same");
   assert.equal(await page.eval("snapshot().draft"), null);
 });
+
+test("the picture stays where it is while a map is edited, computed, applied and dropped, at any width", async () => {
+  await fresh();
+  try {
+    for (const w of [760, 900, 960, 1000, 1040, 1100, 1180, 1181, 1200, 1360]) {
+      await page.width(w);
+      const top = () => page.eval("showDraft(),Math.round(stage.getBoundingClientRect().y)");
+      const tops = {};
+      await page.eval("airBefore=null;createProject('sample')");
+      await page.until(IDLE);
+      await page.eval("setEditing(true);setStep(3);0");
+      tops["nothing changed"] = await top();
+      await page.eval(BRANCH);
+      tops["being computed"] = await top();
+      await page.until(IDLE);
+      tops.edited = await top();
+      await page.eval("$('outDraft').click()");
+      tops["draft on the output"] = await top();
+      await page.eval("$('outProgram').click();$('applyMap').click()");
+      await page.until("!wantApply&&!hasDraft()");
+      tops["applied, with an earlier map to go back to"] = await top();
+      await page.eval(BRANCH);
+      await page.until(IDLE);
+      tops["edited again"] = await top();
+      await page.eval("$('dropDraft').click()");
+      tops.dropped = await top();
+      const was = tops["nothing changed"];
+      assert.deepEqual(tops, Object.fromEntries(Object.keys(tops).map((k) => [k, was])), `at ${w}`);
+    }
+  } finally {
+    await page.width(1360);
+  }
+});
