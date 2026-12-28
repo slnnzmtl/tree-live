@@ -188,7 +188,7 @@ test("going back to the old queue while a new one waits is an edit, and stays", 
   const change = () => page.eval("phrase=num('auto');advance(0,0);seqShow();0");
   await fresh("vals.order='all';0");
   for (const i of [6, 7]) await bankClick("tree", i);
-  await page.eval("$('seqNext').click();$('sqOrder').value='all';$('sqOrder').onchange();seqShow()");
+  await page.eval("seqShow();$('seqNext').click();$('sqOrder').value='all';$('sqOrder').onchange();seqShow()");
   assert.match(await page.eval("$('seqText').textContent"), /Later edits are only in the draft\.$/);
   await change();
   assert.deepEqual(await page.eval("[vals.order,seqDrafts(),seqNow('tree').order]"), ["set", ["tree"], "all"]);
@@ -204,7 +204,7 @@ test("going back to the old queue while a new one waits is an edit, and stays", 
   // The background, going back to the tree's changes.
   await fresh();
   await bankClick("back", 7);
-  await page.eval("$('seqNext').click();$('sqLink').value='scene';$('sqLink').onchange()");
+  await page.eval("seqShow();$('seqNext').click();$('sqLink').value='scene';$('sqLink').onchange()");
   await change();
   assert.deepEqual(await page.eval("[back.auto.link,seqNow('back').link,seqDrafts()]"), ["queue", "scene", ["back"]]);
 });
