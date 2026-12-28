@@ -74,7 +74,7 @@ test("each deck says what plays, what comes next and when, and what its two lane
   assert.deepEqual(await ground(), ["NOW · 03", b2, "NEXT · WITH THE TREE", b5, "With the tree", "Off"]);
   assert.equal(await page.eval("$('bNextFill').style.width"), "75%");
   await page.eval("paused=true");
-  assert.equal((await tree())[2], "NEXT · PAUSED AT 16 BEATS");
+  assert.equal((await tree())[2], "PAUSED · 16 BEATS");
   await page.eval("paused=false;route=[];0");
   assert.deepEqual((await tree()).slice(2, 4), ["NEXT", "Queue is empty"]);
   assert.equal(await page.eval("$('tNextFill').style.width"), "0%");
@@ -93,8 +93,8 @@ test("each deck says what plays, what comes next and when, and what its two lane
   await page.eval("backLanes(false,false);setLanes(false,false)");
   // A layer that is off says what comes back.
   await page.eval("$('treeOn').click();$('backOn').click();$('orbsOn').click();layerWords()");
-  assert.deepEqual((await tree()).slice(0, 2), ["OFF · COMES BACK WITH 05", abyss]);
-  assert.deepEqual([(await ground())[0], (await ground())[3]], ["OFF · COMES BACK WITH 03", "Layer is off"]);
+  assert.deepEqual((await tree()).slice(0, 2), ["OFF · 05", abyss]);
+  assert.deepEqual([(await ground())[0], (await ground())[3]], ["OFF · 03", "Layer is off"]);
   assert.deepEqual(await page.eval("['treeOn','orbsOn','backOn'].map(id=>$(id).title)"), ["Off. Comes back with " + abyss, "Off. Comes back with 5 circles", "Off. Comes back with " + b2]);
   await page.eval("$('treeOn').click();$('backOn').click();$('orbsOn').click();0");
   // The lanes are switches, and A turns both off and on again.
@@ -556,6 +556,8 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
         assert.deepEqual(parts.map((x) => x[0]).sort(), k === "preview" ? [".hits", ".monitor", "#backNow", "#treeDeck"].sort() : [".monitor", "#treeDeck", "#backNow", "#treeLayer", "#backLayer", ".hits", ".quick", "#details"].sort(), at);
         assert.ok(await p.eval("[...document.querySelectorAll('.hits button,.deck button,.laneSw span,#layoutPick,#layoutPick button,.quick label,.deck,.hits,#backBank,#bank')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)"), "cut, " + at);
         assert.ok(await p.eval("[...document.querySelectorAll('#bank button,#backBank button')].every(b=>!b.getClientRects().length||b.offsetHeight>=34)"), "pads, " + at);
+        // The words of the decks at their longest: each in its own place, none cut.
+        assert.deepEqual(await p.eval("(()=>{const say={nowNum:'OFF · 24',nextWhen:'PAUSED · 128 BEATS',backNum:'OFF · 11',backNext:'NEXT · WITH THE TREE'},was={},out=[];for(const k in say){was[k]=$(k).textContent;$(k).textContent=say[k]}for(const k in say)if($(k).scrollWidth>$(k).clientWidth)out.push(k);for(const d of document.querySelectorAll('.deck')){const r=[...d.querySelectorAll('.deckRow>div,.deckHead button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());r.forEach((a,i)=>r.forEach((b,j)=>{if(i<j&&a.left<b.right-.5&&b.left<a.right-.5&&a.top<b.bottom&&b.top<a.bottom)out.push(d.id+i+j)}))}for(const k in was)$(k).textContent=was[k];return out})()"), [], "deck words, " + at);
         // On the picture: the tag with its longest text, the layouts and the next look in each corner, open and folded.
         const clash = await p.eval("(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.width&&b.width&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,out=[],was={...lookKept};$('outTag').textContent='DRAFT · NOT THE OUTPUT';if(hit(box($('outTag')),box($('layoutPick'))))out.push('tag');for(const at of CORNERS)for(const fold of [false,true]){keepLook({at,[foldOf()]:fold});for(const id of ['outTag','layoutPick','hit'])if(hit(box($('nextLook')),box($(id))))out.push(at+fold+id);const m=box($('nextLook').parentNode),r=box($('nextLook'));if(r.left<m.left||r.right>m.right+1||r.top<m.top||r.bottom>m.bottom)out.push('out '+at+fold)}keepLook(was);return out})()");
         assert.deepEqual(clash, [], at);
@@ -580,6 +582,22 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
     assert.deepEqual(await p.eval("[$('motion').getClientRects().length>0,document.querySelector('.chips[data-for=motion]').getClientRects().length]"), [true, 0]);
     await p.eval("$('motion').value='pump';$('motion').dispatchEvent(new Event('input',{bubbles:true}));$('motion').dispatchEvent(new Event('change',{bubbles:true}))");
     assert.equal(await p.eval("vals.motion"), "pump");
+    assert.deepEqual(p.errors, []);
+  } finally { p.close(); }
+});
+
+test("a strobe held with the mouse ends with the release, also when the layout changes meanwhile", async () => {
+  const p = await openPage({ still: true, dir });
+  try {
+    for (const [from, to] of [["standard", "performance"], ["performance", "preview"], ["preview", "standard"]]) {
+      await p.eval(`setLayout('${from}');strobeHold=false`);
+      const down = await p.eval(`(()=>{$('strobeF').dispatchEvent(new PointerEvent('pointerdown',{pointerId:7,bubbles:true}));return strobeHold})()`);
+      assert.equal(down, true);
+      // As WebKit does it: the button is gone from under the pointer, and something else hears the release.
+      assert.equal(await p.eval(`(()=>{setLayout('${to}');document.body.dispatchEvent(new PointerEvent('pointerup',{pointerId:7,bubbles:true}));return strobeHold})()`), false, from + " to " + to);
+    }
+    // Another finger does not end it, and neither does a key let go elsewhere end F.
+    assert.equal(await p.eval("(()=>{$('strobeF').dispatchEvent(new PointerEvent('pointerdown',{pointerId:7,bubbles:true}));document.body.dispatchEvent(new PointerEvent('pointerup',{pointerId:8,bubbles:true}));return strobeHold})()"), true);
     assert.deepEqual(p.errors, []);
   } finally { p.close(); }
 });

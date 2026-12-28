@@ -306,7 +306,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .stripe{width:4px;height:18px;border-radius:2px;flex-shrink:0;background:#3a474b}
 .deckName{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1.5px}
 .deckRow{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);align-items:center;gap:8px;color:#a9b5b9}
-.deckRow small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px;white-space:nowrap}
+.deckRow small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now,.nextName{line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .now{font-size:19px;font-weight:700;color:#e9efec}.nextName{font-size:15px;font-weight:600;color:#cfd8d6}
 .deck.off .stripe{opacity:.3}.deck.off .now{color:#a9b5b9}
@@ -345,19 +345,19 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .editing.orbstep .monitor{flex:1;aspect-ratio:auto}.editing.orbstep .monitor canvas{height:auto}
 /* A low window: the decks take less, so that Live fits 720 px without scrolling. */
 @media(min-width:1181px) and (max-height:759px){
- :root{--pad:clamp(46px,calc((100vh - var(--top,95px) - 425px)/4),68px);--mon:max(236px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
+ :root{--pad:clamp(42px,calc((100vh - var(--top,95px) - 425px)/4),68px);--mon:max(236px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
  #mixer .sl{height:26px}.look{gap:5px 10px}.blk{padding:8px 12px;gap:7px}
  .chips:is([data-for=motion],[data-for=backMotion]){display:none!important}#motion,#backMotion{display:block!important;width:100%;min-height:30px;padding:3px 10px}
  .pane .note:not([id],.blkHead .note,.keep){display:none}
 }
-@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
+@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) 12px fit-content(62%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
 #detClose{display:none}
 @media(min-width:1181px){
  /* A deck as one line of names with the switches of the layer beside it. */
- :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}
- :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
+ :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}
+ :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) 12px fit-content(62%);gap:6px}:is(.lay-performance,.lay-preview) #treeOn{font-size:0;gap:4px}:is(.lay-performance,.lay-preview) .now{font-size:17px}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
  .lay-performance main{grid-template-columns:minmax(0,1fr) 316px}.lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
- :is(.lay-performance,.lay-preview) .stageRow{display:grid;grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(var(--side),1fr);align-items:stretch}
+ :is(.lay-performance,.lay-preview) .stageRow{display:grid;grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(var(--side),1fr);align-items:stretch;align-content:start}
  :is(.lay-performance,.lay-preview) .monitor{align-self:start}
  :is(.lay-performance,.lay-preview) .decks{grid-column:1/-1;min-height:0;flex-direction:row}
  /* Impulse is the largest target; the strobe that stays on stands apart. */
@@ -2053,8 +2053,8 @@ function showNext(){
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=!auto&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
- $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · COMES BACK WITH ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
- $('nextWhen').textContent=!auto?'NEXT':'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase();
+ $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
+ $('nextWhen').textContent=!auto?'NEXT':(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase();
  $('nextName').textContent=!tSeq?'By hand':empty?'Queue is empty':!auto?'Waits for Program':nx<0?'Random':names[nx];
  nextSaid.tree=!tSeq?'You change the scene':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
  $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program on the output';
@@ -2159,7 +2159,7 @@ function backShow(){
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
  $('backBank').classList.toggle('off',!back.on);
  sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
- $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'NOW · ':'OFF · COMES BACK WITH ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
+ $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'NOW · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(a.span)+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
@@ -2253,7 +2253,7 @@ function backShowNext(){
  const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
  const waits=a.seq&&holding(),empty=own&&!q.length&&!seq.back.pend;
  padCue(backPads,back.on?back.mode:-1,nx);
- $('backNext').textContent=!live||empty?'NEXT':own?'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase():'NEXT · WITH THE TREE';
+ $('backNext').textContent=!live||empty?'NEXT':own?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT · WITH THE TREE';
  $('backNextName').textContent=!back.on?'Layer is off':!a.seq?'By hand':empty?'Queue is empty':waits?'Waits for Program':nx>=0?backNames[nx]:own?'Random':tSeq?'With the scene':'With your scene';
  nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):empty?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
 }
@@ -2495,9 +2495,11 @@ for(const [id,key] of [['strobeDuty','duty'],['strobeDark','dark']]){
 // Each target is switched on its own; the last one stays on.
 for(const b of $('strobeTargets').children)b.onclick=()=>{const t=b.dataset.t,l=[...'tob'].filter(c=>c===t?!fxs.layer.includes(c):fxs.layer.includes(c)).join('');if(l){fxs.layer=l;fxShow()}b.blur()};
 for(const id of ['strobe','strobeArm','strobeChip'])$(id).onclick=()=>{fxs.strobe=!fxs.strobe;fxShow();$(id).blur()};
-// Held with the pointer, like F. The pointer stays with the button, so letting go is heard wherever it happens.
-$('strobeF').onpointerdown=e=>{if(e.button||e.ctrlKey)return;strobeHold=!black;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
-$('strobeF').onpointerup=$('strobeF').onpointercancel=$('strobeF').onlostpointercapture=()=>strobeHold=false;$('strobeF').onclick=()=>$('strobeF').blur();
+// Held with the pointer, like F. The pointer stays with the button, so letting go is heard wherever it happens. A change of the layout can take the button away from under it: WebKit then tells the page, not the button.
+let strobePress=null;
+$('strobeF').onpointerdown=e=>{if(e.button||e.ctrlKey)return;strobeHold=!black;strobePress=e.pointerId;try{$('strobeF').setPointerCapture(e.pointerId)}catch{}};
+for(const k of ['pointerup','pointercancel','lostpointercapture'])addEventListener(k,e=>{if(e.pointerId===strobePress){strobePress=null;strobeHold=false}},true);
+$('strobeF').onclick=()=>$('strobeF').blur();
 fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){
