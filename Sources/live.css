@@ -154,7 +154,7 @@ body:not(.editing) .steps{display:none}
 #livePreview{background:#000;width:100%;display:block;border-radius:5px}
 .sw{flex:1;justify-content:center;min-height:36px;border:1px solid #2a3438;border-radius:6px;background:#161c1f;cursor:pointer;font-size:13px}
 .sel{border-top:3px solid #bdff57}
-.pair{gap:14px}
+.pair{gap:14px}#brushBox{display:flex;flex-direction:column;align-items:flex-start;gap:10px}#brushBox .pair{width:100%}
 #test.active{background:#fff;border-color:#fff;color:#0b0e0f}
 #groups{flex-wrap:wrap}
 #groups label{font-size:12px;white-space:nowrap}
