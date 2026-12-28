@@ -129,6 +129,7 @@ Fix the projector in place. Open the “Map” tab, choose “Outline” or “W
 Click to select a contour, drag to move a point; with Shift you move the whole branch. Double-click a line to add a point. Branches have a radius at each point. Scroll to zoom the view for precise work; the projection does not change. “Overlay” above the picture sets how strongly the mask covers the photo in the “Photo + mask” view. “Hide panel” gives the picture the room of the side panel. The arrow keys move a point, faster with Shift. Cmd+Z undoes.
 “Draw trunk” in step 3: click around the trunk and close the outline on its first point or with Enter. “Draw branch”: hold the button and trace the middle of the branch on the photo, from the thick end to the tip, then let go. The shake of the hand is taken out, and the line becomes a branch with a few points that you can edit like any other. Esc, Cmd+Z or another window drops a line while you trace it. “Pen” draws a branch point by point: click from the thick end to the tip, then press Enter or double-click.
 “Start” and “Tip” set how thick a new branch is at its two ends; “Radius at the point” changes the thickness later, point by point. With “Keep drawing” the tool stays for the next branch until you press Esc or V. It is on for “Draw branch” and off for “Pen” until you change it, and Cmd+Z then takes back the last branch. This Mac remembers the thickness and “Keep drawing”; they are not part of the project.
+While “Draw branch” or “Pen” waits for the start of a branch, a dot shows where it will begin. Green: on wood that is connected with the root; that wood is outlined. Amber: the branch will hang loose. Just beside the wood the start moves into it by itself, so that the two overlap; a start inside the wood stays where you press. Hold Option to start exactly at the pointer, with the thickness as set; the dot is white. “Fit to parent” keeps the start of a new branch at 70% of the thickness of the wood there or less. This Mac remembers it too.
 With “Draw trunk” and “Pen”, Undo takes back one point and Esc cancels. A contour joins the map when it is finished.
 “Set root”: click the wood where the tree grows from. Impulses and scenes run from there to the tips. Without it they start at the base of the first trunk; “Root at the base” goes back to that.
 The impulse and “Grow” run along the wood to the farthest tip that is connected with the root, on a small tree as on a large one. Contours with no wood between them and the root get an amber outline in step 3, with their number and arrows to step through them. They still light up: by their distance from the root, and at the latest together with the tips. To connect one, move its thick end onto the wood, or draw a branch between them.
@@ -159,6 +160,7 @@ D   draw a branch by tracing it
 P   pen: draw a branch point by point
 C   add a cutout
 R   set the root
+Option   held while drawing: a branch starts exactly at the pointer
 V   back to selecting. A drawing under way is kept if it has points enough; Esc cancels it
 F   fit the picture to the view
 B   black frame, as everywhere

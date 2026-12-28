@@ -2,10 +2,11 @@ const initial=/*include:geometry.json*/, $=id=>document.getElementById(id), W=19
 let m=copy(initial),sel=1,vertex=4,historyStack=[],future=[],drag=null,space=false,projection=null,view={x:0,y:0,k:1},busy=false;
 const choose=()=>m.groups[sel],k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+m.dx,(y-640)*k()+540+m.dy],inv=([x,y])=>[(x-960-m.dx)/k()+1024,(y-540-m.dy)/k()+640];
 // A contour being drawn: its kind and the points so far, in mask coordinates. It joins the mask, and with it the output, when it is finished. Kinds: trunk and branch are clicked point by point; free is traced with the button held, and raw is that line while it lasts. rooting: the next click sets the root.
-// brush is the thickness of a branch at its start and its tip. again: the tool stays after a branch. Both are of this Mac, not of the project.
-const BRUSH='treelive2.draw',brush={start:16,tip:5},again={free:true,branch:false};
-try{const o=JSON.parse(localStorage.getItem(BRUSH));for(const n in brush)if(o?.[n]>=1&&o[n]<=70)brush[n]=+o[n];for(const n in again)if(typeof o?.[n]==='boolean')again[n]=o[n]}catch{}
-const keepBrush=()=>{try{localStorage.setItem(BRUSH,JSON.stringify({...brush,...again}))}catch{}};
+// brush is the thickness of a branch at its start and its tip. again: the tool stays after a branch. attach.fit: a branch starts thinner than the wood it grows from. All are of this Mac, not of the project.
+// at is where the pointer is, in pixels of the picture, and alt whether Option is held, which turns off what branchStart() does; from is what it gave for the first point.
+const BRUSH='treelive2.draw',brush={start:16,tip:5},again={free:true,branch:false},attach={fit:true};
+try{const o=JSON.parse(localStorage.getItem(BRUSH));for(const n in brush)if(o?.[n]>=1&&o[n]<=70)brush[n]=+o[n];for(const from of [again,attach])for(const n in from)if(typeof o?.[n]==='boolean')from[n]=o[n]}catch{}
+const keepBrush=()=>{try{localStorage.setItem(BRUSH,JSON.stringify({...brush,...again,...attach}))}catch{}};
 let pen=null,maskShown='',rooting=false,penClosed={at:-1e9,p:[0,0]};
 const MAXGROUPS=150,sameClick=p=>performance.now()-penClosed.at<600&&dist(penClosed.p,p)<20;
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
@@ -41,31 +42,55 @@ function draw(){
  ctx.lineWidth=Math.max(1.3,W/(stage.clientWidth||960))*2/view.k;ctx.strokeStyle='#ffb454';
  for(const i of loose){const s=m.groups[i];ctx.beginPath();for(const z of polygon(s,m.width[s.g]))ctx.lineTo(...xy(z));ctx.closePath();ctx.stroke()}
  $('brokenCard').hidden=!loose.length;$('brokenNo').textContent=loose.length+(loose.length===1?' contour is':' contours are')+' not connected to the root';
+ queueField();
  drawPen();
  ctx.restore();
-queueField();
- $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. Esc or V ends drawing.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
+ $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
  $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
 }
 const lasting=()=>!!again[pen?.kind];
+// So many pixels of the screen, in mask coordinates.
+const onScreen=n=>n*W/(stage.clientWidth||960)/view.k/k();
+// Where a branch starts that is pressed at p. The dot shows it and the press takes it.
+const startAt=(p,free)=>free?{p,press:p,i:-1,cap:Infinity,free}:branchStart(m,p,onScreen(12),brush.start,attach.fit);
+// Is a start connected with the root? On wood that hangs loose it is not, and the first wood of all is where the root goes.
+// hung: branches that began loose. That counts until the map with them is computed.
+const hung=new WeakSet,holds=from=>from.i<0?!m.groups.some(s=>s.g<2&&m.on[s.g]):!brokenNow().includes(from.i)&&(draftText===latest||!hung.has(m.groups[from.i]));
+const penAt=()=>pen.at&&inv([(pen.at[0]-view.x)/view.k,(pen.at[1]-view.y)/view.k]);
+// The thickness at both ends. A branch that had to start thinner has no tip thicker than that.
+function ends(){const start=Math.min(brush.start,attach.fit&&pen.from?.cap||Infinity);return [start,start<brush.start?Math.min(brush.tip,start):brush.tip]}
+// The traced line from its start on. When the start went into the wood, the line follows it there: by all of the way at the start and less and less the farther it has got from the press, so that it has no corner. A hand that trembles on the spot gets nowhere. The tip stays where it was traced.
+function traced(){
+ const {raw,from}=pen,dx=from.p[0]-from.press[0],dy=from.p[1]-from.press[1],far=[0];for(let i=1;i<raw.length;i++)far.push(Math.max(far[i-1],dist(raw[0],raw[i])));
+ const way=Math.min(4*Math.hypot(dx,dy),far.at(-1));if(!way)return raw;
+ return raw.map(([x,y],i)=>{const f=Math.max(0,1-far[i]/way);return [x+dx*f,y+dy*f]})
+}
 // The contour a drawing makes. A branch gets thinner along its length.
 function penShape(p=pen.p){
+ const [start,tip]=pen.kind==='trunk'?[]:ends();
  if(pen.kind==='trunk')return {poly:true,g:0,p};
- if(pen.kind==='free')return {poly:false,g:1,p:pen.raw&&fitStroke(pen.raw,1.5*W/(stage.clientWidth||960)/view.k/k(),brush.start,brush.tip)};
+ if(pen.kind==='free')return {poly:false,g:1,p:pen.raw&&fitStroke(traced(),onScreen(1.5),start,tip)};
  const far=[0];for(let i=1;i<p.length;i++)far.push(far[i-1]+dist(p[i-1],p[i]));
- return {poly:false,g:1,p:p.map(([x,y],i)=>{const t=far[i]/(far.at(-1)||1);return [x,y,brush.start*(1-t)+brush.tip*t]})}
+ return {poly:false,g:1,p:p.map(([x,y],i)=>{const t=far[i]/(far.at(-1)||1);return [x,y,start*(1-t)+tip*t]})}
 }
 function drawPen(){
  const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  if(stepNo===3&&m.root){const [x,y]=xy(m.root);ctx.lineWidth=u*2;ctx.strokeStyle='#ff7a32';ctx.beginPath();ctx.arc(x,y,9*u,0,7);ctx.moveTo(x-15*u,y);ctx.lineTo(x+15*u,y);ctx.moveTo(x,y-15*u);ctx.lineTo(x,y+15*u);ctx.stroke()}
  if(!pen)return;
- const free=pen.kind==='free',p=free?penShape().p||[]:pen.at?[...pen.p,pen.at]:pen.p,line=q=>{ctx.beginPath();for(const z of q)ctx.lineTo(...xy(z))};
+ if(pen.kind!=='trunk'&&pen.at&&!pen.raw&&!pen.p.length&&!space&&m.groups.length<MAXGROUPS)drawStart(startAt(penAt(),pen.alt),u);
+ const free=pen.kind==='free',p=free?penShape().p||[]:pen.at?[...pen.p,penAt()]:pen.p,line=q=>{ctx.beginPath();for(const z of q)ctx.lineTo(...xy(z))};
  ctx.lineWidth=u*1.5;ctx.strokeStyle='#fff';
  if(p.length>1){
   if(pen.kind!=='trunk'){const s=free?{poly:false,g:1,p}:penShape(p);line(polygon(s,m.width[1]));ctx.closePath();ctx.globalAlpha=.4;ctx.fillStyle=colors[1];ctx.fill();ctx.globalAlpha=1}
   line(sample(p.map(([x,y])=>[x,y]),false));ctx.stroke()
  }
  pen.p.map(xy).forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===0&&pen.kind==='trunk'&&pen.p.length>2?8:4)*u,0,7);ctx.fillStyle=i?'white':'#ff7a32';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})
+}
+// The dot of a branch to come: green on wood, with that wood outlined, amber where it will hang loose, white with Option.
+function drawStart(from,u){
+ const color=from.free?'#fff':holds(from)?'#5dff8f':'#ffb454',[x,y]=xy(from.p);
+ if(from.line){ctx.beginPath();for(const z of from.line)ctx.lineTo(...xy(z));ctx.closePath();ctx.lineWidth=u*1.5;ctx.strokeStyle=color;ctx.stroke()}
+ ctx.beginPath();ctx.arc(x,y,6*u,0,7);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=u*1.6;ctx.strokeStyle='#111';ctx.stroke()
 }
 function penStart(kind){penStop();penClosed.at=-1e9;if(m.groups.length>=MAXGROUPS){say('The mask is full: it holds 150 contours.');return}rooting=false;pen={kind,p:[],at:null};showWork();sync()}
 // A tool needs a view that shows what it does.
@@ -78,14 +103,16 @@ function penEnd(){
  addDrawn(penShape())
 }
 function addDrawn(s){
- saveState();const base=s.g?'Branch':'Trunk',names=new Set(m.groups.map(s=>s.n));
+ const loose=!!pen.from&&!holds(pen.from);saveState();const base=s.g?'Branch':'Trunk',names=new Set(m.groups.map(s=>s.n));
  let n=1;while(names.has(base+' '+n)||(n===1&&names.has(base)))n++;
- m.groups.push({n:n===1&&base==='Trunk'?base:base+' '+n,...s});m.on[s.g]=true;sel=m.groups.length-1;vertex=0;pen=lasting()?{kind:pen.kind,p:[],at:null}:null;sync()
+ m.groups.push({n:n===1&&base==='Trunk'?base:base+' '+n,...s});m.on[s.g]=true;sel=m.groups.length-1;vertex=0;if(loose)hung.add(choose());pen=lasting()?{kind:pen.kind,p:[],at:pen.at,alt:pen.alt}:null;sync()
 }
 // The button was let go. A press that went nowhere is no branch.
 function strokeEnd(){
  const raw=pen.raw,least=8*W/(stage.clientWidth||960)/view.k;
- if(!raw.some(p=>dist(xy(p),xy(raw[0]))>=least)){strokeDrop();return say('Hold the button and trace the branch. To click it point by point, take the Pen (P).')}
+ const {p,press}=pen.from,tip=raw.at(-1),back=(tip[0]-press[0])*(tip[0]-p[0])+(tip[1]-press[1])*(tip[1]-p[1])<0&&raw.every(q=>dist(q,press)<dist(p,press));
+ // Nor is one that ended before it reached the start in the wood.
+ if(back||[raw,traced()].some(l=>!l.some(p=>dist(xy(p),xy(l[0]))>=least))){strokeDrop();return say('Hold the button and trace the branch. To click it point by point, take the Pen (P).')}
  const s=penShape();pen.raw=null;addDrawn(s)
 }
 // The line goes, the tool stays.
@@ -100,7 +127,7 @@ function sync(){
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
  for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',s?.p[vertex][2]||0,' px'],['startR',brush.start,' px'],['tipR',brush.tip,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
  $(n).value=v;$(n+'O').textContent=n==='radius'&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
- $('radius').disabled=!s||s.poly;$('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
+ $('radius').disabled=!s||s.poly;$('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('fitParent').checked=attach.fit;$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
@@ -122,11 +149,13 @@ stage.onpointerdown=e=>{
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
- if(pen?.kind==='free'){if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');pen.raw=[inv(p)];drag={stroke:true};sync();return}
+ if(pen?.kind==='free'){if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');pen.from=startAt(inv(p),e.altKey);pen.raw=[inv(p)];drag={stroke:true};sync();return}
  let q=closest(p),limit=14*W/(stage.clientWidth||960)/view.k;
  if(pen){
   if(pen.kind==='trunk'&&pen.p.length>2&&dist(xy(pen.p[0]),p)<limit){penEnd();penClosed={at:performance.now(),p}}
-  else if(!pen.p.length||dist(xy(pen.p.at(-1)),p)>limit/3)penAdd(inv(p));
+  else if(pen.kind==='branch'&&!pen.p.length){pen.from=startAt(inv(p),e.altKey);penAdd(pen.from.p)}
+  // The second press of a double-click is no second point, also when the first one moved into the wood.
+  else if(!pen.p.length||dist(xy(pen.p.at(-1)),p)>limit/3&&!(pen.p.length===1&&pen.from&&dist(xy(pen.from.press),p)<=limit/3))penAdd(inv(p));
   return
  }
  if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
@@ -134,7 +163,7 @@ stage.onpointerdown=e=>{
  const i=hitContour(inv(p));if(i>=0){sel=i;vertex=0;sync()}
 };
 stage.onpointermove=e=>{
- let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen&&pen.kind!=='free'){pen.at=drag?null:inv(p);refresh()}if(!drag)return;
+ let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag&&!drag.stroke?null:pointer(e);pen.alt=e.altKey;refresh()}if(!drag)return;
  // Every place the mouse has been, also those between two frames.
  if(drag.stroke){if(!pen?.raw){drag=null;return}
   // The button was let go where the page did not hear of it.
@@ -168,6 +197,8 @@ function showPanel(on){
  document.body.classList.toggle('wide',!on);$('panelBtn').setAttribute('aria-expanded',on);$('panelTxt').textContent=on?'Hide panel':'Show panel';refresh()
 }
 $('panelBtn').onclick=()=>{$('panelBtn').blur();showPanel(document.body.classList.contains('wide'))};
+for(const type of ['keydown','keyup'])addEventListener(type,e=>{if(pen&&e.key==='Alt'){pen.alt=type==='keydown';refresh()}});
+$('fitParent').onchange=()=>{attach.fit=$('fitParent').checked;keepBrush();$('fitParent').blur();refresh()};
 $('again').onchange=()=>{if(pen?.kind in again)again[pen.kind]=$('again').checked;keepBrush();$('again').blur();refresh()};
 // The tools by letter. A drawing under way ends as when the step is changed: it stays if it has points enough.
 const tools={KeyV:'',KeyT:'drawTrunk',KeyD:'drawBranch',KeyP:'drawPen',KeyC:'newCut',KeyR:'setRoot'};
