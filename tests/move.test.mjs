@@ -171,7 +171,7 @@ test("a root that was set on moved wood goes along, one elsewhere stays, and Und
 });
 
 test("a drag given up, or back at its start, leaves everything as it was", async () => {
-  for (const [how, run] of [["Escape", () => page.press("Escape")], ["undo", () => page.press("KeyZ", { meta: true })], ["blur", () => page.eval("dispatchEvent(new Event('blur'));0")], ["cancel", () => page.eval("stage.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));0")], ["step", () => page.eval("setStep(2);setStep(3)")]]) {
+  for (const [how, run] of [["Escape", () => page.press("Escape")], ["undo", () => page.press("KeyZ", { meta: true })], ["blur", () => page.eval("dispatchEvent(new Event('blur'));0")], ["the output is lost", () => page.eval("loseOutput('Syphon stopped answering.');lost='';0")], ["cancel", () => page.eval("stage.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));0")], ["step", () => page.eval("setStep(2);setStep(3)")]]) {
     await fresh();
     await page.eval("m.root=inv([1050,500]);sync();draw()");
     const was = await text();

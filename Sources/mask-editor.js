@@ -404,6 +404,7 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  // Keys in a name, a dialog or an open panel of the header are meant for that.
  const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.code==='KeyA'&&!elsewhere&&e.target.type!=='number'){e.preventDefault();if(!e.repeat&&!drag&&canEdit()&&$('nodes').checked&&m.groups.length){pickEvery();sync()}return}
+ if(e.code==='Slash'&&e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!drag&&e.target.type!=='text'){e.preventDefault();$('keysBtn').click();return}
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
  if(e.code==='Escape'&&!e.repeat&&!elsewhere){if(!dragDrop()&&canEdit()){pickNone();sync()}return}
  if(pen&&pen.kind!=='free'&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
