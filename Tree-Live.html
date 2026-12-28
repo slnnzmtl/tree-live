@@ -2671,7 +2671,8 @@ function seqEdit(change,l=seqLayer){
 }
 // What of a queue has a say in the show: one that is not in use does not, nor does the order in a set.
 const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
-function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seq[l].idle=null;seqFollow();seqDraw()}
+// While a queue waits, going back to what plays is an edit too: it stays when that queue comes in.
+function seqPut(l,d){seq[l].draft=!seq[l].pend&&sameSeq(d,seqLayers[l].live())?null:d;seq[l].idle=null;seqFollow();seqDraw()}
 // A draft that changes nothing goes along when the show is changed elsewhere, so that it never becomes a change nobody made. idle: the show it was last the same as.
 function seqFollow(){
  let moved=false;
@@ -2681,7 +2682,7 @@ function seqFollow(){
    const d={...s.draft};for(const k in live)if(sameSeq(d[k],s.idle[k]))d[k]=live[k];
    s.draft=d;if(seqDrafts().includes(l))s.draft=null;moved=true
   }
-  s.idle=s.draft&&!seqDrafts().includes(l)?live:null
+  s.idle=s.draft&&!s.pend&&!seqDrafts().includes(l)?live:null
  }
  return moved
 }
@@ -2786,8 +2787,8 @@ const seqDrop=()=>seqEdit(d=>{if(!seqUses(d)||!(seqAt in d.route))return;d.route
 // The draft, drawn. Blocks are as long as they last.
 const beatsTime=n=>{const s=Math.round(n*60/num('tempo'));return s<60?s+' s':Math.floor(s/60)+' min '+two(s%60)+' s'},beatsAt=n=>{const s=Math.floor(n*60/num('tempo')+1e-6);return Math.floor(s/60)+':'+two(s%60)};
 const degrees=n=>(n>0?'+':n<0?'−':'')+Math.abs(n)+'°';
-// The layers whose draft would change the show. A draft that differs only in a queue that is not in use is kept, but not counted.
-const seqDrafts=()=>Object.keys(seq).filter(l=>seq[l].draft&&!sameSeq(seqSays(seq[l].draft),seqSays(seqLayers[l].live())));
+// The layers whose draft would change the show, or what waits to come in. A draft that differs only in a queue that is not in use is kept, but not counted.
+const seqDrafts=()=>Object.keys(seq).filter(l=>{const {draft,pend}=seq[l];return draft&&[seqLayers[l].live(),pend].some(x=>x&&!sameSeq(seqSays(draft),seqSays(x)))});
 // The scenes a queue goes through, by place: none for a background without a count of its own.
 const seqPlaces=(l,d)=>d.link==='scene'||d.link==='manual'?[]:d.order==='all'?seqLayers[l].names.map((_,i)=>i):d.route;
 // The orders that go by place, and so have a time for every block; the others only have a set. Two of those go by colour.

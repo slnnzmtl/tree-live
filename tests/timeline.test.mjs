@@ -184,6 +184,31 @@ test("a queue out of use is no change, whatever else is edited or happens", asyn
   assert.deepEqual(await page.eval("[seqDrafts(),seq.tree.draft]"), [[], null]);
 });
 
+test("going back to the old queue while a new one waits is an edit, and stays", async () => {
+  const change = () => page.eval("phrase=num('auto');advance(0,0);seqShow();0");
+  await fresh("vals.order='all';0");
+  for (const i of [6, 7]) await bankClick("tree", i);
+  await page.eval("$('seqNext').click();$('sqOrder').value='all';$('sqOrder').onchange();seqShow()");
+  assert.match(await page.eval("$('seqText').textContent"), /Later edits are only in the draft\.$/);
+  await change();
+  assert.deepEqual(await page.eval("[vals.order,seqDrafts(),seqNow('tree').order]"), ["set", ["tree"], "all"]);
+  assert.ok((await diff()).includes("~ Order: Queue → In order"));
+  // Exactly what plays, by taking the new scene out again.
+  await fresh("runTree({...seqLayers.tree.live(),profile:-1,order:'set',route:[1,2,3]});seqEdit(d=>d.route=[1,2,3,9],'tree');$('seqNext').click();seqEdit(d=>d.route=[1,2,3],'tree');seqShow()");
+  await change();
+  assert.deepEqual(await page.eval("[route,seqNow('tree').route,seqDrafts()]"), [[1, 2, 3, 9], [1, 2, 3], ["tree"]]);
+  // Applied instead of what waits: the show stays as it is.
+  await fresh("runTree({...seqLayers.tree.live(),profile:-1,order:'set',route:[1,2,3]});seqEdit(d=>d.route=[1,2,3,9],'tree');$('seqNext').click();seqEdit(d=>d.route=[1,2,3],'tree');seqShow();$('seqNext').click();seqShow()");
+  await change();
+  assert.deepEqual(await page.eval("[route,seqDrafts(),seq.tree.draft]"), [[1, 2, 3], [], null]);
+  // The background, going back to the tree's changes.
+  await fresh();
+  await bankClick("back", 7);
+  await page.eval("$('seqNext').click();$('sqLink').value='scene';$('sqLink').onchange()");
+  await change();
+  assert.deepEqual(await page.eval("[back.auto.link,seqNow('back').link,seqDrafts()]"), ["queue", "scene", ["back"]]);
+});
+
 test("a pull of the colour shift belongs to the scene it began on", async () => {
   await fresh("seqEdit(d=>d.route=[1,8],'tree');seqAt=0;seqDraw()");
   await page.eval("(s=>{s.onpointerdown();s.value=90;s.oninput();seq.tree.draft.route=[8,1];seqDraw();s.value=90;s.onchange()})($('sqItemShift'))");
