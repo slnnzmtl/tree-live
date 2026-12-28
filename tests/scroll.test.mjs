@@ -62,6 +62,53 @@ test("two fingers on a trackpad move the view with them, and never off the pictu
   near((await view()).x, 200 - 10 * u, 1e-6);
 });
 
+/** How far the picture is from filling the canvas, at worst of the two directions, in pixels of the canvas. */
+const gap = ({ x, y, k }) => Math.max(0, x, y, 1920 * (1 - k) - x, 1080 * (1 - k) - y);
+
+test("zooming out brings the picture back into place without leaving it or a jump, wherever the view was", async () => {
+  for (const way of ["pinch", "ctrl"]) for (const corner of [[-9000, -9000], [9000, 9000]]) {
+    await fresh(true);
+    await page.eval("zoom(3)");
+    await wheel(...corner);
+    let last = await view();
+    for (let i = 1; i <= 60 && last.k > 1; i++) {
+      if (way === "pinch") await pinch([0.97]); else await wheel(0, 3, { ctrl: true });
+      const now = await view();
+      assert.ok(gap(now) < 1e-6, `${way}: ${JSON.stringify(now)}`);
+      assert.ok(Math.hypot(now.x - last.x, now.y - last.y) < 200, `a jump from ${JSON.stringify(last)} to ${JSON.stringify(now)}`);
+      last = now;
+    }
+    assert.deepEqual(last, { x: 0, y: 0, k: 1 });
+  }
+  // The same steps in and out end at 100% exactly.
+  await fresh(true);
+  for (const d of [-7, 7]) for (let i = 0; i < 20; i++) await wheel(0, d, { ctrl: true, at: d < 0 ? [300, 200] : [1500, 900] });
+  assert.deepEqual(await view(), { x: 0, y: 0, k: 1 });
+  // What Space + drag took off the picture comes back bit by bit.
+  await page.eval("zoom(2);view.x=400;draw()");
+  let last = await view();
+  while (last.k > 1) {
+    await pinch([0.95]);
+    const now = await view();
+    assert.ok(gap(now) <= gap(last) + 1e-6 && gap(last) - gap(now) < 80, `${JSON.stringify(last)} ${JSON.stringify(now)}`);
+    last = now;
+  }
+  assert.deepEqual(last, { x: 0, y: 0, k: 1 });
+});
+
+test("a view that is dragged goes on from where a zoom has put it", async () => {
+  await fresh(true);
+  await page.eval("zoom(2)");
+  await page.down("Space");
+  await page.trace([[960, 540], [1000, 560]], { up: false });
+  await pinch([2]);
+  const was = await view();
+  await page.eval(`(()=>{const b=stage.getBoundingClientRect(),[x,y]=hover.at;stage.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,buttons:1,clientX:b.x+(x+10)*b.width/1920,clientY:b.y+y*b.height/1080}));return 0})()`);
+  const now = await view();
+  await page.letGo(); await page.up("Space");
+  near(now.x - was.x, 10, 0.1); near(now.y - was.y, 0, 0.1);
+});
+
 test("the wheel of a mouse zooms step by step, and so does any scrolling where nobody knows the device", async () => {
   for (const fine of [false, undefined]) {
     await fresh(fine);

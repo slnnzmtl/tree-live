@@ -364,7 +364,7 @@ static NSNumber*stampOf(NSString*path){NSDate*t=[NSFileManager.defaultManager at
  if(@available(macOS 14.0,*)){cfg.preferences.inactiveSchedulingPolicy=WKInactiveSchedulingPolicyNone;}
  [cfg.userContentController addScriptMessageHandler:self name:@"tree"];
  view=[[WKWebView alloc]initWithFrame:window.contentView.bounds configuration:cfg];view.UIDelegate=self;view.navigationDelegate=self;
- // A trackpad scrolls in fine steps, a wheel in notches. The page cannot tell them apart, so it hears of every change before the event itself comes.
+ // A trackpad scrolls in fine steps, a wheel in notches. The page cannot tell them apart, so the app tells it of every change. A page that is busy may take a scroll or two for the other kind.
  scrollKind=-1;[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskScrollWheel handler:^NSEvent*(NSEvent*e){int fine=e.hasPreciseScrollingDeltas;if(e.window==self->window&&fine!=self->scrollKind){self->scrollKind=fine;[self->view evaluateJavaScript:fine?@"window.fineScroll=true":@"window.fineScroll=false" completionHandler:nil];}return e;}];
  window.contentView=view;
  [window setFrameOrigin:NSMakePoint(round(NSMidX(r)-window.frame.size.width/2),round(NSMidY(r)-window.frame.size.height/2))];

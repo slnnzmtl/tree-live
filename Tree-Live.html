@@ -1599,17 +1599,25 @@ stage.ondblclick=e=>{if(pen){if(pen.kind!=='free'){if(pen.extra)pen.p.pop();pen.
  if(!was&&s!==choose()||s.p.some((v,i)=>dist(xy(v),pos(e))<=onView(s===choose()&&i===pointNo()?8:6)))return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
  if(!was&&best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);pickPoint(s,j+1);sync()};
-function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
+// Zooms the view around p. The picture fills the canvas at every step; where Space + drag has taken it off, it comes back bit by bit on the way out.
+function zoom(f,p=[960,540]){
+ const k=view.k;let K=Math.min(9,Math.max(1,k*f));if(K<1+1e-6)K=1;
+ const side=(x,size,p)=>{const off=x>0?x:Math.min(0,x-size*(1-k)),left=off*Math.min(1,(K-1)/(k-1||1e-9));return Math.max(size*(1-K)+Math.min(0,left),Math.min(Math.max(0,left),p-(p-x)*K/k))};
+ view.x=side(view.x,W,p[0])+0;view.y=side(view.y,H,p[1])+0;view.k=K;
+ // A drag of the view goes on from here.
+ if(drag?.view){drag.view={...view};drag.a=hover?.at||drag.a}
+ refresh()
+}
 // Moves the view, but not off the picture. Where Space + drag has gone farther, it only comes back.
 function pan(dx,dy){
  const keep=(to,least,now)=>Math.max(Math.min(least,now),Math.min(Math.max(0,now),to)),u=W/(stage.clientWidth||960);
  view.x=keep(view.x-dx*u,W*(1-view.k),view.x);view.y=keep(view.y-dy*u,H*(1-view.k),view.y);refresh()
 }
-// fineScroll is true for a trackpad and false for a wheel with notches. The app sets it before each event of another kind (main.mm), as macOS knows the device. A page alone cannot tell in WebKit, where both look the same, so in a browser every scroll zooms.
+// fineScroll is true for a trackpad and false for a wheel with notches. The app sets it whenever the device changes (main.mm), as macOS knows which it is. A page alone cannot tell in WebKit, where both look the same, so in a browser every scroll zooms.
 stage.onwheel=e=>{
  e.preventDefault();const fine=window.fineScroll===true;
  // Chrome and Firefox send a pinch as a scroll with Ctrl.
- if(e.ctrlKey||e.metaKey&&fine)return zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.01))),pointer(e));
+ if(e.ctrlKey||e.metaKey&&fine)return zoom(Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*(e.deltaMode?.16:.01)))),pointer(e));
  if(!fine){if(e.deltaY)zoom(e.deltaY<0?1.14:1/1.14,pointer(e))}
  else if(!drag?.view)pan(e.deltaX,e.deltaY)
 };
