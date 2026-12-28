@@ -88,7 +88,7 @@ output{color:#bdff57}
 #mixer .chips button{min-width:0;padding:2px;overflow:hidden;text-overflow:ellipsis}
 #mixer .chips[data-for=motion],#mixer .chips[data-for=backMotion]{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
 #mixer .chips[data-for=order],#mixer .chips[data-for=backOrder]{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
-.chips button.active{background:#e9efec;color:#0b0e0f;border-color:#e9efec}
+.chips button.active{background:#e9efec;color:#0b0e0f;border-color:#e9efec}.chips button.active kbd{color:#0b0e0f;border-color:#8d9997}
 #explain,#backExplain{min-height:34px}
 .wave{width:44px;height:15px;flex-shrink:0}
 #treePane .opt.inline{grid-template-columns:84px minmax(0,1fr)}
