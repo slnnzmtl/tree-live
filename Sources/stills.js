@@ -46,7 +46,3 @@ function layerWords(){
  const n=airCircles().list.filter(Boolean).length,key=[parts.tree,parts.orbs,back.on,scene,back.mode,n].join();if(key===layersShown)return;layersShown=key;
  for(const [id,on,what] of [['treeOn',parts.tree,names[scene]],['orbsOn',parts.orbs,n+(n===1?' circle':' circles')],['backOn',back.on,backNames[back.mode]]]){$(id).dataset.title??=$(id).title;$(id).title=on?$(id).dataset.title:'Off. Comes back with '+what}
 }
-// Everything but the Quick Mix, closed at first where there is little room.
-function showDetails(on){$('details').hidden=!on;$('detailsBtn').setAttribute('aria-expanded',on);$('detailsBtn').querySelector('.mark').textContent=on?'−':'+'}
-$('detailsBtn').onclick=()=>{const on=$('details').hidden;showDetails(on);try{localStorage.setItem('treelive2.details',on?'1':'0')}catch{}$('detailsBtn').blur()};
-{let kept=null;try{kept=localStorage.getItem('treelive2.details')}catch{}showDetails(kept?kept==='1':innerWidth>1300&&innerHeight>820)}
