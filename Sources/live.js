@@ -119,7 +119,7 @@ function syncChips(){for(const {list,keys} of chipSets)keys.forEach((b,i)=>{b.cl
 function padInside(name,color,key){return '<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+color+'"></i><span class="marks"><em class="cue" hidden></em><i class="q" hidden></i>'+(key?'<kbd>'+key+'</kbd>':'')+'</span><b>'+name+'</b>'}
 const buttons=names.map((s,i)=>{
  let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
- b.onclick=()=>{padTree(i);b.blur()};$('bank').append(b);return b
+ b.onclick=e=>{if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
 });
 function select(i){
  i=(i+names.length)%names.length;
@@ -129,6 +129,7 @@ function select(i){
   else{tmOldOff=0;if(tm-tmBase>=4000){const nb=tmBase+Math.floor((tm-tmBase)/4000)*4000;tmOldOff=nb-tmBase;tmBase=nb}}
   previous=scene;scene=i;fade=duration=num('fade')
  }
+ if(cue.tree===scene)cue.tree=-1;
  backFollowScene(scene);
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
@@ -173,6 +174,11 @@ function shortcut(e){
  // Blackout works from everywhere, a focused number or list included; the letter never gets into it. Only a field for a name takes it as text.
  if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
+ if(e.code==='Enter'||e.code==='NumpadEnter'){
+  // On a button that was reached with Tab, Return presses that button.
+  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
+  return
+ }
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -275,6 +281,7 @@ function fft(dt){
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
  if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
 }
+/*include:cue.js*/
 /*include:auto.js*/
 
 /*include:back.js*/

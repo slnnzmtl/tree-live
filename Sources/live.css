@@ -314,10 +314,11 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .deckHead button{min-height:26px;padding:0 6px 0 8px;font-size:12px;gap:6px}
 .stripe{width:4px;height:18px;border-radius:2px;flex-shrink:0;background:#3a474b}
 .deckName{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1.5px}
-.deckRow{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);align-items:center;gap:8px;color:#a9b5b9}
+.deckRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;color:#a9b5b9}
 .deckRow small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now,.nextName{line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .now{font-size:19px;font-weight:700;color:#e9efec}.nextName{font-size:15px;font-weight:600;color:#cfd8d6}
+.go{min-width:40px;min-height:34px;padding:0 6px;font-weight:700}.nextLine{display:flex;align-items:center;gap:6px;min-width:0}.nextLine .nextName{min-width:0}.uncue{flex:none;min-width:22px;min-height:20px;padding:0;font-size:14px;line-height:1}.uncue[hidden]{display:none}.cued .nextName,.cued .lookNames b{color:#ffb454}
 .deck.off .stripe{opacity:.3}.deck.off .now{color:#a9b5b9}
 .prog{height:4px;border-radius:2px;background:#232d31;overflow:hidden}.prog i{display:block;width:0;height:100%}
 .laneRow{display:flex;gap:6px}
@@ -340,7 +341,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .marks{position:absolute;left:7px;right:4px;top:4px;display:flex;align-items:center;gap:3px}.marks kbd{margin-left:auto;font-size:10px;line-height:13px;padding:0 3px;background:#0b0e0fb3}
 .cue,.q{padding:0 5px;border-radius:3px;font:700 9.5px/15px ui-monospace,Menlo,monospace;letter-spacing:.4px;background:#e9efec;color:#0b0e0f}.cue[hidden],.q[hidden]{display:none}
 .active .cue{background:#bdff57;color:#101a06}.marks .q{background:#101a06;color:#bdff57;box-shadow:inset 0 0 0 1px #bdff57}
-#bank button.active,#backBank button.active{border:2px solid #bdff57}#bank button.next,#backBank button.next{border:2px dashed #e9efec}
+#bank button.active,#backBank button.active{border:2px solid #bdff57}#bank button.next,#backBank button.next{border:2px dashed #e9efec}#bank button.cued,#backBank button.cued{border:2px dashed #ffb454}.cued .cue{background:#ffb454;color:#1e1a10}
 #backBank.off button,.treeOff #bank button{opacity:.6}#backBank.off button.active{border-color:#a9b5b9}
 /* Queue view: the place takes the room of the key; what is outside the queue steps back but stays readable. */
 .queueView .marks kbd{display:none}.outside .still{opacity:.4}
@@ -360,12 +361,12 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .chips:is([data-for=motion],[data-for=backMotion]){display:none!important}#motion,#backMotion{display:block!important;width:100%;min-height:30px;padding:3px 10px}
  .pane .note:not([id],.blkHead .note,.keep){display:none}
 }
-@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) 12px fit-content(62%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
+@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
 #detClose{display:none}
 @media(min-width:1181px){
  /* A deck as one line of names with the switches of the layer beside it. */
  :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}
- :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) 12px fit-content(62%);gap:6px}:is(.lay-performance,.lay-preview) #treeOn{font-size:0;gap:4px}:is(.lay-performance,.lay-preview) .now{font-size:17px}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
+ :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}:is(.lay-performance,.lay-preview) #treeOn{font-size:0;gap:4px}:is(.lay-performance,.lay-preview) .now{font-size:17px}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
  .lay-performance main{grid-template-columns:minmax(0,1fr) 316px}.lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
  :is(.lay-performance,.lay-preview) .stageRow{display:grid;grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(var(--side),1fr);align-items:stretch;align-content:start}
  :is(.lay-performance,.lay-preview) .monitor{align-self:start}
@@ -387,3 +388,4 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .lay-preview .hits{padding:8px}.lay-preview #hit{flex:0 1 180px;margin-top:auto}
  .lay-preview .peek{position:relative;inset:auto;width:auto;max-width:none;flex-wrap:wrap}.lay-preview #lookMove{display:none}.lay-preview .lookNames{white-space:normal}.lay-preview .peek canvas{max-width:200px}
 }
+@media(min-width:1181px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}

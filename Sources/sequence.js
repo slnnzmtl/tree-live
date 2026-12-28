@@ -16,7 +16,7 @@ function seqEdit(change,l=seqLayer){
 }
 function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seqDraw()}
 function seqStep(a,b){const s=seq[seqLayer];if(!s[a].length)return;s[b].push(seqNow(seqLayer));seqPut(seqLayer,s[a].pop())}
-function seqForget(){for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqIn=[];seqDraw()}
+function seqForget(){dropCues();for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqIn=[];seqDraw()}
 // A program as a queue. −1 is “No program”: the queue set by hand comes back.
 function seqProgram(l,i){
  if(l==='tree'){
@@ -66,13 +66,14 @@ function seqRun(l,d){
 // Is there a next change for this layer to wait for, and in how many beats?
 const seqWithTree=()=>back.auto.link==='scene';
 const seqCan=l=>l==='tree'?tSeq:back.on&&back.auto.seq&&(!seqWithTree()||tSeq);
+const seqHeld=l=>seqCan(l)&&(onHold[l]||l==='back'&&seqWithTree()&&onHold.tree);
 // What waits, in words.
-function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits until the output is back on Program.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits: “Change” is off.')}
+function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits until the output is back on Program.':seqHeld(l)?'comes in with “Go”.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits for “Go”: “Change” is off.')}
 function seqLeft(l){const [n,at]=l==='tree'||seqWithTree()?[num('auto'),phrase]:[back.auto.span,backPhrase];return Math.max(1,Math.ceil(n-at%n))}
 function applyNext(l=seqLayer){const d=seq[l].draft;if(!d||seqEmpty(d)||!seqCan(l))return;seq[l].pend=copy(d);seqDraw()}
 // At once. A scene that is in the new queue stays and its count runs on; another one gives way to the first of the queue.
 function applyNow(l=seqLayer){
- const d=seq[l].draft;if(!d||seqEmpty(d))return;seqRun(l,copy(d));
+ const d=seq[l].draft;if(!d||seqEmpty(d))return;letGo(l);seqRun(l,copy(d));
  // A shorter length than what has passed must not make it change at once.
  if(l==='tree')phrase%=num('auto');else backPhrase%=back.auto.span;
  if(l==='tree'){if(seqUses(d)&&!d.route.includes(scene))select(route[0])}
@@ -81,7 +82,7 @@ function applyNow(l=seqLayer){
 }
 // The scene or the background changes by itself now: what waited for this comes in first.
 function seqBoundary(l){
- const own=seq.back.pend&&(l==='back'||seqWithTree()&&seqCan('back')),ran=own||l==='tree'&&seq.tree.pend;
+ const own=seq.back.pend&&(l==='back'||backWithTree()),ran=own||l==='tree'&&seq.tree.pend;
  if(l==='tree'&&seq.tree.pend)seqRun('tree',seq.tree.pend);
  if(own)seqRun('back',seq.back.pend);
  if(ran)seqDraw();
@@ -138,7 +139,7 @@ function seqShow(){
  if(!editing)seqIn=[];
  const l=sequencing?seqLayer:seqTold(),s=seq[l],what=l==='tree'?'tree':'background',can=seqCan(l),left=can?seqLeft(l):0;
  const both=!sequencing&&seq.tree.pend&&seq.back.pend,show=sequencing||!!s.pend||seqIn.length>0,empty=!!s.draft&&seqEmpty(s.draft);
- const key=[l,show,both,seqIn.join('+'),holding(),both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&nextSaid.tree+nextSaid.back+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
+ const key=[l,show,both,seqIn.join('+'),holding(),onHold.tree,onHold.back,both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&nextSaid.tree+nextSaid.back+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=s.pend?'follow':s.draft?'draft':'same';if(!show)return;
  const newer=s.draft&&(s.pend?!sameSeq(s.draft,s.pend):seqIn.length>0);
  $('seqText').textContent=s.pend||seqIn.length?['tree','back'].flatMap(x=>seq[x].pend&&(!sequencing||x===l)?seqWaits(x):seqIn.includes(x)?'The new '+(x==='tree'?'tree':'background')+' queue plays now.':[]).join(' ')+(newer?' Later edits are only in the draft.':''):empty?'The queue is empty: add '+seqLayers[l].many+' before you apply it.':s.draft?'Draft: the '+what+' still plays the earlier queue.'+(can?'':l==='back'&&!back.on?' The layer is off, so there is no next change.':' “Change” is off, so there is no next change to wait for.'):'The '+what+' plays this queue. Edits stay here until you apply them.';

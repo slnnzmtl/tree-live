@@ -317,10 +317,11 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .deckHead button{min-height:26px;padding:0 6px 0 8px;font-size:12px;gap:6px}
 .stripe{width:4px;height:18px;border-radius:2px;flex-shrink:0;background:#3a474b}
 .deckName{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1.5px}
-.deckRow{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);align-items:center;gap:8px;color:#a9b5b9}
+.deckRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;color:#a9b5b9}
 .deckRow small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now,.nextName{line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .now{font-size:19px;font-weight:700;color:#e9efec}.nextName{font-size:15px;font-weight:600;color:#cfd8d6}
+.go{min-width:40px;min-height:34px;padding:0 6px;font-weight:700}.nextLine{display:flex;align-items:center;gap:6px;min-width:0}.nextLine .nextName{min-width:0}.uncue{flex:none;min-width:22px;min-height:20px;padding:0;font-size:14px;line-height:1}.uncue[hidden]{display:none}.cued .nextName,.cued .lookNames b{color:#ffb454}
 .deck.off .stripe{opacity:.3}.deck.off .now{color:#a9b5b9}
 .prog{height:4px;border-radius:2px;background:#232d31;overflow:hidden}.prog i{display:block;width:0;height:100%}
 .laneRow{display:flex;gap:6px}
@@ -343,7 +344,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .marks{position:absolute;left:7px;right:4px;top:4px;display:flex;align-items:center;gap:3px}.marks kbd{margin-left:auto;font-size:10px;line-height:13px;padding:0 3px;background:#0b0e0fb3}
 .cue,.q{padding:0 5px;border-radius:3px;font:700 9.5px/15px ui-monospace,Menlo,monospace;letter-spacing:.4px;background:#e9efec;color:#0b0e0f}.cue[hidden],.q[hidden]{display:none}
 .active .cue{background:#bdff57;color:#101a06}.marks .q{background:#101a06;color:#bdff57;box-shadow:inset 0 0 0 1px #bdff57}
-#bank button.active,#backBank button.active{border:2px solid #bdff57}#bank button.next,#backBank button.next{border:2px dashed #e9efec}
+#bank button.active,#backBank button.active{border:2px solid #bdff57}#bank button.next,#backBank button.next{border:2px dashed #e9efec}#bank button.cued,#backBank button.cued{border:2px dashed #ffb454}.cued .cue{background:#ffb454;color:#1e1a10}
 #backBank.off button,.treeOff #bank button{opacity:.6}#backBank.off button.active{border-color:#a9b5b9}
 /* Queue view: the place takes the room of the key; what is outside the queue steps back but stays readable. */
 .queueView .marks kbd{display:none}.outside .still{opacity:.4}
@@ -363,12 +364,12 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .chips:is([data-for=motion],[data-for=backMotion]){display:none!important}#motion,#backMotion{display:block!important;width:100%;min-height:30px;padding:3px 10px}
  .pane .note:not([id],.blkHead .note,.keep){display:none}
 }
-@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) 12px fit-content(62%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
+@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
 #detClose{display:none}
 @media(min-width:1181px){
  /* A deck as one line of names with the switches of the layer beside it. */
  :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}
- :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) 12px fit-content(62%);gap:6px}:is(.lay-performance,.lay-preview) #treeOn{font-size:0;gap:4px}:is(.lay-performance,.lay-preview) .now{font-size:17px}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
+ :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}:is(.lay-performance,.lay-preview) #treeOn{font-size:0;gap:4px}:is(.lay-performance,.lay-preview) .now{font-size:17px}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
  .lay-performance main{grid-template-columns:minmax(0,1fr) 316px}.lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
  :is(.lay-performance,.lay-preview) .stageRow{display:grid;grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(var(--side),1fr);align-items:stretch;align-content:start}
  :is(.lay-performance,.lay-preview) .monitor{align-self:start}
@@ -390,6 +391,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .lay-preview .hits{padding:8px}.lay-preview #hit{flex:0 1 180px;margin-top:auto}
  .lay-preview .peek{position:relative;inset:auto;width:auto;max-width:none;flex-wrap:wrap}.lay-preview #lookMove{display:none}.lay-preview .lookNames{white-space:normal}.lay-preview .peek canvas{max-width:200px}
 }
+@media(min-width:1181px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}
 </style><div id="top"><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projBtn" aria-expanded="false">Project ▾</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button>
@@ -421,20 +423,20 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div class="decks">
 <section class="card deck" id="treeDeck" aria-label="Tree deck">
 <div class="deckHead"><i class="stripe" id="nowBar"></i><b class="deckName">TREE</b><button id="orbsOn" class="switch push" role="switch" aria-checked="true" title="Turn all circles on or off. The tree and background stay">Circles<i class="tgl"></i></button><button id="treeOn" class="switch" role="switch" aria-checked="true" title="Turn the trunk and branches on or off. The background and circles stay · Q" aria-label="Tree on">On <kbd>Q</kbd><i class="tgl"></i></button></div>
-<div class="deckRow"><div><small id="nowNum"></small><div class="now" id="current"></div></div><span aria-hidden="true">→</span><div><small id="nextWhen"></small><div class="nextName" id="nextName"></div></div></div>
+<div class="deckRow"><div><small id="nowNum"></small><div class="now" id="current"></div></div><button id="goTree" class="go" title="Make the next change now · Return" aria-label="Go: next scene now">Go</button><div><small id="nextWhen"></small><div class="nextLine"><div class="nextName" id="nextName"></div><button id="uncueTree" class="uncue" title="Take the cue back" aria-label="Take the cued scene back" hidden>×</button></div></div></div>
 <div class="prog" title="Time to the next change"><i id="tNextFill"></i></div>
 <div class="laneRow"><button id="tSeqPill" class="laneSw" role="switch" title="Scenes change by themselves"><span><b>Change</b><small id="tSeqSum"></small></span><i class="tgl"></i></button><button id="tModPill" class="laneSw" role="switch" title="Motion moves brightness, speed and hue"><span><b>Motion</b><small id="tModSay"></small></span><i class="tgl"></i><i class="cycle" title="Position in the tree’s motion cycle"><i id="progress"></i></i></button><button id="arm" class="both" role="switch" aria-checked="false" title="Turns Change and Motion of the tree on and off together · A" aria-label="Tree auto: Change and Motion"><kbd>A</kbd></button></div>
 </section>
 <section class="card deck" id="backNow" aria-label="Background deck">
 <div class="deckHead"><i class="stripe" id="backBar"></i><b class="deckName">BACKGROUND</b><button id="backOn" class="switch push" role="switch" aria-checked="false" title="Turn the background layer on or off · G" aria-label="Background on">On <kbd>G</kbd><i class="tgl"></i></button></div>
-<div class="deckRow"><div><small id="backNum"></small><div class="now" id="backNowName"></div></div><span aria-hidden="true">→</span><div><small id="backNext"></small><div class="nextName" id="backNextName"></div></div></div>
+<div class="deckRow"><div><small id="backNum"></small><div class="now" id="backNowName"></div></div><button id="goBack" class="go" title="Make the next change now · Shift+Return" aria-label="Go: next background now">Go</button><div><small id="backNext"></small><div class="nextLine"><div class="nextName" id="backNextName"></div><button id="uncueBack" class="uncue" title="Take the cue back" aria-label="Take the cued background back" hidden>×</button></div></div></div>
 <div class="prog" title="Time to the next change"><i id="bNextFill"></i></div>
 <div class="laneRow"><button id="bSeqPill" class="laneSw" role="switch" title="Backgrounds change by themselves"><span><b>Change</b><small id="bSeqSum"></small></span><i class="tgl"></i></button><button id="bModPill" class="laneSw" role="switch" title="Motion moves the background’s brightness, speed and hue"><span><b>Motion</b><small id="bModSay"></small></span><i class="tgl"></i></button><button id="backArm" class="both" role="switch" aria-checked="false" title="Turns Change and Motion of the background on and off together · Shift+A" aria-label="Background auto: Change and Motion"><kbd>⇧A</kbd></button></div>
 </section>
 </div>
 </div>
 <section class="card layer" id="treeLayer" aria-label="Scenes">
-<div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><div id="afterBox" role="group" aria-label="After a click" title="What the count to the next change does when you choose a scene or a background by hand"><span>After a click</span><div class="chips" data-for="afterClick"></div><select id="afterClick" hidden><option value="again">Start again</option><option value="keep">Keep the count</option></select></div><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
+<div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><div id="afterBox" role="group" aria-label="After a click" title="What the count to the next change does when you choose a scene or a background by hand"><span>After a click</span><div class="chips" data-for="afterClick"></div><select id="afterClick" hidden><option value="again">Start again</option><option value="keep">Keep the count</option><option value="hold">Hold</option></select></div><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
 <div id="bank" role="group" aria-label="Scenes"></div>
 </section>
 <section class="card layer" id="backLayer" aria-label="Backgrounds">
@@ -442,7 +444,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div id="backBank" role="group" aria-label="Backgrounds"></div>
 </section>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Standard, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Standard, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>1 2 3</kbd><span>while drawing: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing: thinner or thicker</span><kbd>Shift</kbd><span>pen or trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>Cmd+A</kbd><span>select all points</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card"><div class="row"><span class="seg" role="group" aria-label="Layer"><button data-layer="tree">Tree</button><button data-layer="back">Background</button></span><h3 id="sqTitle"></h3><span class="mono count" id="sqCount"></span><button class="push" id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
 <div id="sqList" role="group" aria-label="The queue, in order"></div>
@@ -2143,7 +2145,7 @@ function syncChips(){for(const {list,keys} of chipSets)keys.forEach((b,i)=>{b.cl
 function padInside(name,color,key){return '<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+color+'"></i><span class="marks"><em class="cue" hidden></em><i class="q" hidden></i>'+(key?'<kbd>'+key+'</kbd>':'')+'</span><b>'+name+'</b>'}
 const buttons=names.map((s,i)=>{
  let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
- b.onclick=()=>{padTree(i);b.blur()};$('bank').append(b);return b
+ b.onclick=e=>{if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
 });
 function select(i){
  i=(i+names.length)%names.length;
@@ -2153,6 +2155,7 @@ function select(i){
   else{tmOldOff=0;if(tm-tmBase>=4000){const nb=tmBase+Math.floor((tm-tmBase)/4000)*4000;tmOldOff=nb-tmBase;tmBase=nb}}
   previous=scene;scene=i;fade=duration=num('fade')
  }
+ if(cue.tree===scene)cue.tree=-1;
  backFollowScene(scene);
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
@@ -2197,6 +2200,11 @@ function shortcut(e){
  // Blackout works from everywhere, a focused number or list included; the letter never gets into it. Only a field for a name takes it as text.
  if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
+ if(e.code==='Enter'||e.code==='NumpadEnter'){
+  // On a button that was reached with Tab, Return presses that button.
+  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
+  return
+ }
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -2299,6 +2307,60 @@ function fft(dt){
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
  if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
 }
+// The next change, whoever makes it: the count, or “Go”. A cue is a scene or a background chosen to be the next one; hold keeps what was chosen by hand until “Go”. Neither is saved.
+const cue={tree:-1,back:-1},onHold={tree:false,back:false};
+function dropCues(){cue.tree=cue.back=-1;onHold.tree=onHold.back=false}
+// The count starts again where a hold ends.
+function letGo(l){if(!onHold[l])return;onHold[l]=false;if(l==='tree')phrase=0;else backPhrase=0}
+// Again takes it back. What plays now cannot be the next one.
+function setCue(l,i){
+ if(i===(l==='tree'?scene:back.mode)&&(l==='tree'||back.on))return;
+ cue[l]=cue[l]===i?-1:i
+}
+// The background changes with the tree, by the count or by “Go”: then what waits for its change comes in there too.
+const backWithTree=()=>back.on&&back.auto.seq&&seqWithTree()&&!onHold.back;
+// True while the tree makes its change. Only that uses up the cue of a background that follows it, not a click or a lane that is turned on.
+let turning=false;
+// What “Go” would play, as in treeNext: -1 for a random one, -2 when there is nothing to go to.
+function goPeek(l){
+ if(holding())return -2;
+ if(cue[l]>=0)return cue[l];
+ if(l==='tree')return seq.tree.pend||!usesQueue()||route.length?peekNext():-2;
+ if(!back.on)return -2;
+ const a=back.auto;
+ if(a.seq&&a.link==='scene'){const t=goPeek('tree');return t<0?t:backComes(t,true).back}
+ if(seq.back.pend)return backComes().back;
+ return a.order==='all'||a.route.length?backNext(false)??-1:-2
+}
+// The tree's change: a queue that waits comes in first, then the cue plays, or else what the queue has next.
+function turnTree(){
+ const turn=seqBoundary('tree'),c=cue.tree,a=back.auto;
+ // The scene that was due anyway counts as its turn in the order.
+ const next=c<0||c===peekNext()?nextScene():c;
+ bag=bag.filter(x=>x!==next);onHold.tree=false;
+ turning=true;select(next);turning=false;
+ if(turn&&!(a.seq&&a.link==='scene')){if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backSelect(backNext(true))}
+}
+function playBackCue(){const c=cue.back;cue.back=-1;backSelect(c===backNext(false)?backNext(true):c)}
+function goTree(){
+ if(goPeek('tree')<-1)return;
+ const was=[tSeq,tMod];turnTree();
+ // A queue that comes in by “Go” does not turn on what was off.
+ if(!was[0]){tSeq=false;tMod=was[1]}
+ displayAuto()
+}
+function goBack(){
+ const a=back.auto,follows=a.seq&&a.link==='scene'&&cue.back<0;
+ // The scene has to be known to know its background: then the round of the tree is drawn now.
+ if(follows&&goPeek('tree')===-1&&!seq.tree.pend)fillBag();
+ const n=goPeek('back');if(n<-1)return;
+ const was=[a.seq,a.mod],p=seq.back.pend;onHold.back=false;
+ if(p){seqRun('back',p);if(!was[0]){a.seq=false;a.mod=was[1]}seqDraw()}
+ back.on=true;
+ if(cue.back>=0)playBackCue();
+ else backSelect((p?p.link==='queue':!follows)?backNext(true):n>=0?n:p?.link==='manual'?back.mode:a.pairs[scene])
+}
+for(const [id,run] of [['goTree',goTree],['goBack',goBack],['uncueTree',()=>cue.tree=-1],['uncueBack',()=>cue.back=-1]])$(id).onclick=()=>{$(id).blur();run()};
 // Tree automation: two lanes that work separately, “Change” (tSeq) and “Motion” (tMod). A program fills both; sound reaction is its own switch.
 // The ten shapes added to the first six. Each gives one level from 0 to 1; x is the place in the cycle, c the number of the cycle (“Glitch” draws a new line every cycle).
 const frac=v=>v-Math.floor(v),noise=i=>frac(Math.sin(i*127.1+3.7)*43758.5453);
@@ -2363,7 +2425,8 @@ function padQueue(pads,queue){
 }
 $('queueView').onclick=()=>{queueView=!queueView;sw('queueView',queueView);document.body.classList.toggle('queueView',queueView);displayAuto();backShow();$('queueView').blur()};
 // NOW on the pad that plays, NEXT on the one that comes by itself.
-function padCue(pads,now,next){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),up=i===next&&i!==now;b.classList.toggle('next',up);c.hidden=i!==now&&!up;c.textContent=i===now?'NOW':up?'NEXT':''})}
+// A cue is amber, also while something keeps it waiting.
+function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),q=i===cued,up=i===next&&i!==now;b.classList.toggle('next',up&&!q);b.classList.toggle('cued',q);c.hidden=i!==now&&!up&&!q;c.textContent=q?'CUED':i===now?'NOW':up?'NEXT':''})}
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
@@ -2380,7 +2443,7 @@ const grabManual=()=>({route:route.slice(),order:vals.order,auto:vals.auto,motio
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
 const touch=()=>{if(profile>=0)tDirty=true};
 function setLanes(seq,mod){
- if(seq!==tSeq){tSeq=seq;phrase=0;direction=1;bag=[];ord={left:[],at:0}}
+ if(seq!==tSeq){onHold.tree=false;tSeq=seq;phrase=0;direction=1;bag=[];ord={left:[],at:0}}
  if(mod!==tMod){tMod=mod;phase=0}
  displayAuto()
 }
@@ -2399,7 +2462,7 @@ function setRun(k){
  const [seq,mod]=runModes[k],a=back.auto;
  // “A” brings back what ran before.
  if(k==='manual'){if(tSeq||tMod)tMemo=[tSeq,tMod];if(a.seq||a.mod)a.memo=[a.seq,a.mod]}
- setLanes(seq,mod);backLanes(seq,mod);showRun()
+ letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);showRun()
 }
 function showRun(){
  const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
@@ -2410,21 +2473,28 @@ function showRun(){
 for(const k in runModes)$('run-'+k).onclick=()=>{$('run-'+k).blur();setRun(k)};
 // “After a click”: what the counts do when a scene or a background is chosen by hand. Remembered on this computer, not in the project.
 let afterClick='again';
-try{if(localStorage.getItem('treelive2.afterClick')==='keep')afterClick='keep'}catch{}
+try{const k=localStorage.getItem('treelive2.afterClick');if(['keep','hold'].includes(k))afterClick=k}catch{}
 $('afterClick').value=afterClick;
-$('afterClick').onchange=()=>{afterClick=$('afterClick').value;try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}};
+$('afterClick').onchange=()=>{afterClick=$('afterClick').value;if(afterClick!=='hold'){letGo('tree');letGo('back')}try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}};
 // A choice by hand. A queue that waits for the next change goes on waiting. The count of a layer that was off means nothing, so that one starts again.
-function byHand(run){
- const at=phrase,backAt=back.on?backPhrase:0;run();
+function byHand(l,run){
+ const at=phrase,backAt=back.on?backPhrase:0;onHold[l]=false;run();
+ // Only what would change by itself has to be held.
+ if(afterClick==='hold')onHold[l]=l==='tree'?tSeq:back.on&&back.auto.seq;
  if(afterClick==='keep'){phrase=at;backPhrase=backAt}
 }
 // A pad picks the scene.
 function padTree(i){cueTree(i);swapPane('backPane','treePane')}
 // A scene chosen by hand.
-function cueTree(i){byHand(()=>select(i))}
+function cueTree(i){byHand('tree',()=>select(i))}
 $('depth').oninput=()=>{touch();displayAuto()};
 for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayAuto();$(id).blur()};
 $('punch').onchange=()=>{displayAuto();$('punch').blur()};
+// A new round of “Shuffle”.
+function fillBag(){
+ bag=route.filter(x=>x!==scene);
+ for(let j=bag.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[bag[j],bag[k]]=[bag[k],bag[j]]}
+}
 function nextScene(){
  const order=vals.order,q=order==='all'?allScenes:route;
  if(!q.length)return scene;
@@ -2432,10 +2502,7 @@ function nextScene(){
  let i=q.indexOf(scene);
  if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,ord,true);
  if(order==='random'){
-  if(!bag.length){
-   bag=q.filter(x=>x!==scene);
-   for(let j=bag.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[bag[j],bag[k]]=[bag[k],bag[j]]}
-  }
+  if(!bag.length)fillBag();
   if(bag.at(-1)===scene)bag.pop();return bag.pop()??q[(i+1)%q.length]
  }
  if(order==='bounce'&&i>=0){
@@ -2458,31 +2525,32 @@ function peekNext(){
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
- return tSeq&&list.length>0&&!holding()?peekNext():-2
+ return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?peekNext():-2
 }
 // What the Sequence tab says about the next change of each layer.
 const nextSaid={tree:'',back:''};
 let shown='';
 function showNext(){
  showRun();
- const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
- const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=!auto&&usesQueue()&&!route.length;
+ const span=num('auto'),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
+ const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
- const key=[scene,nx,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
+ const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
- $('nextWhen').textContent=!auto?'NEXT':(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase();
- $('nextName').textContent=!tSeq?'By hand':empty?'Queue is empty':!auto?'Waits for Program':nx<0?'Random':names[nx];
- nextSaid.tree=!tSeq?'You change the scene':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
- $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program on the output';
+ $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
+ $('treeDeck').classList.toggle('cued',c);$('uncueTree').hidden=!c;$('goTree').disabled=go===-2;
+ $('nextName').textContent=empty?'Queue is empty':go===-2?'Waits for Program':go<0?'Random':names[go];
+ nextSaid.tree=!tSeq?'You change the scene':onHold.tree?'Held until “Go” in Live':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
+ $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':onHold.tree?'Held until “Go”':empty?'The queue is empty':'Waits for Program on the output';
  $('timeBar').classList.toggle('planned',auto);$('timeBar').style.setProperty('--c',nx<0?'#a9b5b9':'#'+palette[nx]);
- padCue(buttons,scene,auto?nx:-1);
+ padCue(buttons,scene,go,cue.tree);
  $('outTag').textContent=tag
 }
 // How far each layer is on its way to the next change.
 const fills={};
 function fillTo(id,part){const w=(part*100).toFixed(1);if(w!==fills[id]){fills[id]=w;$(id).style.width=w+'%'}}
 function showFills(){
- const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%num('auto')/num('auto'):0,live=a.seq&&back.on&&!holding();
+ const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%num('auto')/num('auto'):0,live=a.seq&&back.on&&!holding()&&!onHold.back;
  fillTo('tNextFill',tree);fillTo('bNextFill',!live?0:!own?tree:a.order==='all'||a.route.length?backPhrase%a.span/a.span:0)
 }
 function pattern(mode,x,p){
@@ -2506,10 +2574,7 @@ function advance(db,dt,dbc=db){
  const live=!holding();
  let before=phase;if(live)phase+=db;
  const span=num('auto');
- if(live&&tSeq&&span&&phrase>=span){
-  const rem=phrase%span,turn=seqBoundary('tree');select(nextScene());phrase=rem;
-  if(turn&&back.auto.link==='queue'&&back.auto.seq){backSelect(backNext(true))}
- }
+ if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
  // A program that has just come in brings its own impulse and cycle, from their start.
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
@@ -2526,7 +2591,7 @@ function config(){
  return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
 }
 function applyConfig(o){
- const s=readSettings(o),v=s.values;
+ const s=readSettings(o),v=s.values;dropCues();
  for(let k of Object.keys({...ranges,...choices})){setControl(k,v[k]);if(k!=='depth')$(k)?.oninput?.()}
  if(Number.isFinite(o.vignette)){setControl('vignette',Math.max(0,Math.min(100,o.vignette)));$('vignette').oninput()}
  if(o.back)applyBack(o.back);
@@ -2559,17 +2624,18 @@ function applyBack(o){
 const backPads=backNames.map((n,i)=>{
  const b=document.createElement('button');b.title=i<10?n+' · Shift+'+(i+1)%10:n;b.style.setProperty('--c','#'+backColors[i]);
  b.innerHTML=padInside(n,backColors[i],i<10?'⇧'+(i+1)%10:'');
- b.onclick=()=>{padBack(i);b.blur()};$('backBank').append(b);return b
+ b.onclick=e=>{if(e.altKey)setCue('back',i);else padBack(i);b.blur()};$('backBank').append(b);return b
 });
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
-function cueBack(i){byHand(()=>{back.on=true;backSelect(i)})}
+function cueBack(i){byHand('back',()=>{back.on=true;backSelect(i)})}
 // The layer stays off when it is.
-function stepBack(d){byHand(()=>backSelect(back.mode+d))}
+function stepBack(d){byHand('back',()=>backSelect(back.mode+d))}
 const backTouch=()=>{if(back.auto.profile>=0)back.auto.dirty=true};
 const backUsesQueue=()=>back.auto.link==='queue'&&back.auto.order!=='all';
 
 function backShow(){
+ if(back.on&&cue.back===back.mode)cue.back=-1;
  const a=back.auto,any=a.seq||a.mod,own=a.link==='queue';
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
@@ -2601,7 +2667,8 @@ function backSelect(i){
 // Called on every tree scene change: in “With the tree” the background follows the pair table.
 // The colour shift of the pair on screen: only while the background follows the tree and shows that scene's own background.
 const backPairShift=()=>{const a=back.auto;return a.seq&&back.on&&a.link==='scene'&&a.pairs[scene]===back.mode?a.shifts[scene]:0};
-function backFollowScene(i){const a=back.auto;if(a.seq&&a.link==='scene'&&a.pairs[i]!==back.mode)backSelect(a.pairs[i])}
+// A cue takes the place of the pair, once; a background that is held stays.
+function backFollowScene(i){const a=back.auto,k=turning&&back.on&&cue.back>=0?cue.back:a.pairs[i];if(a.seq&&a.link==='scene'&&!onHold.back&&k!==back.mode)backSelect(k)}
 const backGrab=()=>{const a=back.auto;return {route:a.route.slice(),order:a.order,link:a.link,span:a.span,motion:a.motion,period:a.period,fade:a.fade,depth:a.depth}};
 // The next background in the queue. A peek (commit false) changes nothing the listener can see; p is a queue that waits, which starts afresh.
 function backNext(commit,p){
@@ -2637,7 +2704,7 @@ function backAdvance(db,dt){
  const a=back.auto,live=!holding();
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
- if(live&&a.seq&&back.on&&a.link==='queue'&&backPhrase>=a.span){const rem=backPhrase%a.span;seqBoundary('back');if(a.seq&&a.link==='queue')backSelect(backNext(true));else backFollowScene(scene);backPhrase=rem}
+ if(live&&a.seq&&back.on&&a.link==='queue'&&!onHold.back&&backPhrase>=a.span){const rem=backPhrase%a.span;seqBoundary('back');if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backSelect(backNext(true));else backFollowScene(scene);backPhrase=rem}
  const p=backPhase/a.period,depth=a.mod?a.depth/100:0,s=1-Math.exp(-dt*15),k=backReactNow();
  const [r,g,h]=leanBack(pattern(a.motion,p%1,p),depth);
  // The pace is eased over about a third of a second, so a pattern in flight does not lurch.
@@ -2654,24 +2721,27 @@ function backAdvance(db,dt){
  // Each preset keeps its own spin angle, in turns; a spin of zero stands it upright again.
  for(const i of new Set([back.mode,backPrev])){const spin=back.sets[i][7];backTurn[i]=spin?((backTurn[i]+dt*spin/100*.05*backRate)%1+1)%1:0}
 }
-// The background after the next change, -1 for a random one, and the turn of its colour: when the tree goes to scene t, or without t at the background's own change. A queue that waits for that change comes in with it.
-function backComes(t){
- const a=back.auto,own=t===undefined,p=own||seqWithTree()&&seqCan('back')?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?scene:t;
+// The background after the next change, -1 for a random one, and the turn of its colour: when the tree goes to scene t, or without t at the background's own change. go: “Go” asks, which ends a hold. A queue that waits for that change comes in with it.
+function backComes(t,go){
+ const a=back.auto,own=t===undefined,p=own||go||backWithTree()?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?scene:t;
+ if(!own&&onHold.back&&!go)return {back:back.mode,shift:0};
+ if(cue.back>=0&&back.on&&(own||p||link==='scene'))return {back:cue.back,shift:link==='scene'&&pairs[i]===cue.back?shifts[i]:0};
  if(link==='scene')return {back:pairs[i],shift:shifts[i]};
  return {back:link==='queue'&&(own||p)?backNext(false,p)??-1:back.mode,shift:0}
 }
 function backShowNext(){
- const a=back.auto,live=a.seq&&back.on&&!holding(),own=a.link==='queue',q=a.order==='all'?backAll:a.route;
+ const a=back.auto,live=a.seq&&back.on&&!holding()&&!onHold.back,own=a.link==='queue',c=cue.back>=0,q=a.order==='all'?backAll:a.route;
  // -1 is a random one, -2 none.
  let nx=-2,left=0;
- if(live&&own&&(q.length||seq.back.pend)){nx=backComes().back;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
- else if(live&&!own){const t=treeNext();nx=t>=0?backComes(t).back:-2}
- const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
- const waits=a.seq&&holding(),empty=own&&!q.length&&!seq.back.pend;
- padCue(backPads,back.on?back.mode:-1,nx);
- $('backNext').textContent=!live||empty?'NEXT':own?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT · WITH THE TREE';
- $('backNextName').textContent=!back.on?'Layer is off':!a.seq?'By hand':empty?'Queue is empty':waits?'Waits for Program':nx>=0?backNames[nx]:own?'Random':tSeq?'With the scene':'With your scene';
- nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):empty?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
+ if(live&&own&&(q.length||seq.back.pend||c)){nx=backComes().back;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
+ else nx=goPeek('back');
+ const key=[c,onHold.back,onHold.tree,back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
+ const waits=(a.seq||c)&&holding(),empty=nx===-2&&(own||!a.seq)&&!q.length;
+ $('backNow').classList.toggle('cued',c);$('uncueBack').hidden=!c;$('goBack').disabled=goPeek('back')<-1;
+ padCue(backPads,back.on?back.mode:-1,nx,cue.back);
+ $('backNext').textContent=holding()||empty||!back.on&&!c?'NEXT':!live?onHold.back?'HELD · GO':c?'CUED · GO':'NEXT · GO':own?(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase():(c?'CUED':'NEXT')+' · WITH THE TREE';
+ $('backNextName').textContent=c&&!waits?backNames[cue.back]:!back.on?'Layer is off':empty?'Queue is empty':holding()?'Waits for Program':nx>=0?backNames[nx]:own||!a.seq?'Random':tSeq?'With the scene':'With your scene';
+ nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':onHold.back?'Held until “Go” in Live':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):empty?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
 }
 
 backIds.forEach((id,i)=>{
@@ -2695,7 +2765,7 @@ for(const [id,key,numeric] of [['backMotion','motion'],['backPeriod','period',1]
 }
 function backLanes(seq,mod){
  const a=back.auto;
- if(seq!==a.seq){a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
+ if(seq!==a.seq){onHold.back=false;a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
  if(mod!==a.mod){a.mod=mod;backPhase=0}
  // The sheet in Sequence shows whether the background changes by itself.
  backShow();seqDraw()
@@ -2733,7 +2803,7 @@ function seqEdit(change,l=seqLayer){
 }
 function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seqDraw()}
 function seqStep(a,b){const s=seq[seqLayer];if(!s[a].length)return;s[b].push(seqNow(seqLayer));seqPut(seqLayer,s[a].pop())}
-function seqForget(){for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqIn=[];seqDraw()}
+function seqForget(){dropCues();for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqIn=[];seqDraw()}
 // A program as a queue. −1 is “No program”: the queue set by hand comes back.
 function seqProgram(l,i){
  if(l==='tree'){
@@ -2783,13 +2853,14 @@ function seqRun(l,d){
 // Is there a next change for this layer to wait for, and in how many beats?
 const seqWithTree=()=>back.auto.link==='scene';
 const seqCan=l=>l==='tree'?tSeq:back.on&&back.auto.seq&&(!seqWithTree()||tSeq);
+const seqHeld=l=>seqCan(l)&&(onHold[l]||l==='back'&&seqWithTree()&&onHold.tree);
 // What waits, in words.
-function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits until the output is back on Program.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits: “Change” is off.')}
+function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits until the output is back on Program.':seqHeld(l)?'comes in with “Go”.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits for “Go”: “Change” is off.')}
 function seqLeft(l){const [n,at]=l==='tree'||seqWithTree()?[num('auto'),phrase]:[back.auto.span,backPhrase];return Math.max(1,Math.ceil(n-at%n))}
 function applyNext(l=seqLayer){const d=seq[l].draft;if(!d||seqEmpty(d)||!seqCan(l))return;seq[l].pend=copy(d);seqDraw()}
 // At once. A scene that is in the new queue stays and its count runs on; another one gives way to the first of the queue.
 function applyNow(l=seqLayer){
- const d=seq[l].draft;if(!d||seqEmpty(d))return;seqRun(l,copy(d));
+ const d=seq[l].draft;if(!d||seqEmpty(d))return;letGo(l);seqRun(l,copy(d));
  // A shorter length than what has passed must not make it change at once.
  if(l==='tree')phrase%=num('auto');else backPhrase%=back.auto.span;
  if(l==='tree'){if(seqUses(d)&&!d.route.includes(scene))select(route[0])}
@@ -2798,7 +2869,7 @@ function applyNow(l=seqLayer){
 }
 // The scene or the background changes by itself now: what waited for this comes in first.
 function seqBoundary(l){
- const own=seq.back.pend&&(l==='back'||seqWithTree()&&seqCan('back')),ran=own||l==='tree'&&seq.tree.pend;
+ const own=seq.back.pend&&(l==='back'||backWithTree()),ran=own||l==='tree'&&seq.tree.pend;
  if(l==='tree'&&seq.tree.pend)seqRun('tree',seq.tree.pend);
  if(own)seqRun('back',seq.back.pend);
  if(ran)seqDraw();
@@ -2855,7 +2926,7 @@ function seqShow(){
  if(!editing)seqIn=[];
  const l=sequencing?seqLayer:seqTold(),s=seq[l],what=l==='tree'?'tree':'background',can=seqCan(l),left=can?seqLeft(l):0;
  const both=!sequencing&&seq.tree.pend&&seq.back.pend,show=sequencing||!!s.pend||seqIn.length>0,empty=!!s.draft&&seqEmpty(s.draft);
- const key=[l,show,both,seqIn.join('+'),holding(),both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&nextSaid.tree+nextSaid.back+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
+ const key=[l,show,both,seqIn.join('+'),holding(),onHold.tree,onHold.back,both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&nextSaid.tree+nextSaid.back+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=s.pend?'follow':s.draft?'draft':'same';if(!show)return;
  const newer=s.draft&&(s.pend?!sameSeq(s.draft,s.pend):seqIn.length>0);
  $('seqText').textContent=s.pend||seqIn.length?['tree','back'].flatMap(x=>seq[x].pend&&(!sequencing||x===l)?seqWaits(x):seqIn.includes(x)?'The new '+(x==='tree'?'tree':'background')+' queue plays now.':[]).join(' ')+(newer?' Later edits are only in the draft.':''):empty?'The queue is empty: add '+seqLayers[l].many+' before you apply it.':s.draft?'Draft: the '+what+' still plays the earlier queue.'+(can?'':l==='back'&&!back.on?' The layer is off, so there is no next change.':' “Change” is off, so there is no next change to wait for.'):'The '+what+' plays this queue. Edits stay here until you apply them.';
@@ -3200,9 +3271,9 @@ const looks={};for(const [k,id] of [['next','nextStill'],['dark','darkStill']])l
 const foldOf=()=>({performance:'foldWide',preview:'foldView'}[layoutNow()]||'fold'),folded=()=>lookKept[foldOf()];
 let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'br'};
 try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
-// A scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
+// What the next change shows, whether it comes by itself or waits for “Go”: a scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
- const scene=treeNext();if(scene<0)return null;
+ const scene=goPeek('tree');if(scene<0)return null;
  if(!back.on)return {scene,back:-1,shift:0};
  const b=backComes(scene);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
@@ -3224,11 +3295,11 @@ function lookDue(now){
 function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=key;look.map=mapData;look.pair=pair;lookShown=''}
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
 function showLook(){
- const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,empty=usesQueue()&&!route.length,random=treeNext()===-1;
- const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
- const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none');
- $('lookWhen').textContent=pair&&!folded()?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
- $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program';
+ const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,auto=treeNext()>-2,c=cue.tree>=0||cue.back>=0&&pair?.back===cue.back,random=goPeek('tree')===-1;
+ const d=black?darkPair():null,key=JSON.stringify([pair,left,auto,c,random,onHold.tree,holding(),black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
+ const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none')+(c?' cued':'');
+ $('lookWhen').textContent=pair&&!folded()?auto?(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase():onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':'NEXT';
+ $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':holding()?'Waits for Program':'The queue is empty';
  $('lookBack').textContent=pair?over(pair.back):'';
  // Until the picture has caught up with the words it steps back.
  $('nextStill').classList.toggle('late',!!pair&&looks.next.pair!==JSON.stringify(pair));

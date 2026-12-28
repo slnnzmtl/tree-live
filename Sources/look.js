@@ -6,9 +6,9 @@ const looks={};for(const [k,id] of [['next','nextStill'],['dark','darkStill']])l
 const foldOf=()=>({performance:'foldWide',preview:'foldView'}[layoutNow()]||'fold'),folded=()=>lookKept[foldOf()];
 let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'br'};
 try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
-// A scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
+// What the next change shows, whether it comes by itself or waits for “Go”: a scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
- const scene=treeNext();if(scene<0)return null;
+ const scene=goPeek('tree');if(scene<0)return null;
  if(!back.on)return {scene,back:-1,shift:0};
  const b=backComes(scene);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
@@ -30,11 +30,11 @@ function lookDue(now){
 function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=key;look.map=mapData;look.pair=pair;lookShown=''}
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
 function showLook(){
- const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,empty=usesQueue()&&!route.length,random=treeNext()===-1;
- const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
- const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none');
- $('lookWhen').textContent=pair&&!folded()?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
- $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program';
+ const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,auto=treeNext()>-2,c=cue.tree>=0||cue.back>=0&&pair?.back===cue.back,random=goPeek('tree')===-1;
+ const d=black?darkPair():null,key=JSON.stringify([pair,left,auto,c,random,onHold.tree,holding(),black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
+ const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none')+(c?' cued':'');
+ $('lookWhen').textContent=pair&&!folded()?auto?(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase():onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':'NEXT';
+ $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':holding()?'Waits for Program':'The queue is empty';
  $('lookBack').textContent=pair?over(pair.back):'';
  // Until the picture has caught up with the words it steps back.
  $('nextStill').classList.toggle('late',!!pair&&looks.next.pair!==JSON.stringify(pair));
