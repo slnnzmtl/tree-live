@@ -473,7 +473,7 @@ test("what an older version kept on this Mac opens, is saved, and goes into its 
   // As 2.1 left it: the project that was open, and another one in the list.
   const put = (p, dirty) => `localStorage.setItem('treelive.project.${p.id}',JSON.stringify({time:1,photo:null,dirty:${dirty},fresh:false,project:${JSON.stringify({ ...p, photo: null })}}));`;
   try {
-    await app.eval(`autosave=()=>{};localStorage.clear();${put({ ...full, id: "open-one", name: "Open one" }, false)}${put({ ...full, id: "other-one", name: "Other one" }, true)}localStorage.setItem('treelive.current','open-one')`);
+    await app.eval(`keep.set=()=>{};localStorage.clear();${put({ ...full, id: "open-one", name: "Open one" }, false)}${put({ ...full, id: "other-one", name: "Other one" }, true)}localStorage.setItem('treelive.current','open-one')`);
     await app.reload();
     assert.deepEqual(await app.eval("[proj.name,proj.version===PROJECT_VERSION,quitState()]"), ["Open one", true, { name: "Open one", dirty: false, fault: "" }]);
     // An edit is kept, and “Save and Quit” sends the whole project to its file.
@@ -503,8 +503,9 @@ test("opening a project's file keeps a save of it that cannot be read", async ()
   const copies = "Object.keys(localStorage).filter(k=>k.startsWith('treelive.unread.show-one.')).map(k=>localStorage.getItem(k))";
   try {
     // Of a newer version, and damaged. Its photo is kept with it.
+    // The timer holds on to autosave itself, so it is the writing that is stopped until the reload.
     for (const raw of [JSON.stringify({ time: 1, photo: "kept", dirty: true, project: { ...full, version: 99, id: "show-one" } }), '{"time":1,"project":{"id":"sh']) {
-      await app.eval(`autosave=()=>{};localStorage.clear();localStorage.setItem('treelive.project.show-one',${JSON.stringify(raw)});localStorage.setItem('treelive.current','show-one');keepPhoto('show-one','cGhvdG8=')`);
+      await app.eval(`keep.set=()=>{};localStorage.clear();localStorage.setItem('treelive.project.show-one',${JSON.stringify(raw)});localStorage.setItem('treelive.current','show-one');keepPhoto('show-one','cGhvdG8=')`);
       await app.reload();
       assert.match(await app.eval("$('msg').textContent"), /The unreadable save is left as it was/);
       await app.eval(`openText(${JSON.stringify(file)},'Show.treelive')`);
@@ -517,7 +518,7 @@ test("opening a project's file keeps a save of it that cannot be read", async ()
       assert.equal(await app.eval(`${copies}.length`), 1);
     }
     // No room for both: the file stays closed and the save stays.
-    await app.eval("autosave=()=>{};localStorage.clear();localStorage.setItem('treelive.project.show-one','{')");
+    await app.eval("keep.set=()=>{};localStorage.clear();localStorage.setItem('treelive.project.show-one','{')");
     await app.reload();
     const was = await app.eval("proj.id");
     await app.eval("{const set=keep.set;keep.set=(k,v)=>{if(k.startsWith('treelive.unread.'))throw Error('full');set(k,v)}};0");
