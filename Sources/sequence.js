@@ -85,13 +85,6 @@ function seqBoundary(l){
  if(ran)seqDraw();
  return own
 }
-// A cue by hand takes the lead: a switch that waited is called off, its queue stays in the draft.
-function seqCue(l){
- const off=l==='tree'?['tree',...(seqWithTree()?['back']:[])]:['back'];
- if(!off.some(k=>seq[k].pend))return;
- const kept=off.some(k=>seq[k].pend&&seq[k].draft);for(const k of off)seq[k].pend=null;seqDraw();say('Changed by hand, so the new queue does not come in by itself.'+(kept?' It is still in Sequence.':''))
-}
-
 function openSequence(l){if(l)seqLayer=l;setEditing(false);sequencing=true;seqAt=-1;showSpace();seqDraw()}
 function showSpace(){
  $('seqBox').hidden=$('seqTools').hidden=!sequencing;$('mixer').hidden=editing||sequencing;document.body.classList.toggle('sequencing',sequencing);

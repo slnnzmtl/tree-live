@@ -76,19 +76,23 @@ test("edits after “Apply at next change” stay in the draft; it can be cancel
   assert.deepEqual(await page.eval("[scene,route,seq.tree.draft.route]"), [8, [7, 8], [5]]);
 });
 
-test("a cue by hand calls off a switch that waits and keeps the draft", async () => {
+test("a choice by hand leaves a queue that waits alone: it comes in at the next change", async () => {
   for (const cue of ["buttons[5].click()", "$('next').click()", "shortcut({code:'Digit6',key:'6',preventDefault(){}})"]) {
     await fresh();
     await page.eval(`seqEdit(d=>d.route=[7,8]);applyNext();setEditing(false);${cue}`);
-    assert.deepEqual(await page.eval("[seq.tree.pend,seq.tree.draft.route]"), [null, [7, 8]], cue);
+    assert.deepEqual(await page.eval("[seq.tree.pend?.route,route,phrase]"), [[7, 8], [0, 1, 2], 0], cue);
     await page.eval("phrase=64;0");
     await beats(0);
-    assert.deepEqual(await page.eval("route"), [0, 1, 2], cue);
+    assert.deepEqual(await page.eval("[route,scene,seq.tree.pend]"), [[7, 8], 7, null], cue);
   }
   for (const cue of ["backPads[6].click()", "$('backFwd').click()", "shortcut({code:'Digit7',key:'&',shiftKey:true,preventDefault(){}})", "shortcut({code:'BracketRight',key:']',preventDefault(){}})"]) {
     await fresh();
     await page.eval(`seqEdit(d=>d.route=[1,2],'back');applyNext('back');setEditing(false);${cue}`);
-    assert.deepEqual(await page.eval("[seq.back.pend,seq.back.draft.route]"), [null, [1, 2]], cue);
+    assert.deepEqual(await page.eval("[seq.back.pend?.route,back.auto.route]"), [[1, 2], [3, 4]], cue);
+    await page.eval("backPhrase=32;0");
+    await beats(0);
+    // “]” went to 1 already, so there the queue goes on with 2.
+    assert.deepEqual(await page.eval("[back.auto.route,back.mode]"), [[1, 2], cue.includes("backFwd") || cue.includes("Bracket") ? 2 : 1], cue);
   }
 });
 

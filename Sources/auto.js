@@ -91,10 +91,36 @@ $('arm').onclick=()=>{
  $('arm').blur()
 };
 $('tSnd').onclick=()=>{tSnd=!tSnd;displayAuto();$('tSnd').blur()};
+// “Manual / Motion / Auto” in the time strip: one switch for the lanes of both layers. Any other mix of them is “Custom”. It never turns the background layer on or off, and a layer that is off has no say in what the switch shows.
+const runModes={manual:[false,false],motion:[false,true],auto:[true,true]};
+let runShown='';
+function setRun(k){
+ const [seq,mod]=runModes[k],a=back.auto;
+ // “A” brings back what ran before.
+ if(k==='manual'){if(tSeq||tMod)tMemo=[tSeq,tMod];if(a.seq||a.mod)a.memo=[a.seq,a.mod]}
+ setLanes(seq,mod);backLanes(seq,mod);showRun()
+}
+function showRun(){
+ const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
+ if(now===runShown)return;runShown=now;
+ for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
+ $('runSay').textContent=now==='custom'?'CUSTOM':'AUTO';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
+}
+for(const k in runModes)$('run-'+k).onclick=()=>{$('run-'+k).blur();setRun(k)};
+// “After a click”: what the counts do when a scene or a background is chosen by hand. Remembered on this computer, not in the project.
+let afterClick='again';
+try{if(localStorage.getItem('treelive2.afterClick')==='keep')afterClick='keep'}catch{}
+$('afterClick').value=afterClick;
+$('afterClick').onchange=()=>{afterClick=$('afterClick').value;try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}$('afterClick').blur()};
+// A choice by hand. A queue that waits for the next change goes on waiting. The count of a layer that was off means nothing, so that one starts again.
+function byHand(run){
+ const at=phrase,backAt=back.on?backPhrase:0;run();
+ if(afterClick==='keep'){phrase=at;backPhrase=backAt}
+}
 // A pad picks the scene.
 function padTree(i){cueTree(i);swapPane('backPane','treePane')}
 // A scene chosen by hand.
-function cueTree(i){seqCue('tree');select(i)}
+function cueTree(i){byHand(()=>select(i))}
 $('depth').oninput=()=>{touch();displayAuto()};
 for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayAuto();$(id).blur()};
 $('punch').onchange=()=>{displayAuto();$('punch').blur()};
@@ -137,6 +163,7 @@ function treeNext(){
 const nextSaid={tree:'',back:''};
 let shown='';
 function showNext(){
+ showRun();
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=!auto&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';

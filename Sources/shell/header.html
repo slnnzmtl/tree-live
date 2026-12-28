@@ -15,6 +15,7 @@
 <label class="bpm"><input type="number" min="40" max="260" value="150" step=".1" id="tempo" aria-label="BPM"><small>BPM</small></label>
 <div class="tempoKeys"><button id="bpmDown" aria-label="Slower">−</button><button id="bpmUp" aria-label="Faster">+</button><button id="tap" title="T">Tap <kbd>T</kbd></button><button id="resetBeat" title="Start the phrase and the cycle again">Beat 1</button></div>
 <div class="phraseBox"><div class="phraseHead"><span id="beatNo">BEAT 1 / 64</span><span id="flag"><i id="flagDot"></i><span id="routeInfo"></span></span></div><div id="phraseBars" aria-hidden="true"></div></div>
+<div id="runMode" role="group" aria-label="What runs by itself"><small id="runSay">AUTO</small><button id="run-manual" aria-pressed="false" title="Nothing changes or moves by itself">Manual</button><button id="run-motion" aria-pressed="false" title="Motion runs, you change the scenes">Motion</button><button id="run-auto" aria-pressed="false" title="Scenes change and Motion runs">Auto</button></div>
 <button id="soundChip" class="switch" role="switch" aria-checked="false" title="Turn the sound input on or off">Sound<span class="lv" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundState">off</span><i class="tgl"></i></button>
 <button id="pause" title="Space">Pause <kbd>Space</kbd></button>
 </div>

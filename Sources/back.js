@@ -18,9 +18,9 @@ const backPads=backNames.map((n,i)=>{
 });
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
-function cueBack(i){seqCue('back');back.on=true;backSelect(i)}
+function cueBack(i){byHand(()=>{back.on=true;backSelect(i)})}
 // The layer stays off when it is.
-function stepBack(d){seqCue('back');backSelect(back.mode+d)}
+function stepBack(d){byHand(()=>backSelect(back.mode+d))}
 const backTouch=()=>{if(back.auto.profile>=0)back.auto.dirty=true};
 const backUsesQueue=()=>back.auto.link==='queue'&&back.auto.order!=='all';
 
