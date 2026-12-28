@@ -229,6 +229,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 @media(max-width:1359px){#panelBtn kbd{display:none}#overlay input{width:50px}.editing #modeBox small{display:none}.editing .topBar button{padding:5px 6px}.editing #editBox .bar button,.editing #editBox .bar .btn{padding:4px 5px}.editing .topBar{gap:6px}}
 /* Where the bar of the map does not hold all it can show, it always has two lines: what it says and its buttons are the second. One that came and went with them would move the picture under the hand. */
 @media(max-width:1180px){.editing #draftBar{row-gap:3px}.editing #draftBar::after{content:'';flex-basis:100%;order:1}.editing #draftBar :is(#draftText,.push){order:2}}
+/* In Map the bar of a waiting queue keeps one height, however long it talks. */
+.editing #seqBar{flex-wrap:nowrap}.editing #seqText{flex:1;min-width:0;line-height:17px}.editing #seqBar .push{flex:none;flex-wrap:nowrap}@media(max-width:900px){.editing #seqText{font-size:11.5px}}
 /* Sequence: the queue in order, and the pads to fill it from. */
 #seqBox,#seqTools{display:flex;flex-direction:column;gap:10px}#seqBox[hidden],#seqTools[hidden]{display:none}
 #sqList{display:flex;flex-wrap:wrap;gap:6px;min-height:92px;align-content:flex-start;margin:10px 0}
@@ -409,7 +411,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <button id="soundChip" class="switch" role="switch" aria-checked="false" title="Turn the sound input on or off">Sound<span class="lv" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundState">off</span><i class="tgl"></i></button>
 <button id="pause" title="Space">Pause <kbd>Space</kbd></button>
 </div>
-<div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
+<div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqClose" hidden>Close</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
 <div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
 <main><article><div class="stageRow">
 <div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span>
@@ -2571,6 +2573,8 @@ const seqLayers={
 };
 const seq={tree:{draft:null,pend:null,past:[],future:[]},back:{draft:null,pend:null,past:[],future:[]}};
 let sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
+// The queues that came in while Map was open. Their bar stays there until it is closed: going by itself, it would move the picture under the hand.
+let seqIn=[];
 const sameSeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),seqNow=l=>seq[l].draft||seqLayers[l].live();
 // An edit: change gets a copy to work on.
 function seqEdit(change,l=seqLayer){
@@ -2579,7 +2583,7 @@ function seqEdit(change,l=seqLayer){
 }
 function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seqDraw()}
 function seqStep(a,b){const s=seq[seqLayer];if(!s[a].length)return;s[b].push(seqNow(seqLayer));seqPut(seqLayer,s[a].pop())}
-function seqForget(){for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqDraw()}
+function seqForget(){for(const s of Object.values(seq))Object.assign(s,{draft:null,pend:null,past:[],future:[]});seqIn=[];seqDraw()}
 // A program as a queue. −1 is “No program”: the queue set by hand comes back.
 function seqProgram(l,i){
  if(l==='tree'){
@@ -2621,7 +2625,7 @@ function runBack(d){
  backDir=1;backBag=[];backOrd={left:[],at:0};backShow()
 }
 function seqRun(l,d){
- const s=seq[l],all=s.draft&&sameSeq(s.draft,d);(l==='tree'?runTree:runBack)(d);s.pend=null;
+ const s=seq[l],all=s.draft&&sameSeq(s.draft,d);(l==='tree'?runTree:runBack)(d);if(editing&&s.pend)seqIn=['tree','back'].filter(x=>x===l||seqIn.includes(x));s.pend=null;
  // What was edited after “Apply” stays a draft.
  if(all){s.draft=null;s.past=[];s.future=[]}
  else if(d.again)for(const x of [s.draft,...s.past,...s.future])if(x)delete x.again
@@ -2694,19 +2698,22 @@ function seqDraw(){
  if(l==='back')seqPairs.forEach(([a,h],i)=>{a.selectedIndex=d.pairs[i];if(h!==document.activeElement)h.value=d.shifts[i]});
  syncChips()
 }
+// The layer the bar speaks of, and that “Open Sequence” opens: what waits comes before what came in.
+const seqTold=()=>seq.tree.pend?'tree':seq.back.pend?'back':seqIn[0]||'tree';
 // The bar under the header, and the state of the show in the tab. Once a frame.
 function seqShow(){
- const l=sequencing?seqLayer:seq.tree.pend||!seq.back.pend?'tree':'back',s=seq[l],what=l==='tree'?'tree':'background',can=seqCan(l),left=can?seqLeft(l):0;
- const both=!sequencing&&seq.tree.pend&&seq.back.pend,show=sequencing||!!s.pend,empty=!!s.draft&&seqEmpty(s.draft);
- const key=[l,show,both,holding(),both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&nextSaid.tree+nextSaid.back+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
+ if(!editing)seqIn=[];
+ const l=sequencing?seqLayer:seqTold(),s=seq[l],what=l==='tree'?'tree':'background',can=seqCan(l),left=can?seqLeft(l):0;
+ const both=!sequencing&&seq.tree.pend&&seq.back.pend,show=sequencing||!!s.pend||seqIn.length>0,empty=!!s.draft&&seqEmpty(s.draft);
+ const key=[l,show,both,seqIn.join('+'),holding(),both&&seqWaits('back'),!!s.draft,!!s.pend,sameSeq(s.draft,s.pend),can,left,empty,sequencing&&nextSaid.tree+nextSaid.back+scene+back.mode].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=s.pend?'follow':s.draft?'draft':'same';if(!show)return;
- const newer=s.pend&&s.draft&&!sameSeq(s.draft,s.pend);
- $('seqText').textContent=s.pend?(both?seqWaits('tree')+' '+seqWaits('back'):seqWaits(l))+(newer?' Later edits are only in the draft.':''):empty?'The queue is empty: add '+seqLayers[l].many+' before you apply it.':s.draft?'Draft: the '+what+' still plays the earlier queue.'+(can?'':l==='back'&&!back.on?' The layer is off, so there is no next change.':' “Change” is off, so there is no next change to wait for.'):'The '+what+' plays this queue. Edits stay here until you apply them.';
- $('seqCancel').hidden=!s.pend;$('seqGo').hidden=sequencing;for(const id of ['seqDiscard','seqNow','seqNext'])$(id).hidden=!sequencing;
+ const newer=s.draft&&(s.pend?!sameSeq(s.draft,s.pend):seqIn.length>0);
+ $('seqText').textContent=s.pend||seqIn.length?['tree','back'].flatMap(x=>seq[x].pend&&(!sequencing||x===l)?seqWaits(x):seqIn.includes(x)?'The new '+(x==='tree'?'tree':'background')+' queue plays now.':[]).join(' ')+(newer?' Later edits are only in the draft.':''):empty?'The queue is empty: add '+seqLayers[l].many+' before you apply it.':s.draft?'Draft: the '+what+' still plays the earlier queue.'+(can?'':l==='back'&&!back.on?' The layer is off, so there is no next change.':' “Change” is off, so there is no next change to wait for.'):'The '+what+' plays this queue. Edits stay here until you apply them.';
+ $('seqCancel').hidden=!s.pend;$('seqClose').hidden=!!s.pend||!seqIn.length;$('seqGo').hidden=sequencing;for(const id of ['seqDiscard','seqNow','seqNext'])$(id).hidden=!sequencing;
  $('seqDiscard').disabled=!s.draft;$('seqNow').disabled=!s.draft||empty;$('seqNext').disabled=!s.draft||empty||!can||!!s.pend&&!newer;$('seqNext').title=can?'':'It does not change by itself now. Use “Apply now”';
  if(sequencing){$('sqNow').textContent=names[scene]+' · '+nextSaid.tree;$('sqBackNow').textContent=back.on?backNames[back.mode]+' · '+nextSaid.back:back.auto.seq||back.auto.mod?'The background layer is off, so its auto has nothing to change.':'Layer off'}
 }
-for(const [id,run] of [['seqCancel',()=>{for(const k of sequencing?[seqLayer]:['tree','back'])seq[k].pend=null;seqDraw()}],['seqGo',()=>openSequence(seq.tree.pend?'tree':'back')],['seqNow',()=>applyNow()],['seqNext',()=>applyNext()],
+for(const [id,run] of [['seqCancel',()=>{for(const k of sequencing?[seqLayer]:['tree','back'])seq[k].pend=null;seqIn=[];seqDraw()}],['seqClose',()=>{seqIn=[];seqDraw()}],['seqGo',()=>openSequence(seqTold())],['seqNow',()=>applyNow()],['seqNext',()=>applyNext()],
  ['seqDiscard',()=>{const s=seq[seqLayer];s.past.push(s.draft);s.future=[];s.draft=null;seqDraw()}],['sqUndo',()=>seqStep('past','future')],['sqRedo',()=>seqStep('future','past')],['sqEarlier',()=>seqMove(seqAt,seqAt-1)],['sqLater',()=>seqMove(seqAt,seqAt+1)],['sqRemove',seqDrop],
  ['sqClear',()=>seqEdit(d=>d.route=[])],['sqAll',()=>seqEdit(d=>{d.route=seqLayers[seqLayer].full.slice();if(d.link)d.link='queue';if(d.order==='all')d.order='set'})],['sqPairsReset',()=>seqEdit(d=>{d.pairs=backPairs0.slice();d.shifts=backShifts0.slice()})]])$(id).onclick=()=>{$(id).blur();run()};
 for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>{b.blur();openSequence(b.dataset.layer)};
