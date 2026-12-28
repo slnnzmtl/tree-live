@@ -158,8 +158,9 @@ function pos(e){let [x,y]=pointer(e);return [(x-view.x)/view.k,(y-view.y)/view.k
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
 // So many pixels of the screen, in the picture.
 const onView=n=>n*W/(stage.clientWidth||960)/view.k;
-// The first press of what may become a double-click, and what was selected before it: a double-click on a line is meant for that contour, also where the first press selected another.
-let pressed={at:-1e9,p:[0,0],s:null};
+// What was selected before the first press of what may become a double-click, and whether that press could edit: a double-click on a line is meant for that contour, also where the first press selected another. Which press is a first one the system says, with its own time for a double-click.
+let beforePress={s:null,edit:false},pressed=beforePress;
+stage.onmousedown=e=>{if(e.detail===1)pressed=beforePress};
 // The point of the selected contour under a place in the picture, or −1. Points that are not shown cannot be taken. The selected one is larger, and so is its reach.
 function pointAt(p){
  if(!pointsShown())return -1;
@@ -168,7 +169,7 @@ function pointAt(p){
 // The contour under a point in mask coordinates, or −1.
 function hitContour(z,zones=[0,1,2,3]){for(const g of zones)for(const [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z))return i;return -1}
 stage.onpointerdown=e=>{
- stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);nudging=false;
+ stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);nudging=false;beforePress={s:choose(),edit:canEdit()};
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
@@ -184,7 +185,6 @@ stage.onpointerdown=e=>{
  if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
  if(!canEdit())return;
  const i=pointAt(p),s=choose();
- if(performance.now()-pressed.at>600||dist(pressed.p,p)>onView(8))pressed={at:performance.now(),p,s};
  if(i>=0){pickPoint(s,i);drag={a:inv(p),from:p,s,i,old:copy(s.p),was:maskNow(),all:e.shiftKey};sync();return}
  pickWhole(contourAt(m,inv(p),onScreen(6)));sync()
 };
@@ -205,9 +205,9 @@ stage.onpointermove=e=>{
  refresh()
 };
 stage.onpointerup=()=>{if(drag?.old)return dragEnd();const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop()&&!dragDrop())drag=null};stage.onpointerleave=()=>{if(pen){pen.at=null;refresh()}};
-stage.ondblclick=e=>{if(pen){if(pen.kind!=='free')penEnd();return}if(sameClick(pos(e))||!canEdit())return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;
+stage.ondblclick=e=>{if(pen){if(pen.kind!=='free')penEnd();return}if(sameClick(pos(e))||!canEdit()||!pressed.edit||!$('nodes').checked)return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;
  const online=s=>s&&m.groups.includes(s)&&m.on[s.g]&&nearestOn(q,sample(s.p,s.poly),s.poly).d<=onScreen(6),was=online(pressed.s);if(was)s=pressed.s;
- if(!s||$('nodes').checked&&s.p.some(v=>dist(xy(v),pos(e))<=onView(6)))return;
+ if(!s||s.p.some((v,i)=>dist(xy(v),pos(e))<=onView(s===choose()&&i===pointNo()?8:6)))return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
  if(!was&&best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);pickPoint(s,j+1);sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}

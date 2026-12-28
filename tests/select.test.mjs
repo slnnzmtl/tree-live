@@ -336,3 +336,39 @@ test("a thin twig that lies on thick wood is taken from 6 pixels beside its midd
     assert.equal((await picked())[0], name, `${off} pixels beside`);
   }
 });
+
+test("with Points off a double-click adds nothing, on a point or on the line", async () => {
+  await fresh();
+  await click(1000, 510);
+  await page.eval("$('nodes').click();$('nodes').blur();draw()");
+  const was = await mask();
+  for (const x of [1100, 1000]) await click(x, 500, 2);
+  assert.deepEqual([await mask(), await steps(), await picked()], [was, [0, 0], ["Limb", -1]]);
+});
+
+test("a slow double-click counts as this Mac says, not by a time of the page", async () => {
+  await fresh();
+  await click(1000, 510);
+  // The presses come at once; for the page they are a second apart.
+  await page.eval("window.realNow=performance.now.bind(performance);let n=0;stage.addEventListener('pointerdown',window.later=()=>{n+=1000},true);performance.now=()=>realNow()+n;0");
+  await click(1200, 500, 2);
+  await page.eval("delete performance.now;stage.removeEventListener('pointerdown',later,true);0");
+  assert.deepEqual([(await points("Limb")).length, (await picked())[0], (await points("Twig")).length], [4, "Limb", 3]);
+});
+
+test("a double-click within reach of the selected point adds none beside it", async () => {
+  await fresh();
+  await click(1000, 510);
+  await click(1100, 500);
+  const px = await page.eval("W/stage.clientWidth");
+  await click(1100 + 7 * px, 500, 2);
+  assert.deepEqual([(await points("Limb")).length, await steps()], [3, [0, 0]]);
+});
+
+test("a double-click that sets the root is one step and adds no point", async () => {
+  await fresh();
+  await click(1000, 510);
+  await page.press("KeyR");
+  await click(1000, 500, 2);
+  assert.deepEqual([(await points("Limb")).length, await steps(), await page.eval("!!m.root&&!rooting")], [3, [1, 0], true]);
+});
