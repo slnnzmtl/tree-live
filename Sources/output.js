@@ -25,8 +25,11 @@ function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(wh
 // Blackout is the emergency stop. It also puts the output back on Program and ends the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
 // It is kept until it is lifted: a page that crashed and was loaded again must not light up a tree that was dark.
 const DARK='treelive.blackout';
+// Whether this Blackout turned the strobe off.
+let darkStrobe=false;
 $('black').onclick=()=>{
  black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
+ darkStrobe=black&&fxs.strobe;
  if(black){setOut('program');strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
  $('strobe').disabled=$('strobeF').disabled=$('strobeArm').disabled=black;showDraft()
 };

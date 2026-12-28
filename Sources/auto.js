@@ -117,19 +117,20 @@ function nextScene(){
  }
  return q[(i+1)%q.length]
 }
+// A queue that waits for this change comes in first and starts afresh, see seqBoundary.
 function peekNext(){
- const order=vals.order,q=order==='all'?allScenes:route;
+ const p=seq.tree.pend,order=p?p.order:vals.order,q=order==='all'?allScenes:p?p.route:route;
  if(!q.length)return scene;
  if(q.length===1)return q[0];
  const i=q.indexOf(scene);
- if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,ord,false);
- if(order==='random'){const n=bag.at(-1)===scene?bag.at(-2):bag.at(-1);return n??-1}
- if(order==='bounce'&&i>=0){let d=direction;if(i===0)d=1;if(i===q.length-1)d=-1;return q[i+d]}
+ if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,p?{left:[],at:0}:ord,false);
+ if(order==='random'){if(p)return -1;const n=bag.at(-1)===scene?bag.at(-2):bag.at(-1);return n??-1}
+ if(order==='bounce'&&i>=0){let d=p?1:direction;if(i===0)d=1;if(i===q.length-1)d=-1;return q[i+d]}
  return q[(i+1)%q.length]
 }
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
- const list=usesQueue()?route:allScenes;
+ const list=seq.tree.pend||!usesQueue()?allScenes:route;
  return tSeq&&list.length>0&&!holding()?peekNext():-2
 }
 // What the Sequence tab says about the next change of each layer.
@@ -137,7 +138,7 @@ const nextSaid={tree:'',back:''};
 let shown='';
 function showNext(){
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
- const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=usesQueue()&&!route.length;
+ const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=!auto&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · COMES BACK WITH ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
