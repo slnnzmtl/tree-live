@@ -37,7 +37,7 @@ test("Shift+click adds points and takes them out, of several branches; a plain c
   assert.deepEqual([await picks(), await line()], [{ Limb: [1] }, ["Limb · point 2 of 3", "Remove point"]]);
   await click(1300, 500, true);
   assert.deepEqual([await picks(), await line()], [{ Limb: [1, 2] }, ["Limb · 2 of 3 points", "Remove 2 points"]]);
-  assert.equal(await page.eval("$('radius').disabled"), true);
+  assert.equal(await page.eval("$('radius').disabled"), false);
   await click(1200, 350, true);
   assert.deepEqual([await picks(), await line()], [{ Limb: [1, 2], Twig: [0, 1, 2] }, ["5 points · 2 branches", "Remove 5 points"]]);
   await click(1200, 400, true);

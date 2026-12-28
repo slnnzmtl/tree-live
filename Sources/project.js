@@ -41,6 +41,8 @@ const contourShape=(v,at)=>{
  if(!s.poly)s.p.forEach((p,i)=>inRange(0,9000)(p[2],at+'.p['+i+'][2]'));
  // The editor and the map know a cutout by this mark; without it the contour would be an old crown.
  if(s.g===2)s.cut=true;
+ // Locked in the editor. Only there it means anything, and most contours do without the mark.
+ if(v.lock===true)s.lock=true;
  return s
 };
 // The lines of a mask, in mask units: a real tree has about 40 thousand. The widths count too, since they carry the outline along. Without a limit, a crafted file could keep the page drawing for minutes.
@@ -161,7 +163,7 @@ function importLegacyMask(file,project,{nudge=false}={}){
 }
 // The page works on a mask in the shape of 2.0, with four zones and a version. These two turn it into a project's mask, not checked, and back.
 function projectMask(m){
- const groups=m.groups.filter(s=>s.g<2||(s.g===2&&s.cut)).map((s,i)=>({n:typeof s.n==='string'?s.n.slice(0,200):'Contour '+(i+1),g:s.g,poly:!!s.poly,p:s.poly?s.p:s.p.map(([x,y,r])=>[x,y,Math.abs(r)])}));
+ const groups=m.groups.filter(s=>s.g<2||(s.g===2&&s.cut)).map((s,i)=>({n:typeof s.n==='string'?s.n.slice(0,200):'Contour '+(i+1),g:s.g,poly:!!s.poly,p:s.poly?s.p:s.p.map(([x,y,r])=>[x,y,Math.abs(r)]),...(s.lock?{lock:true}:{})}));
  return {groups,width:m.width.slice(0,3),edge:m.edge.slice(0,3),on:m.on.slice(0,3).map(Boolean),dx:m.dx,dy:m.dy,zoom:m.zoom,root:m.root??null}
 }
 const pageMask=mask=>({version:1,...clone(mask),width:[...mask.width,1],edge:[...mask.edge,14],on:[...mask.on,false]});

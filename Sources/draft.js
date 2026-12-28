@@ -1,7 +1,8 @@
 // Two maps: the one on the output (air) and the one being edited (m and orbs, with draftMap as its computed map).
 // outMode is what the output shows while Map is open: program (the applied map, and the show runs on), or the draft as draft (the scene), outline or white. Only “Apply map” changes the applied map.
 // Wood, circles and the computed map always change together. rev grows with every request, so an answer that is late never replaces a newer map.
-const circlesOf=o=>({count:o.count,size:o.size,manual:copy(o.manual)}),maskText=x=>JSON.stringify(projectMask(x));
+// mapText is a mask without its locks: they are for the editor, and change nothing on the output.
+const circlesOf=o=>({count:o.count,size:o.size,manual:copy(o.manual)}),mapText=x=>JSON.stringify(x,(k,v)=>k==='lock'?undefined:v),maskText=x=>mapText(projectMask(x));
 let air={mask:projectMask(m),circles:null,list:[],map:null},airBefore=null,draftMap=null,draftText='',outMode='program',wantApply='',leaving=false;
 let worker,working=null,jobs={air:null,draft:null},latest='',epoch=0,barShownAs='',barAt=0;
 // While the output shows the draft, scenes and backgrounds wait, so that nothing but the edit changes on the tree.
@@ -9,14 +10,14 @@ const holding=()=>outMode!=='program';
 // Until the first map of the draft is computed, the output keeps its picture.
 const onDraft=()=>holding()&&!!draftMap;
 const edits=()=>maskText(m)+JSON.stringify(circlesOf(orbs));
-const hasDraft=()=>edits()!==JSON.stringify(air.mask)+JSON.stringify(air.circles);
+const hasDraft=()=>edits()!==mapText(air.mask)+JSON.stringify(air.circles);
 // The wood and the circles on the output.
 const airMask=()=>onDraft()?m:air.mask;
 const airCircles=()=>onDraft()?{count:orbs.count,list:orbList}:{count:air.list.length,list:air.list};
 
 // One request at a time. A newer draft takes the place of one that still waits.
 function queueField(){
- const text=JSON.stringify(m);if(text===latest)return;latest=text;
+ const text=mapText(m);if(text===latest)return;latest=text;
  // The project's own map is on its way and is the draft too.
  if([jobs.air,working].some(j=>j?.air&&j.epoch===epoch&&j.text===text)){jobs.draft=null;return}
  jobs.draft={text,epoch};pump()
@@ -51,7 +52,7 @@ function loadMaps(p,setup){
  const mask=pageMask(p.mask);
  air={mask:projectMask(mask),circles:circlesOf(p.circles),list:air.list,map:air.map};
  m=pageMask((p.draft||p).mask);orbs={...copy(p.circles),...circlesOf((p.draft||p).circles),six:true};
- latest=JSON.stringify(m);jobs={air:{text:JSON.stringify(mask),epoch,air:true},draft:p.draft?{text:latest,epoch}:null};
+ latest=mapText(m);jobs={air:{text:mapText(mask),epoch,air:true},draft:p.draft?{text:latest,epoch}:null};
  pump();placeOrbs();orbShow();showDraft()
 }
 // Puts the map that belongs on the output there.
@@ -86,10 +87,15 @@ function setOut(mode){
  if(mode===outMode||mode!=='program'&&(black||!editing))return;
  outMode=mode;showAir();showDraft();queueField()
 }
+// The applied mask with the locks of now, for each contour that is the same in both.
+function airLocked(){
+ const now=new Map(projectMask(m).groups.map(s=>[mapText(s),!!s.lock]));
+ return {...air.mask,groups:air.mask.groups.map(({lock,...s})=>(now.get(mapText(s))??lock)?{...s,lock:true}:s)}
+}
 // Back to the applied map. Undo brings the edits back, circles included.
 function dropDraft(){
  penStop();saveState(true);wantApply='';
- m=pageMask(air.mask);Object.assign(orbs,copy(air.circles));orbPick=-3;placeOrbs();sync();orbShow();showDraft();say('Back to the applied map. Undo brings your edits back.')
+ m=pageMask(airLocked());Object.assign(orbs,copy(air.circles));orbPick=-3;placeOrbs();sync();orbShow();showDraft();say('Back to the applied map. Undo brings your edits back.')
 }
 const outButtons=[['outProgram','program'],['outDraft','draft'],['outOutline','outline'],['outWhite','white']];
 for(const [id,run] of [['applyMap',applyMap],['dropDraft',dropDraft],['takeBack',takeBack],['draftGo',()=>setEditing(true)],...outButtons.map(([id,mode])=>[id,()=>setOut(mode)])])$(id).onclick=()=>{$(id).blur();run()};

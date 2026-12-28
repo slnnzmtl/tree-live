@@ -95,6 +95,6 @@ function parentsOf(m){
 let family={key:'',up:[]};
 function familyOf(m,s){
  const key=JSON.stringify([m.groups.map(s=>[s.p,s.g,s.poly]),m.on,m.width]);if(key!==family.key)family={key,up:parentsOf(m)};
- const all=[m.groups.indexOf(s)];for(const n of all)family.up.forEach((u,i)=>{if(u===n)all.push(i)});
+ const all=[m.groups.indexOf(s)];for(const n of all)family.up.forEach((u,i)=>{if(u===n&&!m.groups[i].lock)all.push(i)});
  return all.map(i=>m.groups[i])
 }
