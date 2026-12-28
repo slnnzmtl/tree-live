@@ -359,3 +359,178 @@ test("a fault of the output does not take the clicks of the time strip", async (
   assert.equal(await page.eval("paused"), true);
   await page.eval("$('pause').click();$('nativeStatus').textContent=''");
 });
+
+test("the next look names the scene and the background that come next and the beats to them, and says why there is none", async () => {
+  await open();
+  await page.eval("setEditing(false);if(black)$('black').click();if(!paused)$('pause').click();keepLook({fold:false,at:'br'});vals.order='all';setControl('auto',64);setLanes(true,false);select(4);phrase=50.5;back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});displayAuto();backShow();0");
+  const card = () => page.eval("(()=>{showLook();const c=$('nextLook');return [c.getClientRects().length>0,$('lookWhen').textContent,$('lookName').textContent,$('lookBack').textContent,$('nextStill').getClientRects().length>0]})()");
+  const [abyss, pair, own] = await page.eval("[names[5],backNames[back.auto.pairs[5]],backNames[back.mode]]");
+  assert.deepEqual(await card(), [true, "PAUSED · 14 BEATS", abyss, "over " + pair, true]);
+  await page.eval("paused=false");
+  assert.equal((await card())[1], "NEXT · 14 BEATS");
+  await page.eval("paused=true");
+  // On its own count, or by hand, the background that plays now.
+  await page.eval("back.auto.link='queue'");
+  assert.equal((await card())[3], "over " + own);
+  await page.eval("back.auto.link='scene';back.auto.seq=false");
+  assert.equal((await card())[3], "over " + own);
+  await page.eval("back.on=false");
+  assert.equal((await card())[3], "");
+  await page.eval("back.on=true;setLanes(false,false)");
+  assert.deepEqual(await card(), [true, "NEXT", "You change the scene", "", false]);
+  // With nothing to fold, N changes nothing.
+  await page.press("KeyN");
+  assert.equal(await page.eval("lookKept.fold"), false);
+  await page.eval("setLanes(true,false);vals.order='set';route=[]");
+  assert.deepEqual(await card(), [true, "NEXT", "The queue is empty", "", false]);
+  await page.eval("vals.order='random';route=[1,2,3];bag=[]");
+  assert.deepEqual(await card(), [true, "NEXT", "A random scene", "", false]);
+  await page.eval("vals.order='all';outMode='white'");
+  assert.deepEqual(await card(), [true, "NEXT", "Waits for Program", "", false]);
+  await page.eval("outMode='program';displayAuto();showLook();$('pause').click()");
+});
+
+test("the next look folds with N, goes round the corners, and is found again as it was left", async () => {
+  const p = await openPage({ still: true, dir });
+  try {
+    await p.eval("$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);showLook();0");
+    const inside = () => p.eval("(()=>{showLook();$('outTag').textContent='DRAFT · NOT THE OUTPUT';const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.left>=t.right)})()");
+    for (const w of [1360, 1280, 1181, 1110, 1050, 1000, 960, 930, 920, 850, 821, 820, 760]) {
+      await p.width(w, 855);
+      if (w <= 920) assert.ok(await p.eval("document.querySelector('.monitor').offsetWidth") > (w > 820 ? 400 : w - 60), `the picture at ${w}`);
+      const seen = new Set();
+      for (let i = 0; i < 4; i++) {
+        assert.ok(await inside(), `corner ${i} at ${w}`);
+        seen.add(await p.eval("lookKept.at"));
+        await p.eval("$('lookMove').click()");
+      }
+      assert.equal(seen.size, 4);
+    }
+    await p.width(1360, 855);
+    // No pair of names is cut.
+    assert.deepEqual(await p.eval("(()=>{const cut=[],real=nextPair;for(let s=0;s<names.length;s++)for(let b=0;b<backNames.length;b++){nextPair=()=>({scene:s,back:b,shift:0});showLook();const e=document.querySelector('.lookNames');if(e.scrollWidth>e.clientWidth)cut.push(e.textContent)}nextPair=real;showLook();return cut})()"), []);
+    const open = () => p.eval("[$('nextStill').getClientRects().length>0,$('lookFold').getAttribute('aria-expanded'),lookKept.at]");
+    await p.eval("$('lookMove').click()");
+    assert.deepEqual(await open(), [true, "true", "bl"]);
+    await p.press("KeyN");
+    assert.deepEqual(await open(), [false, "false", "bl"]);
+    assert.ok(await inside());
+    // In Map's step Circles the picture fills a narrow window too.
+    await p.width(900, 855);
+    assert.ok(await p.eval("(()=>{setEditing(true);const had=document.body.classList.contains('orbstep');document.body.classList.add('orbstep');const w=document.querySelector('.monitor').offsetWidth;document.body.classList.toggle('orbstep',had);setEditing(false);return w})()") > 800);
+    await p.width(1360, 855);
+    await p.reload();
+    await p.until("lookShown");
+    assert.deepEqual(await open(), [false, "false", "bl"]);
+    await p.press("KeyN");
+    assert.equal((await open())[1], "true");
+    // Damaged notes do no harm, and N in Map and Sequence, or in a name, is no key of the look.
+    await p.eval("setEditing(true);0");
+    await p.press("KeyN");
+    assert.equal(await p.eval("$('nextLook').getClientRects().length"), 0);
+    await p.eval("setEditing(false);openSequence('tree')");
+    await p.press("KeyN");
+    await p.eval("sequencing=false;showSpace();$('projName').focus()");
+    await p.press("KeyN");
+    assert.equal((await open())[1], "true");
+    await p.eval("localStorage.setItem('treelive2.look','{\"at\":\"middle\",\"fold\":7}')");
+    await p.reload();
+    await p.until("lookShown");
+    assert.deepEqual((await open()).slice(1), ["true", "br"]);
+    assert.deepEqual(p.errors, []);
+  } finally { p.close(); }
+});
+
+test("during Blackout the console says so and shows what Restore brings back, while the output gets black", async () => {
+  await open();
+  await page.eval("setEditing(false);if(black)$('black').click();if(paused)$('pause').click();back.on=true;applyParts({tree:true,orbs:true});select(7);if(!fxs.strobe)$('strobe').click();0");
+  const card = () => page.eval("(()=>{showLook();const see=id=>$(id).getClientRects().length>0;return [see('darkCard'),see('nextLook'),$('darkName').textContent,$('darkBack').textContent,see('darkStrobe')]})()");
+  const [scene, ground] = await page.eval("[names[7],backNames[back.mode]]");
+  assert.equal((await card())[0], false);
+  await page.eval("$('black').click()");
+  assert.deepEqual(await card(), [true, false, scene, "over " + ground, true]);
+  assert.match(await page.eval("$('darkSay').textContent"), /The output is black\. The show runs on\./);
+  // It follows the show, which runs on in the dark, and the layers.
+  await page.eval("select(8);back.on=false");
+  assert.deepEqual((await card()).slice(2, 4), [await page.eval("names[8]"), ""]);
+  await page.eval("applyParts({tree:false,orbs:true})");
+  assert.equal((await card())[2], "the circles");
+  await page.eval("applyParts({tree:false,orbs:false})");
+  assert.equal((await card())[2], "nothing: every layer is off");
+  // The card stays inside the picture, also in a small window.
+  await page.eval("applyParts({tree:true,orbs:true});back.on=true;0");
+  for (const [w, h] of [[1360, 855], [1181, 700], [1110, 855], [1050, 855], [1000, 700], [960, 855], [930, 855], [920, 855], [821, 855], [760, 700]]) {
+    await page.width(w, h);
+    assert.ok(await page.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),seen=[...$('darkCard').children].filter(e=>e.getClientRects().length);return seen.includes($('darkStrobe'))&&!$('outTag').getClientRects().length&&seen.every(e=>{const r=e.getBoundingClientRect();return r.top>=m.top&&r.bottom<=m.bottom&&r.left>=m.left&&r.right<=m.right})})()"), `${w}×${h}`);
+  }
+  await page.width(1360, 855);
+  // Without a strobe there is nothing to say about it.
+  await page.eval("$('black').click();$('black').click()");
+  assert.equal((await card())[4], false);
+  await page.eval("$('black').click()");
+  assert.deepEqual((await card()).slice(0, 2), [false, true]);
+});
+
+test("the pictures of the next look and of Blackout are what the output will show, and never reach it", async () => {
+  const p = await openPage({ dir });
+  try {
+    // The pads' stills are not what is tested here.
+    await p.eval("{const real=stills;stills=n=>{stillNo=35;real(n)}}gpu.width=160;gpu.height=90;gl.viewport(0,0,160,90);gl.uniform2f(sizeAt,160,90);keepLook({fold:false,at:'br'});if(!paused)$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);select(3);displayAuto();backShow();0");
+    const ready = (k) => p.until(`looks.${k}.key&&looks.${k}.pair===JSON.stringify(${k === "next" ? "nextPair" : "darkPair"}())&&looks.${k}.key===lookFrame(${k === "next" ? "nextPair" : "darkPair"}()).join()&&!stillWait`);
+    const sum = (k) => p.eval(`looks.${k}.ctx.getImageData(0,0,384,216).data.reduce((s,v,i)=>i%4===3?s:s+v,0)`);
+    await ready("next");
+    const first = await sum("next");
+    assert.ok(first > 200000, "the next look is dark: " + first);
+    // The numbers that make the look are those the output gets once the change is through, with no Motion and no sound.
+    const same = await p.eval(`(()=>{const now=()=>{let v;const real=packFrame;packFrame=u=>v=real(u);frame(performance.now());packFrame=real;return v};
+      setControl('gain',120);setControl('hue',35);back.sets[back.auto.pairs[4]][0]=77;back.sets[back.auto.pairs[4]][2]=-20;setLanes(true,false);
+      const look=lookFrame(nextPair());select(4);fade=0;backFade=0;backPairHue=backPairShift();treeLevel=orbLevel=backLevel=1;modGain=backModGain=1;modHue=backModHue=0;const out=now();
+      return ['knobs.gain','knobs.hue','show.scene','show.master','backA.id','backA.gain','backA.hue','backB.scale','backB.gap','backB.follow','backC.r','backC.g','backC.b','backC.vignette','backD.shade','parts.tree','parts.circles','clk.reach'].map(n=>[n,look[FRAME[n]],out[FRAME[n]]]).filter(([,a,b])=>!(Math.abs(a-b)<1e-6))})()`);
+    assert.deepEqual(same, []);
+    // A slider of the background shows in it.
+    await ready("next");
+    const second = await sum("next");
+    await p.eval("back.sets[nextPair().back][0]=5;0");
+    await ready("next");
+    assert.ok(await sum("next") < second, "the brightness of the background");
+    // Drawing a look leaves the output's picture as it was, and Blackout stays black while the console shows a picture.
+    const shots = await p.eval(`(()=>{const shot=()=>{const a=new Uint8Array(160*90*4);gl.readPixels(0,0,160,90,gl.RGBA,gl.UNSIGNED_BYTE,a);return a.reduce((s,v)=>(s*31+v)%1e9,7)},at=performance.now()+1000;
+      lookAt=1e12;stillWait=null;frame(at);const one=shot();lookAt=0;looks.next.key='';frame(at);const drew=!!stillWait?.due,two=shot();lookAt=0;return [one===two,drew,[...gl.getParameter(gl.VIEWPORT)],gl.getError()]})()`);
+    assert.deepEqual(shots, [true, true, [0, 0, 160, 90], 0]);
+    await p.eval("$('black').click()");
+    await ready("dark");
+    assert.ok(await sum("dark") > 200000, "what comes back is dark");
+    assert.equal(await p.eval("(()=>{frame(performance.now());const a=new Uint8Array(160*90*4);gl.readPixels(0,0,160,90,gl.RGBA,gl.UNSIGNED_BYTE,a);return a.reduce((s,v,i)=>i%4===3?s:s+v,0)})()"), 0);
+    assert.deepEqual(p.errors, []);
+  } finally { p.close(); }
+});
+
+test("NEXT and the next look go by a queue that waits for this change, and it is what then plays", async () => {
+  const p = await openPage({ still: true, dir });
+  try {
+    const run = (tree, ground) => p.eval(`(()=>{frame=()=>{};seqForget();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});vals.order='all';setControl('auto',8);setLanes(false,false);setLanes(true,false);select(4);backFollowScene(4);phrase=2;
+      ${tree ? `seqEdit(d=>{Object.assign(d,${tree})},'tree');applyNext('tree');` : ""}${ground ? `seqEdit(d=>{Object.assign(d,${ground})},'back');applyNext('back');` : ""}
+      showNext();backShowNext();showLook();const pair=nextPair(),said=[$('nextName').textContent,$('backNextName').textContent,$('lookName').textContent,$('lookBack').textContent];
+      phrase=8.01;advance(.01,.01);return {said,pair,played:[names[scene],backNames[back.mode]],now:{scene,back:back.mode,shift:backPairShift()}}})()`);
+    for (const [tree, ground] of [
+      ["", ""],
+      ["{order:'set',route:[10,12]}", ""],
+      ["{order:'bounce',route:[3,4,9]}", ""],
+      ["{order:'skip',route:[1,4,6,8]}", ""],
+      ["", "{pairs:back.auto.pairs.map(()=>7),shifts:back.auto.shifts.map(()=>25)}"],
+      ["", "{link:'queue',order:'set',route:[9,2]}"],
+      ["{order:'set',route:[10,12]}", "{link:'queue',order:'skip',route:[9,2,3]}"],
+      ["{order:'set',route:[10,12]}", "{link:'manual'}"],
+    ]) {
+      const { said, pair, played, now } = await run(tree, ground);
+      assert.deepEqual(said, [played[0], played[1], played[0], "over " + played[1]], tree + ground);
+      assert.deepEqual(pair, now, tree + ground);
+    }
+    const random = await run("{order:'random',route:[1,2,3]}", "");
+    assert.deepEqual([random.said[0], random.said[2]], ["Random", "A random scene"]);
+    assert.equal((await run("", "{link:'queue',order:'random',route:[1,2,3]}")).said[3], "over a random background");
+    // The background's own count.
+    const own = await p.eval("(()=>{seqForget();Object.assign(back.auto,{seq:true,link:'queue',order:'set',route:[],span:8});backSelect(1);backPhrase=2;seqEdit(d=>{Object.assign(d,{order:'set',route:[5,6]})},'back');applyNext('back');backShowNext();const said=$('backNextName').textContent;phrase=0;backPhrase=8.01;backAdvance(.01,.01);return [said,backNames[back.mode]]})()");
+    assert.equal(own[0], own[1]);
+  } finally { p.close(); }
+});

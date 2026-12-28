@@ -268,6 +268,30 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 .stageRow{display:flex;gap:10px;align-items:flex-start}
 .monitor{position:relative;flex:0 1 calc(var(--mon)*16/9);min-width:0;aspect-ratio:16/9;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .monitor canvas{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+/* The next look in a corner of the console's picture, and what Blackout hides, in its middle. */
+.monitor :is(#nextStill,#darkStill){width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;transition:none}.late{opacity:.25}
+.peek{position:absolute;width:172px;padding:4px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
+.peek.br{right:8px;bottom:8px}.peek.bl{left:8px;bottom:8px}.peek.tl{left:8px;top:34px}.peek.tr{right:8px;top:8px}
+.lookText{padding:3px 3px 1px;line-height:15px;white-space:nowrap}.lookText small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px}
+.lookNames{display:block;font-size:11px;color:#cfd8d6;overflow:hidden;text-overflow:ellipsis}.lookNames b{color:#fff}
+.lookKeys{position:absolute;right:6px;top:6px;display:flex;gap:3px}.lookKeys button{width:24px;min-height:22px;padding:0;font-size:13px;line-height:1;background:#0b0e0fd9}
+.peek:is(.fold,.none){display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100% - 16px);padding:3px 4px 3px 8px}.peek:is(.fold,.none) canvas,.peek.none #lookFold{display:none}
+.peek:is(.fold,.none) .lookText{display:flex;align-items:center;gap:8px;min-width:0;padding:0}.peek:is(.fold,.none) .lookKeys{position:static}
+#darkCard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;text-align:center;font-size:13px;color:#cfd8d6}
+.darkHead{font:700 15px ui-monospace,Menlo,monospace;letter-spacing:3px;color:#ff9d92}.darkBring b{color:#fff}#darkCard small{line-height:1.3}
+.darkPic{position:relative;width:min(230px,46%);padding:3px;border:1px dashed #5a676b;border-radius:6px}.darkPic small{position:absolute;left:7px;top:6px;padding:1px 5px;border-radius:3px;background:#0b0e0fd9;font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.4px}
+/* A small picture keeps the words and drops the stills. */
+.monitor{container-type:inline-size}
+/* Such a container gives the column no width, so in a stacked window the column takes the window's. */
+@media(max-width:920px){article{align-self:stretch}}
+@container (max-width:430px){#darkSay{display:none}}
+@container (max-width:360px){.peek.tr{top:34px}}
+@container (max-width:340px){
+ .tag{font-size:10px;letter-spacing:0;white-space:nowrap}
+ .darkPic,.peek canvas,#lookFold{display:none}#darkCard{font-size:12px}
+ .peek{display:flex;align-items:center;gap:6px;width:auto;max-width:calc(100% - 16px);padding:3px 4px 3px 8px}.lookText{min-width:0;padding:0}.lookKeys{position:static}
+}
+body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c}.editing :is(#nextLook,#darkCard){display:none}
 .decks{flex:1 0 372px;min-width:0;min-height:var(--mon);display:flex;flex-direction:column;gap:10px}
 .deck{flex:1;justify-content:space-between;gap:5px;padding:7px 12px 9px}
 .deckHead{display:flex;align-items:center;gap:6px}.deckHead .push{margin-left:auto}
@@ -335,7 +359,9 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
 <div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
 <main><article><div class="stageRow">
-<div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span></div>
+<div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span>
+<div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
+<div id="darkCard" hidden><b class="darkHead">BLACKOUT</b><span id="darkSay"></span><div class="darkPic"><canvas id="darkStill" width="384" height="216" aria-hidden="true"></canvas><small>ONLY ON THIS SCREEN</small></div><span class="darkBring"><kbd>B</kbd> brings back <b id="darkName"></b> <span id="darkBack"></span></span><small id="darkStrobe" hidden>Blackout turned the strobe off.</small></div></div>
 <div class="decks">
 <section class="card deck" id="treeDeck" aria-label="Tree deck">
 <div class="deckHead"><i class="stripe" id="nowBar"></i><b class="deckName">TREE</b><button id="orbsOn" class="switch push" role="switch" aria-checked="true" title="Turn all circles on or off. The tree and background stay">Circles<i class="tgl"></i></button><button id="treeOn" class="switch" role="switch" aria-checked="true" title="Turn the trunk and branches on or off. The background and circles stay · Q" aria-label="Tree on">On <kbd>Q</kbd><i class="tgl"></i></button></div>
@@ -360,7 +386,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 <div id="backBank" role="group" aria-label="Backgrounds"></div>
 </section>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card"><div class="row"><span class="seg" role="group" aria-label="Layer"><button data-layer="tree">Tree</button><button data-layer="back">Background</button></span><h3 id="sqTitle"></h3><span class="mono count" id="sqCount"></span><button class="push" id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
 <div id="sqList" role="group" aria-label="The queue, in order"></div>
@@ -1748,7 +1774,7 @@ function shortcut(e){
   if(e.code==='Slash'){e.preventDefault();$('keysBtn').click();return}
  }
  if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();stepBack(e.code==='BracketLeft'?-1:1);return}
- let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe'}[e.code];
+ let id={Space:'pause',ArrowLeft:'prev',ArrowRight:'next',KeyA:'arm',KeyD:'hit',KeyT:'tap',KeyG:'backOn',KeyQ:'treeOn',KeyS:'strobe',KeyN:'lookFold'}[e.code];
  if(e.code==='KeyF'){e.preventDefault();strobeHold=!black;return}
  if(id){e.preventDefault();$(id).click();return}
  let i='1234567890-='.indexOf(e.key);
@@ -1960,19 +1986,20 @@ function nextScene(){
  }
  return q[(i+1)%q.length]
 }
+// A queue that waits for this change comes in first and starts afresh, see seqBoundary.
 function peekNext(){
- const order=vals.order,q=order==='all'?allScenes:route;
+ const p=seq.tree.pend,order=p?p.order:vals.order,q=order==='all'?allScenes:p?p.route:route;
  if(!q.length)return scene;
  if(q.length===1)return q[0];
  const i=q.indexOf(scene);
- if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,ord,false);
- if(order==='random'){const n=bag.at(-1)===scene?bag.at(-2):bag.at(-1);return n??-1}
- if(order==='bounce'&&i>=0){let d=direction;if(i===0)d=1;if(i===q.length-1)d=-1;return q[i+d]}
+ if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,p?{left:[],at:0}:ord,false);
+ if(order==='random'){if(p)return -1;const n=bag.at(-1)===scene?bag.at(-2):bag.at(-1);return n??-1}
+ if(order==='bounce'&&i>=0){let d=p?1:direction;if(i===0)d=1;if(i===q.length-1)d=-1;return q[i+d]}
  return q[(i+1)%q.length]
 }
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
- const list=usesQueue()?route:allScenes;
+ const list=seq.tree.pend||!usesQueue()?allScenes:route;
  return tSeq&&list.length>0&&!holding()?peekNext():-2
 }
 // What the Sequence tab says about the next change of each layer.
@@ -1980,7 +2007,7 @@ const nextSaid={tree:'',back:''};
 let shown='';
 function showNext(){
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
- const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=usesQueue()&&!route.length;
+ const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=!auto&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · COMES BACK WITH ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
@@ -2117,14 +2144,15 @@ function backSelect(i){
 const backPairShift=()=>{const a=back.auto;return a.seq&&back.on&&a.link==='scene'&&a.pairs[scene]===back.mode?a.shifts[scene]:0};
 function backFollowScene(i){const a=back.auto;if(a.seq&&a.link==='scene'&&a.pairs[i]!==back.mode)backSelect(a.pairs[i])}
 const backGrab=()=>{const a=back.auto;return {route:a.route.slice(),order:a.order,link:a.link,span:a.span,motion:a.motion,period:a.period,fade:a.fade,depth:a.depth}};
-// The next background in the queue. A peek (commit false) changes nothing the listener can see.
-function backNext(commit){
- const a=back.auto,q=a.order==='all'?backAll:a.route,cur=back.mode;
+// The next background in the queue. A peek (commit false) changes nothing the listener can see; p is a queue that waits, which starts afresh.
+function backNext(commit,p){
+ const a=p||back.auto,q=a.order==='all'?backAll:a.route,cur=back.mode;
  if(!q.length)return cur;
  if(q.length===1)return q[0];
  const i=q.indexOf(cur);
- if(smartOrders.includes(a.order))return orderPick(a.order,q,cur,backHues,backOrd,commit);
+ if(smartOrders.includes(a.order))return orderPick(a.order,q,cur,backHues,p?{left:[],at:0}:backOrd,commit);
  if(a.order==='random'){
+  if(p)return;
   backBag=backBag.filter(x=>x!==cur&&q.includes(x));
   if(!backBag.length){
    backBag=q.filter(x=>x!==cur);
@@ -2132,7 +2160,7 @@ function backNext(commit){
   }
   return commit?backBag.pop():backBag.at(-1)
  }
- if(a.order==='bounce'&&i>=0){let d=backDir;if(i===0)d=1;if(i===q.length-1)d=-1;if(commit)backDir=d;return q[i+d]}
+ if(a.order==='bounce'&&i>=0){let d=p?1:backDir;if(i===0)d=1;if(i===q.length-1)d=-1;if(commit)backDir=d;return q[i+d]}
  return q[(i+1)%q.length]
 }
 // How strongly the background answers sound and the beat: this background's “Strength”, or nothing while the switch is off.
@@ -2167,18 +2195,24 @@ function backAdvance(db,dt){
  // Each preset keeps its own spin angle, in turns; a spin of zero stands it upright again.
  for(const i of new Set([back.mode,backPrev])){const spin=back.sets[i][7];backTurn[i]=spin?((backTurn[i]+dt*spin/100*.05*backRate)%1+1)%1:0}
 }
+// The background after the next change, -1 for a random one, and the turn of its colour: when the tree goes to scene t, or without t at the background's own change. A queue that waits for that change comes in with it.
+function backComes(t){
+ const a=back.auto,own=t===undefined,p=own||seqWithTree()&&seqCan('back')?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?scene:t;
+ if(link==='scene')return {back:pairs[i],shift:shifts[i]};
+ return {back:link==='queue'&&(own||p)?backNext(false,p)??-1:back.mode,shift:0}
+}
 function backShowNext(){
  const a=back.auto,live=a.seq&&back.on&&!holding(),own=a.link==='queue',q=a.order==='all'?backAll:a.route;
  // -1 is a random one, -2 none.
  let nx=-2,left=0;
- if(live&&own&&q.length){nx=backNext(false)??-1;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
- else if(live&&!own){const t=treeNext();nx=t>=0?a.pairs[t]:-2}
+ if(live&&own&&(q.length||seq.back.pend)){nx=backComes().back;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
+ else if(live&&!own){const t=treeNext();nx=t>=0?backComes(t).back:-2}
  const key=[back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
- const waits=a.seq&&holding(),empty=own&&!q.length;
+ const waits=a.seq&&holding(),empty=own&&!q.length&&!seq.back.pend;
  padCue(backPads,back.on?back.mode:-1,nx);
  $('backNext').textContent=!live||empty?'NEXT':own?'NEXT · '+(paused?'PAUSED AT ':'')+dol(left).toUpperCase():'NEXT · WITH THE TREE';
  $('backNextName').textContent=!back.on?'Layer is off':!a.seq?'By hand':empty?'Queue is empty':waits?'Waits for Program':nx>=0?backNames[nx]:own?'Random':tSeq?'With the scene':'With your scene';
- nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):!q.length?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
+ nextSaid.back=!back.on?'Layer off · G':!a.seq?'You change the background':!own?(nx>=0?'next: '+backNames[nx]+' · with the scene':'Changes with the tree scene'):empty?'The queue is empty: add backgrounds':(nx<0?'next: random':'next: '+backNames[nx])+' · in '+left+' '+beatsWord(left)
 }
 
 backIds.forEach((id,i)=>{
@@ -2602,8 +2636,11 @@ function loseOutput(why){keysLost();lost=why;projection=null;unanswered=0;say(wh
 // Blackout is the emergency stop. It also puts the output back on Program and ends the strobe, so that lifting it brings back the program and nothing else. The clock of the show runs on.
 // It is kept until it is lifted: a page that crashed and was loaded again must not light up a tree that was dark.
 const DARK='treelive.blackout';
+// Whether this Blackout turned the strobe off.
+let darkStrobe=false;
 $('black').onclick=()=>{
  black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active('black',black);$('black').textContent=black?'Restore · B':'Blackout · B';
+ darkStrobe=black&&fxs.strobe;
  if(black){setOut('program');strobeHold=false;if(fxs.strobe){fxs.strobe=false;fxShow()}}
  $('strobe').disabled=$('strobeF').disabled=$('strobeArm').disabled=black;showDraft()
 };
@@ -2647,11 +2684,12 @@ const STILL_W=192,STILL_H=108,stillPads=[...buttons,...backPads].map(b=>b.queryS
 let stillGL=null,stillMap=null,stillKey='',stillNo=0,stillAt=0,stillWait=null;
 // A lost context takes everything with it.
 function stillReset(){stillGL=stillWait=null;stillMap=null}
+// Large enough for the pictures of look.js; a pad uses a corner of it.
 function stillSetup(){
  const t=gl.createTexture(),f=gl.createFramebuffer(),b=gl.createBuffer(),was=gl.getParameter(gl.TEXTURE_BINDING_2D);
- gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,STILL_W,STILL_H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindTexture(gl.TEXTURE_2D,was);
+ gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,LOOK_W,LOOK_H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindTexture(gl.TEXTURE_2D,was);
  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
- gl.bindBuffer(gl.PIXEL_PACK_BUFFER,b);gl.bufferData(gl.PIXEL_PACK_BUFFER,STILL_W*STILL_H*4,gl.STREAM_READ);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,b);gl.bufferData(gl.PIXEL_PACK_BUFFER,LOOK_W*LOOK_H*4,gl.STREAM_READ);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
  stillGL={f,b}
 }
 // The scene alone, or the background with its own values around a dim tree: no accents or sound, the same moment every time. The storm has its at a strike.
@@ -2668,20 +2706,22 @@ function stills(now){
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){
   // Read only when the graphics card is done with it, so that no frame waits.
-  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);stillNo=Math.min(stillNo,stillWait.i);stillWait=null}return}
-  const {i,sync,map}=stillWait,raw=new Uint8Array(STILL_W*STILL_H*4),img=new ImageData(STILL_W,STILL_H);stillWait=null;gl.deleteSync(sync);
+  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);if(!stillWait.due)stillNo=Math.min(stillNo,stillWait.i);stillWait=null}return}
+  const {i,due,w,h,sync,map}=stillWait,raw=new Uint8Array(w*h*4),img=new ImageData(w,h);stillWait=null;gl.deleteSync(sync);
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,raw);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   if(map!==mapData)return;
-  for(let y=0;y<STILL_H;y++)img.data.set(raw.subarray((STILL_H-1-y)*STILL_W*4,(STILL_H-y)*STILL_W*4),y*STILL_W*4);
-  stillPads[i].putImageData(img,0,0)
+  for(let y=0;y<h;y++)img.data.set(raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);
+  if(due)lookDone(due,img);else stillPads[i].putImageData(img,0,0)
  }
- if(stillNo>=stillPads.length||now<stillAt)return;
+ // The next look, or what Blackout hides, goes before the pads.
+ const due=lookDue(now);
+ if(!due&&(stillNo>=stillPads.length||now<stillAt))return;
  if(!stillGL)stillSetup();
- const v=new Float32Array(stillFrame(stillNo));
- gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,STILL_W,STILL_H);gl.uniform2f(sizeAt,STILL_W,STILL_H);
+ const v=new Float32Array(due?due.v:stillFrame(stillNo)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);gl.uniform2f(sizeAt,w,h);
  uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
- gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,STILL_W,STILL_H,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
- stillWait={i:stillNo++,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
+ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+ stillWait={i:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height);gl.uniform2f(sizeAt,gpu.width,gpu.height)
 }
 // The layer switches: when a layer is off, its switch says what comes back.
@@ -2690,6 +2730,55 @@ function layerWords(){
  const n=airCircles().list.filter(Boolean).length,key=[parts.tree,parts.orbs,back.on,scene,back.mode,n].join();if(key===layersShown)return;layersShown=key;
  for(const [id,on,what] of [['treeOn',parts.tree,names[scene]],['orbsOn',parts.orbs,n+(n===1?' circle':' circles')],['backOn',back.on,backNames[back.mode]]]){$(id).dataset.title??=$(id).title;$(id).title=on?$(id).dataset.title:'Off. Comes back with '+what}
 }
+// Two small pictures on the console's own picture, never on the output: the scene that comes next over the background that will play with it, and, during Blackout, what Restore brings back. Both are stills made like those of the pads, with the sliders as they are now but without Motion and sound.
+const LOOK_W=384,LOOK_H=216,CORNERS=['br','bl','tl','tr'];
+// key: the numbers of the frame that was drawn; pair: what it shows.
+const looks={};for(const [k,id] of [['next','nextStill'],['dark','darkStill']])looks[k]={ctx:$(id).getContext('2d'),key:'',map:null,pair:''};
+let lookAt=0,lookShown='',lookKept={fold:false,at:'br'};
+try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
+// A scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
+function nextPair(){
+ const scene=treeNext();if(scene<0)return null;
+ if(!back.on)return {scene,back:-1,shift:0};
+ const b=backComes(scene);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
+}
+const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift()});
+function lookFrame({scene:i,back:k,shift}){
+ const B=back.sets[k],[r,g,b]=tint(i);
+ const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
+ return packFrame({zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),knobs:{gain:num('gain')/100,hue:num('hue')/360,react:0,previous:i},audio:{},clockData:{time:21.3,beat:0,drift:.3,drop:0},show:{scene:i,mix:0,white:0,master:1},
+  backA:B?{id:k+1,gain:B[0]/100,time:k===10?2.96:21.3,hue:(B[2]+shift)/360}:{},backB:B?{scale:B[3]/100,react:0,gap:B[5],follow:+back.follow}:{scale:1},backC:{r,g,b,vignette:num('vignette')/100*.45},backD:{angle:B?B[6]/360:0,shade:orbs.shade/100},fx:{},
+  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+parts.tree,circles:+parts.orbs,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach}})
+}
+// The picture that has to be drawn, looked for five times a second.
+function lookDue(now){
+ if(now-lookAt<200)return null;lookAt=now;
+ const look=looks[black?'dark':'next'],pair=black?darkPair():lookKept.fold?null:nextPair();if(!pair)return null;
+ const v=lookFrame(pair),key=v.join();
+ return key===look.key&&look.map===mapData?null:{v,key,look,pair:JSON.stringify(pair)}
+}
+function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=key;look.map=mapData;look.pair=pair;lookShown=''}
+const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
+function showLook(){
+ const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,empty=usesQueue()&&!route.length,random=treeNext()===-1;
+ const d=black?darkPair():null,key=JSON.stringify([pair,left,empty,random,tSeq,black,d,darkStrobe,parts,lookKept,paused]);if(key===lookShown)return;lookShown=key;
+ const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(lookKept.fold?' fold':'')+(pair?'':' none');
+ $('lookWhen').textContent=pair&&!lookKept.fold?(paused?'PAUSED · ':'NEXT · ')+dol(left).toUpperCase():'NEXT';
+ $('lookName').textContent=pair?names[pair.scene]:random?'A random scene':!tSeq?'You change the scene':empty?'The queue is empty':'Waits for Program';
+ $('lookBack').textContent=pair?over(pair.back):'';
+ // Until the picture has caught up with the words it steps back.
+ $('nextStill').classList.toggle('late',!!pair&&looks.next.pair!==JSON.stringify(pair));
+ $('lookFold').setAttribute('aria-expanded',!lookKept.fold);$('lookFold').textContent=lookKept.fold?'+':'−';
+ $('darkCard').hidden=!black;document.body.classList.toggle('dark',black);
+ if(!d)return;
+ const what=parts.tree?names[scene]:parts.orbs?'the circles':'';
+ $('darkSay').textContent='The output is black. '+(paused?'The show is paused.':'The show runs on.');
+ $('darkName').textContent=what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=what?over(d.back):'';
+ $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
+}
+function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
+$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!lookKept.fold})};
+$('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};
 
 // The open project, its autosave on this Mac, and its file.
 // Everything that can be saved is read from the page once a second, so nothing else has to remember to save. Only a project that reads back replaces the last good autosave.
@@ -3049,7 +3138,7 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills()}
+ showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;

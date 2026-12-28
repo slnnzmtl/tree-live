@@ -3,11 +3,12 @@ const STILL_W=192,STILL_H=108,stillPads=[...buttons,...backPads].map(b=>b.queryS
 let stillGL=null,stillMap=null,stillKey='',stillNo=0,stillAt=0,stillWait=null;
 // A lost context takes everything with it.
 function stillReset(){stillGL=stillWait=null;stillMap=null}
+// Large enough for the pictures of look.js; a pad uses a corner of it.
 function stillSetup(){
  const t=gl.createTexture(),f=gl.createFramebuffer(),b=gl.createBuffer(),was=gl.getParameter(gl.TEXTURE_BINDING_2D);
- gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,STILL_W,STILL_H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindTexture(gl.TEXTURE_2D,was);
+ gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,LOOK_W,LOOK_H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindTexture(gl.TEXTURE_2D,was);
  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
- gl.bindBuffer(gl.PIXEL_PACK_BUFFER,b);gl.bufferData(gl.PIXEL_PACK_BUFFER,STILL_W*STILL_H*4,gl.STREAM_READ);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,b);gl.bufferData(gl.PIXEL_PACK_BUFFER,LOOK_W*LOOK_H*4,gl.STREAM_READ);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
  stillGL={f,b}
 }
 // The scene alone, or the background with its own values around a dim tree: no accents or sound, the same moment every time. The storm has its at a strike.
@@ -24,20 +25,22 @@ function stills(now){
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){
   // Read only when the graphics card is done with it, so that no frame waits.
-  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);stillNo=Math.min(stillNo,stillWait.i);stillWait=null}return}
-  const {i,sync,map}=stillWait,raw=new Uint8Array(STILL_W*STILL_H*4),img=new ImageData(STILL_W,STILL_H);stillWait=null;gl.deleteSync(sync);
+  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);if(!stillWait.due)stillNo=Math.min(stillNo,stillWait.i);stillWait=null}return}
+  const {i,due,w,h,sync,map}=stillWait,raw=new Uint8Array(w*h*4),img=new ImageData(w,h);stillWait=null;gl.deleteSync(sync);
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,raw);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   if(map!==mapData)return;
-  for(let y=0;y<STILL_H;y++)img.data.set(raw.subarray((STILL_H-1-y)*STILL_W*4,(STILL_H-y)*STILL_W*4),y*STILL_W*4);
-  stillPads[i].putImageData(img,0,0)
+  for(let y=0;y<h;y++)img.data.set(raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);
+  if(due)lookDone(due,img);else stillPads[i].putImageData(img,0,0)
  }
- if(stillNo>=stillPads.length||now<stillAt)return;
+ // The next look, or what Blackout hides, goes before the pads.
+ const due=lookDue(now);
+ if(!due&&(stillNo>=stillPads.length||now<stillAt))return;
  if(!stillGL)stillSetup();
- const v=new Float32Array(stillFrame(stillNo));
- gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,STILL_W,STILL_H);gl.uniform2f(sizeAt,STILL_W,STILL_H);
+ const v=new Float32Array(due?due.v:stillFrame(stillNo)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);gl.uniform2f(sizeAt,w,h);
  uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
- gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,STILL_W,STILL_H,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
- stillWait={i:stillNo++,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
+ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+ stillWait={i:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height);gl.uniform2f(sizeAt,gpu.width,gpu.height)
 }
 // The layer switches: when a layer is off, its switch says what comes back.
