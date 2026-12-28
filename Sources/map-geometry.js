@@ -65,3 +65,15 @@ function branchStart(m,p,reach,radius,fit){
  for(let n=0;n<8;n++,d/=2){const q=[wood.edge[0]+wood.way[0]*d,wood.edge[1]+wood.way[1]*d];if(within(q,wood.line))return {...at,p:q}}
  return {...at,p:wood.edge}
 }
+// The visible contour a click at p means, or null. Where several overlap it is the thinnest there, so that a twig can be reached on its limb and a branch on the trunk; a cutout comes last. A thin branch can also be hit beside its middle line, within reach.
+function contourAt(m,p,reach){
+ let best=null,rank=0,near=null,off=reach;
+ for(const s of m.groups){
+  if(!m.on[s.g])continue;
+  const k=m.width[s.g],o=shapeOf(s,k),[l,t,r,b]=o.box;if(p[0]<l-reach||p[0]>r+reach||p[1]<t-reach||p[1]>b+reach)continue;
+  if(within(p,o.line)){const v=(s.g>1?1000:0)+halfAt(p,o,k);if(!best||v<rank){best=s;rank=v}}
+  else if(o.middle){const {d}=nearestOn(p,o.middle,false);if(d<=off){off=d;near=s}}
+ }
+ // Beside a thin branch that lies on a cutout, the branch is meant.
+ return best&&best.g<2?best:near||best
+}

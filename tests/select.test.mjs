@@ -1,0 +1,233 @@
+// Selecting in step 3 of Map: a click takes a whole branch, its points can then be moved, and nothing that is not selected and seen is changed.
+import assert from "node:assert/strict";
+import test, { after } from "node:test";
+import { buildPage, openPage } from "./tools.mjs";
+
+const dir = buildPage();
+let page;
+after(() => page?.close());
+const near = (a, b, by = 1.5) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
+const TREE = [
+  { n: "Trunk", poly: true, g: 0, p: [[850, 300], [950, 300], [950, 900], [850, 900]] },
+  { n: "Limb", poly: false, g: 1, p: [[900, 500, 20], [1100, 500, 20], [1300, 500, 20]] },
+  { n: "Twig", poly: false, g: 1, p: [[1200, 505, 5], [1200, 400, 4], [1200, 300, 3]] },
+  { n: "Cutout 1", poly: true, cut: true, g: 2, p: [[1400, 600], [1600, 600], [1600, 800], [1400, 800]] },
+];
+/** That tree on step 3, in pixels of the picture, with nothing selected and no steps to undo. */
+const fresh = async () => {
+  page ??= await openPage({ still: true, dir });
+  await page.eval(`createProject('blank').then(()=>{m.groups=${JSON.stringify(TREE)}.map(s=>({...s,p:s.p.map(([x,y,r])=>[...inv([x,y]),...(r?[r]:[])])}));m.on=[true,true,true,true];historyStack=[];future=[];if(typeof pickNone==='function')pickNone();$('nodes').checked=true;$('mode').selectedIndex=0;sync();document.activeElement?.blur();draw()})`);
+};
+const click = async (x, y, count = 1, to) => { await page.click("#stage", x, y, count, to); await page.eval("draw()"); };
+const picked = () => page.eval("[choose()?.n??null,pointNo()]");
+const steps = () => page.eval("[historyStack.length,future.length]");
+const points = (n) => page.eval(`m.groups.find(s=>s.n==='${n}')?.p.map(p=>xy(p).map(v=>Math.round(v)))??null`);
+const line = () => page.eval("$('branchNo').textContent");
+/** Every place of the wood and the settings of the mask, to see that nothing changed. */
+const mask = () => page.eval("JSON.stringify(m)");
+
+test("a click selects a whole branch and shows its points; beside the wood and with Escape nothing is selected", async () => {
+  await fresh();
+  assert.deepEqual([await picked(), await line(), await page.eval("$('remove').disabled")], [[null, -1], "No selection", true]);
+  await click(1000, 510);
+  assert.deepEqual([await picked(), await line(), await page.eval("[$('remove').textContent,$('branch').value,pointsShown()]")], [["Limb", -1], "Limb", ["Remove branch", "1", true]]);
+  await click(1100, 500);
+  assert.deepEqual([await picked(), await line(), await page.eval("$('remove').textContent")], [["Limb", 1], "Limb · point 2 of 3", "Remove point"]);
+  await page.press("Escape");
+  assert.deepEqual(await picked(), [null, -1]);
+  await click(900, 700);
+  assert.deepEqual([await picked(), await page.eval("$('remove').textContent")], [["Trunk", -1], "Remove trunk"]);
+  await click(1700, 200);
+  assert.deepEqual(await picked(), [null, -1]);
+  assert.deepEqual(await steps(), [0, 0], "selecting is no step");
+  assert.deepEqual(page.errors, []);
+});
+
+test("where contours overlap a click takes the thinnest, a thin twig also from beside it, and a cutout last", async () => {
+  await fresh();
+  for (const [x, y, name] of [[1200, 495, "Twig"], [1208, 350, "Twig"], [910, 500, "Limb"], [900, 600, "Trunk"], [1500, 700, "Cutout 1"], [1230, 350, null]]) {
+    await click(x, y);
+    assert.equal((await picked())[0], name, `at ${x}, ${y}`);
+  }
+});
+
+test("every contour of the sample can be selected by a click, in the smallest window too", async () => {
+  await page.eval("createProject('sample').then(()=>{setEditing(true);setStep(3);draw()})");
+  for (const w of [900, 1040, 1360]) {
+    await page.width(w);
+    const missed = await page.eval(`m.groups.filter(s=>m.on[s.g]&&s.g<2).filter(s=>{const l=s.poly?null:sample(s.p,false);const tries=l||Array.from({length:400},(_,i)=>{const b=shapeOf(s,m.width[s.g]).box;return [b[0]+(i%20+.5)/20*(b[2]-b[0]),b[1]+((i/20|0)+.5)/20*(b[3]-b[1])]});return !tries.some(p=>contourAt(m,p,onScreen(6))===s)}).map(s=>s.n)`);
+    assert.deepEqual(missed, [], `at ${w}`);
+  }
+  await page.width(1360);
+});
+
+test("only points of the selected contour that are shown can be dragged", async () => {
+  await fresh();
+  const was = await mask();
+  await click(1100, 500, 1, [40, 40]);
+  assert.equal(await mask(), was, "nothing was selected");
+  await click(900, 700);
+  await click(1100, 500, 1, [40, 40]);
+  assert.equal(await mask(), was, "another contour was selected");
+  assert.deepEqual(await picked(), ["Limb", -1]);
+  await page.eval("$('nodes').click();0");
+  await click(1100, 500, 1, [40, 40]);
+  assert.equal(await mask(), was, "Points is off");
+  await page.eval("$('nodes').click();0");
+  // 6 pixels of the screen around a point, 8 around the selected one.
+  const px = await page.eval("W/stage.clientWidth");
+  await click(1100, 500 + 7 * px);
+  assert.deepEqual(await picked(), ["Limb", -1]);
+  await click(1100, 500 + 5 * px);
+  assert.deepEqual(await picked(), ["Limb", 1]);
+  await click(1100, 500 + 7 * px);
+  assert.deepEqual(await picked(), ["Limb", 1]);
+  await click(1100, 500, 1, [40, 40]);
+  const [a, b, c] = await points("Limb");
+  assert.deepEqual([a, c], [[900, 500], [1300, 500]]);
+  near(b[0], 1100 + 40 * px, 2); near(b[1], 500 + 40 * px, 2);
+  assert.deepEqual(await steps(), [1, 0]);
+});
+
+test("a click on a point, a drag that comes back and a touched slider are no steps, and Redo survives them", async () => {
+  await fresh();
+  await click(1000, 510);
+  await click(1100, 500, 1, [40, 40]);
+  await page.press("KeyZ", { meta: true });
+  assert.deepEqual(await steps(), [0, 1]);
+  await click(1100, 500);
+  await click(1100, 500, 1, [1, 1]);
+  await page.eval("for(const id of ['radius','width','dx']){$(id).onpointerdown();$(id).onkeydown({code:'ArrowLeft'})}");
+  await page.trace([[1100, 500], [1200, 560], [1100, 500]]);
+  assert.deepEqual(await steps(), [0, 1]);
+  await page.eval("draw()");
+  await page.press("KeyZ", { meta: true, shift: true });
+  assert.deepEqual(await steps(), [1, 0]);
+  // A slider is one step from the touch to the release.
+  await page.eval("$('radius').onpointerdown();for(const v of [12,14,18]){$('radius').value=v;$('radius').oninput()}");
+  assert.deepEqual([await steps(), await page.eval("choose().p[pointNo()][2]")], [[2, 0], 18]);
+  await page.press("KeyZ", { meta: true });
+  assert.equal(await page.eval("choose().p[pointNo()][2]"), 20);
+});
+
+test("Escape, Undo, another window, a cancelled pointer and leaving the step put a dragged point back, without a trace", async () => {
+  for (const [how, run] of [["Escape", () => page.press("Escape")], ["undo", () => page.press("KeyZ", { meta: true })], ["blur", () => page.eval("dispatchEvent(new Event('blur'));0")], ["cancel", () => page.eval("stage.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}));0")], ["step", () => page.eval("setStep(2);setStep(3)")], ["tab", () => page.eval("setEditing(false);setEditing(true)")]]) {
+    await fresh();
+    await click(1000, 510);
+    const was = await mask();
+    await page.trace([[1100, 500], [1150, 560], [1200, 600]], { up: false });
+    await page.eval("draw()");
+    assert.notEqual(await mask(), was);
+    await page.press("Delete");
+    await run();
+    assert.equal(await mask(), was, how);
+    await page.letGo();
+    assert.deepEqual([await mask(), await steps(), await picked()], [was, [0, 0], ["Limb", 1]], how);
+  }
+  assert.deepEqual(page.errors, []);
+});
+
+test("Undo and Redo bring the selection of their moment with them, and never one that is not there", async () => {
+  await fresh();
+  await click(1200, 350);
+  await click(1200, 400, 1, [30, 0]);
+  await page.press("Escape");
+  await click(1000, 510);
+  await page.press("Delete");
+  assert.deepEqual([await points("Limb"), await picked()], [null, [null, -1]]);
+  await page.press("KeyZ", { meta: true });
+  assert.deepEqual([await picked(), await steps()], [["Limb", -1], [1, 1]]);
+  await page.press("KeyZ", { meta: true });
+  assert.deepEqual([await picked(), await points("Twig")], [["Twig", 1], [[1200, 505], [1200, 400], [1200, 300]]]);
+  await page.eval("draw()");
+  await page.press("KeyZ", { meta: true, shift: true });
+  await page.eval("draw()");
+  await page.press("KeyZ", { meta: true, shift: true });
+  assert.deepEqual([await picked(), await page.eval("m.groups.length")], [[null, -1], 3]);
+});
+
+test("a new project, a cleared mask and Discard leave nothing selected that is gone", async () => {
+  await fresh();
+  await click(1000, 510);
+  await click(1100, 500);
+  await page.eval("dropDraft()");
+  assert.deepEqual(await picked(), [null, -1]);
+  await page.eval("draw();$('undo').click()");
+  assert.deepEqual([await picked(), await page.eval("m.groups.includes(choose())")], [["Limb", 1], true]);
+  await page.eval("$('reset').click()");
+  assert.deepEqual([await picked(), await line()], [[null, -1], "No wood drawn yet"]);
+  await fresh();
+  await click(1000, 510);
+  await page.eval("createProject('blank')");
+  assert.deepEqual(await picked(), [null, -1]);
+  for (const key of ["Delete", "ArrowLeft"]) await page.press(key);
+  assert.deepEqual(await page.eval("[m.groups.length,historyStack.length]"), [0, 0]);
+});
+
+test("a hidden zone is not selected, clicked, listed or changed by a key", async () => {
+  await fresh();
+  await click(1000, 510);
+  await page.eval("$('g1').click();0");
+  assert.deepEqual(await picked(), [null, -1]);
+  const was = await mask();
+  await click(1200, 350);
+  for (const key of ["Delete", "ArrowLeft"]) await page.press(key);
+  assert.deepEqual([await mask(), await picked()], [was, [null, -1]]);
+  assert.deepEqual(await page.eval("[...$('branch').options].map(o=>o.disabled)"), [false, true, true, false]);
+  const names = [];
+  for (let i = 0; i < 3; i++) names.push(await page.eval("$('branchNext').click();choose().n"));
+  assert.deepEqual(names, ["Trunk", "Cutout 1", "Trunk"]);
+});
+
+test("contours change in step 3 only, and not in the view of the photo alone", async () => {
+  await fresh();
+  await click(1000, 510);
+  const was = await mask();
+  for (const where of ["setStep(2)", "setStep(5)", "setStep(3);$('mode').selectedIndex=3"]) {
+    await page.eval(where + ";draw()");
+    await click(1100, 500, 1, [40, 0]);
+    await click(1050, 500, 2);
+    for (const key of ["ArrowRight", "Delete"]) await page.press(key);
+    await page.eval("$('remove').click()");
+    assert.deepEqual([await mask(), await steps()], [was, [0, 0]], where);
+  }
+  // Blackout works all the while.
+  await page.press("KeyB");
+  assert.equal(await page.eval("black"), true);
+  await page.press("KeyB");
+});
+
+test("Delete takes the point, or the whole branch and only that; the arrows move what is selected", async () => {
+  await fresh();
+  await click(1000, 510);
+  await page.press("ArrowRight", { shift: true });
+  assert.deepEqual([await points("Limb"), await steps()], [[[910, 500], [1110, 500], [1310, 500]], [1, 0]]);
+  await click(1110, 500);
+  await page.press("ArrowUp", { shift: true });
+  assert.deepEqual(await points("Limb"), [[910, 500], [1110, 490], [1310, 500]]);
+  await page.press("Delete");
+  assert.deepEqual([await points("Limb"), await page.eval("$('remove').textContent")], [[[910, 500], [1310, 500]], "Remove branch"]);
+  await page.press("Escape");
+  await click(1200, 350);
+  await page.down("Delete");
+  for (let i = 0; i < 5; i++) await page.down("Delete", { repeat: true });
+  await page.up("Delete");
+  assert.deepEqual(await page.eval("m.groups.map(s=>s.n)"), ["Trunk", "Limb", "Cutout 1"]);
+  assert.match(await page.eval("$('msg').textContent"), /“Twig” removed\. Undo/);
+});
+
+test("a double-click adds a point on the line of the selected branch, and none on a point or beside", async () => {
+  await fresh();
+  await click(1000, 500, 2);
+  assert.deepEqual([(await points("Limb")).length, await picked(), await steps()], [4, ["Limb", 1], [1, 0]]);
+  await click(1000, 500, 2);
+  await click(1700, 200, 2);
+  assert.deepEqual([(await points("Limb")).length, await steps()], [4, [1, 0]]);
+});
+
+test("the width of a zone can be set with nothing selected: that of the branches", async () => {
+  await fresh();
+  assert.deepEqual(await page.eval("[$('zoneName').textContent,$('width').disabled,$('radius').disabled]"), ["Whole zone · Branches", false, true]);
+  await page.eval("$('width').onpointerdown();$('width').value=120;$('width').oninput()");
+  assert.deepEqual([await page.eval("m.width"), await steps()], [[1, 1.2, 1, 1], [1, 0]]);
+});
