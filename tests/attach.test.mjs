@@ -148,6 +148,33 @@ test("a start that moves into the wood leaves no hook or bend, whichever way a s
   assert.ok(worst.every((w) => w[6] < 0.1), "the tip stays where it was traced");
 });
 
+test("a hand that trembles at the press gets no bump where the branch starts", async () => {
+  await fresh();
+  // Straight lines of 200 px with a shake of up to one pixel of the screen, after n moves on the spot. Compared with the same line without snapping.
+  const rows = await page.eval(`(()=>{const out=[];let seed=11;const shake=()=>((seed=seed*16807%2147483647)/2147483647-.5)*2*W/stage.clientWidth;
+   for(const n of [0,6,12,20,30]){let bent=0,all=0;
+    for(const start of [5,16,40])for(const [x,y] of [[1250,518],[940,750],[1060,750]])for(let a=0;a<360;a+=30)for(let again=0;again<3;again++){
+     brush.start=start;const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);
+     const raw=[[x,y],...Array.from({length:n},()=>[x+shake(),y+shake()]),...Array.from({length:40},(_,i)=>[x+5*(i+1)*c+shake(),y+5*(i+1)*s+shake()])].map(inv);
+     const bend=from=>{pen={kind:'free',p:[],from,raw};const l=sample(penShape().p,false).map(xy);let most=0,i=0;for(let j=1;j<l.length;j++){const u=l[j][0]-l[i][0],v=l[j][1]-l[i][1],d=Math.hypot(u,v);if(d<4)continue;i=j;most=Math.max(most,Math.acos(Math.max(-1,Math.min(1,(u*c+v*s)/d)))*180/Math.PI)}return most};
+     all++;if(bend(startAt(raw[0],false))>bend(startAt(raw[0],true))+45)bent++
+    }out.push([n,bent,all])}pen=null;return out})()`);
+  console.log("moves on the spot, bent, of:", JSON.stringify(rows));
+  for (const [n, bent, all] of rows) assert.ok(bent <= all * 0.01, `${bent} of ${all} bent after ${n} moves on the spot`);
+  // The same with the mouse.
+  await page.press("KeyD");
+  await page.trace([[1250, 518], ...Array.from({ length: 20 }, (_, i) => [1250 + (i % 2 ? 1.8 : -1.8), 518 + (i % 4 < 2 ? 1.8 : -1.8)]), ...Array.from({ length: 40 }, (_, i) => [1254 + 4 * i, 514 - 4 * i])]);
+  const line = await page.eval("sample(m.groups.at(-1).p,false).map(xy)");
+  assert.ok(Math.max(...line.map((p) => p[1])) < 508, "nothing of its middle comes out below the limb");
+});
+
+test("a long line that comes back to its start is kept", async () => {
+  await fresh();
+  await page.press("KeyD");
+  await page.trace(Array.from({ length: 41 }, (_, i) => [1300 + 60 * Math.sin((i / 40) * 6.2), 578 - 60 * Math.cos((i / 40) * 6.2) - (i === 40 ? 6 : 0)]));
+  assert.equal(await page.eval("m.groups.length"), 3);
+});
+
 test("the dot follows the view, stays for the next branch, and is amber at once on a branch that hangs loose", async () => {
   await fresh();
   await page.press("KeyD");

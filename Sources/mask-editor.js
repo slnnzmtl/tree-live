@@ -59,9 +59,9 @@ const hung=new WeakSet,holds=from=>from.i<0?!m.groups.some(s=>s.g<2&&m.on[s.g]):
 const penAt=()=>pen.at&&inv([(pen.at[0]-view.x)/view.k,(pen.at[1]-view.y)/view.k]);
 // The thickness at both ends. A branch that had to start thinner has no tip thicker than that.
 function ends(){const start=Math.min(brush.start,attach.fit&&pen.from?.cap||Infinity);return [start,start<brush.start?Math.min(brush.tip,start):brush.tip]}
-// The traced line from its start on. When the start went into the wood, the line follows it there: by all of the way at the start and less and less farther on, so that it has no corner. The tip stays where it was traced.
+// The traced line from its start on. When the start went into the wood, the line follows it there: by all of the way at the start and less and less the farther it has got from the press, so that it has no corner. A hand that trembles on the spot gets nowhere. The tip stays where it was traced.
 function traced(){
- const {raw,from}=pen,dx=from.p[0]-from.press[0],dy=from.p[1]-from.press[1],far=[0];for(let i=1;i<raw.length;i++)far.push(far[i-1]+dist(raw[i-1],raw[i]));
+ const {raw,from}=pen,dx=from.p[0]-from.press[0],dy=from.p[1]-from.press[1],far=[0];for(let i=1;i<raw.length;i++)far.push(Math.max(far[i-1],dist(raw[0],raw[i])));
  const way=Math.min(4*Math.hypot(dx,dy),far.at(-1));if(!way)return raw;
  return raw.map(([x,y],i)=>{const f=Math.max(0,1-far[i]/way);return [x+dx*f,y+dy*f]})
 }
@@ -110,7 +110,7 @@ function addDrawn(s){
 // The button was let go. A press that went nowhere is no branch.
 function strokeEnd(){
  const raw=pen.raw,least=8*W/(stage.clientWidth||960)/view.k;
- const {p,press}=pen.from,tip=raw.at(-1),back=(tip[0]-press[0])*(tip[0]-p[0])+(tip[1]-press[1])*(tip[1]-p[1])<0&&dist(p,press)>dist(tip,press);
+ const {p,press}=pen.from,tip=raw.at(-1),back=(tip[0]-press[0])*(tip[0]-p[0])+(tip[1]-press[1])*(tip[1]-p[1])<0&&raw.every(q=>dist(q,press)<dist(p,press));
  // Nor is one that ended before it reached the start in the wood.
  if(back||[raw,traced()].some(l=>!l.some(p=>dist(xy(p),xy(l[0]))>=least))){strokeDrop();return say('Hold the button and trace the branch. To click it point by point, take the Pen (P).')}
  const s=penShape();pen.raw=null;addDrawn(s)
