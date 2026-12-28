@@ -57,11 +57,11 @@ function woodNear(m,p,reach){
  if(!found)return null;
  const {i,inside,edge,k,o}=found;return {i,inside,edge:edge.at,way:inwards(edge,o.line),half:halfAt(inside?p:edge.at,o,k),line:o.line}
 }
-// Where a branch pressed at p begins. Inside wood it stays there. Within reach of wood it goes into it, by its own half thickness but not past the middle, so that the two overlap. cap: with fit, the most its half thickness may be there. radius is what is set; width is that of the zone of the branches.
+// Where a branch pressed at p begins. Inside wood it stays there. Within reach of wood it goes into it, by its own half thickness but not past the middle, so that the two overlap. cap is 70% of the half thickness of the wood there; with fit the branch is no thicker. radius is what is set; width is that of the zone of the branches.
 function branchStart(m,p,reach,radius,fit){
  const wood=woodNear(m,p,reach),width=m.width[1];if(!wood)return {p,press:p,i:-1,cap:Infinity};
- const cap=fit?Math.max(1,wood.half*.7/width):Infinity,at={p,press:p,i:wood.i,cap,line:wood.line};if(wood.inside)return at;
- let d=Math.min(wood.half,Math.max(3,Math.min(radius,cap)*width));
+ const cap=Math.max(1,wood.half*.7/width),at={p,press:p,i:wood.i,cap,line:wood.line};if(wood.inside)return at;
+ let d=Math.min(wood.half,Math.max(3,(fit?Math.min(radius,cap):radius)*width));
  for(let n=0;n<8;n++,d/=2){const q=[wood.edge[0]+wood.way[0]*d,wood.edge[1]+wood.way[1]*d];if(within(q,wood.line))return {...at,p:q}}
  return {...at,p:wood.edge}
 }

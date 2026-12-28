@@ -132,23 +132,43 @@ test("Option starts exactly at the pointer, as thick as set, and its key changes
   assert.deepEqual(await page.eval("(()=>{const f=startAt(inv([1300,516]),true);return [xy(f.p).map(Math.round),f.cap===Infinity]})()"), [[1300, 516], true]);
 });
 
-test("a start that moves into the wood leaves no hook, whichever way the line goes", async () => {
-  for (const way of [[1300, 440], [1300, 640], [1420, 516], [1180, 516]]) {
-    await fresh();
-    await page.press("KeyD");
-    await page.trace(Array.from({ length: 25 }, (_, i) => [1300 + ((way[0] - 1300) * i) / 24, 516 + ((way[1] - 516) * i) / 24]));
-    const line = await page.eval("sample(m.groups.at(-1).p,false).map(xy)");
-    const length = line.slice(1).reduce((l, p, i) => l + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0);
-    const [a, b] = [line[0], line.at(-1)];
-    assert.ok(length < Math.hypot(a[0] - b[0], a[1] - b[1]) * 1.12, `${way}: ${length}`);
-  }
+test("a start that moves into the wood leaves no hook or bend, whichever way a straight line goes", async () => {
+  await fresh();
+  // Every 30 degrees, from below the limb and from both sides of the trunk, thin and thick.
+  const worst = await page.eval(`(()=>{const out=[];
+   for(const start of [5,16,40])for(const fit of [true,false])for(const [x,y] of [[1250,518],[940,750],[1060,750]])for(let a=0;a<360;a+=30){
+    brush.start=start;attach.fit=fit;const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);
+    pen={kind:'free',p:[],from:startAt(inv([x,y]),false),raw:Array.from({length:41},(_,i)=>inv([x+5*i*c,y+5*i*s]))};
+    if(pen.from.i<0)out.push([999,'not snapped',x,y]);
+    const l=sample(penShape().p,false).map(xy);let most=0;for(let i=1;i<l.length;i++){const u=l[i][0]-l[i-1][0],v=l[i][1]-l[i-1][1];if(Math.hypot(u,v)>.05)most=Math.max(most,Math.acos(Math.max(-1,Math.min(1,(u*c+v*s)/Math.hypot(u,v))))*180/Math.PI)}
+    out.push([most,start,fit,x,y,a,Math.hypot(l.at(-1)[0]-x-200*c,l.at(-1)[1]-y-200*s)])
+   }pen=null;attach.fit=true;return out.sort((a,b)=>b[0]-a[0])})()`);
+  assert.equal(worst.length, 216);
+  assert.ok(worst[0][0] < 25, `turned by degrees, start, fit, x, y, way: ${worst[0]}`);
+  assert.ok(worst.every((w) => w[6] < 0.1), "the tip stays where it was traced");
+});
+
+test("the dot follows the view, stays for the next branch, and is amber at once on a branch that hangs loose", async () => {
+  await fresh();
+  await page.press("KeyD");
+  await at(1300, 640);
+  await page.eval("zoom(2,[960,540]);draw()");
+  const press = await page.eval("inv([(pen.at[0]-view.x)/view.k,(pen.at[1]-view.y)/view.k])");
+  assert.deepEqual((await dot()).p.map(Math.round), await page.eval(`xy(${JSON.stringify(press)}).map(Math.round)`));
+  await page.eval("zoom(.01);window.realPump=pump;pump=()=>{};0");
+  await page.trace([[1300, 640], [1400, 660], [1500, 700]]);
+  const seen = await dot();
+  assert.deepEqual(seen?.rgb, amber, "on the tip, before the map with the branch is computed");
+  await page.eval("pump=realPump;pump()");
+  assert.deepEqual(await loose(), [2]);
+  assert.deepEqual((await dot()).rgb, amber);
 });
 
 test("a click beside the wood draws nothing, nor does a line that ends where the start goes", async () => {
   await fresh();
   await page.press("KeyD");
   const { p } = await page.eval("(()=>{const f=startAt(inv([1300,518]));return {p:xy(f.p)}})()");
-  for (const line of [[[1300, 518], [1300, 519]], [[1300, 518], [1300, 512], p]]) {
+  for (const line of [[[1300, 518], [1300, 519]], [[1300, 518], [1300, 512], p], [[1300, 520], [1300, 511], [1300, 508]]]) {
     await page.trace(line);
     assert.deepEqual(await page.eval("[m.groups.length,historyStack.length,pen.kind,!!pen.raw]"), [2, 0, "free", false]);
   }
@@ -163,6 +183,7 @@ test("the first click of the pen joins the wood too, a double-click there is one
   await px(1300, 516); await px(1300, 516);
   assert.equal(await page.eval("pen.p.length"), 1);
   await px(1340, 640);
+  assert.deepEqual(await page.eval("[true,false,true].map(on=>{attach.fit=on;return Math.round(penShape().p[0][2])})"), [7, 16, 7], "the box also counts for a branch under way");
   await page.press("Enter");
   const s = await drawn();
   near(s.p[0][1], seen.p[1], 1.1);
@@ -194,7 +215,7 @@ test("waiting for a start asks for no map, paints no mask, and takes less than a
   await at(1100, 500);
   const [asked, painted, each] = await page.eval(`(()=>{let asked=0,painted=0;const p=pump,r=render;pump=()=>{asked++;p()};render=(...a)=>{if(a[0]===mask)painted++;r(...a)};
    const t=performance.now();for(let i=0;i<40;i++)startAt(inv([1000+i*8,330+i*13]),false);const each=(performance.now()-t)/40;
-   for(let i=0;i<10;i++){pen.at=inv([1000+i*30,500]);draw()}pump=p;render=r;return [asked,painted,each]})()`);
+   for(let i=0;i<10;i++){pen.at=[1000+i*30,500];draw()}pump=p;render=r;return [asked,painted,each]})()`);
   assert.deepEqual([asked, painted], [0, 0]);
   assert.ok(each < 8, `${each} ms`);
   console.log(`start found in ${each.toFixed(2)} ms`);
