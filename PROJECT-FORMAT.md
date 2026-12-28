@@ -1,4 +1,4 @@
-# The `.treelive` file, version 1
+# The `.treelive` file, version 2
 
 One tree and its show in one file: the photo, the mask, the circles and every setting that travels with the show. It is JSON in UTF-8. `Sources/project.js` reads and checks it; `tests/fixtures/projects/` holds a blank and a full example.
 
@@ -6,7 +6,7 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 
 - All fields are required, unless the text says otherwise. A file with a missing or wrong value is refused as a whole, and the message names the place, such as `mask.groups[3].p[2][0]`.
 - Unknown fields are ignored and are not kept when the project is saved again.
-- `version` goes up whenever a new file would be read wrongly, or refused, by an older Tree Live. That includes a new scene, background, program, order or motion. A file with a higher version than the program knows is refused with a message to update. A lower version is brought up to date when it is read.
+- `version` goes up whenever a new file would be read wrongly, or refused, by an older Tree Live. That includes a new scene, background, program, order or motion. A file with a higher version than the program knows is refused with a message to update. A lower version is brought up to date when it is read: version 1 had no `items`, so every block takes the queue's length and the pair of its scene.
 - Scenes, backgrounds and programs are numbers that count from 0 in the lists of `Sources/lists.js`. Those lists only grow at the end.
 - The strobe has settings but no "on". No project can start it.
 - Nothing in the file is a link. A project opens without a network.
@@ -16,10 +16,10 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | Field | Value |
 |---|---|
 | `format` | always `"treelive"` |
-| `version` | `1` |
+| `version` | `2` |
 | `id` | 8 to 64 letters, digits or dashes. Stays the same for the life of the project; the autosave is kept under it |
 | `name` | 1 to 200 characters, not only spaces |
-| `output` | `width` 1920 and `height` 1080, the only size in version 1 |
+| `output` | `width` 1920 and `height` 1080, the only size so far |
 | `photo` | the reference photo, or `null`. A JPEG of at most 1920 × 1080 and 9 MB (12,000,000 characters in base64), without the `data:` prefix. It is stretched over the whole output |
 | `mask` | the mask in use |
 | `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual` |
@@ -85,7 +85,8 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `seq`, `mod` | the lanes "Change" and "Motion" are on |
 | `profile` | the program, 0 to 17, or −1 for none |
 | `dirty` | the program was edited |
-| `route` | the queue: scenes without repeats, may be empty |
+| `route` | the queue: up to 64 scenes, may repeat or be empty |
+| `items` | what the blocks of the queue have of their own, only for those that have something: `at` the place in `route` from 0, `span` its beats, `background` 0 to 10 and `shift` −180 to 180 for while the background follows the tree; `null` takes the queue's `span` or the pair of the scene |
 | `order` | `all`, `set`, `bounce`, `random`, `contrast`, `hue`, `anchor` or `skip`. `all` leaves the queue unused |
 | `span` | change every 8, 16, 32, 64, 128 or 256 beats |
 | `motion` | `breath`, `tide`, `reverse`, `step`, `build`, `drift`, `pump`, `drop`, `gate`, `heart`, `bounce`, `ratchet`, `acid`, `glitch`, `spiral` or `triplet` |
@@ -93,9 +94,9 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `punch` | impulse every 4, 8, 16, 32 or 64 beats, 0 for none |
 | `depth` | 0 to 100 |
 | `fade` | length of a scene change, 0 to 8 beats |
-| `manual` | what "No program" goes back to: `route`, `order`, `span`, `motion`, `period`, `punch`, `depth`, `fade` |
+| `manual` | what "No program" goes back to: `route`, `items`, `order`, `span`, `motion`, `period`, `punch`, `depth`, `fade` |
 
-`background` has `seq`, `mod`, `profile` (0 to 11, or −1), `dirty`, `route`, `order`, `motion`, `period` and `depth` with the same meaning, for backgrounds, and:
+`background` has `seq`, `mod`, `profile` (0 to 11, or −1), `dirty`, `route`, `items`, `order`, `motion`, `period` and `depth` with the same meaning, for backgrounds (its `items` have only `at` and `span`), and:
 
 | Field | Value |
 |---|---|
@@ -110,7 +111,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `fade` | 0, 1, 2, 4 or 8 beats |
 | `pairs` | the background for each of the 24 scenes |
 | `shifts` | its colour shift in that pair, −180 to 180 degrees |
-| `manual` | what "No program" goes back to: `route`, `order`, `link`, `span`, `motion`, `period`, `depth`, `fade` |
+| `manual` | what "No program" goes back to: `route`, `items`, `order`, `link`, `span`, `motion`, `period`, `depth`, `fade` |
 
 `accents`: `entry` (how a scene comes in) `fade`, `fill`, `grow` or `flash`; the strobe's `rate` `"0.5"`, `"1"`, `"2"`, `"4"`, `"8"` flashes a beat or `"bass"`, `duty` 5–90 percent of light, `dark` 0–100 between flashes, `color` `white`, `tint` or `scene`, and `layer`, what it hits: `t` tree, `o` circles, `b` background, or `to`, `tb`, `ob`, `tob`.
 
@@ -133,7 +134,7 @@ A project with a trunk and one branch, not much else changed:
 ```json
 {
  "format": "treelive",
- "version": 1,
+ "version": 2,
  "id": "0123456789abcdef0123456789abcdef",
  "name": "Oak",
  "output": { "width": 1920, "height": 1080 },
@@ -189,6 +190,7 @@ A project with a trunk and one branch, not much else changed:
    "profile": -1,
    "dirty": false,
    "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+   "items": [],
    "order": "all",
    "span": 64,
    "motion": "breath",
@@ -198,6 +200,7 @@ A project with a trunk and one branch, not much else changed:
    "fade": 2,
    "manual": {
     "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+    "items": [],
     "order": "all",
     "span": 64,
     "motion": "breath",
@@ -231,6 +234,7 @@ A project with a trunk and one branch, not much else changed:
    "dirty": false,
    "memo": [true, true],
    "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+   "items": [],
    "order": "all",
    "link": "queue",
    "span": 32,
@@ -242,6 +246,7 @@ A project with a trunk and one branch, not much else changed:
    "shifts": [0, 0, -60, 60, 30, -40, 90, -80, -60, 30, 0, 30, -50, -60, -40, 30, 90, 0, 40, 0, -40, 60, -30, 100],
    "manual": {
     "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    "items": [],
     "order": "all",
     "link": "queue",
     "span": 32,

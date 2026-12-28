@@ -19,7 +19,7 @@ const diff = () => page.eval("seqDiff().map(x=>x.join(' '))");
 test("the round that is drawn is the round that plays, in every order that is known ahead", async () => {
   await fresh();
   for (const order of ["set", "bounce", "contrast", "hue", "anchor", "skip"]) for (const n of [2, 3, 5, 6]) {
-    const [drawn, played] = await page.eval(`(()=>{const d={profile:-1,route:[3,12,19,10,2,7].slice(0,${n}),order:'${order}',span:64};runTree(d);scene=d.route[0];const drawn=seqRound('tree',d),played=[scene];while(played.length<drawn.length){scene=nextScene();played.push(scene)}return [drawn,played]})()`);
+    const [drawn, played] = await page.eval(`(()=>{const d={profile:-1,route:[3,12,19,10,2,7].slice(0,${n}),order:'${order}',span:64};runTree(d);scene=d.route[0];const drawn=seqRound('tree',d),played=[item=scene];while(played.length<drawn.length){item=nextScene();played.push(item)}return [drawn,played]})()`);
     assert.deepEqual(drawn, played, `${order} ${n}`);
   }
 });
@@ -92,17 +92,17 @@ test("a chosen block sets the background and colour shift of its scene", async (
   await page.eval("$('sqBackList').querySelectorAll('.sqItem')[1].click()");
   assert.deepEqual(await page.eval("[seqAt,seqLayer,$('sqItemPair').hidden]"), [1, "tree", false]);
   await page.eval("$('sqItemBack').selectedIndex=6;$('sqItemBack').onchange();$('sqItemShift').value=45;$('sqItemShift').oninput();$('sqItemShift').onchange()");
-  assert.deepEqual(await page.eval("[seqNow('back').pairs[1],seqNow('back').shifts[1],$('sqItemName').textContent,back.auto.pairs[1]===6]"), [6, 45, "The Watcher over Dots", false]);
+  assert.deepEqual(await page.eval("[seqNow('tree').own,seq.back.draft,$('sqItemName').textContent,treeOwn]"), [{ 1: { back: 6, shift: 45 } }, null, "The Watcher over Dots", {}]);
 });
 
 test("a pad dropped on a block goes in before it, a block dropped on another takes its place", async () => {
   await fresh();
   const drop = (g, to) => page.eval(`seqDrag=${JSON.stringify(g)};seqLand('tree',${to});seqNow('tree').route`);
   assert.deepEqual(await drop({ l: "tree", from: -1, x: 9 }, 1), [0, 9, 1, 2]);
-  assert.deepEqual(await drop({ l: "tree", from: -1, x: 0 }, 4), [9, 1, 2, 0]);
-  assert.deepEqual(await drop({ l: "tree", from: 3, x: 0 }, 0), [0, 9, 1, 2]);
-  assert.deepEqual(await drop({ l: "tree", from: 0, x: 0 }, 4), [9, 1, 2, 0]);
-  assert.deepEqual(await drop({ l: "back", from: -1, x: 0 }, 0), [9, 1, 2, 0]);
+  assert.deepEqual(await drop({ l: "tree", from: -1, x: 0 }, 4), [0, 9, 1, 2, 100]);
+  assert.deepEqual(await drop({ l: "tree", from: 4, x: 0 }, 0), [100, 0, 9, 1, 2]);
+  assert.deepEqual(await drop({ l: "tree", from: 0, x: 0 }, 5), [0, 9, 1, 2, 100]);
+  assert.deepEqual(await drop({ l: "back", from: -1, x: 0 }, 0), [0, 9, 1, 2, 100]);
 });
 
 test("“Apply now” on both layers goes straight from the old look to the new one", async () => {
@@ -168,7 +168,7 @@ test("a queue that is out of use for a moment is still there", async () => {
 test("a pull of the colour shift belongs to the scene it began on", async () => {
   await fresh("seqEdit(d=>d.route=[1,8],'tree');seqAt=0;seqDraw()");
   await page.eval("(s=>{s.onpointerdown();s.value=90;s.oninput();seq.tree.draft.route=[8,1];seqDraw();s.value=90;s.onchange()})($('sqItemShift'))");
-  assert.deepEqual(await page.eval("[seqNow('back').shifts[1],seqNow('back').shifts[8]===back.auto.shifts[8]]"), [90, true]);
+  assert.deepEqual(await page.eval("[seqNow('tree').own[1],seqNow('tree').own[8]||null]"), [{ shift: 90 }, null]);
 });
 
 test("a short round is repeated to the end of the long one, and says when both meet", async () => {
@@ -198,7 +198,7 @@ test("words under the lanes are about the lane that is chosen", async () => {
 });
 
 test("the strip of the output follows “Back and forth” on its way back", async () => {
-  await fresh("runTree({profile:-1,route:[0,1,2,3,4,5,6,7],order:'bounce',span:64});direction=-1;scene=5");
+  await fresh("runTree({profile:-1,route:[0,1,2,3,4,5,6,7],order:'bounce',span:64});direction=-1;item=scene=5");
   assert.deepEqual(await page.eval("[...$('sqAirList').querySelectorAll('b')].map(b=>names.indexOf(b.textContent))"), [5, 4, 3, 2, 1]);
 });
 

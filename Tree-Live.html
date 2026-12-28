@@ -235,7 +235,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #sqAirList{flex:1;min-width:0;display:flex;align-items:center;gap:6px}#sqAirList small{color:#a9b5b9;white-space:nowrap}
 .airItem{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;border:1px solid #2a3438;border-radius:6px;background:#161c1f;font-size:12.5px;white-space:nowrap;overflow:hidden}.airItem.on{flex:1.6;border-color:#bdff57}.airItem.next{border:1px dashed #e9efec}
 .airItem>*{position:relative}.airItem .fill{position:absolute;left:0;top:0;bottom:0;background:#26351a}.airItem .dot{width:8px;height:8px;border-radius:2px;flex:none}.airItem b,.airItem span{overflow:hidden;text-overflow:ellipsis}.airItem span{color:#a9b5b9;flex-shrink:99}.airItem em{margin-left:auto;flex:none;font:10.5px ui-monospace,Menlo,monospace;color:#bdff57}
-#sqDraft{gap:8px}#sqLanes{display:flex;flex-direction:column;gap:8px;max-height:max(164px,calc(100vh - 681px));overflow-y:auto;scrollbar-width:thin}#sqLanes>*{flex:none}.sqItem.tiny :is(b,small,.fresh){display:none}.sqItem.tiny.bare b{display:block;left:5px;right:0;font-size:10.5px;text-overflow:clip}.lane{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px}.laneName{display:flex;flex-direction:column;justify-content:center;gap:2px;padding-left:9px;border-left:3px solid #51ffc1;font-size:11px;line-height:1.3;color:#a9b5b9}.laneName b{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#e9efec}.lane[data-lane=back] .laneName{border-color:#7f9dff}
+#sqDraft{gap:8px}#sqLanes{display:flex;flex-direction:column;gap:8px;max-height:max(164px,calc(100vh - 681px));overflow-y:auto;scrollbar-width:thin}#sqLanes>*{flex:none}#sqLanes[hidden],#sqTable[hidden]{display:none}#sqTable{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px 14px;min-height:60px;max-height:max(164px,calc(100vh - 681px));overflow-y:auto;scrollbar-width:thin}.sqLine{display:grid;grid-template-columns:minmax(0,1.5fr) 62px 84px minmax(0,1fr);align-items:center;gap:6px;height:24px;border-radius:4px;font:11.5px ui-monospace,Menlo,monospace;color:#a9b5b9;white-space:nowrap}.sqLine.active{background:#26351a}.sqLine button{display:flex;align-items:center;gap:7px;min-height:22px;padding:0 6px;border:0;background:none;text-align:left;font:12.5px -apple-system,sans-serif}.sqLine small{width:16px;text-align:right;color:#a9b5b9}.sqLine .dot{width:8px;height:8px;border-radius:2px;background:var(--c);flex:none}.sqLine b,.sqLine span{overflow:hidden;text-overflow:ellipsis}.sqLine select{min-height:20px;height:20px;padding:0 2px;font-size:11.5px}.sqLine .mine{color:#ffb454}.lane{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px}.laneName{display:flex;flex-direction:column;justify-content:center;gap:2px;padding-left:9px;border-left:3px solid #51ffc1;font-size:11px;line-height:1.3;color:#a9b5b9}.laneName b{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#e9efec}.lane[data-lane=back] .laneName{border-color:#7f9dff}
 .rows{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:40px}.sqRow{position:relative;display:flex;gap:4px;padding-right:34px}.sqRow>*{flex:1 1 0;min-width:0}
 .rule{display:block;height:15px;padding-left:4px;border-left:1px solid #4a595e;font:10.5px/15px ui-monospace,Menlo,monospace;color:#a9b5b9;white-space:nowrap;overflow:hidden}.rule b{color:#e9efec;font-weight:400}
 .sqItem,#sqBank button{position:relative;display:block;width:100%;min-height:0;padding:0;border:2px solid #232d31;border-radius:7px;background:color-mix(in srgb,var(--c) 14%,#12171a);overflow:hidden;isolation:isolate}
@@ -249,13 +249,13 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #sqList.slim .sqItem{height:44px}#sqList.slim .sqItem b{bottom:auto;top:20px;left:7px;font-size:11.5px;letter-spacing:-.2px}#sqList .sqItem:has(small) b{bottom:18px}#sqList .sqItem small{left:8px;right:4px;bottom:3px;text-align:left;font:10.5px -apple-system,sans-serif;color:#cfd8d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sqList.slim .sqItem:has(small) b{top:14px}#sqList.slim .marks{top:2px;left:auto;right:3px}.slim .fresh{width:7px;height:7px;padding:0;border-radius:50%;font-size:0}.slim .sqItem{height:44px}.lane.named .rows{display:none}.lane.named .laneName{flex-direction:row;justify-content:flex-start;gap:8px}.lane.named{grid-template-columns:minmax(0,1fr)}
 .sqEnd{position:absolute;right:0;bottom:0;width:30px;height:38px;display:grid;place-items:center;border:1px dashed #3a474b;border-radius:7px;color:#a9b5b9;font-size:12.5px}.sqEnd.only{position:static;width:auto;height:64px}
 #sqWheel{position:relative;height:9px;margin:2px 34px 12px 108px;border-radius:5px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}#sqWheel[hidden]{display:none}#sqWheel i{position:absolute;top:-3px;min-width:15px;height:15px;transform:translateX(-50%);border-radius:4px;background:#0b0e0f;color:#fff;font:700 10px/15px ui-monospace,Menlo,monospace;text-align:center}
-#sqHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-height:780px){#seqBox{gap:7px}#seqBox .card{padding-top:8px;padding-bottom:8px}}
+#sqHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-height:780px){#seqBox .airHead~*,#sqDraft>.row button{min-height:28px}#seqBox{gap:7px}#seqBox .card{padding-top:8px;padding-bottom:8px}}
 #sqDraft .row button,#seqBox .seg button{min-height:28px;padding:0 10px;font-size:12.5px}#sqSel{min-width:96px;font-size:13px}
 #sqBank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#sqBank.back{grid-template-columns:repeat(11,minmax(0,1fr))}#sqBank button{height:clamp(40px,calc((100vh - 635px)/3),84px)}#sqBank.back b{font-size:11.5px}
-#sqItemCard{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}#sqPic{width:112px;border-radius:6px;background:#000}#sqItemCard.none #sqPic{opacity:.3}#sqItemPair{grid-column:1/-1;display:grid;grid-template-columns:82px minmax(0,1fr) 42px;align-items:center;gap:6px 8px;font-size:12.5px;color:#a9b5b9}#sqItemPair[hidden]{display:none}#sqItemBack{grid-column:2/-1}#sqItemShiftO{font:12px ui-monospace,Menlo,monospace;color:#bdff57;text-align:right}
+#sqItemCard{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}#sqPic{width:112px;border-radius:6px;background:#000}#sqItemCard.none #sqPic{opacity:.3}#sqItemPair,#sqItemLen{grid-column:1/-1;display:grid;grid-template-columns:78px minmax(0,1fr) 28px;align-items:center;gap:6px 8px;font-size:12.5px;color:#a9b5b9}#sqItemPair[hidden],#sqItemLen[hidden]{display:none}#sqItemCard .mini{min-height:26px;padding:0;color:#ffb454}#sqLens{display:flex;flex-wrap:nowrap;gap:4px}#sqLens button{flex:1;min-width:0;min-height:26px;padding:0;font-size:12px}.shift{display:flex;gap:6px;align-items:center}.shift input{min-width:0;flex:1}#sqItemShiftO{width:40px}.len{margin-left:auto;font:10px ui-monospace,Menlo,monospace;color:#ffb454;text-shadow:0 0 3px #000}.sqItem.tiny :is(b,small,.len,.fresh){display:none}.sqItem.tiny.bare b{display:block;left:5px;right:0;font-size:10.5px;text-overflow:clip}.narrow .fresh{width:7px;height:7px;padding:0;border-radius:50%;font-size:0}#sqBackList .narrow small{display:none}#sqBackList .narrow.pairOf b{right:4px}.lane[data-lane=tree] .laneName{justify-content:flex-start;padding-top:16px}#sqItemShiftO{font:12px ui-monospace,Menlo,monospace;color:#bdff57;text-align:right}
 #sqChange .opt{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px;color:#a9b5b9}#sqChange .opt[hidden]{display:none}#sqChange .chips{display:flex;flex-wrap:nowrap;gap:4px}#sqChange .chips.two{display:grid;grid-template-columns:1fr 1fr}#sqChange .chips button{flex:1 1 auto;min-width:0;min-height:26px;padding:0 3px;font-size:12px}#sqPairs summary{cursor:pointer;font-size:12.5px}
 #sqDiff{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px}#sqDiff li{padding-left:20px;position:relative}#sqDiff li::before{content:attr(data-k);position:absolute;left:2px;font:700 13px ui-monospace,Menlo,monospace;color:#ffb454}#sqDiff li[data-k='+']::before{color:#bdff57}#sqDiff:empty{display:none}
-@media(max-width:1300px){#sqBank b{font-size:10.5px;letter-spacing:-.2px}#sqChange .opt{grid-template-columns:68px minmax(0,1fr)}#sqChange .chips button{font-size:11px;letter-spacing:-.2px}.airHead{width:104px}#sqChange #sqLinkRow{grid-template-columns:minmax(0,1fr);gap:4px}#sqPrograms button{font-size:11px;padding:0 2px}}
+@media(max-width:1300px){#sqBank b{font-size:10.5px;letter-spacing:-.2px}#sqChange .opt{grid-template-columns:68px minmax(0,1fr)}#sqChange .chips button{font-size:11px;letter-spacing:-.2px}.airHead{width:104px}#sqChange #sqLinkRow{grid-template-columns:minmax(0,1fr);gap:4px}#sqPrograms button{font-size:11px;padding:0 2px}#sqItemPair,#sqItemLen{grid-template-columns:70px minmax(0,1fr) 26px;gap:6px 5px}#sqLens{gap:3px}#sqLens button{font-size:10.5px;letter-spacing:-.3px}}
 @media(max-width:820px){#sqBank,#sqBank.back{grid-template-columns:repeat(3,minmax(0,1fr))}#sqAir{flex-wrap:wrap}.lane{grid-template-columns:minmax(0,1fr)}#sqWheel{margin-left:0}}
 @media(min-width:1181px) and (max-width:1300px){main{grid-template-columns:minmax(0,1fr) 300px}}
 /* Time, under the header in Live and in Sequence: tempo, the phrase as a ruler, the sound input, pause. */
@@ -463,13 +463,14 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Standard, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card" id="sqAir" aria-label="On the output"><div class="airHead"><b>ON THE OUTPUT</b><span id="sqAirProg"></span></div><div id="sqAirList"></div><span class="mono count" id="sqAirRound"></span></section>
-<section class="card" id="sqDraft" aria-label="Draft queue"><div class="row"><h3>Draft queue</h3><span class="mono count push" id="sqCount"></span><button id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
+<section class="card" id="sqDraft" aria-label="Draft queue"><div class="row"><h3>Draft queue</h3><span class="seg" role="group" aria-label="View"><button id="sqAsLine">Timeline</button><button id="sqAsList">List</button></span><span class="mono count push" id="sqCount"></span><button id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
 <div id="sqLanes"><div class="lane" data-lane="tree"><div class="laneName"><b>TREE</b><span id="sqTreeSay"></span></div><div class="rows" id="sqList" role="group" aria-label="The tree queue"></div></div>
 <div id="sqWheel" aria-hidden="true" hidden></div>
 <div class="lane" data-lane="back"><div class="laneName"><b>BACKGROUND</b><span id="sqBackSay"></span></div><div class="rows" id="sqBackList" role="group" aria-label="The background queue"></div></div>
 </div>
+<div id="sqTable" role="group" aria-label="The queue as a list" hidden></div>
 <p class="note" id="sqHint"></p>
-<div class="row"><b id="sqSel"></b><button id="sqEarlier">← Earlier</button><button id="sqLater">Later →</button><button id="sqRemove">Remove</button><button class="push" id="sqClear">Clear</button><button id="sqAll"></button></div></section>
+<div class="row"><b id="sqSel"></b><button id="sqEarlier">← Earlier</button><button id="sqLater">Later →</button><button id="sqTwice">Duplicate</button><button id="sqRemove">Remove</button><button class="push" id="sqClear">Clear</button><button id="sqAll"></button></div></section>
 <section class="card" aria-label="Add to the queue"><div class="row"><h3>Add</h3><span class="seg" role="group" aria-label="What to add"><button data-layer="tree">Scenes · 24</button><button data-layer="back">Backgrounds · 11</button></span><span class="note" id="sqAddSay"></span></div><div id="sqBank" role="group" aria-label="Add to the queue"></div></section>
 </div><div id="editBox" hidden><div class="bar"><div class="chips" data-for="mode" role="group" aria-label="View"></div><select id="mode" hidden><option>Photo + mask</option><option>White on black</option><option>Outlines</option><option>Original photo</option></select><label class="btn" title="Off: contours are only moved as a whole · M"><input type="checkbox" id="nodes" checked>Points</label><label id="overlay" title="How strongly the mask covers the photo">Overlay<input id="opacity" type="range" min="0" max="100" value="58"><output id="opacityO"></output></label><button class="push" id="undo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="redo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Fit the picture to the view · F">100%</button><button id="plus" aria-label="Zoom in">+</button><button id="panelBtn" aria-expanded="true" aria-controls="mappingTools" title="Hides the side panel. Tab does the same after a click on the picture"><span id="panelTxt">Hide panel</span> <kbd>Tab</kbd></button></div>
 <canvas width="1920" height="1080" id="stage" tabindex="0"></canvas>
@@ -577,7 +578,8 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </div>
 </section></div>
 <div id="seqTools" hidden><section class="card" id="sqItemCard" aria-label="The chosen item"><canvas id="sqPic" width="192" height="108" aria-hidden="true"></canvas><div><span class="mono count" id="sqItemNo"></span><h3 id="sqItemName"></h3><p class="note" id="sqItemSay"></p></div>
-<div class="opt" id="sqItemPair"><label for="sqItemBack">Background</label><select id="sqItemBack"></select><label for="sqItemShift">Colour shift</label><input type="range" id="sqItemShift" min="-180" max="180" step="5"><output id="sqItemShiftO"></output></div></section>
+<div id="sqItemLen"><span>Length</span><div class="chips" id="sqLens" role="group" aria-label="How many beats this block lasts"></div><button id="sqLenOwn" class="mini" title="Take the queue's length again" aria-label="Take the queue's length again">↺</button></div>
+<div id="sqItemPair"><label for="sqItemBack">Background</label><select id="sqItemBack"></select><button id="sqBackOwn" class="mini" title="Take the scene's own background again" aria-label="Take the scene's own background again">↺</button><label for="sqItemShift">Colour shift</label><span class="shift"><input type="range" id="sqItemShift" min="-180" max="180" step="5"><output id="sqItemShiftO"></output></span><button id="sqShiftOwn" class="mini" title="Take the scene's own colour shift again" aria-label="Take the scene's own colour shift again">↺</button></div></section>
 <section class="card" id="sqChange"><div class="row"><h3>Change</h3><span class="mono count push" id="sqEverySay"></span></div>
 <div class="opt" id="sqAutoRow"><span title="How many beats one scene lasts">Every</span><div class="chips" data-for="sqAuto" role="group" aria-label="Change the scene every, beats"></div><select id="sqAuto" hidden><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option></select></div>
 <div class="opt" id="sqOrderRow"><span>Order</span><div class="chips two" data-for="sqOrder" role="group" aria-label="Order of the scenes"></div><select id="sqOrder" hidden><option value="set">Queue</option><option value="all">In order</option><option value="bounce">Back and forth</option><option value="random">Shuffle</option><option value="contrast">Contrast</option><option value="hue">Colour wheel</option><option value="anchor">Anchor</option><option value="skip">Every other</option></select></div>
@@ -832,7 +834,7 @@ const fxUpgrade=o=>{try{o.layer={tree:'to',back:'b',all:'tob'}[o.layer]||o.layer
 const ORBMAX=6;
 // A project: one tree and its show in one .treelive file, described in PROJECT-FORMAT.md. Below it, the files and saves of 2.0 and older, and how they become part of a project.
 // Nothing here touches the page or changes what it is given, except the …Upgrade functions and nudgeCrown, which work in place.
-const PROJECT_VERSION=1,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x));
+const PROJECT_VERSION=2,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x));
 const isObject=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 
 // The shape of the file. Each checker takes a value and its place in the file, and returns a clean copy without unknown fields or throws an Error that names the place.
@@ -848,7 +850,6 @@ const fields=shape=>(v,at)=>{
  is('an object',isObject)(v,at);
  return Object.fromEntries(Object.entries(shape).map(([k,check])=>[k,check(v[k],at?at+'.'+k:k)]))
 };
-const queueOf=n=>(v,at)=>is('without repeats',l=>new Set(l).size===l.length)(listOf(whole(0,n-1),0,n)(v,at),at);
 const numbers=l=>oneOf(l.map(Number)),place=inRange(-9000,9000);
 // Width and height of a JPEG in base64, from its frame header; null when it is not one.
 function jpegSize(b64){
@@ -884,8 +885,22 @@ const maskShape=(v,at)=>{const m=maskFields(v,at);if(lineLength(m.groups,m.width
 // What is edited in Map and not on the output yet.
 const draftShape=fields({mask:maskShape,circles:fields({count:whole(0,ORBMAX),size:inRange(50,150),manual:listOf(orNull(ovalShape),ORBMAX)})});
 const circlesShape=fields({count:whole(0,ORBMAX),size:inRange(50,150),move:inRange(0,100),shade:inRange(0,100),manual:listOf(orNull(ovalShape),ORBMAX)});
-const treeHand={route:queueOf(names.length),order:oneOf(orderNames),span:numbers(choices.auto),motion:oneOf(motionNames),period:numbers(choices.period),punch:numbers(choices.punch),depth:inRange(...ranges.depth),fade:inRange(...ranges.fade)};
-const backHand={route:queueOf(backNames.length),order:oneOf(orderNames),link:oneOf(backChoices.link),span:numbers(backChoices.span),motion:oneOf(motionNames),period:numbers(backChoices.period),depth:inRange(0,100),fade:numbers(backChoices.fade)};
+// A queue. In the file it is a list of scenes, which may repeat, and beside it `items`: what the item at a place has of its own, null for the queue's length or its scene's background and shift.
+// In the page every item has a number of its own: its scene, plus a hundred for each time that scene is in the queue already. `own` holds what is set, by that number.
+const QUEUE_MAX=64,sceneOf=id=>id<0?id:id%100,newItem=(route,s)=>{while(route.includes(s))s+=100;return s};
+const itemSpans={tree:choices.auto.map(Number),back:backChoices.span.map(Number)};
+function queueTo(list,items=[]){
+ const route=[],own={};for(const s of list)route.push(newItem(route,s));
+ for(const {at,span,background,shift} of items){const o={};if(span!=null)o.len=span;if(background!=null)o.back=background;if(shift!=null)o.shift=shift;if(Object.keys(o).length)own[route[at]]=o}
+ return {route,...(Object.keys(own).length?{own}:{})}
+}
+const queueFrom=(route,own={},tree=true)=>({route:route.map(sceneOf),items:route.flatMap((id,at)=>{const o=own[id];return o?[{at,span:o.len??null,...(tree?{background:o.back??null,shift:o.shift??null}:{})}]:[]})});
+const validRoute=(l,n)=>Array.isArray(l)&&l.length<=QUEUE_MAX&&new Set(l).size===l.length&&l.every(i=>Number.isInteger(i)&&i>=0&&i<100*QUEUE_MAX&&i%100<n);
+const validOwn=(own,tree)=>own===undefined||isObject(own)&&Object.values(own).every(o=>isObject(o)&&(o.len===undefined||itemSpans[tree?'tree':'back'].includes(o.len))&&(!tree||(o.back===undefined||Number.isInteger(o.back)&&o.back>=0&&o.back<backNames.length)&&(o.shift===undefined||Number.isFinite(o.shift)&&Math.abs(o.shift)<=180)));
+const itemOf=own=>fields({at:whole(0,QUEUE_MAX-1),span:orNull(oneOf(own.span)),...(own.tree?{background:orNull(whole(0,backNames.length-1)),shift:orNull(inRange(-180,180))}:{})});
+const queued=check=>(v,at)=>{const o=check(v,at);o.items.forEach((x,i)=>is('a place in the queue, each once',n=>n<o.route.length&&o.items.findIndex(y=>y.at===n)===i)(x.at,at+'.items['+i+'].at'));return o};
+const treeHand={route:listOf(whole(0,names.length-1),0,QUEUE_MAX),items:listOf(itemOf({span:itemSpans.tree,tree:true}),0,QUEUE_MAX),order:oneOf(orderNames),span:numbers(choices.auto),motion:oneOf(motionNames),period:numbers(choices.period),punch:numbers(choices.punch),depth:inRange(...ranges.depth),fade:inRange(...ranges.fade)};
+const backHand={route:listOf(whole(0,backNames.length-1),0,QUEUE_MAX),items:listOf(itemOf({span:itemSpans.back}),0,QUEUE_MAX),order:oneOf(orderNames),link:oneOf(backChoices.link),span:numbers(backChoices.span),motion:oneOf(motionNames),period:numbers(backChoices.period),depth:inRange(0,100),fade:numbers(backChoices.fade)};
 const laneShape=count=>({seq:yesNo,mod:yesNo,profile:whole(-1,count-1),dirty:yesNo});
 // The sliders of a background by name, in the order of backIds.
 const backSliders=['gain','speed','hue','scale','react','gap','rot','spin','fly'];
@@ -893,9 +908,9 @@ const sliderIds=['tempo','speed','gain','hue','pulse','sense'];
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
- tree:fields({sound:yesNo,bassImpulse:yesNo,...laneShape(programs.length),...treeHand,manual:fields(treeHand)}),
- background:fields({on:yesNo,mode:whole(0,backNames.length-1),follow:yesNo,sound:yesNo,sets:listOf(fields(Object.fromEntries(backSliders.map((k,i)=>[k,inRange(...backRanges[i])]))),backNames.length),
-  ...laneShape(backPrograms.length),memo:listOf(yesNo,2),...backHand,pairs:listOf(whole(0,backNames.length-1),names.length),shifts:listOf(inRange(-180,180),names.length),manual:fields(backHand)}),
+ tree:queued(fields({sound:yesNo,bassImpulse:yesNo,...laneShape(programs.length),...treeHand,manual:queued(fields(treeHand))})),
+ background:queued(fields({on:yesNo,mode:whole(0,backNames.length-1),follow:yesNo,sound:yesNo,sets:listOf(fields(Object.fromEntries(backSliders.map((k,i)=>[k,inRange(...backRanges[i])]))),backNames.length),
+  ...laneShape(backPrograms.length),memo:listOf(yesNo,2),...backHand,pairs:listOf(whole(0,backNames.length-1),names.length),shifts:listOf(inRange(-180,180),names.length),manual:queued(fields(backHand))})),
  accents:fields({entry:oneOf(fxChoices.entry),rate:oneOf(fxChoices.rate),duty:inRange(5,90),dark:inRange(0,100),color:oneOf(fxChoices.color),layer:oneOf(fxChoices.layer)}),
  parts:fields({tree:yesNo,circles:yesNo})
 };
@@ -905,12 +920,18 @@ const projectShape=fields({
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
+// Version 1 had no items: every scene of a queue takes the queue's length and its own pair.
+function itemsFrom1(o){
+ const show=isObject(o.show)?clone(o.show):o.show;
+ for(const h of [show?.tree,show?.tree?.manual,show?.background,show?.background?.manual])if(isObject(h))h.items=[];
+ return {...o,version:2,show}
+}
 // A parsed .treelive file as a project of this version. Throws an Error whose message can be shown to the user.
 function upgradeProject(o){
  if(!isObject(o)||o.format!=='treelive')throw Error('This is not a Tree Live project.');
  if(!Number.isInteger(o.version)||o.version<1)throw Error('This project is damaged: version must be a whole number from 1.');
  if(o.version>PROJECT_VERSION)throw Error('This project was made in a newer version of Tree Live. Update Tree Live to open it.');
- return readShape(o,'project')
+ return readShape(o.version<2?itemsFrom1(o):o,'project')
 }
 // What is wrong with a project, in words; empty when nothing is.
 function projectProblem(o){try{upgradeProject(o);return ''}catch(e){return e.message}}
@@ -932,36 +953,37 @@ function newProject(name='Untitled',photo=null){
 }
 
 // The show of a project and the 2.0 settings file, one into the other.
-const treeFrom=s=>({route:s.route.slice(),order:s.order,span:+s.auto,motion:s.motion,period:+s.period,punch:+s.punch,depth:+s.depth,fade:+s.fade});
-const treeTo=s=>({route:s.route.slice(),order:s.order,auto:String(s.span),motion:s.motion,period:String(s.period),punch:String(s.punch),depth:s.depth,fade:s.fade});
-const backHandFrom=s=>({route:s.route.slice(),order:s.order,link:s.link,span:+s.span,motion:s.motion,period:+s.period,depth:s.depth,fade:+s.fade});
+const treeFrom=s=>({...queueFrom(s.route,s.own),order:s.order,span:+s.auto,motion:s.motion,period:+s.period,punch:+s.punch,depth:+s.depth,fade:+s.fade});
+const treeTo=s=>({...queueTo(s.route,s.items),order:s.order,auto:String(s.span),motion:s.motion,period:String(s.period),punch:String(s.punch),depth:s.depth,fade:s.fade});
+const backHandFrom=s=>({...queueFrom(s.route,s.own,false),order:s.order,link:s.link,span:+s.span,motion:s.motion,period:+s.period,depth:s.depth,fade:+s.fade});
 function backFrom(o){
  const a=o.auto;
  return {on:o.on,mode:o.mode,follow:o.follow,sound:o.snd,sets:o.sets.map(s=>Object.fromEntries(backSliders.map((k,i)=>[k,s[i]]))),
   seq:a.seq,mod:a.mod,profile:a.profile,dirty:a.dirty,memo:a.memo.slice(),...backHandFrom(a),pairs:a.pairs.slice(),shifts:a.shifts.slice(),manual:backHandFrom(a.man)}
 }
+const backHandOf=({route,items,order,link,span,motion,period,depth,fade})=>({route,items,order,link,span,motion,period,depth,fade});
 function backTo(b){
- const {seq,mod,profile,dirty,memo,pairs,shifts,manual}=b;
- return clone({on:b.on,mode:b.mode,follow:b.follow,snd:b.sound,sets:b.sets.map(s=>backSliders.map(k=>s[k])),auto:{seq,mod,memo,profile,dirty,...backHandFrom(b),pairs,shifts,man:manual}})
+ const {seq,mod,profile,dirty,memo,pairs,shifts,manual}=b,hand=({items,...s})=>({...s,...queueTo(s.route,items)});
+ return clone({on:b.on,mode:b.mode,follow:b.follow,snd:b.sound,sets:b.sets.map(s=>backSliders.map(k=>s[k])),auto:{seq,mod,memo,profile,dirty,...hand(backHandOf(b)),pairs,shifts,man:hand(manual)}})
 }
 // What applyConfig takes. The strobe is off: a project has no place for it.
 function projectSettings(p){
- const {scene,sliders,tree,background,accents,parts}=p.show,{vignette,...rest}=sliders,{route,...values}=treeTo(tree);
+ const {scene,sliders,tree,background,accents,parts}=p.show,{vignette,...rest}=sliders,{route,own,...values}=treeTo(tree);
  return {version:'TreeLive-2',values:Object.fromEntries(Object.entries({...rest,...values}).map(([k,v])=>[k,String(v)])),vignette,route,scene,
-  auto:{seq:tree.seq,mod:tree.mod,profile:tree.profile,dirty:tree.dirty,manual:treeTo(tree.manual),sound:tree.sound},
+  auto:{seq:tree.seq,mod:tree.mod,profile:tree.profile,dirty:tree.dirty,manual:treeTo(tree.manual),sound:tree.sound,...(own?{own}:{})},
   back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles}}
 }
 // A settings file of 2.0 or older, checked: its values and the state of the tree's automation. Its blocks for the background, accents, circles and parts have checks of their own.
 function readSettings(o){
  const no=()=>{throw Error('This is not a Tree Live settings file.')};
- if(!isObject(o)||o.version!=='TreeLive-2'||!allScenes.includes(o.scene)||!Array.isArray(o.route)||o.route.length>names.length||new Set(o.route).size!==o.route.length||!o.route.every(i=>allScenes.includes(i)))no();
+ if(!isObject(o)||o.version!=='TreeLive-2'||!allScenes.includes(o.scene)||!validRoute(o.route,names.length)||!validOwn(o.auto?.own,true))no();
  // Files from before the two lanes: “Change: none” and “One scene” become the scene lane switched off, the sound and camera motions become “Breath”.
  const v={...o.values},old=!o.auto||typeof o.auto!=='object',a=old?{seq:v.auto!=='0'&&!o.locked,mod:true,profile:-1}:o.auto;
  if(v.auto==='0')v.auto='64';if(v.motion==='sound'||v.motion==='light')v.motion='breath';
  for(const [k,[lo,hi]] of Object.entries(ranges)){const x=v[k];if(typeof x!=='string'||!x.trim()||!Number.isFinite(+x)||+x<lo||+x>hi)no()}
  for(const [k,options] of Object.entries(choices))if(!options.includes(v[k]))no();
  const profile=Number.isInteger(a.profile)&&a.profile>=0&&a.profile<programs.length?a.profile:-1;
- return {values:v,seq:!!a.seq,mod:!!a.mod,profile,dirty:profile>=0&&!!a.dirty,manual:validManual(a.manual)?{...a.manual,route:a.manual.route.slice()}:manual0(),sound:a.sound}
+ return {values:v,seq:!!a.seq,mod:!!a.mod,profile,dirty:profile>=0&&!!a.dirty,manual:validManual(a.manual)?{...a.manual,route:a.manual.route.slice()}:manual0(),sound:a.sound,own:clone(a.own||{})}
 }
 // The project with the show and the circles of a settings file. As when the page loads one, a missing or damaged block leaves that part as it was.
 function importLegacySettings(file,project){
@@ -970,7 +992,7 @@ function importLegacySettings(file,project){
  show.scene=o.scene;
  for(const k of sliderIds)show.sliders[k]=+v[k];
  take(Number.isFinite(o.vignette),()=>show.sliders.vignette=Math.max(0,Math.min(100,o.vignette)));
- show.tree={sound:typeof a.sound==='boolean'?a.sound:show.tree.sound,bassImpulse:show.tree.bassImpulse,seq:a.seq,mod:a.mod,profile:a.profile,dirty:a.dirty,...treeFrom({...v,route:o.route}),manual:treeFrom(a.manual)};
+ show.tree={sound:typeof a.sound==='boolean'?a.sound:show.tree.sound,bassImpulse:show.tree.bassImpulse,seq:a.seq,mod:a.mod,profile:a.profile,dirty:a.dirty,...treeFrom({...v,route:o.route,own:a.own}),manual:treeFrom(a.manual)};
  take(validBack(backUpgrade(o.back)),()=>show.background=backFrom(o.back));
  take(validFx(o.fx),()=>{const {entry,rate,duty,dark,color,layer}=o.fx;show.accents={entry,rate,duty,dark,color,layer}});
  take(validParts(o.parts),()=>show.parts={tree:o.parts.tree,circles:o.parts.orbs});
@@ -1033,7 +1055,7 @@ function validMap(t){
  try{return t.version===1&&Array.isArray(t.groups)&&t.groups.length>0&&t.groups.length<=150&&t.groups.every(s=>[0,1,2,3].includes(s.g)&&s.g<t.on.length&&(s.slot==null||[0,1].includes(s.slot))&&s.p.length>=(s.poly?3:2)&&s.p.length<800&&s.p.every(v=>v.length===(s.poly?2:3)&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<9000)))&&[t.dx,t.dy,t.zoom,...t.edge,...t.width].every(Number.isFinite)&&t.zoom>=.1&&t.zoom<=4&&[3,4].includes(t.on.length)&&t.edge.length===t.on.length&&t.width.length===t.on.length&&lineLength(t.groups,t.width)<=LINES}catch{return false}
 }
 function validManual(s){
- try{return Array.isArray(s.route)&&s.route.length<=names.length&&new Set(s.route).size===s.route.length&&s.route.every(i=>allScenes.includes(i))&&['motion','order','period','auto','punch'].every(k=>choices[k].includes(String(s[k])))&&[s.depth,s.fade].every(Number.isFinite)&&s.depth>=0&&s.depth<=100&&s.fade>=0&&s.fade<=8}catch{return false}
+ try{return validRoute(s.route,names.length)&&validOwn(s.own,true)&&['motion','order','period','auto','punch'].every(k=>choices[k].includes(String(s[k])))&&[s.depth,s.fade].every(Number.isFinite)&&s.depth>=0&&s.depth<=100&&s.fade>=0&&s.fade<=8}catch{return false}
 }
 // Older saves have six values a preset, no automation block, or one “armed” switch with a “Manual” change mode: all are brought to the current shape.
 function backUpgrade(o){
@@ -1060,7 +1082,7 @@ function backUpgrade(o){
 const backInts=(l,max)=>Array.isArray(l)&&l.every(x=>Number.isInteger(x)&&x>=0&&x<max);
 const backHas=(key,v)=>backChoices[key].includes(String(v));
 function validBackMan(s){
- try{return backInts(s.route,backNames.length)&&new Set(s.route).size===s.route.length&&backHas('link',s.link)&&backHas('span',s.span)&&backHas('order',s.order)&&backHas('motion',s.motion)&&backHas('period',s.period)&&backHas('fade',s.fade)&&Number.isFinite(s.depth)&&s.depth>=0&&s.depth<=100}catch{return false}
+ try{return validRoute(s.route,backNames.length)&&validOwn(s.own)&&backHas('link',s.link)&&backHas('span',s.span)&&backHas('order',s.order)&&backHas('motion',s.motion)&&backHas('period',s.period)&&backHas('fade',s.fade)&&Number.isFinite(s.depth)&&s.depth>=0&&s.depth<=100}catch{return false}
 }
 function validBack(o){
  try{
@@ -2021,8 +2043,9 @@ const buttons=names.map((s,i)=>{
  let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
  b.onclick=e=>{if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
 });
-function select(i){
- i=(i+names.length)%names.length;
+// id: which item of the queue it is, when the queue itself goes on to it.
+function select(i,id){
+ i=(i+names.length)%names.length;item=id??(i===scene&&sceneOf(item)===i?item:itemFor(route,item,i));
  if(i!==scene){
   // The shader gets the scene clock as a 32-bit number, which turns coarse after hours. At a scene change the incoming scene starts on a clock brought back under 4000, and the outgoing one keeps its own (tmOldOff) until it has faded.
   if(fade>0&&i===previous&&tmOldOff){tmBase-=tmOldOff;tmOldOff=-tmOldOff}
@@ -2030,7 +2053,7 @@ function select(i){
   previous=scene;scene=i;fade=duration=num('fade')
  }
  if(cue.tree===scene)cue.tree=-1;
- backFollowScene(scene);
+ backFollowScene();
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
@@ -2196,13 +2219,16 @@ const backWithTree=()=>back.on&&back.auto.seq&&seqWithTree()&&!onHold.back;
 // True while the tree makes its change. Only that uses up the cue of a background that follows it, not a click or a lane that is turned on.
 let turning=false;
 // What “Go” would play, as in treeNext: -1 for a random one, -2 when there is nothing to go to.
-function goPeek(l){
+const goPeek=l=>sceneOf(goItem(l));
+// The same as an item of the queue. A cue stands for the next item with its scene, in the queue that waits when there is one.
+const cuedItem=()=>{const p=seq.tree.pend,q=p?p.route:route;return (p?p.order:vals.order)==='all'?cue.tree:itemFor(q,q.includes(item)?item:itemFor(q,-1,scene),cue.tree)};
+function goItem(l){
  if(holding())return -2;
- if(cue[l]>=0)return cue[l];
+ if(cue[l]>=0)return l==='tree'?cuedItem():cue[l];
  if(l==='tree')return seq.tree.pend||!usesQueue()||route.length?peekNext():-2;
  if(!back.on)return -2;
  const a=back.auto;
- if(a.seq&&a.link==='scene'){const t=goPeek('tree');return t<0?t:backComes(t,true).back}
+ if(a.seq&&a.link==='scene'){const t=goItem('tree');return t<0?t:backComes(t,true).back}
  if(seq.back.pend)return backComes().back;
  return a.order==='all'||a.route.length?backNext(false)??-1:-2
 }
@@ -2210,12 +2236,13 @@ function goPeek(l){
 function turnTree(){
  const turn=seqBoundary('tree'),c=cue.tree,a=back.auto;
  // The scene that was due anyway counts as its turn in the order.
- const next=c<0||c===peekNext()?nextScene():c;
+ const next=c<0||c===sceneOf(peekNext())?nextScene():cuedItem();
  bag=bag.filter(x=>x!==next);onHold.tree=false;
- turning=true;select(next);turning=false;
- if(turn&&!(a.seq&&a.link==='scene')){if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backSelect(backNext(true))}
+ turning=true;select(sceneOf(next),next);turning=false;
+ if(turn&&!(a.seq&&a.link==='scene')){if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backGoOn(backNext(true))}
 }
-function playBackCue(){const c=cue.back;cue.back=-1;backSelect(c===backNext(false)?backNext(true):c)}
+function playBackCue(){const c=cue.back;cue.back=-1;if(c===sceneOf(backNext(false)??-1))backGoOn(backNext(true));else backSelect(c)}
+const backGoOn=id=>backSelect(sceneOf(id),id);
 function goTree(){
  if(goPeek('tree')<-1)return;
  const was=[tSeq,tMod];turnTree();
@@ -2232,7 +2259,7 @@ function goBack(){
  if(p){seqRun('back',p);if(!was[0]){a.seq=false;a.mod=was[1]}seqDraw()}
  back.on=true;
  if(cue.back>=0)playBackCue();
- else backSelect((p?p.link==='queue':!follows)?backNext(true):n>=0?n:p?.link==='manual'?back.mode:a.pairs[scene])
+ else if(p?p.link==='queue':!follows)backGoOn(backNext(true));else backSelect(n>=0?n:p?.link==='manual'?back.mode:pairNow().back)
 }
 for(const [id,run] of [['goTree',goTree],['goBack',goBack],['uncueTree',()=>cue.tree=-1],['uncueBack',()=>cue.back=-1]])$(id).onclick=()=>{$(id).blur();run()};
 // Tree automation: two lanes that work separately, “Change” (tSeq) and “Motion” (tMod). A program fills both; sound reaction is its own switch.
@@ -2259,9 +2286,9 @@ const hueGap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
 const treeHues=palette.map(hueOf);
 // The four orders added to the first four, for a queue q of two or more. st keeps what “Contrast” has not shown yet in this round (left) and what it showed before the current one (was), and the place “Anchor” went to last (at); a peek (commit false) leaves st alone.
 function orderPick(order,q,cur,hues,st,commit){
- const i=q.indexOf(cur),n=q.length;
+ const i=q.indexOf(cur),n=q.length,hue=x=>hues[sceneOf(x)];
  if(order==='skip')return i<0?q[0]:i+2<n?q[i+2]:q[i%2?0:1];
- if(order==='hue'){const s=q.slice().sort((a,b)=>hues[a]-hues[b]||a-b);return s[(s.indexOf(cur)+1)%n]}
+ if(order==='hue'){const s=q.slice().sort((a,b)=>hue(a)-hue(b)||a-b);return s[(s.indexOf(cur)+1)%n]}
  if(order==='anchor'){
   if(i<0)return q[0];
   if(i>0){if(commit)st.at=i;return q[0]}
@@ -2269,12 +2296,12 @@ function orderPick(order,q,cur,hues,st,commit){
  }
  let left=st.left.filter(x=>x!==cur&&q.includes(x));if(!left.length)left=q.filter(x=>x!==cur);
  // A new round does not open with the scene that was on just before this one, when there is another to go to.
- const pool=left.length>1?left.filter(x=>x!==st.was):left,pick=pool.reduce((m,x)=>hueGap(hues[x],hues[cur])>hueGap(hues[m],hues[cur])?x:m);
+ const pool=left.length>1?left.filter(x=>x!==st.was):left,pick=pool.reduce((m,x)=>hueGap(hue(x),hue(cur))>hueGap(hue(m),hue(cur))?x:m);
  if(commit){st.left=left.filter(x=>x!==pick);st.was=cur}
  return pick
 }
 let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tMan=manual0(),tSnd=true;
-let phase=0,modGain=1,modHue=0,modTurn=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
+let phase=0,modGain=1,modHue=0,modTurn=0,rate=1,route=allScenes.slice(),treeOwn={},item=0,profile=-1,direction=1,bag=[],ord={left:[],at:0};
 function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
@@ -2292,10 +2319,17 @@ function resetRoute(){
  direction=1;bag=[];ord={left:[],at:0};phrase=0;displayAuto()
 }
 const usesQueue=()=>vals.order!=='all';
+// Which item a scene chosen by hand or cued is: the next one with it after the place the queue is at, or just the scene when it is in no queue.
+function itemFor(q,at,s){const from=q.indexOf(at),n=q.length;for(let k=1;k<=n;k++){const id=q[(from+k+n)%n];if(id%100===s)return id}return s}
+// What the item that plays has of its own, and how long it lasts.
+const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>itemOwn().len||num('auto')||64;
+// The background of an item and the turn of its colour: its own, or those of its scene.
+const pairOf=(id,o,pairs,shifts)=>({back:o?.[id]?.back??pairs[id%100],shift:o?.[id]?.shift??shifts[id%100]});
+const pairNow=()=>pairOf(item,{[item]:itemOwn()},back.auto.pairs,back.auto.shifts);
 // “Queue view”: the pads of a layer that goes by a queue show their place in it, the others step back.
 let queueView=false;
 function padQueue(pads,queue){
- pads.forEach((b,i)=>{const q=b.querySelector('.q'),n=queue?queue.indexOf(i):-1;q.hidden=!queueView||n<0;q.textContent=n+1;b.classList.toggle('outside',queueView&&!!queue&&n<0)})
+ pads.forEach((b,i)=>{const q=b.querySelector('.q'),n=queue?queue.findIndex(x=>x%100===i):-1;q.hidden=!queueView||n<0;q.textContent=n+1;b.classList.toggle('outside',queueView&&!!queue&&n<0)})
 }
 $('queueView').onclick=()=>{queueView=!queueView;sw('queueView',queueView);document.body.classList.toggle('queueView',queueView);displayAuto();backShow();$('queueView').blur()};
 // NOW on the pad that plays, NEXT on the one that comes by itself.
@@ -2304,7 +2338,7 @@ function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
- sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(span)+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
+ sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(treeSpan())+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
  sw('tModPill',tMod);$('tModSay').textContent=tMod?optText('motion')+' · '+num('period'):'Off';
  $('tModSum').textContent=!tMod?'off: the sliders stay put':profile<0?'moves speed, brightness, hue':programs[profile][0]+(tDirty?' · edited':'');
  $('tWave').setAttribute('d',wavePath(vals.motion,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
@@ -2313,8 +2347,9 @@ function displayAuto(){
  shown='';syncChips()
 }
 function setControl(id,v){const s=$(id);if(s){s.value=String(v);v=s.value}vals[id]=valOf(id,v);if(id==='fade')$('fadeO').textContent=dol(v)}
-const grabManual=()=>({route:route.slice(),order:vals.order,auto:vals.auto,motion:vals.motion,period:vals.period,punch:vals.punch,depth:num('depth'),fade:num('fade')});
-function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
+const ownPart=()=>Object.keys(treeOwn).length?{own:copy(treeOwn)}:{};
+const grabManual=()=>({route:route.slice(),...ownPart(),order:vals.order,auto:vals.auto,motion:vals.motion,period:vals.period,punch:vals.punch,depth:num('depth'),fade:num('fade')});
+function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice();treeOwn=copy(s.own||{})}
 const touch=()=>{if(profile>=0)tDirty=true};
 function setLanes(seq,mod){
  if(seq!==tSeq){onHold.tree=false;tSeq=seq;phrase=0;direction=1;bag=[];ord={left:[],at:0}}
@@ -2366,18 +2401,18 @@ for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayA
 $('punch').onchange=()=>{displayAuto();$('punch').blur()};
 // A new round of “Shuffle”.
 function fillBag(){
- bag=route.filter(x=>x!==scene);
+ bag=route.filter(x=>x!==item);
  for(let j=bag.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[bag[j],bag[k]]=[bag[k],bag[j]]}
 }
 function nextScene(){
  const order=vals.order,q=order==='all'?allScenes:route;
- if(!q.length)return scene;
+ if(!q.length)return item;
  if(q.length===1)return q[0];
- let i=q.indexOf(scene);
- if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,ord,true);
+ let i=q.indexOf(item);
+ if(smartOrders.includes(order))return orderPick(order,q,item,treeHues,ord,true);
  if(order==='random'){
   if(!bag.length)fillBag();
-  if(bag.at(-1)===scene)bag.pop();return bag.pop()??q[(i+1)%q.length]
+  if(bag.at(-1)===item)bag.pop();return bag.pop()??q[(i+1)%q.length]
  }
  if(order==='bounce'&&i>=0){
   if(i===0)direction=1;if(i===q.length-1)direction=-1;
@@ -2388,23 +2423,24 @@ function nextScene(){
 // A queue that waits for this change comes in first and starts afresh, see seqBoundary.
 function peekNext(p=seq.tree.pend){
  const order=p?p.order:vals.order,q=order==='all'?allScenes:p?p.route:route;
- if(!q.length)return scene;
+ const at=p&&!q.includes(item)?itemFor(q,-1,scene):item;
+ if(!q.length)return at;
  if(q.length===1)return q[0];
- const i=q.indexOf(scene);
- if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,p?{left:[],at:0}:ord,false);
- if(order==='random'){if(p)return -1;const n=bag.at(-1)===scene?bag.at(-2):bag.at(-1);return n??-1}
+ const i=q.indexOf(at);
+ if(smartOrders.includes(order))return orderPick(order,q,at,treeHues,p?{left:[],at:0}:ord,false);
+ if(order==='random'){if(p)return -1;const n=bag.at(-1)===item?bag.at(-2):bag.at(-1);return n??-1}
  if(order==='bounce'&&i>=0){let d=p?1:direction;if(i===0)d=1;if(i===q.length-1)d=-1;return q[i+d]}
  return q[(i+1)%q.length]
 }
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
- return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?peekNext():-2
+ return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
 }
 let shown='';
 function showNext(){
  showRun();
- const span=num('auto'),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
+ const span=treeSpan(),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
@@ -2421,8 +2457,8 @@ function showNext(){
 const fills={};
 function fillTo(id,part){const w=(part*100).toFixed(1);if(w!==fills[id]){fills[id]=w;$(id).style.width=w+'%'}}
 function showFills(){
- const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%num('auto')/num('auto'):0,live=a.seq&&back.on&&!holding()&&!onHold.back;
- fillTo('tNextFill',tree);fillTo('bNextFill',!live?0:!own?tree:a.order==='all'||a.route.length?backPhrase%a.span/a.span:0)
+ const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%treeSpan()/treeSpan():0,live=a.seq&&back.on&&!holding()&&!onHold.back;
+ fillTo('tNextFill',tree);fillTo('bNextFill',!live?0:!own?tree:a.order==='all'||a.route.length?backPhrase%backSpan()/backSpan():0)
 }
 function pattern(mode,x,p){
  let a=x*Math.PI*2,w=Math.sin(a),y=Math.cos(a),k;
@@ -2444,7 +2480,7 @@ let progShown='';
 function advance(db,dt,dbc=db){
  const live=!holding();
  let before=phase;if(live)phase+=db;
- const span=num('auto');
+ const span=treeSpan();
  if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
  // A program that has just come in brings its own impulse and cycle, from their start.
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
@@ -2459,7 +2495,7 @@ function advance(db,dt,dbc=db){
 }
 function config(){
  let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String(vals[id]);
- return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
+ return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
 }
 function applyConfig(o){
  const s=readSettings(o),v=s.values;dropCues();
@@ -2472,7 +2508,7 @@ function applyConfig(o){
  if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
  tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
- route=o.route.slice();phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
+ route=o.route.slice();treeOwn=s.own;item=-1;phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
 }
 // The file holds the show, so its circles are those on the output, not the ones of a draft.
 $('saveSet').onclick=()=>{const o=config();Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
@@ -2484,12 +2520,14 @@ const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0
 const backUnits={backHue:'°',backGap:' px',backRot:'°'};
 const backHues=backColors.map(hueOf);
 let back={on:false,mode:0,follow:false,snd:true,sets:backDefaults.map(s=>s.slice()),auto:backAuto0()};
+// Which item of its queue the background is, as `item` for the tree, and how long that lasts.
+let backItem=0;const backSpan=()=>{const a=back.auto;return a.order!=='all'&&a.route.includes(backItem)&&a.own?.[backItem]?.len||a.span};
 let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backModTurn=0,backPace=1,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
 function backConfig(){return JSON.parse(JSON.stringify(back))}
 function backRestart(){backPhase=backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0}}
 function applyBack(o){
  if(!validBack(backUpgrade(o)))return false;
- back=JSON.parse(JSON.stringify(o));backPrev=back.mode;backFade=backDur=0;backRestart();backShow();return true
+ back=JSON.parse(JSON.stringify(o));backItem=itemFor(back.auto.route,-1,back.mode);backPrev=back.mode;backFade=backDur=0;backRestart();backShow();return true
 }
 
 const backPads=backNames.map((n,i)=>{
@@ -2514,7 +2552,7 @@ function backShow(){
  sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
  $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'NOW · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
- sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(a.span)+' · '+(backUsesQueue()?'Queue':'All');
+ sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(backSpan())+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
  sw('bModPill',a.mod);$('bModSay').textContent=a.mod?optText('backMotion')+' · '+a.period:'Off';
  $('bModSum').textContent=!a.mod?'off: the sliders stay put':a.profile<0?'moves speed, brightness, hue':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
@@ -2523,8 +2561,8 @@ function backShow(){
  padQueue(backPads,backUsesQueue()?a.route:null);
  backShown='';syncChips()
 }
-function backSelect(i){
- i=(i+backNames.length)%backNames.length;
+function backSelect(i,id){
+ i=(i+backNames.length)%backNames.length;backItem=id??(i===back.mode&&sceneOf(backItem)===i?backItem:itemFor(back.auto.route,backItem,i));
  if(i!==back.mode){
   // Same care as for the scene clock: the shader's 32-bit numbers turn coarse after hours. A background coming on starts with its clock and its flight brought back to small values; the one being left keeps its own clock (backOldOff) until it has faded.
   const seen=backFade>0&&i===backPrev;
@@ -2537,13 +2575,13 @@ function backSelect(i){
 }
 // Called on every tree scene change: in “With the tree” the background follows the pair table.
 // The colour shift of the pair on screen: only while the background follows the tree and shows that scene's own background.
-const backPairShift=()=>{const a=back.auto;return a.seq&&back.on&&a.link==='scene'&&a.pairs[scene]===back.mode?a.shifts[scene]:0};
+const backPairShift=()=>{const a=back.auto;return a.seq&&back.on&&a.link==='scene'&&pairNow().back===back.mode?pairNow().shift:0};
 // A cue takes the place of the pair, once; a background that is held stays.
-function backFollowScene(i){const a=back.auto,k=turning&&back.on&&cue.back>=0?cue.back:a.pairs[i];if(a.seq&&a.link==='scene'&&!onHold.back&&k!==back.mode)backSelect(k)}
-const backGrab=()=>{const a=back.auto;return {route:a.route.slice(),order:a.order,link:a.link,span:a.span,motion:a.motion,period:a.period,fade:a.fade,depth:a.depth}};
+function backFollowScene(){const a=back.auto,k=turning&&back.on&&cue.back>=0?cue.back:pairNow().back;if(a.seq&&a.link==='scene'&&!onHold.back&&k!==back.mode)backSelect(k)}
+const backGrab=()=>{const a=back.auto;return {route:a.route.slice(),...(a.own?{own:copy(a.own)}:{}),order:a.order,link:a.link,span:a.span,motion:a.motion,period:a.period,fade:a.fade,depth:a.depth}};
 // The next background in the queue. A peek (commit false) changes nothing the listener can see; p is a queue that waits, which starts afresh.
 function backNext(commit,p){
- const a=p||back.auto,q=a.order==='all'?backAll:a.route,cur=back.mode;
+ const a=p||back.auto,q=a.order==='all'?backAll:a.route,cur=q.includes(backItem)&&sceneOf(backItem)===back.mode?backItem:itemFor(q,-1,back.mode);
  if(!q.length)return cur;
  if(q.length===1)return q[0];
  const i=q.indexOf(cur);
@@ -2575,7 +2613,7 @@ function backAdvance(db,dt){
  const a=back.auto,live=!holding();
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
- if(live&&a.seq&&back.on&&a.link==='queue'&&!onHold.back&&backPhrase>=a.span){const rem=backPhrase%a.span;seqBoundary('back');if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backSelect(backNext(true));else backFollowScene(scene);backPhrase=rem}
+ if(live&&a.seq&&back.on&&a.link==='queue'&&!onHold.back&&backPhrase>=backSpan()){const rem=backPhrase%backSpan();seqBoundary('back');if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backGoOn(backNext(true));else backFollowScene();backPhrase=rem}
  const p=backPhase/a.period,depth=a.mod?a.depth/100:0,s=1-Math.exp(-dt*15),k=backReactNow();
  const [r,g,h]=leanBack(pattern(a.motion,p%1,p),depth);
  // The pace is eased over about a third of a second, so a pattern in flight does not lurch.
@@ -2594,17 +2632,17 @@ function backAdvance(db,dt){
 }
 // The background after the next change, -1 for a random one, and the turn of its colour: when the tree goes to scene t, or without t at the background's own change. go: “Go” asks, which ends a hold. A queue that waits for that change comes in with it.
 function backComes(t,go){
- const a=back.auto,own=t===undefined,p=own||go||backWithTree()?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?scene:t;
+ const a=back.auto,own=t===undefined,p=own||go||backWithTree()?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?item:t,{back:pair,shift:turn}=pairOf(i,t===undefined?{[item]:itemOwn()}:(seq.tree.pend||{own:usesQueue()?treeOwn:{}}).own,pairs,shifts);
  if(!own&&onHold.back&&!go)return {back:back.mode,shift:0};
- if(cue.back>=0&&back.on&&(own||p||link==='scene'))return {back:cue.back,shift:link==='scene'&&pairs[i]===cue.back?shifts[i]:0};
- if(link==='scene')return {back:pairs[i],shift:shifts[i]};
- return {back:link==='queue'&&(own||p)?backNext(false,p)??-1:back.mode,shift:0}
+ if(cue.back>=0&&back.on&&(own||p||link==='scene'))return {back:cue.back,shift:link==='scene'&&pair===cue.back?turn:0};
+ if(link==='scene')return {back:pair,shift:turn};
+ return {back:link==='queue'&&(own||p)?sceneOf(backNext(false,p)??-1):back.mode,shift:0}
 }
 function backShowNext(){
  const a=back.auto,live=a.seq&&back.on&&!holding()&&!onHold.back,own=a.link==='queue',c=cue.back>=0,q=a.order==='all'?backAll:a.route;
  // -1 is a random one, -2 none.
  let nx=-2,left=0;
- if(live&&own&&(q.length||seq.back.pend||c)){nx=backComes().back;left=Math.max(1,Math.ceil(a.span-backPhrase%a.span))}
+ if(live&&own&&(q.length||seq.back.pend||c)){nx=backComes().back;left=Math.max(1,Math.ceil(backSpan()-backPhrase%backSpan()))}
  else nx=goPeek('back');
  const key=[c,onHold.back,onHold.tree,back.on,back.mode,nx,left,a.seq,a.link,q.length,paused,holding(),tSeq].join();if(key===backShown)return;backShown=key;
  const waits=(a.seq||c)&&holding(),empty=nx===-2&&(own||!a.seq)&&!q.length;
@@ -2635,7 +2673,7 @@ for(const [id,key,numeric] of [['backMotion','motion'],['backPeriod','period',1]
 }
 function backLanes(seq,mod){
  const a=back.auto;
- if(seq!==a.seq){onHold.back=false;a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
+ if(seq!==a.seq){onHold.back=false;a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene()}
  if(mod!==a.mod){a.mod=mod;backPhase=0}
  // The sheet in Sequence shows whether the background changes by itself.
  backShow();seqDraw()
@@ -2658,19 +2696,22 @@ backShow();
 // The Sequence tab edits a copy of what changes by itself: a layer's program, queue, order and length. The show takes the copy only when it is applied, at once or at its next change, so nothing here touches the scene on the output or the countdown.
 // seq[layer]: draft (null: as the show has it), what waits for the next change (pend), and the steps back and forward.
 const seqLayers={
- tree:{names,colors:palette,one:'scene',many:'scenes',full:allScenes,programs,live:()=>({profile,route:route.slice(),order:vals.order,span:num('auto')})},
- back:{names:backNames,colors:backColors,one:'background',many:'backgrounds',full:backAll,programs:backPrograms,live:()=>{const a=back.auto;return {profile:a.profile,route:a.route.slice(),order:a.order,span:a.span,link:a.seq?a.link:'manual',pairs:a.pairs.slice(),shifts:a.shifts.slice()}}}
+ tree:{names,colors:palette,one:'scene',many:'scenes',full:allScenes,programs,live:()=>({profile,route:route.slice(),own:copy(treeOwn),order:vals.order,span:num('auto')})},
+ back:{names:backNames,colors:backColors,one:'background',many:'backgrounds',full:backAll,programs:backPrograms,live:()=>{const a=back.auto;return {profile:a.profile,route:a.route.slice(),own:copy(a.own||{}),order:a.order,span:a.span,link:a.seq?a.link:'manual',pairs:a.pairs.slice(),shifts:a.shifts.slice()}}}
 };
 const seq={tree:{draft:null,pend:null,past:[],future:[]},back:{draft:null,pend:null,past:[],future:[]}};
 let sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
 const sameSeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),seqNow=l=>seq[l].draft||seqLayers[l].live();
+// What a queue's items have of their own, without the ones that are gone.
+function seqTidy(d){const own={};for(const id of d.route){const o=d.own?.[id];if(o&&Object.keys(o).length)own[id]=o}d.own=own}
+const lenOf=(d,id)=>d.order!=='all'&&d.own?.[id]?.len||d.span;
 // An edit: change gets a copy to work on.
 function seqEdit(change,l=seqLayer){
- const s=seq[l],was=seqNow(l),d=copy(was);change(d);if(sameSeq(d,was))return;
+ const s=seq[l],was=seqNow(l),d=copy(was);change(d);seqTidy(d);if(sameSeq(d,was))return;
  s.past.push(seqMark(was,++seqNo));if(s.past.length>70)s.past.shift();seq.tree.future=[];seq.back.future=[];seqPut(l,d)
 }
 // What of a queue has a say in the show: one that is not in use does not, nor does the order in a set.
-const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
+const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,own:q&&d.own||{},order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
 function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seqDraw()}
 // Undo and redo go through the edits of both layers in the order they were made.
 let seqNo=0;const seqWhen=new WeakMap(),seqMark=(d,n)=>(seqWhen.set(d,n),d);
@@ -2683,13 +2724,13 @@ function seqForget(){dropCues();for(const s of Object.values(seq))Object.assign(
 // A program as a queue. −1 is “No program”: the queue set by hand comes back.
 function seqProgram(l,i){
  if(l==='tree'){
-  const p=programs[i],man=profile<0?seqLayers.tree.live():{route:tMan.route,order:tMan.order,span:+tMan.auto};
-  return p?{profile:i,route:p[7].map(x=>x-1),order:p[9]||'set',span:p[4]}:{profile:-1,route:man.route.slice(),order:man.order,span:man.span}
+  const p=programs[i],man=profile<0?seqLayers.tree.live():{route:tMan.route,own:tMan.own||{},order:tMan.order,span:+tMan.auto};
+  return p?{profile:i,route:p[7].map(x=>x-1),own:{},order:p[9]||'set',span:p[4]}:{profile:-1,route:man.route.slice(),own:copy(man.own),order:man.order,span:man.span}
  }
  const a=back.auto,p=backPrograms[i],o=a.profile<0?seqLayers.back.live():{...a.man},own={pairs:seqNow('back').pairs,shifts:seqNow('back').shifts};
- return p?{profile:i,route:p[7].length?p[7].map(x=>x-1):seqNow('back').route,order:p[8],span:p[5],link:p[4],...own}:{profile:-1,route:o.route.slice(),order:o.order,span:o.span,link:o.link,...own}
+ return p?{profile:i,route:p[7].length?p[7].map(x=>x-1):seqNow('back').route,own:p[7].length?{}:copy(seqNow('back').own),order:p[8],span:p[5],link:p[4],...own}:{profile:-1,route:o.route.slice(),own:copy(o.own||{}),order:o.order,span:o.span,link:o.link,...own}
 }
-const seqEdited=(l,d)=>{if(d.profile<0)return false;const p=seqProgram(l,d.profile);return !sameSeq({...d,again:undefined,pairs:0,shifts:0},{...p,...(p.link==='scene'?{route:d.route,order:d.order,span:d.span}:{}),pairs:0,shifts:0})};
+const seqEdited=(l,d)=>{if(d.profile<0)return false;const p=seqProgram(l,d.profile);return !sameSeq({...d,again:undefined,pairs:0,shifts:0},{...p,...(p.link==='scene'?{route:d.route,own:d.own,order:d.order,span:d.span}:{}),pairs:0,shifts:0})};
 // The motion belongs to the program on air, not to its queue: a program is “edited” when either was changed. again marks one that was chosen once more, to bring its motion back.
 const progEdited=(l,d)=>seqEdited(l,d)||!d.again&&d.profile>=0&&d.profile===seqLayers[l].live().profile&&(l==='tree'?tDirty:back.auto.dirty);
 // Whose queue it is not says nothing about it: a queue is only used in an order that goes by it.
@@ -2705,7 +2746,7 @@ function runTree(d){
   else putSettings(tMan);
   tDirty=false
  }
- profile=d.profile;route=d.route.slice();setControl('order',d.order);setControl('auto',d.span);tSeq=true;tDirty=profile>=0&&tDirty||seqEdited('tree',d);
+ profile=d.profile;route=d.route.slice();treeOwn=copy(d.own||{});if(!route.includes(item))item=itemFor(route,-1,scene);setControl('order',d.order);setControl('auto',d.span);tSeq=true;tDirty=profile>=0&&tDirty||seqEdited('tree',d);
  direction=1;bag=[];ord={left:[],at:0};displayAuto()
 }
 function runBack(d){
@@ -2716,9 +2757,9 @@ function runBack(d){
   if(p){const [,motion,period,depth,,,fade]=p;Object.assign(a,{motion,period,depth,fade,mod:true})}else Object.assign(a,copy(a.man));
   a.dirty=false
  }
- Object.assign(a,{profile:d.profile,route:d.route.slice(),order:d.order,span:d.span,seq:d.link!=='manual',pairs:d.pairs.slice(),shifts:d.shifts.slice()});
+ Object.assign(a,{profile:d.profile,route:d.route.slice(),own:copy(d.own||{}),order:d.order,span:d.span,seq:d.link!=='manual',pairs:d.pairs.slice(),shifts:d.shifts.slice()});
  if(a.seq)a.link=d.link;a.dirty=a.profile>=0&&a.dirty||seqEdited('back',d);
- backDir=1;backBag=[];backOrd={left:[],at:0};backShow()
+ backDir=1;backBag=[];backOrd={left:[],at:0};if(!a.route.includes(backItem))backItem=itemFor(a.route,-1,back.mode);backShow()
 }
 function seqRun(l,d){
  const s=seq[l],all=s.draft&&sameSeq(s.draft,d);seqDrag=null;(l==='tree'?runTree:runBack)(d);s.pend=null;
@@ -2732,7 +2773,7 @@ const seqCan=l=>l==='tree'?tSeq:back.on&&back.auto.seq&&(!seqWithTree()||tSeq);
 const seqHeld=l=>seqCan(l)&&(onHold[l]||l==='back'&&seqWithTree()&&onHold.tree);
 // What waits, in words.
 function seqWaits(l){return 'The new '+(l==='tree'?'tree':'background')+' queue '+(holding()?'waits until the output is back on Program.':seqHeld(l)?'comes in with “Go”.':seqCan(l)?'comes in at the next change, in '+dol(seqLeft(l))+'.':l==='back'&&!back.on?'waits: the layer is off.':'waits for “Go”: “Change” is off.')}
-function seqLeft(l){const [n,at]=l==='tree'||seqWithTree()?[num('auto'),phrase]:[back.auto.span,backPhrase];return Math.max(1,Math.ceil(n-at%n))}
+function seqLeft(l){const [n,at]=l==='tree'||seqWithTree()?[treeSpan(),phrase]:[backSpan(),backPhrase];return Math.max(1,Math.ceil(n-at%n))}
 function applyNext(l=seqLayer){const d=seq[l].draft;if(!d||seqEmpty(d)||!seqCan(l))return;seq[l].pend=copy(d);seqDraw()}
 // At once. A scene that is in the new queue stays and its count runs on; another one gives way to the first of the queue.
 // Both layers are in before the scene moves, so that it comes with its new background.
@@ -2741,10 +2782,12 @@ function applyNow(...which){
  for(const l of ls){
   letGo(l);seqRun(l,run[l]);
   // A shorter length than what has passed must not make it change at once.
-  if(l==='tree')phrase%=num('auto');else backPhrase%=back.auto.span
+  if(l==='tree')phrase%=treeSpan();else backPhrase%=backSpan()
  }
- if(tree&&seqUses(tree)&&!tree.route.includes(scene))select(route[0]);
- if(own&&own.link==='scene')backFollowScene(scene);else if(own&&seqUses(own)&&!own.route.includes(back.mode))backSelect(own.route[0]);
+ if(tree&&seqUses(tree)&&!tree.route.some(x=>sceneOf(x)===scene))select(sceneOf(route[0]),route[0]);
+ // The item on air may have come back with a background of its own.
+ else if(tree&&!own)backFollowScene();
+ if(own&&own.link==='scene')backFollowScene();else if(own&&seqUses(own)&&!own.route.some(x=>sceneOf(x)===back.mode))backGoOn(own.route[0]);
  if(ls.length)seqDraw()
 }
 // The scene or the background changes by itself now: what waited for this comes in first.
@@ -2763,12 +2806,16 @@ function showSpace(){
 $('tabSeq').onclick=()=>openSequence();$('tSetup').onclick=()=>openSequence('tree');$('bSetup').onclick=()=>openSequence('back');
 const seqPick=i=>seqEdit(d=>{
  // “By hand” with a queue made earlier: it comes back, with this one in it.
- if(d.link==='manual'&&d.order!=='all'&&d.route.length){d.link='queue';if(!d.route.includes(i))d.route=[...d.route,i];seqAt=d.route.indexOf(i);return}
+ if(d.link==='manual'&&d.order!=='all'&&d.route.length){d.link='queue';if(!d.route.some(x=>sceneOf(x)===i))d.route=[...d.route,i];seqAt=d.route.findIndex(x=>sceneOf(x)===i);return}
  // “In order” has no queue of its own: the first click starts one.
  if(!seqUses(d)){if(d.link)d.link='queue';if(d.order==='all')d.order='set';d.route=[]}
- d.route=d.route.includes(i)?d.route.filter(x=>x!==i):[...d.route,i];seqAt=d.route.indexOf(i)
+ // By place a scene may come as often as you like; a set only knows it in or out.
+ if(!seqPlaced(d)&&d.route.some(x=>sceneOf(x)===i)){d.route=d.route.filter(x=>sceneOf(x)!==i);seqAt=-1;return}
+ if(d.route.length<QUEUE_MAX)d.route=[...d.route,newItem(d.route,i)];seqAt=d.route.length-1
 });
 const seqMove=(from,to)=>seqEdit(d=>{if(!seqUses(d)||!(from in d.route)||to<0||to>=d.route.length)return;d.route.splice(to,0,...d.route.splice(from,1));seqAt=to});
+// The same again, right after it, with all it has of its own.
+const seqTwice=()=>seqEdit(d=>{const id=d.route[seqAt];if(!seqUses(d)||id===undefined||d.route.length>=QUEUE_MAX)return;const n=newItem(d.route,sceneOf(id));d.route.splice(++seqAt,0,n);if(d.own[id])d.own[n]=copy(d.own[id])});
 const seqDrop=()=>seqEdit(d=>{if(!seqUses(d)||!(seqAt in d.route))return;d.route.splice(seqAt,1);seqAt=Math.min(seqAt,d.route.length-1)});
 // The draft, drawn. Blocks are as long as they last.
 const beatsTime=n=>{const s=Math.round(n*60/num('tempo'));return s<60?s+' s':Math.floor(s/60)+' min '+two(s%60)+' s'},beatsAt=n=>{const s=Math.floor(n*60/num('tempo')+1e-6);return Math.floor(s/60)+':'+two(s%60)};
@@ -2788,8 +2835,9 @@ function seqRound(l,d){
  while(out.length<(d.order==='anchor'?2*n-2:n))out.push(orderPick(d.order,q,out.at(-1),l==='tree'?treeHues:backHues,st,true));
  return out
 }
+const roundBeats=(l,d)=>seqRound(l,d).reduce((n,id)=>n+lenOf(d,id),0);
 // The places in the order they lie on the screen: by colour for the two orders that go by it.
-function seqOrderOnScreen(l,d){const q=seqPlaces(l,d),hue=l==='tree'?treeHues:backHues,at=q.map((_,i)=>i);return seqByHue(d)?at.sort((a,b)=>hue[q[a]]-hue[q[b]]||q[a]-q[b]):at}
+function seqOrderOnScreen(l,d){const q=seqPlaces(l,d),hue=l==='tree'?treeHues:backHues,at=q.map((_,i)=>i);return seqByHue(d)?at.sort((a,b)=>hue[sceneOf(q[a])]-hue[sceneOf(q[b])]||q[a]-q[b]):at}
 // The scene that is chosen in the tree lane, −1 for none.
 const seqChosen=()=>seqLayer==='tree'?seqPlaces('tree',seqNow('tree'))[seqAt]??-1:-1;
 // How many beats a row holds: eight blocks of one length, sixteen of the shortest when they differ. What fits into one row fills it. Two lanes share one scale, and stay in one row each down to a 32nd of it.
@@ -2804,7 +2852,11 @@ function seqRows(items,per){const rows=[];let used=per;for(const x of items){if(
 function stillOn(c,i){c.dataset.still=i;c.getContext('2d').drawImage(stillPads[i].canvas,0,0)}
 // A still that was made again, see stills.js.
 function seqStill(i){for(const c of document.querySelectorAll('#seqBox [data-still="'+i+'"]'))stillOn(c,i);if(sequencing)seqPic()}
-const seqItems=(l,d)=>{const q=seqPlaces(l,d),timed=seqTimed(d),round=timed?null:seqRound(l,d);let at=0;return seqOrderOnScreen(l,d).map(i=>{const x={x:q[i],i,len:d.span,at:timed?at:-1,no:timed?i+1:d.order==='random'?'':round.indexOf(q[i])+1};at+=d.span;return x})};
+const seqItems=(l,d)=>{const q=seqPlaces(l,d),timed=seqTimed(d),round=timed?null:seqRound(l,d);let at=0;return seqOrderOnScreen(l,d).map(i=>{const x={x:sceneOf(q[i]),id:q[i],own:seqUses(d)&&d.own?.[q[i]]||{},i,len:lenOf(d,q[i]),at:timed?at:-1,no:timed?i+1:d.order==='random'?'':round.indexOf(q[i])+1};at+=x.len;return x})};
+// What the chosen block has of its own; without a value it takes the queue's length, or its scene's background and shift again.
+const seqOwn=(k,v,id=seqNow(seqLayer).route[seqAt],l=seqLayer)=>seqEdit(d=>{if(!d.route.includes(id)||!seqUses(d))return;const o=d.own[id]??={};if(v===undefined||k==='len'&&v===d.span)delete o[k];else o[k]=v},l);
+// Without a queue there are no blocks of their own: then it is the pair of the scene.
+const seqLook=(k,table,v,i=seqChosen())=>{if(seqUses(seqNow('tree')))seqOwn(k,v,i,'tree');else seqEdit(d=>d[table][sceneOf(i)]=v,'back')};
 let seqBankOf='',seqDrag=null;
 // What is dropped on place `to` of a lane: a block of the same lane, or a pad from below.
 function seqLand(l,to){
@@ -2812,8 +2864,9 @@ function seqLand(l,to){
  if(g.from>=0){if(seqPlaced(seqNow(l))&&g.from!==to)seqMove(g.from,Math.min(to,seqNow(l).route.length-1));return}
  seqEdit(d=>{
   if(!seqUses(d)){if(d.link)d.link='queue';if(d.order==='all')d.order='set';d.route=[]}
-  const was=d.route.indexOf(g.x);if(was>=0){d.route.splice(was,1);if(was<to)to--}
-  d.route.splice(to,0,g.x);seqAt=Math.min(to,d.route.length-1)
+  // A set has every scene once.
+  const was=seqPlaced(d)?-1:d.route.findIndex(x=>sceneOf(x)===g.x);if(was>=0||d.route.length>=QUEUE_MAX)return;
+  d.route.splice(to,0,newItem(d.route,g.x));seqAt=Math.min(to,d.route.length-1)
  },l)
 }
 function seqDropOn(el,l,to){
@@ -2829,22 +2882,24 @@ function seqLane(box,l,items,per,{pairs,under,ghosts=[],slim}={}){
   const r=document.createElement('div');r.className='sqRow';let used=0;
   for(const it of row){
    used+=it.len;
-   const c=document.createElement('div'),b=document.createElement('button'),x=pairs?pairs.pairs[it.x]:it.x,on=!it.ghost&&l===seqLayer&&it.i===seqAt;c.className='sqCell';c.style.flexGrow=it.len;
+   const c=document.createElement('div'),b=document.createElement('button'),pair=pairOf(it.id,{[it.id]:it.own},seqNow('back').pairs,seqNow('back').shifts),x=pairs?pair.back:it.x,on=!it.ghost&&l===seqLayer&&it.i===seqAt;c.className='sqCell';c.style.flexGrow=it.len;
    if(!pairs&&it.at>=0){const m=document.createElement('span');m.className='rule';m.innerHTML='<b>'+(it.at+1)+'</b> '+beatsAt(it.at)+(it.ghost?' ↻':'');c.append(m)}
    b.className='sqItem'+(on?' active':'')+(it.ghost?' ghost':'')+(pairs?' pairOf':'');b.style.setProperty('--c','#'+L.colors[x]);
    b.innerHTML='<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar"></i><span class="marks"></span><b></b>';
    stillOn(b.querySelector('canvas'),(l==='tree'&&!pairs?0:names.length)+x);b.querySelector('b').textContent=L.names[x];
    const mark=(cls,text)=>{const q=document.createElement('i');q.className=cls;q.textContent=text;b.querySelector('.marks').append(q)};
-   if(!pairs&&it.no!=='')mark('q',it.no);if(!pairs&&now&&!now.includes(it.x)&&!it.ghost)mark('fresh','NEW');
-   if(pairs&&pairs.shifts[it.x]){const s=document.createElement('small');s.textContent=degrees(pairs.shifts[it.x]);b.append(s)}
-   if(under){const s=document.createElement('small');s.textContent=backNames[under.pairs[it.x]];b.append(s)}
+   if(!pairs&&it.no!=='')mark('q',it.no);if(!pairs&&now&&!now.includes(it.id)&&!it.ghost)mark('fresh','NEW');
+   if(!pairs&&it.own.len){const s=document.createElement('i');s.className='len';s.textContent='◆ '+it.len;b.querySelector('.marks').append(s)}
+   if(pairs&&(pair.shift||it.own.back!==undefined)){const s=document.createElement('small');s.textContent=(it.own.back!==undefined||it.own.shift!==undefined?'◆ ':'')+(pair.shift?degrees(pair.shift):'');b.append(s)}
+   
+   if(under){const s=document.createElement('small');s.textContent=backNames[pair.back];b.append(s)}
    b.title=pairs?L.names[x]+' under '+names[it.x]:L.names[x]+(it.at>=0?', beats '+(it.at+1)+' to '+(it.at+it.len):'');
    if(it.ghost){b.disabled=true;b.setAttribute('aria-hidden','true')}
    else{
     b.setAttribute('aria-pressed',on);b.onclick=e=>{const same=l===seqLayer&&seqAt===it.i;seqLayer=l;seqAt=same&&!pairs?-1:it.i;seqDraw();if(!e.detail)[...box.querySelectorAll('.sqItem')].find(x=>x.dataset.at===String(it.i))?.focus()};b.dataset.at=it.i;
     if(!pairs&&seqPlaced(d)){seqTake(b,{l,from:it.i,x:it.x},L.names[x]);seqDropOn(b,l,it.i)}
    }
-   if(it.len*12.5<per)b.classList.add('tiny',...(it.no===''&&!pairs?['bare']:[]));
+   if(it.len*12.5<per)b.classList.add('tiny',...(it.no===''&&!pairs?['bare']:[]));else if(it.len*7<per)b.classList.add('narrow');
    c.append(b);r.append(c)
   }
   if(used<per){const f=document.createElement('div');f.style.flexGrow=per-used;r.append(f)}
@@ -2859,11 +2914,26 @@ const orderSay={set:'plays the blocks from left to right and starts again.',all:
 const optSay=(id,v)=>[...$(id).options].find(o=>o.value===String(v))?.textContent||'',lcm=(a,b)=>{let x=a,y=b;while(y)[x,y]=[y,x%y];return a/x*b};
 function seqPic(){
  const i=seqChosen(),c=$('sqPic').getContext('2d'),b=seqNow('back'),own=seqLayer==='back'?seqPlaces('back',b)[seqAt]??-1:-1;c.globalCompositeOperation='source-over';c.fillRect(0,0,192,108);
- if(own>=0)c.drawImage(stillPads[names.length+own].canvas,0,0);if(i<0)return;
+ if(own>=0)c.drawImage(stillPads[names.length+sceneOf(own)].canvas,0,0);if(i<0)return;
  // Near enough to the look: the light of both added up.
- if(b.link==='scene'){c.drawImage(stillPads[names.length+b.pairs[i]].canvas,0,0);c.globalCompositeOperation='screen'}
- c.drawImage(stillPads[i].canvas,0,0)
+ if(b.link==='scene'){c.drawImage(stillPads[names.length+pairOf(i,seqUses(seqNow('tree'))?seqNow('tree').own:{},b.pairs,b.shifts).back].canvas,0,0);c.globalCompositeOperation='screen'}
+ c.drawImage(stillPads[sceneOf(i)].canvas,0,0)
 }
+// The queue of the chosen lane as a list, in two columns: every block has its row, however short it is.
+let seqListed=false;
+function seqTable(l,d,items){
+ const L=seqLayers[l],B=seqNow('back'),under=l==='tree'&&B.link==='scene';
+ $('sqTable').style.gridTemplateRows='repeat('+Math.max(1,Math.ceil(items.length/2))+',auto)';
+ $('sqTable').replaceChildren(...items.map(it=>{
+  const r=document.createElement('div'),b=document.createElement('button'),s=document.createElement('select'),at=document.createElement('span'),u=document.createElement('span'),on=it.i===seqAt,pair=pairOf(it.id,{[it.id]:it.own},B.pairs,B.shifts);
+  r.className='sqLine'+(on?' active':'');r.style.setProperty('--c','#'+L.colors[it.x]);b.innerHTML='<i class="dot"></i><small></small><b></b>';b.querySelector('small').textContent=it.no;b.querySelector('b').textContent=L.names[it.x];
+  b.setAttribute('aria-pressed',on);b.onclick=()=>{b.blur();seqAt=on?-1:it.i;seqDraw()};
+  s.append(...itemSpans[l].map(n=>new Option(n)));s.value=String(it.len);s.disabled=!seqUses(d);s.classList.toggle('mine',!!it.own.len);s.setAttribute('aria-label','Beats of '+L.names[it.x]);s.onchange=()=>{seqAt=it.i;seqOwn('len',+s.value)};
+  at.textContent=it.at<0?'':it.at+1+' · '+beatsAt(it.at);u.textContent=under?backNames[pair.back]+(pair.shift?' '+degrees(pair.shift):''):'';u.classList.toggle('mine',it.own.back!==undefined||it.own.shift!==undefined);
+  r.append(b,s,at,u);return r
+ }))
+}
+for(const [id,on] of [['sqAsLine',false],['sqAsList',true]])$(id).onclick=()=>{$(id).blur();seqListed=on;seqDraw()};
 let seqTempo=0;
 function seqDraw(){
  seqShown='';$('tabSeq').classList.toggle('dot',!!seqDrafts().length);if(!sequencing)return;
@@ -2873,40 +2943,43 @@ function seqDraw(){
   seqBankOf=l;$('sqBank').className=l;$('sqBank').replaceChildren(...L.names.map((n,i)=>{const b=document.createElement('button');b.style.setProperty('--c','#'+L.colors[i]);b.innerHTML='<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar"></i><span class="marks"><i class="q" hidden></i></span><b></b>';b.querySelector('b').textContent=n;stillOn(b.querySelector('canvas'),(l==='tree'?0:names.length)+i);b.onclick=()=>{seqPick(i);b.blur()};seqTake(b,{l,from:-1,x:i},n);return b}));
   $('sqPrograms').replaceChildren();[null,...L.programs].forEach((p,i)=>button('sqPrograms',p?p[0]:'No program',e=>{const now=seqNow(l),same=now.profile===i-1,edited=progEdited(l,now),to=same&&!edited?-1:i-1;seqEdit(d=>{for(const k in d)delete d[k];Object.assign(d,seqProgram(l,to),same&&edited?{again:true}:{})});e.currentTarget?.blur()}))
  }
- [...$('sqBank').children].forEach((b,i)=>{const n=uses?d.route.indexOf(i):-1,q=b.querySelector('.q');q.hidden=n<0;q.textContent=seqPlaced(d)?n+1:'✓';b.setAttribute('aria-pressed',n>=0);b.title=n<0?'Add to the queue':'Take out of the queue'});
+ [...$('sqBank').children].forEach((b,i)=>{const at=uses?d.route.flatMap((x,k)=>sceneOf(x)===i?[k+1]:[]):[],q=b.querySelector('.q');q.hidden=!at.length;q.textContent=!seqPlaced(d)?'✓':at.length>3?at.length+'×':at.join(' · ');b.setAttribute('aria-pressed',!!at.length);b.title=seqPlaced(d)||!at.length?'Add to the queue':'Take out of the set'});
  const own=B.link==='queue';
  // The two lanes, on one scale when both fit into a row.
  const places=seqPlaces(l,d);seqAt=Math.min(seqAt,places.length-1);
  const ti=seqItems('tree',T),bi=seqItems('back',B),lanes=[ti,bi].filter(x=>x.length).map(x=>x.map(y=>y.len)),per=lanes.length?seqPer(...lanes):1;
- const tAll=ti.length*T.span,bAll=bi.length*B.span,rows=ti.length?seqRows(ti,per).length:1,bRows=bi.length?seqRows(bi,per).length:1;
+ const sum=l=>l.reduce((n,x)=>n+x.len,0),tAll=sum(ti),bAll=sum(bi),rows=ti.length?seqRows(ti,per).length:1,bRows=bi.length?seqRows(bi,per).length:1;
  const straight=d=>d.order==='set'||d.order==='all',one=ti.length&&bi.length&&rows===1&&bRows===1&&seqTimed(T)&&seqTimed(B);
  // The start of the shorter round again, faded, as far as it fits under the longer one.
  const again=(items,all,to)=>{const out=[];for(let at=all,i=0;at+items[i].len<=to&&out.length<64;at+=items[i].len,i=(i+1)%items.length)out.push({...items[i],at,ghost:true});return out};
  seqLane($('sqList'),'tree',ti,per,{under:with_&&rows>1?B:null,slim:rows>2,ghosts:one&&straight(T)&&tAll<bAll?again(ti,tAll,bAll):[]});
  if(with_&&rows===1&&ti.length)seqLane($('sqBackList'),'tree',ti,per,{pairs:B});else if(bi.length||B.link==='queue')seqLane($('sqBackList'),'back',bi,per,{slim:bRows>1,ghosts:one&&straight(B)&&bAll<tAll?again(bi,bAll,tAll):[]});else $('sqBackList').replaceChildren();
  document.querySelector('.lane[data-lane=back]').classList.toggle('named',!own&&!(with_&&rows===1&&ti.length));
+ for(const [id,on] of [['sqAsLine',!seqListed],['sqAsList',seqListed]]){active(id,on);$(id).setAttribute('aria-pressed',on)}
+ $('sqLanes').hidden=seqListed;$('sqTable').hidden=!seqListed;if(seqListed)seqTable(l,d,l==='tree'?ti:bi);
  const wheel=$('sqWheel');wheel.hidden=!seqByHue(T)||!ti.length;if(!wheel.hidden){
   // Markers of close hues step aside for each other.
   const spots=ti.map(x=>treeHues[x.x]/3.6),gap=Math.min(2.4,100/ti.length);for(let i=1;i<spots.length;i++)spots[i]=Math.max(spots[i],spots[i-1]+gap);for(let i=spots.length-1,top=100;i>=0;i--,top-=gap)spots[i]=Math.min(spots[i],top);
   wheel.replaceChildren(...ti.map(x=>{const m=document.createElement('i');m.style.left=spots.shift()+'%';m.textContent=x.no;return m}))}
  const say=(l,d)=>d.order==='all'?'all '+seqLayers[l].names.length+', every '+dol(d.span):'every '+dol(d.span)+', '+(d.order==='set'?'as queued':optSay('sqOrder',d.order).toLowerCase());
  $('sqTreeSay').textContent=say('tree',T);$('sqBackSay').textContent=(B.link==='manual'?'changes only by hand':with_?rows>1?'with the tree, named in each block':'with the tree':say('back',B))+(back.on?'':' · layer off');
- const tr=seqRound('tree',T).length*T.span,br=seqRound('back',B).length*B.span;
+ const tr=roundBeats('tree',T),br=roundBeats('back',B);
  $('sqCount').textContent=own?'Tree '+dol(tr)+' · Background '+dol(br):ti.length+' '+(ti.length===1?'scene':'scenes')+' · '+dol(tr)+' · '+beatsTime(tr);
  const meet=own&&tr&&br&&tr!==br&&seqTimed(T)&&seqTimed(B)?lcm(tr,br):0;
  $('sqHint').textContent=!uses&&l==='back'?(d.link==='manual'?'The background changes only by hand. Click one below to give it a queue of its own.':with_?'The background changes with the tree scene. Click a block to choose its background.':meet?'The two rounds start together again after '+dol(meet)+', '+beatsTime(meet)+'.':'All 11 backgrounds in order. Click one below to start a queue of your own.')
   :!places.length?'The queue is empty. Click '+L.many+' below in the order you want.':seqTimed(d)?(meet?'The two rounds start together again after '+dol(meet)+', '+beatsTime(meet)+'.':!uses?'All 24 scenes in order. Click one below to start a queue of your own.':'Drag blocks to reorder, or click one and use the buttons or Shift+← →.')
-  :d.order==='random'?'Shuffle draws a new order each round.':'A round from '+L.names[d.route[0]]+': '+seqRound(l,d).map(i=>L.names[i]).join(' → ')+'.';
+  :d.order==='random'?'Shuffle draws a new order each round.':'A round from '+L.names[sceneOf(d.route[0])]+': '+seqRound(l,d).map(i=>L.names[sceneOf(i)]).join(' → ')+'.';
  $('sqHint').title=$('sqHint').textContent;
- const at=seqAt,placed=seqPlaced(d);$('sqSel').textContent=at<0?'':(uses?at+1+' · ':'')+L.names[places[at]];
- $('sqEarlier').disabled=!placed||at<1;$('sqLater').disabled=!placed||at<0||at>=d.route.length-1;$('sqRemove').disabled=!uses||at<0;$('sqClear').disabled=!uses||!d.route.length;$('sqAll').textContent='All '+L.names.length;
- $('sqAddSay').textContent=placed||!uses?'Click adds at the end, or takes out; drag places it. Nothing here changes the output.':'Click puts one into the set or takes it out. Nothing here changes the output.';
+ const at=seqAt,placed=seqPlaced(d);$('sqSel').textContent=at<0?'':(uses?at+1+' · ':'')+L.names[sceneOf(places[at])];
+ $('sqEarlier').disabled=!placed||at<1;$('sqLater').disabled=!placed||at<0||at>=d.route.length-1;$('sqRemove').disabled=!uses||at<0;$('sqTwice').disabled=!placed||at<0||d.route.length>=QUEUE_MAX;$('sqClear').disabled=!uses||!d.route.length;$('sqAll').textContent='All '+L.names.length;
+ $('sqAddSay').textContent=placed||!uses?(d.route.length>=QUEUE_MAX?'The queue is full: '+QUEUE_MAX+' blocks.':'Click adds at the end, drag places it. Nothing here changes the output.'):'Click puts one into the set or takes it out. Nothing here changes the output.';
  $('sqUndo').disabled=!seq.tree.past.length&&!seq.back.past.length;$('sqRedo').disabled=!seq.tree.future.length&&!seq.back.future.length;
  // The chosen block.
- const x=places[at]??-1,tree=l==='tree',it=(tree?ti:bi).find(k=>k.i===at);$('sqItemCard').classList.toggle('none',x<0);
- $('sqItemNo').textContent=x<0?'':(tree?'SCENE ':'BACKGROUND ')+(at+1)+' OF '+places.length;$('sqItemName').textContent=x<0?'No block chosen':L.names[x]+(tree&&with_?' over '+backNames[B.pairs[x]]:'');
+ const id=places[at]??-1,x=sceneOf(id),tree=l==='tree',it=(tree?ti:bi).find(k=>k.i===at),mine=it?.own||{},pair=x>=0&&tree?pairOf(id,{[id]:mine},B.pairs,B.shifts):null;$('sqItemCard').classList.toggle('none',x<0);
+ $('sqItemNo').textContent=x<0?'':(tree?'SCENE ':'BACKGROUND ')+(at+1)+' OF '+places.length;$('sqItemName').textContent=x<0?'No block chosen':L.names[x]+(tree&&with_?' over '+backNames[pair.back]:'');
  $('sqItemSay').textContent=x<0?'Click a block to see its look.':it.at>=0?'Starts '+beatsAt(it.at)+' into the round':'Its place follows from the order';
- $('sqItemPair').hidden=x<0||!tree||!with_;if(!$('sqItemPair').hidden){$('sqItemBack').selectedIndex=B.pairs[x];if(!$('sqItemShift').matches(':active')){$('sqItemShift').value=B.shifts[x];$('sqItemShiftO').textContent=degrees(B.shifts[x])}}
+ $('sqItemPair').hidden=x<0||!tree||!with_;if(!$('sqItemPair').hidden){$('sqItemBack').selectedIndex=pair.back;if(!$('sqItemShift').matches(':active')){$('sqItemShift').value=pair.shift;$('sqItemShiftO').textContent=degrees(pair.shift)}$('sqBackOwn').disabled=!uses||mine.back===undefined;$('sqShiftOwn').disabled=!uses||mine.shift===undefined}
+ $('sqItemLen').hidden=x<0||!uses;if(x>=0&&uses){$('sqLen8').hidden=!tree;[...$('sqLens').children].forEach(b=>{const n=+b.textContent;b.classList.toggle('active',n===it.len);b.setAttribute('aria-pressed',n===it.len)});$('sqLenOwn').disabled=mine.len===undefined}
  seqPic();
  [...$('sqPrograms').children].forEach((b,i)=>{b.classList.toggle('active',d.profile===i-1);b.setAttribute('aria-pressed',d.profile===i-1)});
  $('sqProgHead').textContent=tree?'Tree program':'Background program';$('sqProgState').textContent=progSay(l,d);
@@ -2922,7 +2995,7 @@ const progSay=(l,d)=>d.profile<0?'':seqLayers[l].programs[d.profile][0]+(progEdi
 function seqDiff(){
  const out=[];
  for(const l of seqDrafts()){
-  const L=seqLayers[l],a=L.live(),b=seq[l].draft,tree=l==='tree',who=tree?'':'Background: ',name=i=>L.names[i],p=seqPlaces(l,a),q=seqPlaces(l,b);
+  const L=seqLayers[l],a=L.live(),b=seq[l].draft,tree=l==='tree',who=tree?'':'Background: ',name=i=>L.names[sceneOf(i)],p=seqPlaces(l,a),q=seqPlaces(l,b);
   if(a.profile!==b.profile||b.again)out.push(['~',who+(tree?'Program: ':'program ')+(L.programs[a.profile]?.[0]||'none')+' → '+(L.programs[b.profile]?.[0]||'none')+', with its motion']);
   if(a.link!==b.link)out.push(['~',who+optSay('sqLink',a.link).toLowerCase()+' → '+optSay('sqLink',b.link).toLowerCase()+(b.link==='queue'?', every '+dol(b.span)+', '+optSay('sqOrder',b.order).toLowerCase():'')]);
   const own=tree||b.link==='queue';
@@ -2931,11 +3004,17 @@ function seqDiff(){
   if(own){
    const plus=q.filter(i=>!p.includes(i)),minus=p.filter(i=>!q.includes(i));
    if(plus.length+minus.length>4)out.push(['~',who+(tree?'The queue: ':'the queue: ')+p.length+' → '+q.length+' '+(q.length===1?L.one:L.many)]);
-   else{for(const i of plus){const k=q.indexOf(i);out.push(['+',who+name(i)+(!seqPlaced(b)?' joins the set':k?' after '+name(q[k-1]):' comes first')])}for(const i of minus)out.push(['−',who+name(i)+' goes'])}
+   else{for(const i of plus){const k=q.indexOf(i);out.push(['+',who+name(i)+(!seqPlaced(b)?' joins the set':k?' after '+name(q[k-1]):' comes first')+(b.own[i]?.len?': '+dol(b.own[i].len):'')+(b.own[i]?.back!==undefined?' over '+backNames[b.own[i].back]:'')])}for(const i of minus)out.push(['−',who+name(i)+' goes'])}
    if(seqPlaced(b)&&plus.length+minus.length<5&&!sameSeq(p.filter(i=>q.includes(i)),q.filter(i=>p.includes(i))))out.push(['~',who+(tree?'The blocks':'the blocks')+' change places'])
   }
+  if(own){
+   // What blocks that stay have of their own now. A new block says so in one line with it.
+   const lens=q.filter(i=>p.includes(i)&&(b.own[i]?.len||0)!==(a.own[i]?.len||0)),looks=tree?q.filter(i=>p.includes(i)&&(b.own[i]?.back!==a.own[i]?.back||b.own[i]?.shift!==a.own[i]?.shift)):[],B=seqNow('back');
+   if(lens.length>4)out.push(['~',who+lens.length+' blocks last another time']);else for(const i of lens)out.push(['~',who+name(i)+' lasts '+dol(lenOf(b,i))+', not '+lenOf(a,i)]);
+   if(looks.length>4)out.push(['~','The looks of '+looks.length+' blocks']);else for(const i of looks){const k=pairOf(i,b.own,B.pairs,B.shifts);out.push(['~',name(i)+' over '+backNames[k.back]+(k.shift?' at '+degrees(k.shift):'')])}
+  }
   if(!tree){const i=names.map((_,i)=>i).filter(i=>a.pairs[i]!==b.pairs[i]||a.shifts[i]!==b.shifts[i]);if(i.length>4)out.push(['~','The backgrounds of '+i.length+' scenes']);else for(const k of i)out.push(['~',names[k]+' over '+backNames[b.pairs[k]]+(b.shifts[k]?' at '+degrees(b.shifts[k]):'')])}
-  if(tree){const len=d=>seqRound(l,d).length*d.span,x=len(a),y=len(b);if(x&&y&&x!==y)out.push(['=','A round: '+beatsTime(x)+' → '+beatsTime(y)])}
+  if(tree){const x=roundBeats(l,a),y=roundBeats(l,b);if(x&&y&&x!==y)out.push(['=','A round: '+beatsTime(x)+' → '+beatsTime(y)])}
  }
  return out
 }
@@ -2944,25 +3023,25 @@ function seqThen(){
  const d=seq.tree.draft;if(!d||seqEmpty(d))return '';
  if(!seqCan('tree'))return '“Change” of the tree is off. “Apply now” turns it on.';
  if(holding())return 'Changes wait until the output is back on Program.';
- const n=cue.tree>=0?cue.tree:peekNext(d);return (onHold.tree?'With “Go” ':'At the next change ')+names[scene]+' ends as planned, and '+(n<0?'a random scene of the new queue':names[n]+(cue.tree>=0?', the cued scene,':''))+' starts.'
+ const n=cue.tree>=0?cue.tree:peekNext(d);return (onHold.tree?'With “Go” ':'At the next change ')+names[scene]+' ends as planned, and '+(n<0?'a random scene of the new queue':names[sceneOf(n)]+(cue.tree>=0?', the cued scene,':''))+' starts.'
 }
 // Up to five scenes from a place on. “Back and forth” turns round at the ends.
 function seqAhead(q,from,bounce){const out=[];for(let at=from,step=direction||1;out.length<Math.min(5,q.length);at+=step){if(!bounce){out.push(q[at%q.length]);step=1;continue}out.push(q[at]);if(at===0)step=1;if(at===q.length-1)step=-1}return out}
 // The queue on the output, with the place it is at.
 function seqAir(){
- const d=seqLayers.tree.live(),q=seqPlaces('tree',d),i=q.indexOf(scene),nx=treeNext(),timed=seqTimed(d),with_=back.on&&back.auto.seq&&back.auto.link==='scene',span=num('auto');
+ const d=seqLayers.tree.live(),q=seqPlaces('tree',d),i=q.indexOf(item),nx=treeNext(),timed=seqTimed(d),with_=back.on&&back.auto.seq&&back.auto.link==='scene',span=treeSpan();
  // Up to five: a window that starts where the show is, or only now and next when the order is not by place.
- const from=q.length>5?Math.max(0,i):0,list=i<0||!timed?[scene,...(nx>-2?[nx]:[])]:seqAhead(q,from,d.order==='bounce'&&q.length>5);
+ const from=q.length>5?Math.max(0,i):0,list=i<0||!timed?[item,...(nx>-2?[goItem('tree')]:[])]:seqAhead(q,from,d.order==='bounce'&&q.length>5);
  $('sqAirProg').textContent=d.profile<0?'Your own queue':'Program '+progSay('tree',d);
- $('sqAirList').replaceChildren(...list.map((x,k)=>{
-  const s=document.createElement('span'),on=x===scene&&(timed&&i>=0||!k);s.className='airItem'+(on?' on':'')+(x===nx&&!on?' next':'');
+ $('sqAirList').replaceChildren(...list.map((id,k)=>{
+  const x=sceneOf(id),s=document.createElement('span'),on=id===item&&(timed&&i>=0||!k);s.className='airItem'+(on?' on':'')+(id===goItem('tree')&&!on?' next':'');
   s.innerHTML='<i class="fill"></i><i class="dot"></i><b></b><span></span><em></em>';s.querySelector('b').textContent=x<0?'Random':names[x];s.querySelector('.dot').style.background=x<0?'#a9b5b9':'#'+palette[x];
-  s.querySelector('span').textContent=x<0||!with_?'':backNames[on?back.mode:back.auto.pairs[x]];
+  s.querySelector('span').textContent=x<0||!with_?'':backNames[on?back.mode:pairOf(id,usesQueue()?treeOwn:{},back.auto.pairs,back.auto.shifts).back];
   if(on&&tSeq){s.querySelector('em').textContent=Math.floor(phrase%span)+1+' / '+span;s.querySelector('.fill').style.width=phrase%span/span*100+'%'}
   return s
  }));
- const more=q.length-list.length,n=seqRound('tree',d).length;if(more>0&&i>=0&&timed){const m=document.createElement('small');m.textContent=more+' more';$('sqAirList').append(m)}
- $('sqAirRound').innerHTML=tSeq?n+' × '+dol(span)+'<br>'+beatsTime(n*span)+' a round':'“Change” is off'
+ const more=q.length-list.length,n=seqRound('tree',d).length,beats=roundBeats('tree',d);if(more>0&&i>=0&&timed){const m=document.createElement('small');m.textContent=more+' more';$('sqAirList').append(m)}
+ $('sqAirRound').innerHTML=tSeq?(beats===n*d.span?n+' × '+dol(d.span):n+' blocks, '+dol(beats))+'<br>'+beatsTime(beats)+' a round':'“Change” is off'
 }
 // The bar under the header, for both layers, and the state of the show in the tab. Once a frame.
 function seqShow(){
@@ -2978,17 +3057,18 @@ function seqShow(){
  if(sequencing){seqAir();$('sqThen').textContent=seqThen()}
 }
 for(const [id,run] of [['seqCancel',()=>{seq.tree.pend=seq.back.pend=null;seqDraw()}],['seqGo',()=>openSequence(seq.tree.pend?'tree':'back')],['seqNow',()=>{applyNow(...seqDrafts())}],['seqNext',()=>{for(const l of seqDrafts())applyNext(l)}],
- ['seqDiscard',()=>{const n=++seqNo;for(const l of seqDrafts()){const s=seq[l];s.past.push(seqMark(s.draft,n));s.draft=null}seq.tree.future=[];seq.back.future=[];seqDraw()}],['sqUndo',()=>seqStep('past','future')],['sqRedo',()=>seqStep('future','past')],['sqEarlier',()=>seqMove(seqAt,seqAt-1)],['sqLater',()=>seqMove(seqAt,seqAt+1)],['sqRemove',seqDrop],
+ ['seqDiscard',()=>{const n=++seqNo;for(const l of seqDrafts()){const s=seq[l];s.past.push(seqMark(s.draft,n));s.draft=null}seq.tree.future=[];seq.back.future=[];seqDraw()}],['sqUndo',()=>seqStep('past','future')],['sqRedo',()=>seqStep('future','past')],['sqEarlier',()=>seqMove(seqAt,seqAt-1)],['sqLater',()=>seqMove(seqAt,seqAt+1)],['sqRemove',seqDrop],['sqTwice',seqTwice],['sqLenOwn',()=>seqOwn('len')],['sqBackOwn',()=>seqOwn('back')],['sqShiftOwn',()=>seqOwn('shift')],
  ['sqClear',()=>seqEdit(d=>d.route=[])],['sqAll',()=>seqEdit(d=>{d.route=seqLayers[seqLayer].full.slice();if(d.link)d.link='queue';if(d.order==='all')d.order='set'})],['sqPairsReset',()=>seqEdit(d=>{d.pairs=backPairs0.slice();d.shifts=backShifts0.slice()},'back')]])$(id).onclick=()=>{$(id).blur();run()};
 for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>{b.blur();openSequence(b.dataset.layer)};
 for(const [id,key,l] of [['sqAuto','span','tree'],['sqOrder','order','tree'],['sqLink','link','back'],['sqSpan','span','back'],['sqBackOrder','order','back']])$(id).onchange=()=>{const v=$(id).value;$(id).blur();seqEdit(d=>d[key]=key==='span'?+v:v,l)};
 $('sqItemBack').append(...backNames.map(x=>new Option(x)));
-$('sqItemBack').onchange=()=>{const i=seqChosen(),v=$('sqItemBack').selectedIndex;$('sqItemBack').blur();if(i>=0)seqEdit(d=>d.pairs[i]=v,'back')};
+$('sqItemBack').onchange=()=>{const i=seqChosen(),v=$('sqItemBack').selectedIndex;$('sqItemBack').blur();if(i>=0)seqLook('back','pairs',v)};
 // The draft follows the slider only when it is let go, so that one pull is one step back.
 // The scene that was chosen when the pull began gets it, whatever comes in meanwhile.
 let seqPull=-1;$('sqItemShift').onpointerdown=()=>{seqPull=seqChosen()};$('sqItemShift').onkeydown=()=>{seqPull=-1};
 $('sqItemShift').oninput=()=>{$('sqItemShiftO').textContent=degrees(+$('sqItemShift').value)};
-$('sqItemShift').onchange=()=>{const i=seqPull<0?seqChosen():seqPull,v=+$('sqItemShift').value;$('sqItemShift').blur();seqPull=-1;if(i>=0)seqEdit(d=>d.shifts[i]=v,'back')};
+$('sqItemShift').onchange=()=>{const i=seqPull<0?seqChosen():seqPull,v=+$('sqItemShift').value;$('sqItemShift').blur();seqPull=-1;if(i>=0)seqLook('shift','shifts',v,i)};
+for(const n of itemSpans.tree){const b=button('sqLens',String(n),()=>{b.blur();seqOwn('len',n)});if(n===8)b.id='sqLen8'}
 // One row a tree scene: its background and how far that background's colour is turned while the pair is on screen.
 const seqPairs=names.map((n,i)=>{
  const l=document.createElement('div'),t=document.createElement('span'),s=document.createElement('select'),h=document.createElement('input');
@@ -3004,7 +3084,7 @@ function seqKey(e){
  if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(!field){e.preventDefault();seqStep(...(e.shiftKey?['future','past']:['past','future']))}return}
  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
   const list=seqOrderOnScreen(seqLayer,seqNow(seqLayer));if(field||e.metaKey||e.ctrlKey||e.altKey||!list.length)return;const step=e.code==='ArrowLeft'?-1:1;e.preventDefault();
-  if(e.shiftKey){if(seqPlaced(seqNow(seqLayer)))seqMove(seqAt,seqAt+step)}else{seqAt=list[Math.max(0,Math.min(list.length-1,seqAt<0?0:list.indexOf(seqAt)+step))];seqDraw()}$('sqLanes').querySelector('.active')?.scrollIntoView({block:'nearest'});return
+  if(e.shiftKey){if(seqPlaced(seqNow(seqLayer)))seqMove(seqAt,seqAt+step)}else{seqAt=list[Math.max(0,Math.min(list.length-1,seqAt<0?0:list.indexOf(seqAt)+step))];seqDraw()}$(seqListed?'sqTable':'sqLanes').querySelector('.active')?.scrollIntoView({block:'nearest'});return
  }
  if(e.code==='Delete'||e.code==='Backspace'){if(!field&&seqAt>=0){e.preventDefault();seqDrop()}return}
  if(['Space','KeyT','KeyD','KeyS','KeyF','KeyB'].includes(e.code)&&!(e.shiftKey&&e.code!=='KeyB')||e.code==='Slash'&&e.shiftKey)shortcut(e)
@@ -3197,7 +3277,7 @@ placeOrbs();orbShow();
 let lost='',unanswered=0,airShown='';
 const projecting=()=>!!projection&&!projection.closed;
 function outputState(){
- const next=treeNext(),left=Math.max(1,Math.ceil(num('auto')-phrase%num('auto')));
+ const next=treeNext(),left=Math.max(1,Math.ceil(treeSpan()-phrase%treeSpan()));
  return {
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before everything.
@@ -3323,9 +3403,9 @@ let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'
 try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
 // What the next change shows, whether it comes by itself or waits for “Go”: a scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
- const scene=goPeek('tree');if(scene<0)return null;
+ const id=goItem('tree'),scene=sceneOf(id);if(id<0)return null;
  if(!back.on)return {scene,back:-1,shift:0};
- const b=backComes(scene);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
+ const b=backComes(id);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
 const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift()});
 function lookFrame({scene:i,back:k,shift}){
@@ -3345,7 +3425,7 @@ function lookDue(now){
 function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=key;look.map=mapData;look.pair=pair;lookShown=''}
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
 function showLook(){
- const pair=nextPair(),left=pair?Math.max(1,Math.ceil(num('auto')-phrase%num('auto'))):0,auto=treeNext()>-2,c=cue.tree>=0||cue.back>=0&&pair?.back===cue.back,random=goPeek('tree')===-1;
+ const pair=nextPair(),left=pair?Math.max(1,Math.ceil(treeSpan()-phrase%treeSpan())):0,auto=treeNext()>-2,c=cue.tree>=0||cue.back>=0&&pair?.back===cue.back,random=goPeek('tree')===-1;
  const d=black?darkPair():null,key=JSON.stringify([pair,left,auto,c,random,onHold.tree,holding(),black,d,darkStrobe,parts,lookKept,layoutNow(),paused]);if(key===lookShown)return;lookShown=key;
  const card=$('nextLook');card.hidden=black;card.className='peek '+lookKept.at+(folded()?' fold':'')+(pair?'':' none')+(c?' cued':'');
  $('lookWhen').textContent=pair&&!folded()?auto?(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase():onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':'NEXT';
@@ -3742,7 +3822,7 @@ function frame(now){
  }
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
- const span=num('auto')||64,at=Math.floor(phrase)%span;
+ const span=treeSpan(),at=Math.floor(phrase)%span;
  const uiKey=at+'/'+span;
  if(uiKey!==uiShown){
   uiShown=uiKey;$('beatNo').textContent='BEAT '+(1+at)+' / '+span;

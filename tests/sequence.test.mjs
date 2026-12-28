@@ -23,7 +23,7 @@ test("editing, reordering, undoing and discarding a queue leave the show and bot
   await fresh();
   const was = await page.eval(show);
   await bank(8);
-  await bank(0);
+  await page.eval("seqAt=0;seqDrop()");
   assert.deepEqual(await queue(), [1, 2, 8]);
   await page.eval("seqAt=2;seqDraw();$('sqEarlier').click()");
   assert.deepEqual(await queue(), [1, 8, 2]);

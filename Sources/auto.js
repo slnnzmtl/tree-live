@@ -22,9 +22,9 @@ const hueGap=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
 const treeHues=palette.map(hueOf);
 // The four orders added to the first four, for a queue q of two or more. st keeps what “Contrast” has not shown yet in this round (left) and what it showed before the current one (was), and the place “Anchor” went to last (at); a peek (commit false) leaves st alone.
 function orderPick(order,q,cur,hues,st,commit){
- const i=q.indexOf(cur),n=q.length;
+ const i=q.indexOf(cur),n=q.length,hue=x=>hues[sceneOf(x)];
  if(order==='skip')return i<0?q[0]:i+2<n?q[i+2]:q[i%2?0:1];
- if(order==='hue'){const s=q.slice().sort((a,b)=>hues[a]-hues[b]||a-b);return s[(s.indexOf(cur)+1)%n]}
+ if(order==='hue'){const s=q.slice().sort((a,b)=>hue(a)-hue(b)||a-b);return s[(s.indexOf(cur)+1)%n]}
  if(order==='anchor'){
   if(i<0)return q[0];
   if(i>0){if(commit)st.at=i;return q[0]}
@@ -32,12 +32,12 @@ function orderPick(order,q,cur,hues,st,commit){
  }
  let left=st.left.filter(x=>x!==cur&&q.includes(x));if(!left.length)left=q.filter(x=>x!==cur);
  // A new round does not open with the scene that was on just before this one, when there is another to go to.
- const pool=left.length>1?left.filter(x=>x!==st.was):left,pick=pool.reduce((m,x)=>hueGap(hues[x],hues[cur])>hueGap(hues[m],hues[cur])?x:m);
+ const pool=left.length>1?left.filter(x=>x!==st.was):left,pick=pool.reduce((m,x)=>hueGap(hue(x),hue(cur))>hueGap(hue(m),hue(cur))?x:m);
  if(commit){st.left=left.filter(x=>x!==pick);st.was=cur}
  return pick
 }
 let tSeq=false,tMod=false,tMemo=[true,true],tDirty=false,tMan=manual0(),tSnd=true;
-let phase=0,modGain=1,modHue=0,modTurn=0,rate=1,route=allScenes.slice(),profile=-1,direction=1,bag=[],ord={left:[],at:0};
+let phase=0,modGain=1,modHue=0,modTurn=0,rate=1,route=allScenes.slice(),treeOwn={},item=0,profile=-1,direction=1,bag=[],ord={left:[],at:0};
 function button(parent,text,click){
  const b=document.createElement('button');b.textContent=text;b.onclick=click;$(parent).append(b);return b
 }
@@ -55,10 +55,17 @@ function resetRoute(){
  direction=1;bag=[];ord={left:[],at:0};phrase=0;displayAuto()
 }
 const usesQueue=()=>vals.order!=='all';
+// Which item a scene chosen by hand or cued is: the next one with it after the place the queue is at, or just the scene when it is in no queue.
+function itemFor(q,at,s){const from=q.indexOf(at),n=q.length;for(let k=1;k<=n;k++){const id=q[(from+k+n)%n];if(id%100===s)return id}return s}
+// What the item that plays has of its own, and how long it lasts.
+const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>itemOwn().len||num('auto')||64;
+// The background of an item and the turn of its colour: its own, or those of its scene.
+const pairOf=(id,o,pairs,shifts)=>({back:o?.[id]?.back??pairs[id%100],shift:o?.[id]?.shift??shifts[id%100]});
+const pairNow=()=>pairOf(item,{[item]:itemOwn()},back.auto.pairs,back.auto.shifts);
 // “Queue view”: the pads of a layer that goes by a queue show their place in it, the others step back.
 let queueView=false;
 function padQueue(pads,queue){
- pads.forEach((b,i)=>{const q=b.querySelector('.q'),n=queue?queue.indexOf(i):-1;q.hidden=!queueView||n<0;q.textContent=n+1;b.classList.toggle('outside',queueView&&!!queue&&n<0)})
+ pads.forEach((b,i)=>{const q=b.querySelector('.q'),n=queue?queue.findIndex(x=>x%100===i):-1;q.hidden=!queueView||n<0;q.textContent=n+1;b.classList.toggle('outside',queueView&&!!queue&&n<0)})
 }
 $('queueView').onclick=()=>{queueView=!queueView;sw('queueView',queueView);document.body.classList.toggle('queueView',queueView);displayAuto();backShow();$('queueView').blur()};
 // NOW on the pad that plays, NEXT on the one that comes by itself.
@@ -67,7 +74,7 @@ function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
- sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(span)+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
+ sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(treeSpan())+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
  sw('tModPill',tMod);$('tModSay').textContent=tMod?optText('motion')+' · '+num('period'):'Off';
  $('tModSum').textContent=!tMod?'off: the sliders stay put':profile<0?'moves speed, brightness, hue':programs[profile][0]+(tDirty?' · edited':'');
  $('tWave').setAttribute('d',wavePath(vals.motion,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
@@ -76,8 +83,9 @@ function displayAuto(){
  shown='';syncChips()
 }
 function setControl(id,v){const s=$(id);if(s){s.value=String(v);v=s.value}vals[id]=valOf(id,v);if(id==='fade')$('fadeO').textContent=dol(v)}
-const grabManual=()=>({route:route.slice(),order:vals.order,auto:vals.auto,motion:vals.motion,period:vals.period,punch:vals.punch,depth:num('depth'),fade:num('fade')});
-function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
+const ownPart=()=>Object.keys(treeOwn).length?{own:copy(treeOwn)}:{};
+const grabManual=()=>({route:route.slice(),...ownPart(),order:vals.order,auto:vals.auto,motion:vals.motion,period:vals.period,punch:vals.punch,depth:num('depth'),fade:num('fade')});
+function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice();treeOwn=copy(s.own||{})}
 const touch=()=>{if(profile>=0)tDirty=true};
 function setLanes(seq,mod){
  if(seq!==tSeq){onHold.tree=false;tSeq=seq;phrase=0;direction=1;bag=[];ord={left:[],at:0}}
@@ -129,18 +137,18 @@ for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayA
 $('punch').onchange=()=>{displayAuto();$('punch').blur()};
 // A new round of “Shuffle”.
 function fillBag(){
- bag=route.filter(x=>x!==scene);
+ bag=route.filter(x=>x!==item);
  for(let j=bag.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[bag[j],bag[k]]=[bag[k],bag[j]]}
 }
 function nextScene(){
  const order=vals.order,q=order==='all'?allScenes:route;
- if(!q.length)return scene;
+ if(!q.length)return item;
  if(q.length===1)return q[0];
- let i=q.indexOf(scene);
- if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,ord,true);
+ let i=q.indexOf(item);
+ if(smartOrders.includes(order))return orderPick(order,q,item,treeHues,ord,true);
  if(order==='random'){
   if(!bag.length)fillBag();
-  if(bag.at(-1)===scene)bag.pop();return bag.pop()??q[(i+1)%q.length]
+  if(bag.at(-1)===item)bag.pop();return bag.pop()??q[(i+1)%q.length]
  }
  if(order==='bounce'&&i>=0){
   if(i===0)direction=1;if(i===q.length-1)direction=-1;
@@ -151,23 +159,24 @@ function nextScene(){
 // A queue that waits for this change comes in first and starts afresh, see seqBoundary.
 function peekNext(p=seq.tree.pend){
  const order=p?p.order:vals.order,q=order==='all'?allScenes:p?p.route:route;
- if(!q.length)return scene;
+ const at=p&&!q.includes(item)?itemFor(q,-1,scene):item;
+ if(!q.length)return at;
  if(q.length===1)return q[0];
- const i=q.indexOf(scene);
- if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,p?{left:[],at:0}:ord,false);
- if(order==='random'){if(p)return -1;const n=bag.at(-1)===scene?bag.at(-2):bag.at(-1);return n??-1}
+ const i=q.indexOf(at);
+ if(smartOrders.includes(order))return orderPick(order,q,at,treeHues,p?{left:[],at:0}:ord,false);
+ if(order==='random'){if(p)return -1;const n=bag.at(-1)===item?bag.at(-2):bag.at(-1);return n??-1}
  if(order==='bounce'&&i>=0){let d=p?1:direction;if(i===0)d=1;if(i===q.length-1)d=-1;return q[i+d]}
  return q[(i+1)%q.length]
 }
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
- return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?peekNext():-2
+ return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
 }
 let shown='';
 function showNext(){
  showRun();
- const span=num('auto'),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
+ const span=treeSpan(),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
@@ -184,8 +193,8 @@ function showNext(){
 const fills={};
 function fillTo(id,part){const w=(part*100).toFixed(1);if(w!==fills[id]){fills[id]=w;$(id).style.width=w+'%'}}
 function showFills(){
- const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%num('auto')/num('auto'):0,live=a.seq&&back.on&&!holding()&&!onHold.back;
- fillTo('tNextFill',tree);fillTo('bNextFill',!live?0:!own?tree:a.order==='all'||a.route.length?backPhrase%a.span/a.span:0)
+ const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%treeSpan()/treeSpan():0,live=a.seq&&back.on&&!holding()&&!onHold.back;
+ fillTo('tNextFill',tree);fillTo('bNextFill',!live?0:!own?tree:a.order==='all'||a.route.length?backPhrase%backSpan()/backSpan():0)
 }
 function pattern(mode,x,p){
  let a=x*Math.PI*2,w=Math.sin(a),y=Math.cos(a),k;
@@ -207,7 +216,7 @@ let progShown='';
 function advance(db,dt,dbc=db){
  const live=!holding();
  let before=phase;if(live)phase+=db;
- const span=num('auto');
+ const span=treeSpan();
  if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
  // A program that has just come in brings its own impulse and cycle, from their start.
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
@@ -222,7 +231,7 @@ function advance(db,dt,dbc=db){
 }
 function config(){
  let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String(vals[id]);
- return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
+ return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
 }
 function applyConfig(o){
  const s=readSettings(o),v=s.values;dropCues();
@@ -235,7 +244,7 @@ function applyConfig(o){
  if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
  tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
- route=o.route.slice();phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
+ route=o.route.slice();treeOwn=s.own;item=-1;phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
 }
 // The file holds the show, so its circles are those on the output, not the ones of a draft.
 $('saveSet').onclick=()=>{const o=config();Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};

@@ -3,7 +3,7 @@
 let lost='',unanswered=0,airShown='';
 const projecting=()=>!!projection&&!projection.closed;
 function outputState(){
- const next=treeNext(),left=Math.max(1,Math.ceil(num('auto')-phrase%num('auto')));
+ const next=treeNext(),left=Math.max(1,Math.ceil(treeSpan()-phrase%treeSpan()));
  return {
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before everything.
