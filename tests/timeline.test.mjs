@@ -13,6 +13,7 @@ async function fresh(more = "0") {
     if(!paused)$('pause').click();phrase=10.5;backPhrase=4.5;openSequence('tree');${more};seqDraw();seqShow();0`);
 }
 const blocks = (id) => page.eval(`[...$('${id}').querySelectorAll('.sqItem')].map(b=>[b.querySelector('b').textContent,b.parentNode.querySelector('.rule')?.textContent||'',b.querySelector('.q')?.textContent||'',b.classList.contains('ghost')])`);
+const bankClick = (l, i) => page.eval(`openSequence('${l}');$('sqBank').children[${i}].click()`);
 const diff = () => page.eval("seqDiff().map(x=>x.join(' '))");
 
 test("the round that is drawn is the round that plays, in every order that is known ahead", async () => {
@@ -45,7 +46,7 @@ test("a long queue wraps into rows that end where the next block does not fit", 
   assert.deepEqual(await page.eval("[...$('sqList').children].map(r=>r.querySelectorAll('.sqItem').length)"), [8, 8, 8]);
   assert.equal(await page.eval("$('sqList').querySelector('small').textContent"), await page.eval("backNames[back.auto.pairs[0]]"));
   assert.deepEqual(await page.eval("seqRows([64,128,16,64].map(len=>({len})),200).map(r=>r.map(x=>x.len))"), [[64, 128], [16, 64]]);
-  assert.deepEqual(await page.eval("[seqPer([64,64]),seqPer(Array(24).fill(64)),seqPer([...Array(20).fill(16),128])]"), [128, 512, 256]);
+  assert.deepEqual(await page.eval("[seqPer([64,64]),seqPer(Array(24).fill(64)),seqPer([...Array(20).fill(16),128]),seqPer(Array(5).fill(64),Array(11).fill(32)),seqPer(Array(12).fill(64),[128,128])]"), [128, 512, 256, 352, 768]);
 });
 
 test("one bar discards, applies and undoes both layers", async () => {
@@ -67,7 +68,7 @@ test("one bar discards, applies and undoes both layers", async () => {
 
 test("a layer without a next change keeps its draft, and the bar says so", async () => {
   await fresh("back.on=false;seqEdit(d=>d.route=[7,8],'tree');seqEdit(d=>d.pairs[7]=9,'back')");
-  assert.match(await page.eval("$('seqText').textContent"), /The background layer is off/);
+  assert.match(await page.eval("$('seqText').textContent"), /No next change for the background: its layer is off/);
   await page.eval("$('seqNext').click();seqShow()");
   assert.deepEqual(await page.eval("[!!seq.tree.pend,!!seq.back.pend,!!seq.back.draft]"), [true, false, true]);
   await page.eval("$('seqCancel').click();seqShow();$('seqNow').click()");
@@ -81,7 +82,7 @@ test("the list says what applying changes, and the show does that", async () => 
   assert.deepEqual(await diff(), []);
   await page.eval("seqEdit(d=>{d.route=[0,19,2];d.span=32},'tree');seqEdit(d=>{d.pairs[19]=6;d.shifts[19]=20},'back')");
   assert.deepEqual(await diff(), ["~ Every 64 → 32 beats", "+ Medusa after Black Parasite", "− The Watcher goes", "= A round: 1 min 36 s → 48 s", "~ Medusa over Dots at +20°"]);
-  assert.equal(await page.eval("$('sqThen').textContent"), "At the next change Black Parasite ends as planned, and Medusa starts.");
+  assert.equal(await page.eval("seqShow();$('sqThen').textContent"), "At the next change Black Parasite ends as planned, and Medusa starts.");
   await page.eval("seqShow();$('seqNext').click();phrase=64;advance(0,0);0");
   assert.deepEqual(await page.eval("[scene,back.mode,seqDiff()]"), [19, 6, []]);
 });
@@ -104,15 +105,74 @@ test("a pad dropped on a block goes in before it, a block dropped on another tak
   assert.deepEqual(await drop({ l: "back", from: -1, x: 0 }, 0), [9, 1, 2, 0]);
 });
 
-test("Sequence fits the window with a program, from 1181 px and 1280 × 720 on", async () => {
+test("“Apply now” on both layers goes straight from the old look to the new one", async () => {
+  await fresh("back.auto.fade=8;backLevel=1;seqEdit(d=>d.route=[7,8],'tree');seqEdit(d=>d.pairs[7]=(back.mode+5)%11,'back')");
+  const was = await page.eval("back.mode");
+  await page.eval("$('seqNow').click()");
+  assert.deepEqual(await page.eval("[scene,back.mode===back.auto.pairs[7],backPrev]"), [7, true, was]);
+});
+
+test("what comes at the next change stays true while the show goes on", async () => {
+  await fresh("seqEdit(d=>d.route=[0,1,2,9],'tree')");
+  const then = () => page.eval("seqShow();$('sqThen').textContent");
+  assert.equal(await then(), "At the next change Black Parasite ends as planned, and The Watcher starts.");
+  await page.eval("phrase=64;advance(0,0);0");
+  assert.equal(await then(), "At the next change The Watcher ends as planned, and Infection starts.");
+  await page.eval("setCue('tree',8);0");
+  assert.equal(await then(), "At the next change The Watcher ends as planned, and Void, the cued scene, starts.");
+  await page.eval("setLanes(false,false);0");
+  assert.match(await then(), /“Change” of the tree is off/);
+});
+
+test("a queue that is not in use makes no draft, and every draft has a change to show", async () => {
+  await fresh("vals.order='all';0");
+  await bankClick("tree", 5);
+  await page.eval("$('sqOrder').value='all';$('sqOrder').onchange()");
+  await bankClick("back", 5);
+  await page.eval("$('sqLink').value='scene';$('sqLink').onchange()");
+  assert.deepEqual(await page.eval("[seqDrafts(),$('tabSeq').classList.contains('dot')]"), [[], false]);
+  await page.eval("seqEdit(d=>{d.link='queue';d.order='random';d.route=[1,2]},'back')");
+  assert.equal((await diff())[0], "~ Background: with the tree → own count, every 32 beats, shuffle");
+  // Any mix of edits: a draft and a list that is not empty go together.
+  const odd = await page.eval(`(()=>{let n=1;const r=k=>(n=n*16807%2147483647)%k,bad=[];
+    for(let i=0;i<400;i++){const l=r(2)?'tree':'back';seqEdit(d=>{const k=r(5);if(k===0)d.order=orderNames[r(8)];else if(k===1)d.span=[16,64][r(2)];else if(k===2)d.route=[0,1,2,3].filter(()=>r(2)).sort(()=>r(3)-1);else if(k===3&&d.link)d.link=['scene','queue','manual'][r(3)];else if(d.link)d.pairs[r(3)]=r(3)},l);
+      if(!!seqDrafts().length!==!!seqDiff().length)bad.push([JSON.stringify(seqLayers[l].live()),JSON.stringify(seq[l].draft)]);if(!r(6)){seq.tree.draft=seq.back.draft=null}else if(!r(8))applyNow('tree','back')}return bad})()`);
+  assert.deepEqual(odd, []);
+});
+
+test("both lanes keep one scale, whatever their rows", async () => {
+  for (const [t, b, span] of [[5, 11, 32], [12, 2, 128], [9, 3, 64]]) {
+    await fresh(`seqEdit(d=>d.route=allScenes.slice(0,${t}),'tree');seqEdit(d=>{d.link='queue';d.order='set';d.route=backAll.slice(0,${b});d.span=${span}},'back')`);
+    const [x, y] = await page.eval(`[$('sqList'),$('sqBackList')].map((l,i)=>l.querySelector('.sqItem').getBoundingClientRect().width/[64,${span}][i])`);
+    assert.ok(Math.abs(x / y - 1) < 0.08, `${t} and ${b}: ${x} ${y}`);
+  }
+});
+
+test("words under the lanes are about the lane that is chosen", async () => {
+  await fresh("seqEdit(d=>{d.order='contrast';d.route=[]},'tree');seqEdit(d=>{d.link='queue';d.order='set';d.route=[1,2]},'back');openSequence('back')");
+  assert.match(await page.eval("$('sqHint').textContent"), /^Drag blocks/);
+  assert.equal(await page.eval("$('sqBackSay').textContent"), "every 32 beats, as queued");
+  await page.eval("seqEdit(d=>d.order='hue','back')");
+  assert.match(await page.eval("$('sqHint').textContent"), /^A round from Tunnel: Tunnel → Terrain\.$/);
+});
+
+test("the strip of the output follows “Back and forth” on its way back", async () => {
+  await fresh("runTree({profile:-1,route:[0,1,2,3,4,5,6,7],order:'bounce',span:64});direction=-1;scene=5");
+  assert.deepEqual(await page.eval("[...$('sqAirList').querySelectorAll('b')].map(b=>names.indexOf(b.textContent))"), [5, 4, 3, 2, 1]);
+});
+
+test("Sequence fits the window with every program, from 1181 px and 1280 × 720 on", async () => {
   await fresh();
   for (const [w, h] of [[1360, 855], [1280, 720], [1181, 800]]) {
     await page.width(w, h);
-    for (const set of ["seqForget();seqEdit(d=>Object.assign(d,seqProgram('tree',9)),'tree')", "seqEdit(d=>{d.link='queue';d.order='set';d.route=[8,9,7];d.span=128},'back')"]) {
-      await page.eval(`${set};seqShow();frame(performance.now());0`);
-      await page.until("document.documentElement.scrollHeight<=innerHeight+1");
-      assert.deepEqual(await page.eval("[document.documentElement.scrollWidth<=innerWidth,[...document.querySelectorAll('#seqBox .sqItem b,#sqBank b,#seqTools button')].filter(b=>b.getClientRects().length&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)]"), [true, []], `${w}×${h}`);
+    for (const own of [false, true]) for (const lanes of [true, false]) {
+      const over = await page.eval(`(()=>{seqForget();setLanes(${lanes},false);back.auto.seq=${lanes};const bad=[];
+        for(let i=0;i<programs.length;i++){seq.tree.draft=seqProgram('tree',i);seq.back.draft=${own}?{...seqLayers.back.live(),link:'queue',order:'all',span:32}:null;seqDraw();seqShow();
+          document.documentElement.style.setProperty('--top',$('top').offsetHeight+'px');
+          if(document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth)bad.push([programs[i][0],document.documentElement.scrollHeight])}return bad})()`);
+      assert.deepEqual(over, [], `${w}×${h}, own ${own}, lanes ${lanes}`);
     }
+    assert.deepEqual(await page.eval("[...document.querySelectorAll('#sqBank b,#seqTools button')].filter(b=>b.getClientRects().length&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)"), [], `${w}`);
   }
   assert.deepEqual(page.errors, []);
 });

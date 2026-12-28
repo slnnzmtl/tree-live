@@ -36,6 +36,7 @@ Click a scene below to add it at the end; click it again to take it out; drag it
 On the right is the chosen block: its look, its background and the shift of that background's colour. They belong to the scene, wherever it plays. “Backgrounds of all 24 scenes” opens the whole list. Under “Order” a line says what the order does. For “Contrast” and “Colour wheel” the blocks lie by colour along the wheel and are numbered as a round plays them.
 “Applying will change” lists what the draft changes, before you apply it.
 “Apply at next change” brings the new queue in when the scene changes next. A line under the header, in Live too, counts the beats and can cancel it. Edits made after that stay in the draft. Choosing a scene by hand does not call it off: only “Cancel the change” does. For the background the next change is its own, or the scene's while it follows the tree.
+When the queue is longer than the room for it, the timeline scrolls.
 “Discard draft”, “Apply now” and “Apply at next change” work on both layers. A layer that does not change by itself has no next change: its draft waits for “Apply now”.
 “Apply now” brings the queue in at once. If the scene that is playing is in the new queue, it stays and its count runs on; otherwise the first scene of the queue starts. It also turns the “Change” lane on, but not the background layer.
 A dot on the tab means that a draft is waiting. Drafts of queues are not saved: opening another project or settings file, or closing Tree Live, drops them.
