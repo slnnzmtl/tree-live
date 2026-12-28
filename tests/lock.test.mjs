@@ -146,3 +146,34 @@ test("the slider changes several points by the same amount and a branch in propo
   assert.equal(await page.eval("$('radius').disabled"), true);
   assert.deepEqual(page.errors, []);
 });
+
+test("“Discard draft” leaves cutouts and their locks as they are", async () => {
+  await fresh();
+  await lock("Limb", "Cutout 1");
+  await page.until("drafted()"); await page.eval("applyMap()"); await page.until("!hasDraft()&&!wantApply");
+  await page.eval("m.groups[0].p[0][0]+=5;sync()");
+  assert.equal(await page.eval("hasDraft()"), true);
+  await page.eval("dropDraft()");
+  assert.deepEqual([await page.eval("hasDraft()"), await page.eval("snapshot().mask.groups.map(s=>s.n)"), await locked()], [false, ["Trunk", "Limb", "Twig", "Cutout 1"], ["Limb", "Cutout 1"]]);
+  // The applied map remembers them too, also when nothing is left of the draft.
+  await page.eval("m={...m,groups:[]};sync();dropDraft()");
+  assert.deepEqual([await page.eval("m.groups.length"), await locked()], [4, ["Limb", "Cutout 1"]]);
+});
+
+test("L again unlocks all that L has locked, with their points selected as before; a held L does it once", async () => {
+  await fresh();
+  await click(1300, 500); await click(1200, 350, true);
+  const was = await picks();
+  await page.press("KeyL");
+  assert.deepEqual([await locked(), (await line())[0]], [["Limb", "Twig"], "2 branches · locked"]);
+  await page.press("KeyL");
+  assert.deepEqual([await locked(), await picks()], [[], was]);
+  await page.down("KeyL"); await page.down("KeyL", { repeat: true }); await page.up("KeyL");
+  assert.deepEqual(await locked(), ["Limb", "Twig"]);
+  await click(1200, 350);
+  assert.equal((await line())[0], "Twig · locked");
+  await page.press("KeyL");
+  assert.deepEqual(await locked(), ["Limb"], "a click means one again");
+  await page.eval(`hover={at:[1000,500],alt:false};draw()`);
+  assert.match(await page.eval("[...document.querySelectorAll('span,div,output')].map(e=>e.children.length?'':e.textContent).join('|')"), /Limb · locked\. Click it and press L/);
+});

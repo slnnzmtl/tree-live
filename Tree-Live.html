@@ -1030,7 +1030,8 @@ function projectMask(m){
  const groups=m.groups.filter(s=>s.g<2||(s.g===2&&s.cut)).map((s,i)=>({n:typeof s.n==='string'?s.n.slice(0,200):'Contour '+(i+1),g:s.g,poly:!!s.poly,p:s.poly?s.p:s.p.map(([x,y,r])=>[x,y,Math.abs(r)]),...(s.lock?{lock:true}:{})}));
  return {groups,width:m.width.slice(0,3),edge:m.edge.slice(0,3),on:m.on.slice(0,3).map(Boolean),dx:m.dx,dy:m.dy,zoom:m.zoom,root:m.root??null}
 }
-const pageMask=mask=>({version:1,...clone(mask),width:[...mask.width,1],edge:[...mask.edge,14],on:[...mask.on,false]});
+// The groups of zone 2 in a project are cutouts, marked or not.
+const pageMask=mask=>({version:1,...clone(mask),groups:clone(mask.groups).map(s=>s.g===2?{...s,cut:true}:s),width:[...mask.width,1],edge:[...mask.edge,14],on:[...mask.on,false]});
 // What the page of 2.0 kept between starts, put into the sample project. get reads one key of its storage; nothing is written, so 2.0 still finds its own. lost: there was a mask, but it does not read.
 function importSaved(get,sample){
  const read=k=>{try{return JSON.parse(get('treelive2.'+k))}catch{return null}},mask='mask.grid0468';
@@ -1328,10 +1329,12 @@ function pickAsWas(){
  picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};normalizeSelection()
 }
 // Locks what is selected, or unlocks it when all of it is locked: a contour, or every one with selected points.
+// Locked ones show no points, so shut keeps which were selected: another L unlocks the same ones and selects them again.
 function toggleLock(){
- const of=picked.all.size?[...picked.all.keys()]:choose()?[choose()]:[];if(!of.length)return;
+ const {s,i}=picked,all=picked.shut||picked.all,of=all.size?[...all.keys()]:s?[s]:[];if(!of.length)return;
  const on=!of.every(s=>s.lock);saveState();for(const s of of)if(on)s.lock=true;else delete s.lock;
- pickWhole(choose());say((of.length===1?'“'+of[0].n+'” is ':of.length+' contours are ')+(on?'locked. L unlocks what is selected.':'unlocked.'));sync()
+ if(!on&&all.size)pickSet(new Map(all),s,i);else{pickWhole(s);if(all.size)picked.shut=all}
+ say((of.length===1?'“'+of[0].n+'” is ':of.length+' contours are ')+(on?'locked. L unlocks what is selected.':'unlocked.'));sync()
 }
 const rowOf=s=>s.n+(s.lock?' · locked':'');
 const kindOf=s=>s.cut?'cutout':s.g===0?'trunk':s.g===1?'branch':'contour';
@@ -1339,8 +1342,9 @@ const kindOf=s=>s.cut?'cutout':s.g===0?'trunk':s.g===1?'branch':'contour';
 const spare=s=>s.p.length>(s.poly?3:2);
 function selectionText(){
  const {s,i}=picked;if(!m.groups.length)return 'No wood drawn yet';if(!s)return 'No selection';
- const n=pickedCount(),of=[...picked.all.keys()];
- if(n>1)return of.length>1?n+' points · '+of.length+(of.every(s=>kindOf(s)==='branch')?' branches':' contours'):s.n+' · '+n+' of '+s.p.length+' points';
+ const n=pickedCount(),of=[...picked.all.keys()],shut=picked.shut?[...picked.shut.keys()]:[],some=l=>l.length+(l.every(s=>kindOf(s)==='branch')?' branches':' contours');
+ if(shut.length>1)return some(shut)+' · locked';
+ if(n>1)return of.length>1?n+' points · '+some(of):s.n+' · '+n+' of '+s.p.length+' points';
  return s.n+(i<0?s.lock?' · locked':'':' · point '+(i+1)+' of '+s.p.length)
 }
 
@@ -1469,7 +1473,7 @@ function radii(){
 let radiiFrom=null;
 function setRadii(v){
  if(radiiFrom?.picked!==picked)radiiFrom=radii();const {whole,list,value}=radiiFrom;
- for(const [p,was] of list)p[2]=Math.max(1,Math.min(70,Math.round((whole?was*v/(value||1):was+v-value)*100)/100))
+ for(const [p,was] of list)p[2]=Math.max(1,Math.min(70,Math.round((whole&&value?was*v/value:was+v-value)*100)/100))
 }
 function showCan(){const s=choose(),can=canEdit();$('radius').disabled=!can||!s||s.lock||!radii().list.length;$('remove').disabled=!can||!s||!!s.lock;$('lock').disabled=!can||!s}
 const lineShown=()=>canEdit()&&!!choose()&&$('nodes').checked&&m.on[choose().g],pointsShown=()=>lineShown()&&!picked.hushed&&!choose().lock;
@@ -2121,7 +2125,7 @@ function showAir(){
 // A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
 const publish=()=>{
  let mask=projectMask(JSON.parse(draftText)),map=draftMap;try{maskShape(mask,'mask')}catch{({mask,map}=air)}
- air={mask,circles:circlesOf(orbs),list:copy(orbList),map};showAir()
+ air={mask,circles:circlesOf(orbs),list:copy(orbList),map};air.mask=airLocked();showAir()
 };
 // True when the computed map is the one of the last edit.
 const drafted=()=>{queueField();return !!draftMap&&draftText===latest};

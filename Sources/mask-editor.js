@@ -123,7 +123,7 @@ function radii(){
 let radiiFrom=null;
 function setRadii(v){
  if(radiiFrom?.picked!==picked)radiiFrom=radii();const {whole,list,value}=radiiFrom;
- for(const [p,was] of list)p[2]=Math.max(1,Math.min(70,Math.round((whole?was*v/(value||1):was+v-value)*100)/100))
+ for(const [p,was] of list)p[2]=Math.max(1,Math.min(70,Math.round((whole&&value?was*v/value:was+v-value)*100)/100))
 }
 function showCan(){const s=choose(),can=canEdit();$('radius').disabled=!can||!s||s.lock||!radii().list.length;$('remove').disabled=!can||!s||!!s.lock;$('lock').disabled=!can||!s}
 const lineShown=()=>canEdit()&&!!choose()&&$('nodes').checked&&m.on[choose().g],pointsShown=()=>lineShown()&&!picked.hushed&&!choose().lock;

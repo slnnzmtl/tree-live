@@ -63,7 +63,7 @@ function showAir(){
 // A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
 const publish=()=>{
  let mask=projectMask(JSON.parse(draftText)),map=draftMap;try{maskShape(mask,'mask')}catch{({mask,map}=air)}
- air={mask,circles:circlesOf(orbs),list:copy(orbList),map};showAir()
+ air={mask,circles:circlesOf(orbs),list:copy(orbList),map};air.mask=airLocked();showAir()
 };
 // True when the computed map is the one of the last edit.
 const drafted=()=>{queueField();return !!draftMap&&draftText===latest};

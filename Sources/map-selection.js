@@ -43,10 +43,12 @@ function pickAsWas(){
  picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};normalizeSelection()
 }
 // Locks what is selected, or unlocks it when all of it is locked: a contour, or every one with selected points.
+// Locked ones show no points, so shut keeps which were selected: another L unlocks the same ones and selects them again.
 function toggleLock(){
- const of=picked.all.size?[...picked.all.keys()]:choose()?[choose()]:[];if(!of.length)return;
+ const {s,i}=picked,all=picked.shut||picked.all,of=all.size?[...all.keys()]:s?[s]:[];if(!of.length)return;
  const on=!of.every(s=>s.lock);saveState();for(const s of of)if(on)s.lock=true;else delete s.lock;
- pickWhole(choose());say((of.length===1?'“'+of[0].n+'” is ':of.length+' contours are ')+(on?'locked. L unlocks what is selected.':'unlocked.'));sync()
+ if(!on&&all.size)pickSet(new Map(all),s,i);else{pickWhole(s);if(all.size)picked.shut=all}
+ say((of.length===1?'“'+of[0].n+'” is ':of.length+' contours are ')+(on?'locked. L unlocks what is selected.':'unlocked.'));sync()
 }
 const rowOf=s=>s.n+(s.lock?' · locked':'');
 const kindOf=s=>s.cut?'cutout':s.g===0?'trunk':s.g===1?'branch':'contour';
@@ -54,7 +56,8 @@ const kindOf=s=>s.cut?'cutout':s.g===0?'trunk':s.g===1?'branch':'contour';
 const spare=s=>s.p.length>(s.poly?3:2);
 function selectionText(){
  const {s,i}=picked;if(!m.groups.length)return 'No wood drawn yet';if(!s)return 'No selection';
- const n=pickedCount(),of=[...picked.all.keys()];
- if(n>1)return of.length>1?n+' points · '+of.length+(of.every(s=>kindOf(s)==='branch')?' branches':' contours'):s.n+' · '+n+' of '+s.p.length+' points';
+ const n=pickedCount(),of=[...picked.all.keys()],shut=picked.shut?[...picked.shut.keys()]:[],some=l=>l.length+(l.every(s=>kindOf(s)==='branch')?' branches':' contours');
+ if(shut.length>1)return some(shut)+' · locked';
+ if(n>1)return of.length>1?n+' points · '+some(of):s.n+' · '+n+' of '+s.p.length+' points';
  return s.n+(i<0?s.lock?' · locked':'':' · point '+(i+1)+' of '+s.p.length)
 }
