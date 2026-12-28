@@ -3179,8 +3179,8 @@ function seqBrowser(){
   if(n)out.push(['−',(n===1?'The change':'The '+n+' changes')+' in the draft of the '+(tree?'tree':'background')+' '+(n===1?'goes':'go')+'. Undo brings '+(n===1?'it':'them')+' back.']);
   else if(drafted&&pend)out.push(['−','The later edits in the draft go. Undo brings them back.']);
   if(was&&beats&&was!==beats)out.push(['~','The draft’s round: '+beatsTime(was)+' → '+beatsTime(beats)]);
-  // What applying does besides the queue, see runTree and runBack. A draft like the show has nothing to apply.
-  const anew=live.profile!==i||progAgain(l,i),on=anew||!sameQueue(d,live)?[...((tree?!tSeq:!back.auto.seq&&d.link!=='manual')?['“Change”']:[]),...(i>=0&&anew&&!(tree?tMod:back.auto.mod)?['“Motion”']:[])]:[];
+  // What applying does besides the queue, see runTree and runBack. A draft like the show has nothing to apply, unless it takes the place of a queue that waits.
+  const anew=live.profile!==i||progAgain(l,i),on=anew||pend||!sameQueue(d,live)?[...((tree?!tSeq:!back.auto.seq&&d.link!=='manual')?['“Change”']:[]),...(i>=0&&anew&&!(tree?tMod:back.auto.mod)?['“Motion”']:[])]:[];
   if(on.length)out.push(['~','Applying it turns on '+on.join(' and ')+' of the '+(tree?'tree':'background')+'.']);
   out.push(['=','The output keeps its queue until you apply.'])
  }

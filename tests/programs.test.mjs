@@ -82,20 +82,27 @@ test("the pairs of the scenes stay when the background takes a program", async (
 test("what the browser promises is what applying does, whatever is on air and in the draft", async () => {
   await fresh();
   const bad = await page.eval(`(()=>{let n=5;const r=k=>(n=n*16807%2147483647)%k,bad=[],lanes=l=>l==='tree'?[tSeq,tMod]:[back.auto.seq,back.auto.mod];back.on=true;
-    for(let t=0;t<500;t++){
+    for(let t=0;t<800;t++){
       const l=r(2)?'tree':'back',L=seqLayers[l];seqForget();openSequence(l);
       // The show: a program or none, perhaps changed by hand, lanes on or off.
       seq[l].draft=seqProgram(l,r(5)-1);if(l==='back'&&seq[l].draft.link==='scene'&&r(2))seq[l].draft.link='queue';applyNow(l);
       if(r(2))setControl(l==='tree'?['depth','fade','punch'][r(3)]:'backDepth',l==='tree'?[5,4,64][r(3)]:5);
+      // Sometimes a queue waits when the lanes are turned.
+      if(r(2)){if(l==='tree')setLanes(true,true);else backLanes(true,true);useProgram(l,r(5)-1);applyNext(l)}
       if(l==='tree')setLanes(!!r(3),!!r(3));else backLanes(!!r(3),!!r(3));
       // The draft: nothing, another program, or a queue made by hand.
       if(r(3))useProgram(l,r(5)-1);if(r(2))seqEdit(d=>{d.order='set';d.route=[1,2,3];if(d.link)d.link='queue'},l);
       const i=r(5)-1;openPrograms();$('sqPrograms').children[i+1].click();const said=$('sqLookDiff').textContent,off=$('sqUse').disabled,m=progMotion(l,i),q=seqProgram(l,i),was=lanes(l);
       if(off){if(!sameQueue(seqNow(l),q)||seqNow(l).profile!==i)bad.push([t,l,i,'off, but the draft is another',seqNow(l)]);continue}
-      $('sqUse').click();const has=!!seq[l].draft;if(has)applyNow(l);const now=lanes(l),want=['Change','Motion'].map((x,k)=>was[k]||said.includes('“'+x+'”'));
+      $('sqUse').click();const has=seqDrafts().includes(l);if(has)applyNow(l);const now=lanes(l),want=['Change','Motion'].map((x,k)=>was[k]||said.includes('“'+x+'”'));
       if(!sameSeq(airMotion(l),m)||!sameQueue(L.live(),{...q,...(l==='back'&&!back.auto.seq?{link:'manual'}:{})})||!sameSeq(now,want))bad.push([t,l,i,said,was,now,airMotion(l),m,L.live(),q]);if(bad.length>3)break
     }return bad})()`);
   assert.deepEqual(bad, []);
+  // A queue waits, “Change” goes off, and the program on air is looked at.
+  await fresh("setLanes(true,true);useProgram('tree',7);applyNext('tree');setLanes(false,true);openPrograms();$('sqPrograms').children[2].click()");
+  assert.ok((await goes()).includes("~ Applying it turns on “Change” of the tree."));
+  await page.eval("$('sqUse').click();seqShow();$('seqNow').click()");
+  assert.deepEqual(await page.eval("[tSeq,profile]"), [true, 1]);
   // The ways the review found: a changed program on air behind another draft, and a queue of one's own.
   await fresh("setControl('depth',5);setControl('punch','64');useProgram('tree',7);useProgram('tree',1);applyNow('tree')");
   assert.deepEqual(await page.eval("[num('depth'),num('punch'),profile]"), [85, 16, 1]);
