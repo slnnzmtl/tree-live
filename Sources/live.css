@@ -254,7 +254,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #pause{min-width:112px}#pause.active kbd{color:#131c08;border-color:#6c8f2c}
 /* The line with the next scene and its beats is worth more than the letters of the keys. */
 @media(max-width:1359px){#timeBar kbd,#soundState{display:none}#pause{min-width:78px}.phraseBox{padding:0 8px}}
-@media(max-width:1279px){#timeBar{column-gap:7px}}
+@media(max-width:1279px){#timeBar{column-gap:7px}#tempo{width:78px}}
 @media(min-width:821px) and (max-width:1180px){.phraseBox{flex-basis:400px}}
 /* Accents: the strobe is amber while it is on, here and in the header. */
 .hits{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
@@ -321,7 +321,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 /* The pads. */
 .layer{gap:8px;padding:9px 10px 10px}
 .layerHead{display:flex;align-items:center;gap:6px}.layerHead h3{font-size:15px;margin-right:4px}
-#afterBox{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:#a9b5b9;white-space:nowrap}#afterClick{min-height:28px;width:auto;padding:0 6px;font-size:12.5px}
+#afterBox{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:#a9b5b9;white-space:nowrap}#afterBox .chips{flex-wrap:nowrap}#afterBox .chips button{min-height:28px;padding:0 8px;font-size:12px}
 .layerHead button{min-height:28px;padding:0 10px;font-size:12.5px}.layerHead .sq{width:30px;padding:0;font-size:14px}.layerHead .push{margin-left:auto}
 #bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#backBank{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
 #bank button,#backBank button{position:relative;height:var(--pad);min-height:0;padding:0;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,#12171a);border:2px solid #232d31;overflow:hidden;isolation:isolate}

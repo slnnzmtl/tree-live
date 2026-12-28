@@ -146,7 +146,7 @@ test("all pads and the controls for an emergency fit the window; the small one k
     for (const [w, n] of [[1181, 8], [1100, 6], [760, 3]]) {
       await p.width(w, 800);
       // The strip still says the longest name and the beats to it.
-      assert.deepEqual(await p.eval("$('beatNo').textContent='BEAT 128 / 128';$('routeInfo').textContent='Paused · Black Parasite in 128 beats';['timeBar','routeInfo'].filter(id=>$(id).scrollWidth>$(id).clientWidth)"), [], `the time strip at ${w}`);
+      assert.deepEqual(await p.eval("$('timeBar').classList.add('planned');$('beatNo').textContent='BEAT 256 / 256';$('routeInfo').textContent='Paused · Black Parasite in 256 beats';['timeBar','routeInfo'].filter(id=>$(id).scrollWidth>$(id).clientWidth)"), [], `the time strip at ${w}`);
       assert.deepEqual(await p.eval("['bank'].map(id=>getComputedStyle($(id)).gridTemplateColumns.split(' ').length)"), [n]);
       assert.deepEqual(await p.eval("[...buttons,...backPads].map(b=>b.querySelector('b')).filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent)"), [], `the names on the pads at ${w}`);
       assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
@@ -696,7 +696,10 @@ test("after a click the count starts again, or is kept for both layers, and the 
     assert.equal(await p.eval("$('afterClick').selectedOptions[0].textContent"), "Start again");
     for (const act of tree) assert.deepEqual(await count(act), [0, 20], act);
     for (const act of back) assert.deepEqual(await count(act), [40, 0], act);
-    const pick = (v) => p.eval(`$('afterClick').value='${v}';$('afterClick').dispatchEvent(new Event('change',{bubbles:true}))`);
+    // A press in the page: it leaves no list with the focus, where the keys of the show would do nothing.
+    const chips = () => p.eval("[...document.querySelectorAll('#afterBox button')].map(b=>[b.textContent,b.classList.contains('active')])");
+    assert.deepEqual(await chips(), [["Start again", true], ["Keep the count", false]]);
+    const pick = async (v) => { await p.eval(`document.querySelectorAll('#afterBox button')[${v === "keep" ? 1 : 0}].click()`); assert.equal(await p.eval("document.activeElement===document.body"), true); };
     await pick("keep");
     for (const act of [...tree, ...back]) assert.deepEqual(await count(act), [40, 20], act);
     // The change comes when it was due, and the queue goes on from the chosen scene.
@@ -706,7 +709,7 @@ test("after a click the count starts again, or is kept for both layers, and the 
     // It belongs to this computer, not to the show.
     assert.equal(await p.eval("JSON.stringify(config()).includes('afterClick')"), false);
     await p.reload();
-    assert.equal(await p.eval("$('afterClick').value"), "keep");
+    assert.deepEqual(await chips(), [["Start again", false], ["Keep the count", true]]);
     assert.deepEqual(await count("buttons[7].click()"), [40, 20]);
     await pick("again");
     assert.deepEqual(await count("buttons[7].click()"), [0, 20]);

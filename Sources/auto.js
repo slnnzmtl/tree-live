@@ -111,7 +111,7 @@ for(const k in runModes)$('run-'+k).onclick=()=>{$('run-'+k).blur();setRun(k)};
 let afterClick='again';
 try{if(localStorage.getItem('treelive2.afterClick')==='keep')afterClick='keep'}catch{}
 $('afterClick').value=afterClick;
-$('afterClick').onchange=()=>{afterClick=$('afterClick').value;try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}$('afterClick').blur()};
+$('afterClick').onchange=()=>{afterClick=$('afterClick').value;try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}};
 // A choice by hand. A queue that waits for the next change goes on waiting. The count of a layer that was off means nothing, so that one starts again.
 function byHand(run){
  const at=phrase,backAt=back.on?backPhrase:0;run();

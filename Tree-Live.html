@@ -257,7 +257,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #pause{min-width:112px}#pause.active kbd{color:#131c08;border-color:#6c8f2c}
 /* The line with the next scene and its beats is worth more than the letters of the keys. */
 @media(max-width:1359px){#timeBar kbd,#soundState{display:none}#pause{min-width:78px}.phraseBox{padding:0 8px}}
-@media(max-width:1279px){#timeBar{column-gap:7px}}
+@media(max-width:1279px){#timeBar{column-gap:7px}#tempo{width:78px}}
 @media(min-width:821px) and (max-width:1180px){.phraseBox{flex-basis:400px}}
 /* Accents: the strobe is amber while it is on, here and in the header. */
 .hits{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
@@ -324,7 +324,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 /* The pads. */
 .layer{gap:8px;padding:9px 10px 10px}
 .layerHead{display:flex;align-items:center;gap:6px}.layerHead h3{font-size:15px;margin-right:4px}
-#afterBox{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:#a9b5b9;white-space:nowrap}#afterClick{min-height:28px;width:auto;padding:0 6px;font-size:12.5px}
+#afterBox{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:#a9b5b9;white-space:nowrap}#afterBox .chips{flex-wrap:nowrap}#afterBox .chips button{min-height:28px;padding:0 8px;font-size:12px}
 .layerHead button{min-height:28px;padding:0 10px;font-size:12.5px}.layerHead .sq{width:30px;padding:0;font-size:14px}.layerHead .push{margin-left:auto}
 #bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#backBank{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
 #bank button,#backBank button{position:relative;height:var(--pad);min-height:0;padding:0;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,#12171a);border:2px solid #232d31;overflow:hidden;isolation:isolate}
@@ -427,7 +427,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </div>
 </div>
 <section class="card layer" id="treeLayer" aria-label="Scenes">
-<div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><label id="afterBox" title="What the count to the next change does when you choose a scene or a background by hand">After a click <select id="afterClick"><option value="again">Start again</option><option value="keep">Keep the count</option></select></label><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
+<div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><div id="afterBox" role="group" aria-label="After a click" title="What the count to the next change does when you choose a scene or a background by hand"><span>After a click</span><div class="chips" data-for="afterClick"></div><select id="afterClick" hidden><option value="again">Start again</option><option value="keep">Keep the count</option></select></div><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
 <div id="bank" role="group" aria-label="Scenes"></div>
 </section>
 <section class="card layer" id="backLayer" aria-label="Backgrounds">
@@ -2129,7 +2129,7 @@ for(const k in runModes)$('run-'+k).onclick=()=>{$('run-'+k).blur();setRun(k)};
 let afterClick='again';
 try{if(localStorage.getItem('treelive2.afterClick')==='keep')afterClick='keep'}catch{}
 $('afterClick').value=afterClick;
-$('afterClick').onchange=()=>{afterClick=$('afterClick').value;try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}$('afterClick').blur()};
+$('afterClick').onchange=()=>{afterClick=$('afterClick').value;try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}};
 // A choice by hand. A queue that waits for the next change goes on waiting. The count of a layer that was off means nothing, so that one starts again.
 function byHand(run){
  const at=phrase,backAt=back.on?backPhrase:0;run();
@@ -2414,7 +2414,8 @@ function backLanes(seq,mod){
  const a=back.auto;
  if(seq!==a.seq){a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
  if(mod!==a.mod){a.mod=mod;backPhase=0}
- backShow()
+ // The sheet in Sequence shows whether the background changes by itself.
+ backShow();seqDraw()
 }
 $('bSeqPill').onclick=e=>{backLanes(!back.auto.seq,back.auto.mod);e.currentTarget.blur()};
 $('bMod').onclick=$('bModPill').onclick=e=>{backLanes(back.auto.seq,!back.auto.mod);e.currentTarget.blur()};
@@ -2525,6 +2526,8 @@ function showSpace(){
 }
 $('tabSeq').onclick=()=>openSequence();$('tSetup').onclick=()=>openSequence('tree');$('bSetup').onclick=()=>openSequence('back');
 const seqPick=i=>seqEdit(d=>{
+ // “By hand” with a queue made earlier: it comes back, with this one in it.
+ if(d.link==='manual'&&d.order!=='all'&&d.route.length){d.link='queue';if(!d.route.includes(i))d.route=[...d.route,i];seqAt=d.route.indexOf(i);return}
  // “In order” has no queue of its own: the first click starts one.
  if(!seqUses(d)){if(d.link)d.link='queue';if(d.order==='all')d.order='set';d.route=[]}
  d.route=d.route.includes(i)?d.route.filter(x=>x!==i):[...d.route,i];seqAt=d.route.indexOf(i)

@@ -96,6 +96,25 @@ test("a choice by hand leaves a queue that waits alone: it comes in at the next 
   }
 });
 
+test("the switch in the time strip keeps the background's sheet true, and its queue comes back whole", async () => {
+  await fresh();
+  const sheet = () => page.eval("[$('sqCount').textContent,$('sqLink').value,$('sqList').children.length,/only by hand/.test($('sqHint').textContent)]");
+  await page.eval("openSequence('back');$('run-auto').click()");
+  assert.deepEqual(await sheet(), ["2 backgrounds", "queue", 2, false]);
+  await page.eval("$('run-manual').click()");
+  assert.deepEqual(await sheet(), ["", "manual", 0, true]);
+  await page.eval("$('run-auto').click()");
+  assert.deepEqual(await sheet(), ["2 backgrounds", "queue", 2, false]);
+  // Another background, or one that is in the queue: nothing of it is lost.
+  for (const [i, want] of [[8, [3, 4, 8]], [4, [3, 4]]]) {
+    await page.eval("$('run-motion').click()");
+    await bank(i);
+    assert.deepEqual([await queue("back"), await page.eval("seqNow('back').link")], [want, "queue"]);
+    await page.eval("seqShow();$('seqDiscard').click();$('run-auto').click()");
+  }
+  assert.deepEqual(await queue("back"), [3, 4]);
+});
+
 test("the background's queue comes in at the background's own change, or with the scene while it follows the tree", async () => {
   await fresh();
   await page.eval("seqEdit(d=>d.route=[1,2],'back');applyNext('back');phrase=64;0");

@@ -152,7 +152,8 @@ function backLanes(seq,mod){
  const a=back.auto;
  if(seq!==a.seq){a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
  if(mod!==a.mod){a.mod=mod;backPhase=0}
- backShow()
+ // The sheet in Sequence shows whether the background changes by itself.
+ backShow();seqDraw()
 }
 $('bSeqPill').onclick=e=>{backLanes(!back.auto.seq,back.auto.mod);e.currentTarget.blur()};
 $('bMod').onclick=$('bModPill').onclick=e=>{backLanes(back.auto.seq,!back.auto.mod);e.currentTarget.blur()};
