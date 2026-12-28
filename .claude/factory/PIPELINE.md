@@ -39,9 +39,9 @@ Done when: every criterion has its evidence.
 
 ## 4. Test
 
-Commit, then `F/check.mjs`: it builds the page and the Mac app, compares all scenes, backgrounds, entrances and flashes with the approved pictures, and drives the page in Chromium. About 10 seconds.
+Commit, then `F/check.mjs`: it builds the page and the Mac app, compares all scenes, backgrounds, entrances and flashes with the approved pictures, drives the page in Chromium, and checks the layouts of Live and the held strobe in WebKit. About 20 seconds.
 
-It doesn't cover sound, the Syphon rate, WebKit or the projector. When the change touches them, build with `bash Sources/package.sh <temporary folder>` and run, from the app in there:
+It doesn't cover sound, the Syphon rate, the rest of the page in WebKit or the projector. When the change touches them, build with `bash Sources/package.sh <temporary folder>` and run, from the app in there:
 
 - audio: `TreeLive.app/Contents/MacOS/TreeLive --audiotest <file>` for 4 seconds; a zero peak means capture is broken. It needs microphone permission, which macOS may ask the user for.
 - output or timing: `TREELIVE_MINITEST=mini TreeLive.app/Contents/MacOS/TreeLive`; expect about 60 for both rates. It opens a window and a Syphon server for some 15 seconds.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Run this checkout's checks, from anywhere inside it.
 //
-//   check.mjs                  every test in tests/, about 10 seconds. On a clean
+//   check.mjs                  every test in tests/, about 20 seconds. On a clean
 //                              commit it records the result, which pr.sh requires,
 //                              and prints it as Markdown for the pull request.
 //   check.mjs --only "<name>"  just the tests whose name matches this pattern
