@@ -381,4 +381,4 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .lay-preview .hits{padding:8px}.lay-preview #hit{flex:0 1 180px;margin-top:auto}
  .lay-preview .peek{position:relative;inset:auto;width:auto;max-width:none;flex-wrap:wrap}.lay-preview #lookMove{display:none}.lay-preview .lookNames{white-space:normal}.lay-preview .peek canvas{max-width:200px}
 }
-@media(min-width:1181px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}}
+@media(min-width:1181px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}

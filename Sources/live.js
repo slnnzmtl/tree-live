@@ -176,7 +176,7 @@ function shortcut(e){
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){
   // On a button that was reached with Tab, Return presses that button.
-  if(!e.target?.closest?.('button')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
+  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
   return
  }
  if(e.shiftKey){

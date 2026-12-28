@@ -80,7 +80,7 @@ const grabManual=()=>({route:route.slice(),order:vals.order,auto:vals.auto,motio
 function putSettings(s){for(const k of ['motion','period','depth','auto','fade','punch','order'])setControl(k,s[k]);route=s.route.slice()}
 const touch=()=>{if(profile>=0)tDirty=true};
 function setLanes(seq,mod){
- if(seq!==tSeq){held.tree=false;tSeq=seq;phrase=0;direction=1;bag=[];ord={left:[],at:0}}
+ if(seq!==tSeq){onHold.tree=false;tSeq=seq;phrase=0;direction=1;bag=[];ord={left:[],at:0}}
  if(mod!==tMod){tMod=mod;phase=0}
  displayAuto()
 }
@@ -115,9 +115,9 @@ $('afterClick').value=afterClick;
 $('afterClick').onchange=()=>{afterClick=$('afterClick').value;if(afterClick!=='hold'){letGo('tree');letGo('back')}try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}};
 // A choice by hand. A queue that waits for the next change goes on waiting. The count of a layer that was off means nothing, so that one starts again.
 function byHand(l,run){
- const at=phrase,backAt=back.on?backPhrase:0;held[l]=false;run();
+ const at=phrase,backAt=back.on?backPhrase:0;onHold[l]=false;run();
  // Only what would change by itself has to be held.
- if(afterClick==='hold')held[l]=l==='tree'?tSeq:back.on&&back.auto.seq;
+ if(afterClick==='hold')onHold[l]=l==='tree'?tSeq:back.on&&back.auto.seq;
  if(afterClick==='keep'){phrase=at;backPhrase=backAt}
 }
 // A pad picks the scene.
@@ -127,6 +127,11 @@ function cueTree(i){byHand('tree',()=>select(i))}
 $('depth').oninput=()=>{touch();displayAuto()};
 for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayAuto();$(id).blur()};
 $('punch').onchange=()=>{displayAuto();$('punch').blur()};
+// A new round of “Shuffle”.
+function fillBag(){
+ bag=route.filter(x=>x!==scene);
+ for(let j=bag.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[bag[j],bag[k]]=[bag[k],bag[j]]}
+}
 function nextScene(){
  const order=vals.order,q=order==='all'?allScenes:route;
  if(!q.length)return scene;
@@ -134,10 +139,7 @@ function nextScene(){
  let i=q.indexOf(scene);
  if(smartOrders.includes(order))return orderPick(order,q,scene,treeHues,ord,true);
  if(order==='random'){
-  if(!bag.length){
-   bag=q.filter(x=>x!==scene);
-   for(let j=bag.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[bag[j],bag[k]]=[bag[k],bag[j]]}
-  }
+  if(!bag.length)fillBag();
   if(bag.at(-1)===scene)bag.pop();return bag.pop()??q[(i+1)%q.length]
  }
  if(order==='bounce'&&i>=0){
@@ -160,7 +162,7 @@ function peekNext(){
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
- return !tSeq||holding()||held.tree?-2:cue.tree>=0?cue.tree:list.length?peekNext():-2
+ return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?peekNext():-2
 }
 // What the Sequence tab says about the next change of each layer.
 const nextSaid={tree:'',back:''};
@@ -170,13 +172,13 @@ function showNext(){
  const span=num('auto'),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
- const key=[scene,nx,go,c,held.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
+ const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
- $('nextWhen').textContent=go===-2?'NEXT':!auto?held.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
+ $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
  $('treeDeck').classList.toggle('cued',c);$('uncueTree').hidden=!c;$('goTree').disabled=go===-2;
  $('nextName').textContent=empty?'Queue is empty':go===-2?'Waits for Program':go<0?'Random':names[go];
- nextSaid.tree=!tSeq?'You change the scene':held.tree?'Held until “Go” in Live':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
- $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':held.tree?'Held until “Go”':empty?'The queue is empty':'Waits for Program on the output';
+ nextSaid.tree=!tSeq?'You change the scene':onHold.tree?'Held until “Go” in Live':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
+ $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':onHold.tree?'Held until “Go”':empty?'The queue is empty':'Waits for Program on the output';
  $('timeBar').classList.toggle('planned',auto);$('timeBar').style.setProperty('--c',nx<0?'#a9b5b9':'#'+palette[nx]);
  padCue(buttons,scene,go,cue.tree);
  $('outTag').textContent=tag
@@ -185,7 +187,7 @@ function showNext(){
 const fills={};
 function fillTo(id,part){const w=(part*100).toFixed(1);if(w!==fills[id]){fills[id]=w;$(id).style.width=w+'%'}}
 function showFills(){
- const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%num('auto')/num('auto'):0,live=a.seq&&back.on&&!holding()&&!held.back;
+ const a=back.auto,own=a.link==='queue',tree=treeNext()>-2?phrase%num('auto')/num('auto'):0,live=a.seq&&back.on&&!holding()&&!onHold.back;
  fillTo('tNextFill',tree);fillTo('bNextFill',!live?0:!own?tree:a.order==='all'||a.route.length?backPhrase%a.span/a.span:0)
 }
 function pattern(mode,x,p){
@@ -209,7 +211,7 @@ function advance(db,dt,dbc=db){
  const live=!holding();
  let before=phase;if(live)phase+=db;
  const span=num('auto');
- if(live&&tSeq&&!held.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
+ if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
  // A program that has just come in brings its own impulse and cycle, from their start.
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
@@ -226,8 +228,7 @@ function config(){
  return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
 }
 function applyConfig(o){
- dropCues();
- const s=readSettings(o),v=s.values;
+ const s=readSettings(o),v=s.values;dropCues();
  for(let k of Object.keys({...ranges,...choices})){setControl(k,v[k]);if(k!=='depth')$(k)?.oninput?.()}
  if(Number.isFinite(o.vignette)){setControl('vignette',Math.max(0,Math.min(100,o.vignette)));$('vignette').oninput()}
  if(o.back)applyBack(o.back);
