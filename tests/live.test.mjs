@@ -395,8 +395,9 @@ test("the next look folds with N, goes round the corners, and is found again as 
   try {
     await p.eval("$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);showLook();0");
     const inside = () => p.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.left>=t.right)})()");
-    for (const w of [1360, 1280, 1181, 1110, 1050, 1000, 960, 930, 760]) {
+    for (const w of [1360, 1280, 1181, 1110, 1050, 1000, 960, 930, 920, 850, 821, 820, 760]) {
       await p.width(w, 855);
+      if (w <= 920) assert.ok(await p.eval("document.querySelector('.monitor').offsetWidth") > (w > 820 ? 400 : w - 60), `the picture at ${w}`);
       const seen = new Set();
       for (let i = 0; i < 4; i++) {
         assert.ok(await inside(), `corner ${i} at ${w}`);
@@ -414,6 +415,10 @@ test("the next look folds with N, goes round the corners, and is found again as 
     await p.press("KeyN");
     assert.deepEqual(await open(), [false, "false", "bl"]);
     assert.ok(await inside());
+    // In Map's step Circles the picture fills a narrow window too.
+    await p.width(900, 855);
+    assert.ok(await p.eval("(()=>{setEditing(true);const had=document.body.classList.contains('orbstep');document.body.classList.add('orbstep');const w=document.querySelector('.monitor').offsetWidth;document.body.classList.toggle('orbstep',had);setEditing(false);return w})()") > 800);
+    await p.width(1360, 855);
     await p.reload();
     await p.until("lookShown");
     assert.deepEqual(await open(), [false, "false", "bl"]);
@@ -454,7 +459,7 @@ test("during Blackout the console says so and shows what Restore brings back, wh
   assert.equal((await card())[2], "nothing: every layer is off");
   // The card stays inside the picture, also in a small window.
   await page.eval("applyParts({tree:true,orbs:true});back.on=true;0");
-  for (const [w, h] of [[1360, 855], [1181, 700], [1110, 855], [1050, 855], [1000, 700], [960, 855], [930, 855], [760, 700]]) {
+  for (const [w, h] of [[1360, 855], [1181, 700], [1110, 855], [1050, 855], [1000, 700], [960, 855], [930, 855], [920, 855], [821, 855], [760, 700]]) {
     await page.width(w, h);
     assert.ok(await page.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),seen=[...$('darkCard').children].filter(e=>e.getClientRects().length);return seen.includes($('darkStrobe'))&&!$('outTag').getClientRects().length&&seen.every(e=>{const r=e.getBoundingClientRect();return r.top>=m.top&&r.bottom<=m.bottom&&r.left>=m.left&&r.right<=m.right})})()"), `${w}×${h}`);
   }

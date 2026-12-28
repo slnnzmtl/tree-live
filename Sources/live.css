@@ -279,6 +279,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 .darkPic{position:relative;width:min(230px,46%);padding:3px;border:1px dashed #5a676b;border-radius:6px}.darkPic small{position:absolute;left:7px;top:6px;padding:1px 5px;border-radius:3px;background:#0b0e0fd9;font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.4px}
 /* A small picture keeps the words and drops the stills. */
 .monitor{container-type:inline-size}
+/* Such a container gives the column no width, so in a stacked window the column takes the window's. */
+@media(max-width:920px){article{align-self:stretch}}
 @container (max-width:430px){#darkSay{display:none}}
 @container (max-width:360px){.peek.tr{top:34px}}
 @container (max-width:340px){
