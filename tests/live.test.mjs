@@ -394,7 +394,7 @@ test("the next look folds with N, goes round the corners, and is found again as 
   const p = await openPage({ still: true, dir });
   try {
     await p.eval("$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);showLook();0");
-    const inside = () => p.eval("(()=>{showLook();const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.left>=t.right)})()");
+    const inside = () => p.eval("(()=>{showLook();$('outTag').textContent='DRAFT · NOT THE OUTPUT';const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.left>=t.right)})()");
     for (const w of [1360, 1280, 1181, 1110, 1050, 1000, 960, 930, 920, 850, 821, 820, 760]) {
       await p.width(w, 855);
       if (w <= 920) assert.ok(await p.eval("document.querySelector('.monitor').offsetWidth") > (w > 820 ? 400 : w - 60), `the picture at ${w}`);
