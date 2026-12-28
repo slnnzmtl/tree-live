@@ -1,6 +1,6 @@
 const initial=/*include:geometry.json*/, $=id=>document.getElementById(id), W=1920,H=1080,stage=$('stage'),ctx=stage.getContext('2d'),photo=new Image,colors=['#ff7167','#bdff57','#4cdfff','#c493ff'],labels=['Trunk','Branches','Cutout','Periphery'],copy=x=>JSON.parse(JSON.stringify(x));
-let m=copy(initial),sel=1,vertex=4,historyStack=[],future=[],drag=null,space=false,projection=null,view={x:0,y:0,k:1},busy=false;
-const choose=()=>m.groups[sel],k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+m.dx,(y-640)*k()+540+m.dy],inv=([x,y])=>[(x-960-m.dx)/k()+1024,(y-540-m.dy)/k()+640];
+let m=copy(initial),historyStack=[],future=[],drag=null,space=false,projection=null,view={x:0,y:0,k:1},busy=false;
+const k=()=>m.zoom*.9375,xy=([x,y])=>[(x-1024)*k()+960+m.dx,(y-640)*k()+540+m.dy],inv=([x,y])=>[(x-960-m.dx)/k()+1024,(y-540-m.dy)/k()+640];
 // A contour being drawn: its kind and the points so far, in mask coordinates. It joins the mask, and with it the output, when it is finished. Kinds: trunk and branch are clicked point by point; free is traced with the button held, and raw is that line while it lasts. rooting: the next click sets the root.
 // brush is the thickness of a branch at its start and its tip. again: the tool stays after a branch. attach.fit: a branch starts thinner than the wood it grows from. All are of this Mac, not of the project.
 // at is where the pointer is, in pixels of the picture, and alt whether Option is held, which turns off what branchStart() does; from is what it gave for the first point.
@@ -12,10 +12,14 @@ const MAXGROUPS=150,sameClick=p=>performance.now()-penClosed.at<600&&dist(penClo
 const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H}),tmp=make(),mask=make();
 // A browser may drop what is painted there; then it is painted again.
 mask.addEventListener('contextrestored',()=>{maskShown='';refresh()});
+// An arrow key is moving the selection, and its step is made: one for as long as it is held.
+let nudging=false;
 // A step that changes the circles too keeps them with it.
 const circlesWas=new WeakMap;
-function saveState(circles){const was=copy(m);if(circles)circlesWas.set(was,circlesOf(orbs));historyStack.push(was);if(historyStack.length>70)historyStack.shift();future=[]}
-function restore(a,b){if(!a.length)return;const now=copy(m);b.push(now);m=a.pop();const c=circlesWas.get(m);if(c){circlesWas.set(now,circlesOf(orbs));Object.assign(orbs,copy(c));placeOrbs();orbShow()}sync()}
+function maskNow(circles){const was=copy(m);keepPicked(was);if(circles)circlesWas.set(was,circlesOf(orbs));return was}
+function remember(was){historyStack.push(was);if(historyStack.length>70)historyStack.shift();future=[]}
+function saveState(circles){remember(maskNow(circles))}
+function restore(a,b){if(!a.length)return;const now=maskNow();nudging=false;b.push(now);m=a.pop();pickAsWas();const c=circlesWas.get(m);if(c){circlesWas.set(now,circlesOf(orbs));Object.assign(orbs,copy(c));placeOrbs();orbShow()}sync()}
 function say(s){$('msg').textContent=s}
 function render(target,g=-1,colored=false,black=false,lines=false,soft=false){
  let b=target.getContext('2d'),a=tmp.getContext('2d');b.clearRect(0,0,W,H);if(black){b.fillStyle='#000';b.fillRect(0,0,W,H)}
@@ -34,19 +38,19 @@ function draw(){
  // The mask is the costly part, and stays as it is while only the drawing over it changes.
  const wanted=mode+JSON.stringify(m);if(mode!==3&&wanted!==maskShown){maskShown=wanted;render(mask,-1,mode!==1,mode===1,mode===2)}
  if(mode!==3){ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
- if(!pen&&choose()&&$('nodes').checked&&mode!==3&&m.on[choose().g]){
+ if(pointsShown()){
  let s=choose(),p=s.p.map(xy),u=Math.max(1.3,W/(stage.clientWidth||960))/view.k;
  ctx.lineWidth=u;ctx.strokeStyle='white';ctx.beginPath();for(let z of sample(s.p,s.poly))ctx.lineTo(...xy(z));if(s.poly)ctx.closePath();ctx.stroke();
- p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===vertex?6.4:4)*u,0,7);ctx.fillStyle=i===vertex?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
+ p.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,(i===pointNo()?6.4:4)*u,0,7);ctx.fillStyle=i===pointNo()?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()})}
  const loose=stepNo===3&&mode!==3?brokenNow().filter(i=>m.on[m.groups[i].g]):[];
  ctx.lineWidth=Math.max(1.3,W/(stage.clientWidth||960))*2/view.k;ctx.strokeStyle='#ffb454';
  for(const i of loose){const s=m.groups[i];ctx.beginPath();for(const z of polygon(s,m.width[s.g]))ctx.lineTo(...xy(z));ctx.closePath();ctx.stroke()}
  $('brokenCard').hidden=!loose.length;$('brokenNo').textContent=loose.length+(loose.length===1?' contour is':' contours are')+' not connected to the root';
- queueField();
+ queueField();showCan();
  drawPen();
  ctx.restore();
  $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':hints[stepNo-1];
- $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
+ $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length&&!drag?.moved;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
 }
 const lasting=()=>!!again[pen?.kind];
 // So many pixels of the screen, in mask coordinates.
@@ -65,6 +69,11 @@ function traced(){
  const way=Math.min(4*Math.hypot(dx,dy),far.at(-1));if(!way)return raw;
  return raw.map(([x,y],i)=>{const f=Math.max(0,1-far[i]/way);return [x+dx*f,y+dy*f]})
 }
+// Step 3 with nothing being drawn, in a view that shows the mask: only then do the mouse and the keys change contours.
+const canEdit=()=>editing&&stepNo===3&&!pen&&!rooting&&$('mode').selectedIndex!==3;
+// What the panel offers for the selection.
+function showCan(){const s=choose(),can=canEdit();$('radius').disabled=!can||!s||s.poly||pointNo()<0;$('remove').disabled=!can||!s}
+const pointsShown=()=>canEdit()&&!!choose()&&$('nodes').checked&&m.on[choose().g];
 // The contour a drawing makes. A branch gets thinner along its length.
 function penShape(p=pen.p){
  const [start,tip]=pen.kind==='trunk'?[]:ends();
@@ -105,7 +114,7 @@ function penEnd(){
 function addDrawn(s){
  const loose=!!pen.from&&!holds(pen.from);saveState();const base=s.g?'Branch':'Trunk',names=new Set(m.groups.map(s=>s.n));
  let n=1;while(names.has(base+' '+n)||(n===1&&names.has(base)))n++;
- m.groups.push({n:n===1&&base==='Trunk'?base:base+' '+n,...s});m.on[s.g]=true;sel=m.groups.length-1;vertex=0;if(loose)hung.add(choose());pen=lasting()?{kind:pen.kind,p:[],at:pen.at,alt:pen.alt}:null;sync()
+ m.groups.push({n:n===1&&base==='Trunk'?base:base+' '+n,...s});m.on[s.g]=true;pickWhole(m.groups.at(-1));if(loose)hung.add(choose());pen=lasting()?{kind:pen.kind,p:[],at:pen.at,alt:pen.alt}:null;sync()
 }
 // The button was let go. A press that went nowhere is no branch.
 function strokeEnd(){
@@ -117,40 +126,55 @@ function strokeEnd(){
 }
 // The line goes, the tool stays.
 function strokeDrop(){if(!pen?.raw)return false;pen.raw=drag=null;sync();return true}
+// A point that is being dragged goes back to where it was, and nothing is left of the drag.
+function dragDrop(){if(!drag?.old)return false;const {s,old}=drag;drag=null;s.p.splice(0,s.p.length,...old);sync();return true}
+// The drag is over. Only one that changed something is a step to undo.
+function dragEnd(){const {s,old,was}=drag;drag=null;if(JSON.stringify(s.p)!==JSON.stringify(old))remember(was);sync()}
 // Leaving the step keeps what can be kept.
-function penStop(){if(!pen&&!rooting)return;strokeDrop();rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
+function penStop(){dragDrop();if(!pen&&!rooting)return;strokeDrop();rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
 function penCancel(){if(strokeDrop())return;pen=null;rooting=false;sync()}
 function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
+// The zone its two sliders work on: that of the selection, else the branches.
+const zone=()=>choose()?.g??1;
 function sync(){
- sel=Math.max(0,Math.min(m.groups.length-1,sel));let s=choose();vertex=s?Math.max(0,Math.min(s.p.length-1,vertex)):0;const z=s?s.g:1,byHand=!!pen&&pen.kind!=='trunk',one=pen?.kind==='trunk'||pen?.kind==='branch';
- const list=$('branch');if(list.length!==m.groups.length||m.groups.some((s,i)=>list.options[i].text!==s.n))list.replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));$('zoneName').textContent='Whole zone · '+labels[z];$('branch').selectedIndex=sel;
+ normalizeSelection();const s=choose(),i=pointNo(),z=zone(),point=s&&!s.poly&&i>=0,byHand=!!pen&&pen.kind!=='trunk',one=pen?.kind==='trunk'||pen?.kind==='branch';
+ const list=$('branch');if(list.length!==m.groups.length||m.groups.some((s,i)=>list.options[i].text!==s.n))list.replaceChildren(...m.groups.map((s,i)=>new Option(s.n,i)));m.groups.forEach((s,i)=>list.options[i].disabled=!m.on[s.g]);$('branchNo').textContent=selectionText();$('remove').textContent='Remove '+(s?i>=0&&spare(s)?'point':kindOf(s):'point');$('zoneName').textContent='Whole zone · '+labels[z];$('branch').selectedIndex=m.groups.indexOf(s);
  labels.forEach((_,i)=>$('g'+i).checked=m.on[i]);
- for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',s?.p[vertex][2]||0,' px'],['startR',brush.start,' px'],['tipR',brush.tip,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
- $(n).value=v;$(n+'O').textContent=n==='radius'&&(!s||s.poly)?'—':+v.toFixed(1)+unit}
- $('radius').disabled=!s||s.poly;$('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('fitParent').checked=attach.fit;$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=$('remove').disabled=!s||!!pen;
+ for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',point?s.p[i][2]:0,' px'],['startR',brush.start,' px'],['tipR',brush.tip,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
+ $(n).value=v;$(n+'O').textContent=n==='radius'&&!point?'—':+v.toFixed(1)+unit}
+ $('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('fitParent').checked=attach.fit;$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=!m.groups.length||!!pen;showCan();
  refresh()
 }
 labels.forEach((s,i)=>{let l=document.createElement('label');l.className='sw';l.style.color=colors[i];l.innerHTML='<input type="checkbox" id="g'+i+'">'+s;$('groups').append(l);$('g'+i).onchange=e=>{saveState();m.on[i]=e.target.checked;sync()};if(i===3)l.style.display='none'});
+// How the mask was before a slider was touched. It becomes a step with the first change, so a touch alone is none.
+let maskBefore=null;
 for(let n of ['width','edge','radius','startR','tipR','dx','dy','zoom','opacity']){
- let a=$(n);const own=['opacity','startR','tipR'].includes(n),keep=()=>{if(!own)saveState()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
- a.oninput=()=>{let s=choose(),v=+a.value;if(n==='width')m.width[s.g]=v/100;else if(n==='edge')m.edge[s.g]=v;else if(n==='radius')s.p[vertex][2]=v;else if(n==='startR'||n==='tipR'){brush[n==='tipR'?'tip':'start']=v;keepBrush()}else if(!own)m[n]=n==='zoom'?v/100:v;sync()}
+ let a=$(n);const own=['opacity','startR','tipR'].includes(n),keep=()=>{maskBefore=own?null:maskNow()};a.onpointerdown=keep;a.onkeydown=e=>{if(/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)keep()};
+ a.oninput=()=>{const s=choose(),v=+a.value;if(n==='radius'&&!canEdit())return sync();if(maskBefore){remember(maskBefore);maskBefore=null}if(n==='width')m.width[zone()]=v/100;else if(n==='edge')m.edge[zone()]=v;else if(n==='radius'){if(canEdit()&&s?.p[pointNo()]&&!s.poly)s.p[pointNo()][2]=v}else if(n==='startR'||n==='tipR'){brush[n==='tipR'?'tip':'start']=v;keepBrush()}else if(!own)m[n]=n==='zoom'?v/100:v;sync()}
 }
-$('branch').onchange=e=>{sel=+e.target.value;vertex=0;sync()};$('mode').onchange=$('nodes').onchange=refresh;
+$('branch').onchange=e=>{pickWhole(m.groups[e.target.value]);sync()};$('mode').onchange=$('nodes').onchange=sync;
 function pointer(e){let b=stage.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]}
 function pos(e){let [x,y]=pointer(e);return [(x-view.x)/view.k,(y-view.y)/view.k]}
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
-function closest(p){
- let best=Infinity,q={};m.groups.forEach((s,i)=>{if(!m.on[s.g])return;s.p.forEach((v,j)=>{let d=dist(xy(v),p)*(sel===i?.77:1);if(d<best){best=d;q={i,j,d}}})});return q
+// So many pixels of the screen, in the picture.
+const onView=n=>n*W/(stage.clientWidth||960)/view.k;
+// What was selected before the first press of what may become a double-click, and whether that press could edit: a double-click on a line is meant for that contour, also where the first press selected another. Which press is a first one the system says, with its own time for a double-click.
+let beforePress={s:null,edit:false},pressed=beforePress;
+stage.onmousedown=e=>{if(e.detail===1)pressed=beforePress};
+// The point of the selected contour under a place in the picture, or −1. Points that are not shown cannot be taken. The selected one is larger, and so is its reach.
+function pointAt(p){
+ if(!pointsShown())return -1;
+ let best=1,at=-1;choose().p.forEach((v,i)=>{const d=dist(xy(v),p)/onView(i===pointNo()?8:6);if(d<=best){best=d;at=i}});return at
 }
 // The contour under a point in mask coordinates, or −1.
 function hitContour(z,zones=[0,1,2,3]){for(const g of zones)for(const [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z))return i;return -1}
 stage.onpointerdown=e=>{
- stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);
+ stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);nudging=false;beforePress={s:choose(),edit:canEdit()};
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
  if(pen?.kind==='free'){if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');pen.from=startAt(inv(p),e.altKey);pen.raw=[inv(p)];drag={stroke:true};sync();return}
- let q=closest(p),limit=14*W/(stage.clientWidth||960)/view.k;
+ const limit=14*W/(stage.clientWidth||960)/view.k;
  if(pen){
   if(pen.kind==='trunk'&&pen.p.length>2&&dist(xy(pen.p[0]),p)<limit){penEnd();penClosed={at:performance.now(),p}}
   else if(pen.kind==='branch'&&!pen.p.length){pen.from=startAt(inv(p),e.altKey);penAdd(pen.from.p)}
@@ -159,8 +183,10 @@ stage.onpointerdown=e=>{
   return
  }
  if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
- if(q.d<limit){sel=q.i;vertex=q.j;saveState();drag={a:inv(p),old:copy(choose().p),all:e.shiftKey};sync();return}
- const i=hitContour(inv(p));if(i>=0){sel=i;vertex=0;sync()}
+ if(!canEdit())return;
+ const i=pointAt(p),s=choose();
+ if(i>=0){pickPoint(s,i);drag={a:inv(p),from:p,s,i,old:copy(s.p),was:maskNow(),all:e.shiftKey};sync();return}
+ pickWhole(contourAt(m,inv(p),onScreen(6)));sync()
 };
 stage.onpointermove=e=>{
  let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag&&!drag.stroke?null:pointer(e);pen.alt=e.altKey;refresh()}if(!drag)return;
@@ -170,26 +196,33 @@ stage.onpointermove=e=>{
   if(!e.buttons){drag=null;return strokeEnd()}
   const all=e.getCoalescedEvents?.()||[];pen.raw.push(...(all.length?all:[e]).map(e=>inv(pos(e))));refresh();return}
  if(drag.view){let a=pointer(e);view.x=drag.view.x+a[0]-drag.a[0];view.y=drag.view.y+a[1]-drag.a[1]}
- else{let q=inv(p);choose().p.forEach((v,i)=>{if(i===vertex||drag.all){for(let j of [0,1])v[j]=drag.old[i][j]+q[j]-drag.a[j]}})}
+ else{
+  if(!e.buttons)return dragEnd();
+  // A hand that only clicks moves a little too.
+  if(!drag.moved&&dist(p,drag.from)<onView(3))return;
+  const q=inv(p),{s,old,a}=drag;drag.moved=true;s.p.forEach((v,i)=>{if(i===drag.i||drag.all){for(let j of [0,1])v[j]=old[i][j]+(q[j]-a[j])}})
+ }
  refresh()
 };
-stage.onpointerup=()=>{const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop())drag=null};stage.onpointerleave=()=>{if(pen){pen.at=null;refresh()}};
-stage.ondblclick=e=>{if(pen){if(pen.kind!=='free')penEnd();return}if(sameClick(pos(e)))return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;if(!s)return;
+stage.onpointerup=()=>{if(drag?.old)return dragEnd();const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop()&&!dragDrop())drag=null};stage.onpointerleave=()=>{if(pen){pen.at=null;refresh()}};
+stage.ondblclick=e=>{if(pen){if(pen.kind!=='free')penEnd();return}if(sameClick(pos(e))||!canEdit()||!pressed.edit||!$('nodes').checked)return;let q=inv(pos(e)),s=choose(),best=Infinity,j=0;
+ const online=s=>s&&m.groups.includes(s)&&m.on[s.g]&&nearestOn(q,sample(s.p,s.poly),s.poly).d<=onScreen(6),was=online(pressed.s);if(was)s=pressed.s;
+ if(!s||s.p.some((v,i)=>dist(xy(v),pos(e))<=onView(s===choose()&&i===pointNo()?8:6)))return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
- if(best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);vertex=j+1;sync()};
+ if(!was&&best>36/view.k)return;saveState();if(!s.poly)q.push((s.p[j][2]+s.p[j+1][2])/2);s.p.splice(j+1,0,q);pickPoint(s,j+1);sync()};
 function zoom(f,p=[960,540]){let K=Math.min(9,Math.max(1,view.k*f));view.x=p[0]-(p[0]-view.x)*K/view.k;view.y=p[1]-(p[1]-view.y)*K/view.k;view.k=K;if(K===1)view.x=view.y=0;refresh()}
 stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.14:1/1.14,pointer(e))};$('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
-$('undo').onclick=()=>{if(strokeDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
+$('undo').onclick=()=>{if(strokeDrop()||dragDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
-for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>restore(future,historyStack);
-$('remove').onclick=()=>{let s=choose();if(!s)return;if(s.p.length>(s.poly?3:2)){saveState();s.p.splice(vertex,1)}else{saveState();m.groups.splice(sel,1);vertex=0;say('Contour removed. Undo brings it back.')}sync()};
+for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old)restore(future,historyStack)};
+$('remove').onclick=()=>{const s=choose();if(!s||!canEdit()||drag?.old)return;saveState();if(pointNo()>=0&&spare(s))s.p.splice(pointNo(),1);else{m.groups.splice(m.groups.indexOf(s),1);pickNone();say('“'+s.n+'” removed. Undo brings it back.')}sync()};
 for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('free')],['drawPen',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
-/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;sel=m.groups.length-1;vertex=0;sync()};
+/* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;pickWhole(m.groups.at(-1));sync()};
 // Is a button of the mouse down? And was the last press on the picture? Only then Tab belongs to it: whoever came with Tab goes on with Tab.
 let mouseDown=false,onPicture=false,away=false;
 addEventListener('pointerdown',e=>{mouseDown=true;onPicture=e.target===stage||gpu.parentElement.contains(e.target)&&!e.target.closest('#orbBar')},true);
 for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>mouseDown=false,true);
-addEventListener('blur',()=>{mouseDown=false;away=true;strokeDrop()});
+addEventListener('blur',()=>{mouseDown=false;away=true;strokeDrop();dragDrop()});
 addEventListener('pointermove',e=>{if(!e.buttons)mouseDown=false},true);
 // Coming back from another program gives the picture its focus again, and that is nobody's Tab.
 addEventListener('focusin',e=>{if(!mouseDown&&!(away&&e.target===stage))onPicture=false;away=false});
@@ -210,6 +243,7 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  // Keys in a name, a dialog or an open panel of the header are meant for that.
  const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
+ if(e.code==='Escape'&&!e.repeat&&!elsewhere){if(!dragDrop()&&canEdit()){pickNone();sync()}return}
  if(pen&&pen.kind!=='free'&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
  // From a slider or a list too, but never in the middle of a drag, which would go on with another contour.
  if(!elsewhere&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey){
@@ -219,10 +253,15 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if(e.code==='Space'&&e.target.type==='range'){e.preventDefault();space=true;return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){if(pen.p.length||pen.kind!=='free'&&!lasting())$('undo').click();return}
- if(e.code==='Space'){e.preventDefault();space=true}if(e.key.startsWith('Arrow')&&choose()&&!pen){e.preventDefault();if(!e.repeat)saveState();let a=choose().p[vertex],l=e.shiftKey?10:1;a[0]+=(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'))*l/k();a[1]+=(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp'))*l/k();refresh()}
+ if(e.code==='Space'){e.preventDefault();space=true}if(!canEdit()||drag)return;
+ if(e.key.startsWith('Arrow')&&choose()){
+  e.preventDefault();if(!e.repeat||!nudging)saveState();nudging=true;const l=(e.shiftKey?10:1)/k(),x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
+  choose().p.forEach((v,i)=>{if(pointNo()<0||i===pointNo()){v[0]+=x*l;v[1]+=y*l}});refresh()
+ }
  // Held down, the key takes spare points of the contour it began with, and nothing else.
- if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&s.p.length>(s.poly?3:2))$('remove').click()}}
+ if(e.key==='Delete'||e.key==='Backspace'){const s=choose();if(!e.repeat)thinning=s;if(!e.repeat||s&&s===thinning&&pointNo()>=0&&spare(s))$('remove').click()}}
 let thinning=null;
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))nudging=false});
 // Enter held on a button would press it again and again.
 addEventListener('keydown',e=>{if(e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter')&&e.target.closest?.('button'))e.preventDefault()},true);
 function download(blob,name){if(bridge){saveNative(blob,name);return;}let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('Exported · '+name)}

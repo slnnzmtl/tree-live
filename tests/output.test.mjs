@@ -96,7 +96,7 @@ test("the projector window has the keys of the workspace that is open", async ()
   assert.equal(await page.eval("strobeHold"), false);
   // In Map the same keys move the chosen point and hold the hand.
   const x = "m.groups[0].p[0][0]";
-  await page.eval("setEditing(true);sel=vertex=0;sync()");
+  await page.eval("setEditing(true);pickPoint(m.groups[0],0);sync()");
   const from = await page.eval(x);
   await page.eval("hit('ArrowRight')");
   assert.ok((await page.eval(x)) > from);

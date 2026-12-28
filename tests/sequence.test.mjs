@@ -215,7 +215,7 @@ test("two queues that wait are counted each by its own change", async () => {
   await page.eval("seqEdit(d=>d.route=[7],'tree');seqEdit(d=>d.route=[1],'back');applyNext('tree');applyNext('back');setEditing(false);seqShow()");
   assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue comes in at the next change, in 54 beats. The new background queue comes in at the next change, in 28 beats.");
   await page.eval("setLanes(false,false);seqShow()");
-  assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue waits: “Change” is off. The new background queue comes in at the next change, in 28 beats.");
+  assert.equal(await page.eval("$('seqText').textContent"), "The new tree queue waits for “Go”: “Change” is off. The new background queue comes in at the next change, in 28 beats.");
 });
 
 test("a click on a pad that is in no queue always starts one with it", async () => {

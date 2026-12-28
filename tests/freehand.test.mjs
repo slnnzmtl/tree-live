@@ -31,7 +31,7 @@ test("holding the button traces a branch: one contour, one undo step, thin at th
   assert.equal(await page.eval("projectProblem(snapshot())"), "");
   // The tool stays, so the next branch needs no button; Undo takes back branches and keeps the tool.
   await page.trace([[500, 300], [700, 300], [900, 250]]);
-  assert.deepEqual([await state(), await page.eval("sel")], [[2, "free", false, 2, 0], 1]);
+  assert.deepEqual([await state(), await page.eval("m.groups.indexOf(choose())")], [[2, "free", false, 2, 0], 1]);
   await page.press("KeyZ", { meta: true });
   assert.deepEqual(await state(), [1, "free", false, 1, 1]);
   await page.eval("draw()");
