@@ -1,0 +1,154 @@
+// The next change: a cue, “Go”, and a scene that is held until “Go”.
+import assert from "node:assert/strict";
+import test, { after } from "node:test";
+import { buildPage, openPage } from "./tools.mjs";
+
+let page;
+after(() => page?.close());
+// Stopped, both lanes of the tree on, scene 3 of a queue 3 → 7 → 9, 10 of 64 beats in. The background: a queue 1 → 2, 5 of 32 beats in.
+async function fresh(more = "") {
+  page ??= await openPage({ still: true, dir: buildPage() });
+  await page.eval(`frame=()=>{};paused=true;outMode='program';afterClick='again';seqForget();vals.order='set';route=[3,7,9];setControl('auto',64);setLanes(false,false);backLanes(false,false);
+    back.on=true;Object.assign(back.auto,{link:'queue',order:'set',route:[1,2],span:32});select(3);backSelect(1);setLanes(true,true);backLanes(true,true);phrase=10;backPhrase=5;${more};0`);
+}
+const now = () => page.eval("[scene,back.mode]");
+const cues = () => page.eval("[cue.tree,cue.back]");
+const beat = () => page.eval("phrase=64.25;advance(0,0);[scene,phrase]");
+const alt = (pads, i) => page.eval(`${pads}[${i}].dispatchEvent(new MouseEvent('click',{altKey:true,bubbles:true}))`);
+const deck = (l) => page.eval(l === "tree" ? "showNext(),[$('nextWhen').textContent,$('nextName').textContent,$('treeDeck').classList.contains('cued'),$('uncueTree').hidden,$('goTree').disabled]" : "backShowNext(),[$('backNext').textContent,$('backNextName').textContent,$('backNow').classList.contains('cued'),$('uncueBack').hidden,$('goBack').disabled]");
+
+test("a cued scene plays at the next change, once, and the queue goes on from its place", async () => {
+  await fresh();
+  const names = await page.eval("names");
+  await alt("buttons", 9);
+  assert.deepEqual([await now(), await cues(), await page.eval("phrase")], [[3, 1], [9, -1], 10], "nothing plays yet");
+  assert.deepEqual(await deck("tree"), ["PAUSED · 54 BEATS", names[9], true, false, false]);
+  assert.deepEqual(await page.eval("[buttons[9].querySelector('.cue').textContent,buttons[7].querySelector('.cue').hidden]"), ["CUED", true]);
+  assert.deepEqual(await beat(), [9, 0.25]);
+  assert.deepEqual(await cues(), [-1, -1]);
+  assert.deepEqual(await beat(), [3, 0.25], "after 9 the queue starts again");
+  // A scene outside of the queue: then the queue from its start.
+  await alt("buttons", 20);
+  assert.equal((await beat())[0], 20);
+  assert.equal((await beat())[0], 3);
+});
+
+test("a cue is taken back by the same click, by × and by playing it, and stays when another scene is chosen", async () => {
+  await fresh();
+  await alt("buttons", 9);
+  await alt("buttons", 9);
+  assert.deepEqual(await cues(), [-1, -1]);
+  await alt("buttons", 9);
+  await alt("backPads", 6);
+  await page.eval("$('uncueTree').click();$('uncueBack').click()");
+  assert.deepEqual(await cues(), [-1, -1]);
+  await alt("buttons", 3);
+  assert.deepEqual(await cues(), [-1, -1], "the scene that plays is not the next one");
+  await alt("buttons", 9);
+  await page.eval("buttons[5].click()");
+  assert.deepEqual([await now(), await cues()], [[5, 1], [9, -1]]);
+  await page.eval("buttons[9].click()");
+  assert.deepEqual([await now(), await cues()], [[9, 1], [-1, -1]]);
+  // It is not part of the show that is saved, and a loaded one drops it.
+  await alt("buttons", 5);
+  assert.equal(await page.eval("JSON.stringify(config()).includes('cue')"), false);
+  await page.eval("applyConfig(config())");
+  assert.deepEqual(await cues(), [-1, -1]);
+});
+
+test("Go makes the next change now, by the buttons and by Return, and what the deck said is what plays", async () => {
+  await fresh();
+  await page.press("Enter");
+  assert.deepEqual([await now(), await page.eval("[phrase,backPhrase]")], [[7, 1], [0, 5]]);
+  await page.eval("shortcut({code:'Enter',shiftKey:true,preventDefault(){}})");
+  assert.deepEqual([await now(), await page.eval("backPhrase")], [[7, 2], 0]);
+  await page.eval("showNext();backShowNext();$('goTree').click();$('goBack').click()");
+  assert.deepEqual(await now(), [9, 1]);
+  for (const setup of ["", "vals.order='bounce'", "vals.order='skip'", "vals.order='hue'", "vals.order='anchor'", "setLanes(false,false);backLanes(false,false)", "back.auto.link='scene'", "back.auto.link='scene';setLanes(false,false)", "setCue('tree',12);setCue('back',8)", "seqEdit(d=>{d.route=[11,12]},'tree');applyNext('tree')", "seqEdit(d=>{d.route=[4,5]},'back');applyNext('back')", "back.auto.link='scene';seqEdit(d=>{d.link='queue';d.route=[4,5]},'back');applyNext('back')"]) {
+    await fresh(setup);
+    const lanes = await page.eval("[tSeq,back.auto.seq]");
+    const said = [(await deck("tree"))[1], (await deck("back"))[1]];
+    await page.eval("goBack()");
+    const ground = await page.eval("backNames[back.mode]");
+    await page.eval("goTree()");
+    assert.deepEqual([await page.eval("names[scene]"), ground], said, setup);
+    assert.deepEqual(await page.eval("[tSeq,back.auto.seq]"), lanes, "the lanes stay, " + setup);
+  }
+  // By hand, a queue that waits comes in with Go, and Change stays off.
+  await fresh("seqEdit(d=>{d.route=[11,12]},'tree');applyNext('tree');setLanes(false,false)");
+  await page.eval("goTree()");
+  assert.deepEqual(await page.eval("[scene,route,tSeq,tMod,seq.tree.pend]"), [11, [11, 12], false, false, null]);
+});
+
+test("Go has nothing to do with an empty queue, a layer that is off, or a draft of the map on the output", async () => {
+  await fresh("route=[];back.on=false");
+  assert.deepEqual([(await deck("tree")).slice(1), (await deck("back")).slice(1)], [["Queue is empty", false, true, true], ["Layer is off", false, true, true]]);
+  await page.eval("goTree();goBack()");
+  assert.deepEqual([await now(), await page.eval("back.on")], [[3, 1], false]);
+  // A cue is something to go to, and brings the layer on.
+  await alt("buttons", 9);
+  await alt("backPads", 6);
+  assert.deepEqual([(await deck("tree"))[4], (await deck("back")).slice(0, 2)], [false, ["CUED · GO", await page.eval("backNames[6]")]]);
+  await page.eval("goTree();goBack()");
+  assert.deepEqual([await now(), await page.eval("back.on")], [[9, 6], true]);
+  await fresh("outMode='white'");
+  await alt("buttons", 9);
+  assert.equal((await deck("tree"))[4], true);
+  await page.eval("goTree();goBack();phrase=99;backPhrase=99;advance(0,0);backAdvance(0,0)");
+  assert.deepEqual([await now(), await cues()], [[3, 1], [9, -1]]);
+});
+
+test("a queue that waits comes in first, then the cue plays, and the new queue goes on from its place", async () => {
+  await fresh("seqEdit(d=>{d.route=[11,12,13]},'tree');applyNext('tree');setCue('tree',12)");
+  assert.equal((await deck("tree"))[1], await page.eval("names[12]"));
+  assert.equal((await beat())[0], 12);
+  assert.deepEqual(await page.eval("route"), [11, 12, 13]);
+  assert.equal((await beat())[0], 13);
+});
+
+test("a cued background plays at its own change, or with the scene in place of the pair", async () => {
+  await fresh();
+  await alt("backPads", 6);
+  await beat();
+  assert.deepEqual(await now(), [7, 1], "the scene's change is not the background's");
+  await page.eval("backPhrase=32.5;backAdvance(0,0)");
+  assert.deepEqual([await now(), await page.eval("backPhrase")], [[7, 6], 0.5]);
+  await fresh("back.auto.link='scene';back.auto.pairs[7]=4;back.auto.pairs[9]=5;setCue('back',6)");
+  const pair = await page.eval("nextPair()");
+  assert.deepEqual([pair.scene, pair.back], [7, 6]);
+  await beat();
+  // One change, so the transition starts from the background that was on.
+  assert.deepEqual([await now(), await page.eval("backPrev")], [[7, 6], 1]);
+  await beat();
+  assert.deepEqual(await now(), [9, 5]);
+});
+
+test("with Hold a choice by hand stays until Go, and the count starts again there", async () => {
+  await fresh("afterClick='hold'");
+  await page.eval("buttons[7].click()");
+  assert.deepEqual((await deck("tree")).slice(0, 2), ["HELD · GO", await page.eval("names[9]")]);
+  await page.eval("phrase=500;advance(0,0)");
+  assert.equal(await page.eval("scene"), 7);
+  await page.press("Enter");
+  assert.deepEqual(await page.eval("[scene,phrase,held.tree]"), [9, 0, false]);
+  assert.equal((await beat())[0], 3);
+  // The background holds for itself, also against the scene it follows.
+  await fresh("afterClick='hold';back.auto.link='scene';back.auto.pairs[7]=4;back.auto.pairs[9]=5");
+  await page.eval("backPads[8].click()");
+  await beat();
+  assert.deepEqual(await now(), [7, 8]);
+  await page.eval("goBack()");
+  assert.deepEqual([await now(), await page.eval("held.back")], [[7, 5], false]);
+  // Auto, another setting or a queue applied at once end it too, without a jump.
+  for (const end of ["$('run-auto').click()", "document.querySelectorAll('#afterBox button')[0].click()", "seqEdit(d=>{d.route=[7,9,2]},'tree');applyNow('tree')"]) {
+    await fresh("afterClick='hold'");
+    await page.eval("buttons[7].click();phrase=500;0");
+    await page.eval(end);
+    await page.eval("advance(0,0)");
+    assert.deepEqual(await page.eval("[scene,phrase,held.tree]"), [7, 0, false], end);
+  }
+  // Nothing to hold when nothing changes by itself.
+  await fresh("afterClick='hold';setLanes(false,false)");
+  await page.eval("buttons[7].click()");
+  assert.equal(await page.eval("held.tree"), false);
+});
