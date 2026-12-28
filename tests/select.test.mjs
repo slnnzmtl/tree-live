@@ -61,19 +61,23 @@ test("every contour of the sample can be selected by a click, in the smallest wi
   await page.width(1360);
 });
 
-test("only points of the selected contour that are shown can be dragged", async () => {
+test("only points of the selected contour that are shown can be dragged; otherwise the branch moves as it is", async () => {
+  // The same drag on a point of the limb, with something else before it.
+  for (const [before, shown, name] of [[[], true, "nothing was selected"], [[900, 700], true, "another contour was selected"], [[1000, 510], false, "Points is off"], [[1000, 510], true, null]]) {
+    await fresh();
+    if (before.length) await click(...before);
+    if (!shown) await page.eval("$('nodes').click();0");
+    await click(1100, 500, 1, [40, 40]);
+    // The mouse moved by 40 pixels of the screen, which are more in the picture.
+    const by = 40 * await page.eval("W/stage.clientWidth"), limb = await points("Limb");
+    [[900, 500], [1100, 500], [1300, 500]].forEach(([x, y], i) => {
+      const d = name || i === 1 ? by : 0;
+      near(limb[i][0], x + d, 2); near(limb[i][1], y + d, 2);
+    });
+    assert.deepEqual([await picked(), await steps()], [["Limb", name ? -1 : 1], [1, 0]]);
+  }
   await fresh();
-  const was = await mask();
-  await click(1100, 500, 1, [40, 40]);
-  assert.equal(await mask(), was, "nothing was selected");
-  await click(900, 700);
-  await click(1100, 500, 1, [40, 40]);
-  assert.equal(await mask(), was, "another contour was selected");
-  assert.deepEqual(await picked(), ["Limb", -1]);
-  await page.eval("$('nodes').click();0");
-  await click(1100, 500, 1, [40, 40]);
-  assert.equal(await mask(), was, "Points is off");
-  await page.eval("$('nodes').click();0");
+  await click(1000, 510);
   // 6 pixels of the screen around a point, 8 around the selected one.
   const px = await page.eval("W/stage.clientWidth");
   await click(1100, 500 + 7 * px);
@@ -219,6 +223,8 @@ test("Delete takes the point, or the whole branch and only that; the arrows move
 
 test("a double-click adds a point on the line of the selected branch, and none on a point or beside", async () => {
   await fresh();
+  await click(1000, 500, 2);
+  assert.deepEqual([(await points("Limb")).length, await picked(), await steps()], [3, ["Limb", -1], [0, 0]], "it was not selected before");
   await click(1000, 500, 2);
   assert.deepEqual([(await points("Limb")).length, await picked(), await steps()], [4, ["Limb", 1], [1, 0]]);
   await click(1000, 500, 2);

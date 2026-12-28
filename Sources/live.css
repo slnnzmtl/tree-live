@@ -151,6 +151,9 @@ body:not(.editing) .steps{display:none}
 #editBox:not([hidden]){display:flex;flex-direction:column;gap:10px}
 #stage{border:1px solid #263034;border-radius:8px}
 .hint{padding:0}
+/* What the line says changes under the pointer; its height must not. */
+.editing:not(.orbstep) #stepHint{flex:1;min-width:0;text-align:right}
+@media(max-width:1100px){.editing:not(.orbstep) #stepHint{min-height:43px}}
 #livePreview{background:#000;width:100%;display:block;border-radius:5px}
 .sw{flex:1;justify-content:center;min-height:36px;border:1px solid #2a3438;border-radius:6px;background:#161c1f;cursor:pointer;font-size:13px}
 .sel{border-top:3px solid #bdff57}
@@ -221,6 +224,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #keysCard .also{margin:16px 0 8px}
 /* Map on a narrower window: the bars stay on one line, down to the width where the header wraps too. */
 @media(max-width:1359px){#panelBtn kbd{display:none}#overlay input{width:50px}.editing #modeBox small{display:none}.editing .topBar button{padding:5px 6px}.editing #editBox .bar button,.editing #editBox .bar .btn{padding:4px 5px}.editing .topBar{gap:6px}}
+/* Where the bar of the map does not hold all it can show, it always has two lines: what it says and its buttons are the second. One that came and went with them would move the picture under the hand. */
+@media(max-width:1180px){.editing #draftBar{row-gap:3px}.editing #draftBar::after{content:'';flex-basis:100%;order:1}.editing #draftBar :is(#draftText,.push){order:2}}
 /* Sequence: the queue in order, and the pads to fill it from. */
 #seqBox,#seqTools{display:flex;flex-direction:column;gap:10px}#seqBox[hidden],#seqTools[hidden]{display:none}
 #sqAir{flex-direction:row;align-items:center;padding:9px 12px}.airHead{display:flex;flex-direction:column;width:118px;flex:none;font-size:12px;color:#a9b5b9}.airHead b{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#bdff57}.airHead span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sqAirRound{flex:none;text-align:right;line-height:1.4;font-size:11px}
