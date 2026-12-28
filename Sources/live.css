@@ -224,6 +224,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #keysCard .also{margin:16px 0 8px}
 /* Map on a narrower window: the bars stay on one line, down to the width where the header wraps too. */
 @media(max-width:1359px){#panelBtn kbd{display:none}#overlay input{width:50px}.editing #modeBox small{display:none}.editing .topBar button{padding:5px 6px}.editing #editBox .bar button,.editing #editBox .bar .btn{padding:4px 5px}.editing .topBar{gap:6px}}
+/* Where the bar of the map does not hold all it can show, it always has two lines: what it says and its buttons are the second. One that came and went with them would move the picture under the hand. */
+@media(max-width:1180px){.editing #draftBar{row-gap:3px}.editing #draftBar::after{content:'';flex-basis:100%;order:1}.editing #draftBar :is(#draftText,.push){order:2}}
 /* Sequence: the queue in order, and the pads to fill it from. */
 #seqBox,#seqTools{display:flex;flex-direction:column;gap:10px}#seqBox[hidden],#seqTools[hidden]{display:none}
 #sqList{display:flex;flex-wrap:wrap;gap:6px;min-height:92px;align-content:flex-start;margin:10px 0}
