@@ -18,9 +18,9 @@ const backPads=backNames.map((n,i)=>{
 });
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
-function cueBack(i){seqCue('back');back.on=true;backSelect(i)}
+function cueBack(i){byHand(()=>{back.on=true;backSelect(i)})}
 // The layer stays off when it is.
-function stepBack(d){seqCue('back');backSelect(back.mode+d)}
+function stepBack(d){byHand(()=>backSelect(back.mode+d))}
 const backTouch=()=>{if(back.auto.profile>=0)back.auto.dirty=true};
 const backUsesQueue=()=>back.auto.link==='queue'&&back.auto.order!=='all';
 
@@ -152,7 +152,8 @@ function backLanes(seq,mod){
  const a=back.auto;
  if(seq!==a.seq){a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
  if(mod!==a.mod){a.mod=mod;backPhase=0}
- backShow()
+ // The sheet in Sequence shows whether the background changes by itself.
+ backShow();seqDraw()
 }
 $('bSeqPill').onclick=e=>{backLanes(!back.auto.seq,back.auto.mod);e.currentTarget.blur()};
 $('bMod').onclick=$('bModPill').onclick=e=>{backLanes(back.auto.seq,!back.auto.mod);e.currentTarget.blur()};

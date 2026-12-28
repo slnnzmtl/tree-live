@@ -145,6 +145,8 @@ test("all pads and the controls for an emergency fit the window; the small one k
     // Six pads in a row where eight are too narrow to read, and three in the narrowest window.
     for (const [w, n] of [[1181, 8], [1100, 6], [760, 3]]) {
       await p.width(w, 800);
+      // The strip still says the longest name and the beats to it.
+      assert.deepEqual(await p.eval("$('timeBar').classList.add('planned');$('beatNo').textContent='BEAT 256 / 256';$('routeInfo').textContent='Paused · Black Parasite in 256 beats';['timeBar','routeInfo'].filter(id=>$(id).scrollWidth>$(id).clientWidth)"), [], `the time strip at ${w}`);
       assert.deepEqual(await p.eval("['bank'].map(id=>getComputedStyle($(id)).gridTemplateColumns.split(' ').length)"), [n]);
       assert.deepEqual(await p.eval("[...buttons,...backPads].map(b=>b.querySelector('b')).filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent)"), [], `the names on the pads at ${w}`);
       assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
@@ -656,6 +658,61 @@ test("L goes through the layouts, the choice is remembered, and Details open ove
     await p.eval("localStorage.setItem('treelive2.layout','round')");
     await p.reload();
     assert.deepEqual(await now(), ["standard", "standard"]);
+    assert.deepEqual(p.errors, []);
+  } finally { p.close(); }
+});
+
+test("Manual, Motion and Auto set the lanes of both layers, and any other mix is CUSTOM", async () => {
+  await open();
+  await page.eval("setEditing(false);if(!paused)$('pause').click();back.on=true;back.auto.link='queue';setLanes(false,false);backLanes(false,false);0");
+  const lanes = () => page.eval("[tSeq,tMod,back.auto.seq,back.auto.mod]");
+  const shown = () => page.eval("(()=>{frame(performance.now());return [$('runSay').textContent,[...document.querySelectorAll('#runMode [aria-pressed=true]')].map(b=>b.textContent).join()]})()");
+  assert.deepEqual(await shown(), ["AUTO", "Manual"]);
+  for (const [k, say, want] of [["motion", "Motion", [false, true, false, true]], ["auto", "Auto", [true, true, true, true]], ["manual", "Manual", [false, false, false, false]]]) {
+    await page.eval(`$('run-${k}').click()`);
+    assert.deepEqual([await lanes(), await shown()], [want, ["AUTO", say]]);
+  }
+  // One lane apart from the rest, with its own switch.
+  await page.eval("$('run-auto').click();$('bModPill').click()");
+  assert.deepEqual(await shown(), ["CUSTOM", ""]);
+  // A brings back what ran before Manual.
+  await page.eval("$('run-manual').click();$('arm').click();$('backArm').click()");
+  assert.deepEqual(await lanes(), [true, true, true, false]);
+  // The switch leaves the background layer off, and a layer that is off has no say.
+  await page.eval("$('backOn').click()");
+  assert.deepEqual(await shown(), ["AUTO", "Auto"]);
+  await page.eval("$('run-motion').click()");
+  assert.deepEqual([await page.eval("back.on"), await shown()], [false, ["AUTO", "Motion"]]);
+  // Choosing what already runs does not touch the count.
+  assert.equal(await page.eval("$('run-auto').click();phrase=20;$('run-auto').click();phrase"), 20);
+  await page.eval("$('run-manual').click();$('pause').click()");
+});
+
+test("after a click the count starts again, or is kept for both layers, and the choice is remembered", async () => {
+  const p = await openPage({ still: true, dir });
+  try {
+    const count = (act) => p.eval(`(()=>{if(!paused)$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'queue',span:32});setLanes(true,true);select(3);phrase=40;backPhrase=20;${act};return [phrase,backPhrase]})()`);
+    const tree = ["buttons[7].click()", "$('next').click()", "shortcut({code:'Digit6',key:'6',preventDefault(){}})"], back = ["backPads[4].click()", "$('backFwd').click()", "shortcut({code:'BracketLeft',key:'[',preventDefault(){}})"];
+    assert.equal(await p.eval("$('afterClick').selectedOptions[0].textContent"), "Start again");
+    for (const act of tree) assert.deepEqual(await count(act), [0, 20], act);
+    for (const act of back) assert.deepEqual(await count(act), [40, 0], act);
+    // A press in the page: it leaves no list with the focus, where the keys of the show would do nothing.
+    const chips = () => p.eval("[...document.querySelectorAll('#afterBox button')].map(b=>[b.textContent,b.classList.contains('active')])");
+    assert.deepEqual(await chips(), [["Start again", true], ["Keep the count", false]]);
+    const pick = async (v) => { await p.eval(`document.querySelectorAll('#afterBox button')[${v === "keep" ? 1 : 0}].click()`); assert.equal(await p.eval("document.activeElement===document.body"), true); };
+    await pick("keep");
+    for (const act of [...tree, ...back]) assert.deepEqual(await count(act), [40, 20], act);
+    // The change comes when it was due, and the queue goes on from the chosen scene.
+    assert.deepEqual(await p.eval("(()=>{vals.order='all';setControl('auto',64);select(3);phrase=63.5;buttons[7].click();const was=scene;advance(0,0);const still=scene;phrase=64.25;advance(0,0);return [was,still,scene,phrase]})()"), [7, 7, 8, 0.25]);
+    // A background that was off has no count to keep.
+    assert.equal(await p.eval("back.on=false;backPhrase=500;backPads[2].click();backPhrase"), 0);
+    // It belongs to this computer, not to the show.
+    assert.equal(await p.eval("JSON.stringify(config()).includes('afterClick')"), false);
+    await p.reload();
+    assert.deepEqual(await chips(), [["Start again", false], ["Keep the count", true]]);
+    assert.deepEqual(await count("buttons[7].click()"), [40, 20]);
+    await pick("again");
+    assert.deepEqual(await count("buttons[7].click()"), [0, 20]);
     assert.deepEqual(p.errors, []);
   } finally { p.close(); }
 });

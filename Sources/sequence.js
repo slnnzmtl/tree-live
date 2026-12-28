@@ -85,13 +85,6 @@ function seqBoundary(l){
  if(ran)seqDraw();
  return own
 }
-// A cue by hand takes the lead: a switch that waited is called off, its queue stays in the draft.
-function seqCue(l){
- const off=l==='tree'?['tree',...(seqWithTree()?['back']:[])]:['back'];
- if(!off.some(k=>seq[k].pend))return;
- const kept=off.some(k=>seq[k].pend&&seq[k].draft);for(const k of off)seq[k].pend=null;seqDraw();say('Changed by hand, so the new queue does not come in by itself.'+(kept?' It is still in Sequence.':''))
-}
-
 function openSequence(l){if(l)seqLayer=l;setEditing(false);sequencing=true;seqAt=-1;showSpace();seqDraw()}
 function showSpace(){
  $('seqBox').hidden=$('seqTools').hidden=!sequencing;$('mixer').hidden=editing||sequencing;document.body.classList.toggle('sequencing',sequencing);
@@ -99,6 +92,8 @@ function showSpace(){
 }
 $('tabSeq').onclick=()=>openSequence();$('tSetup').onclick=()=>openSequence('tree');$('bSetup').onclick=()=>openSequence('back');
 const seqPick=i=>seqEdit(d=>{
+ // “By hand” with a queue made earlier: it comes back, with this one in it.
+ if(d.link==='manual'&&d.order!=='all'&&d.route.length){d.link='queue';if(!d.route.includes(i))d.route=[...d.route,i];seqAt=d.route.indexOf(i);return}
  // “In order” has no queue of its own: the first click starts one.
  if(!seqUses(d)){if(d.link)d.link='queue';if(d.order==='all')d.order='set';d.route=[]}
  d.route=d.route.includes(i)?d.route.filter(x=>x!==i):[...d.route,i];seqAt=d.route.indexOf(i)

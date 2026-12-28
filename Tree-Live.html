@@ -249,11 +249,16 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #phraseBars i{flex:1;height:10px;border-radius:2px;background:linear-gradient(90deg,#bdff57 var(--f,0%),#232d31 var(--f,0%))}
 #phraseBars i:nth-child(4n+1){background:linear-gradient(90deg,#bdff57 var(--f,0%),transparent var(--f,0%)),linear-gradient(90deg,#4a595e 2px,#232d31 2px)}
 #phraseBars::after{content:'';position:absolute;right:0;top:-4px;bottom:-1px;width:3px;border-radius:2px;background:#3a474b}.planned #phraseBars::after{background:var(--c)}
+#runMode{display:flex;align-items:center;gap:4px}#runSay{font:11px ui-monospace,Menlo,monospace;letter-spacing:.4px;color:#a9b5b9;width:7ch}#runSay.custom{color:#ffb454}#runMode button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
 #soundChip{color:#a9b5b9}#soundChip[aria-checked=true],#soundChip.fed{color:#e9efec}#soundChip.warn{border-color:#ffb454}
 #soundState{font:11px ui-monospace,Menlo,monospace;letter-spacing:.5px;min-width:5ch}
 .lv{display:flex;align-items:flex-end;gap:2px;height:14px}.lv i{width:3px;height:3px;border-radius:1px;background:#3a474b}
 #soundChip[aria-checked=true] .lv i,#soundChip.fed .lv i{background:#bdff57}
 #pause{min-width:112px}#pause.active kbd{color:#131c08;border-color:#6c8f2c}
+/* The line with the next scene and its beats is worth more than the letters of the keys. */
+@media(max-width:1359px){#timeBar kbd,#soundState{display:none}#pause{min-width:78px}.phraseBox{padding:0 8px}}
+@media(max-width:1279px){#timeBar{column-gap:7px}#tempo{width:78px}}
+@media(min-width:821px) and (max-width:1180px){.phraseBox{flex-basis:400px}}
 /* Accents: the strobe is amber while it is on, here and in the header. */
 .hits{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
 .hits button{min-height:52px;padding:2px 4px;font-size:15px;line-height:1.25}.hits #strobe,.hits #strobeF{font-size:14px}.hits small{display:block;font:11px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
@@ -319,6 +324,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 /* The pads. */
 .layer{gap:8px;padding:9px 10px 10px}
 .layerHead{display:flex;align-items:center;gap:6px}.layerHead h3{font-size:15px;margin-right:4px}
+#afterBox{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:#a9b5b9;white-space:nowrap}#afterBox .chips{flex-wrap:nowrap}#afterBox .chips button{min-height:28px;padding:0 8px;font-size:12px}
 .layerHead button{min-height:28px;padding:0 10px;font-size:12.5px}.layerHead .sq{width:30px;padding:0;font-size:14px}.layerHead .push{margin-left:auto}
 #bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#backBank{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
 #bank button,#backBank button{position:relative;height:var(--pad);min-height:0;padding:0;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,#12171a);border:2px solid #232d31;overflow:hidden;isolation:isolate}
@@ -394,6 +400,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="bpm"><input type="number" min="40" max="260" value="150" step=".1" id="tempo" aria-label="BPM"><small>BPM</small></label>
 <div class="tempoKeys"><button id="bpmDown" aria-label="Slower">−</button><button id="bpmUp" aria-label="Faster">+</button><button id="tap" title="T">Tap <kbd>T</kbd></button><button id="resetBeat" title="Start the phrase and the cycle again">Beat 1</button></div>
 <div class="phraseBox"><div class="phraseHead"><span id="beatNo">BEAT 1 / 64</span><span id="flag"><i id="flagDot"></i><span id="routeInfo"></span></span></div><div id="phraseBars" aria-hidden="true"></div></div>
+<div id="runMode" role="group" aria-label="What runs by itself"><small id="runSay">AUTO</small><button id="run-manual" aria-pressed="false" title="Nothing changes or moves by itself">Manual</button><button id="run-motion" aria-pressed="false" title="Motion runs, you change the scenes">Motion</button><button id="run-auto" aria-pressed="false" title="Scenes change and Motion runs">Auto</button></div>
 <button id="soundChip" class="switch" role="switch" aria-checked="false" title="Turn the sound input on or off">Sound<span class="lv" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundState">off</span><i class="tgl"></i></button>
 <button id="pause" title="Space">Pause <kbd>Space</kbd></button>
 </div>
@@ -420,7 +427,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </div>
 </div>
 <section class="card layer" id="treeLayer" aria-label="Scenes">
-<div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
+<div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><div id="afterBox" role="group" aria-label="After a click" title="What the count to the next change does when you choose a scene or a background by hand"><span>After a click</span><div class="chips" data-for="afterClick"></div><select id="afterClick" hidden><option value="again">Start again</option><option value="keep">Keep the count</option></select></div><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
 <div id="bank" role="group" aria-label="Scenes"></div>
 </section>
 <section class="card layer" id="backLayer" aria-label="Backgrounds">
@@ -2102,10 +2109,36 @@ $('arm').onclick=()=>{
  $('arm').blur()
 };
 $('tSnd').onclick=()=>{tSnd=!tSnd;displayAuto();$('tSnd').blur()};
+// “Manual / Motion / Auto” in the time strip: one switch for the lanes of both layers. Any other mix of them is “Custom”. It never turns the background layer on or off, and a layer that is off has no say in what the switch shows.
+const runModes={manual:[false,false],motion:[false,true],auto:[true,true]};
+let runShown='';
+function setRun(k){
+ const [seq,mod]=runModes[k],a=back.auto;
+ // “A” brings back what ran before.
+ if(k==='manual'){if(tSeq||tMod)tMemo=[tSeq,tMod];if(a.seq||a.mod)a.memo=[a.seq,a.mod]}
+ setLanes(seq,mod);backLanes(seq,mod);showRun()
+}
+function showRun(){
+ const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
+ if(now===runShown)return;runShown=now;
+ for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
+ $('runSay').textContent=now==='custom'?'CUSTOM':'AUTO';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
+}
+for(const k in runModes)$('run-'+k).onclick=()=>{$('run-'+k).blur();setRun(k)};
+// “After a click”: what the counts do when a scene or a background is chosen by hand. Remembered on this computer, not in the project.
+let afterClick='again';
+try{if(localStorage.getItem('treelive2.afterClick')==='keep')afterClick='keep'}catch{}
+$('afterClick').value=afterClick;
+$('afterClick').onchange=()=>{afterClick=$('afterClick').value;try{localStorage.setItem('treelive2.afterClick',afterClick)}catch{}};
+// A choice by hand. A queue that waits for the next change goes on waiting. The count of a layer that was off means nothing, so that one starts again.
+function byHand(run){
+ const at=phrase,backAt=back.on?backPhrase:0;run();
+ if(afterClick==='keep'){phrase=at;backPhrase=backAt}
+}
 // A pad picks the scene.
 function padTree(i){cueTree(i);swapPane('backPane','treePane')}
 // A scene chosen by hand.
-function cueTree(i){seqCue('tree');select(i)}
+function cueTree(i){byHand(()=>select(i))}
 $('depth').oninput=()=>{touch();displayAuto()};
 for(const id of ['motion','period'])$(id).onchange=()=>{touch();phase=0;displayAuto();$(id).blur()};
 $('punch').onchange=()=>{displayAuto();$('punch').blur()};
@@ -2148,6 +2181,7 @@ function treeNext(){
 const nextSaid={tree:'',back:''};
 let shown='';
 function showNext(){
+ showRun();
  const span=num('auto'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=!auto&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
@@ -2246,9 +2280,9 @@ const backPads=backNames.map((n,i)=>{
 });
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
-function cueBack(i){seqCue('back');back.on=true;backSelect(i)}
+function cueBack(i){byHand(()=>{back.on=true;backSelect(i)})}
 // The layer stays off when it is.
-function stepBack(d){seqCue('back');backSelect(back.mode+d)}
+function stepBack(d){byHand(()=>backSelect(back.mode+d))}
 const backTouch=()=>{if(back.auto.profile>=0)back.auto.dirty=true};
 const backUsesQueue=()=>back.auto.link==='queue'&&back.auto.order!=='all';
 
@@ -2380,7 +2414,8 @@ function backLanes(seq,mod){
  const a=back.auto;
  if(seq!==a.seq){a.seq=seq;backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0};if(seq)backFollowScene(scene)}
  if(mod!==a.mod){a.mod=mod;backPhase=0}
- backShow()
+ // The sheet in Sequence shows whether the background changes by itself.
+ backShow();seqDraw()
 }
 $('bSeqPill').onclick=e=>{backLanes(!back.auto.seq,back.auto.mod);e.currentTarget.blur()};
 $('bMod').onclick=$('bModPill').onclick=e=>{backLanes(back.auto.seq,!back.auto.mod);e.currentTarget.blur()};
@@ -2484,13 +2519,6 @@ function seqBoundary(l){
  if(ran)seqDraw();
  return own
 }
-// A cue by hand takes the lead: a switch that waited is called off, its queue stays in the draft.
-function seqCue(l){
- const off=l==='tree'?['tree',...(seqWithTree()?['back']:[])]:['back'];
- if(!off.some(k=>seq[k].pend))return;
- const kept=off.some(k=>seq[k].pend&&seq[k].draft);for(const k of off)seq[k].pend=null;seqDraw();say('Changed by hand, so the new queue does not come in by itself.'+(kept?' It is still in Sequence.':''))
-}
-
 function openSequence(l){if(l)seqLayer=l;setEditing(false);sequencing=true;seqAt=-1;showSpace();seqDraw()}
 function showSpace(){
  $('seqBox').hidden=$('seqTools').hidden=!sequencing;$('mixer').hidden=editing||sequencing;document.body.classList.toggle('sequencing',sequencing);
@@ -2498,6 +2526,8 @@ function showSpace(){
 }
 $('tabSeq').onclick=()=>openSequence();$('tSetup').onclick=()=>openSequence('tree');$('bSetup').onclick=()=>openSequence('back');
 const seqPick=i=>seqEdit(d=>{
+ // “By hand” with a queue made earlier: it comes back, with this one in it.
+ if(d.link==='manual'&&d.order!=='all'&&d.route.length){d.link='queue';if(!d.route.includes(i))d.route=[...d.route,i];seqAt=d.route.indexOf(i);return}
  // “In order” has no queue of its own: the first click starts one.
  if(!seqUses(d)){if(d.link)d.link='queue';if(d.order==='all')d.order='set';d.route=[]}
  d.route=d.route.includes(i)?d.route.filter(x=>x!==i):[...d.route,i];seqAt=d.route.indexOf(i)
