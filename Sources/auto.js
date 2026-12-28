@@ -149,8 +149,8 @@ function nextScene(){
  return q[(i+1)%q.length]
 }
 // A queue that waits for this change comes in first and starts afresh, see seqBoundary.
-function peekNext(){
- const p=seq.tree.pend,order=p?p.order:vals.order,q=order==='all'?allScenes:p?p.route:route;
+function peekNext(p=seq.tree.pend){
+ const order=p?p.order:vals.order,q=order==='all'?allScenes:p?p.route:route;
  if(!q.length)return scene;
  if(q.length===1)return q[0];
  const i=q.indexOf(scene);
@@ -164,8 +164,6 @@ function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
  return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?peekNext():-2
 }
-// What the Sequence tab says about the next change of each layer.
-const nextSaid={tree:'',back:''};
 let shown='';
 function showNext(){
  showRun();
@@ -177,7 +175,6 @@ function showNext(){
  $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
  $('treeDeck').classList.toggle('cued',c);$('uncueTree').hidden=!c;$('goTree').disabled=go===-2;
  $('nextName').textContent=empty?'Queue is empty':go===-2?'Waits for Program':go<0?'Random':names[go];
- nextSaid.tree=!tSeq?'You change the scene':onHold.tree?'Held until “Go” in Live':!auto?(empty?'The queue is empty: add scenes':'Changes wait until the output is back on Program'):(nx<0?'next: random':'next: '+two(nx+1)+' '+names[nx])+' · in '+left+' '+beatsWord(left);
  $('routeInfo').textContent=auto?(paused?'Paused · ':'')+(nx<0?'A random scene':names[nx])+' in '+dol(left)+(paused?'':' · '+secs+' s'):!tSeq?'You change the scene':onHold.tree?'Held until “Go”':empty?'The queue is empty':'Waits for Program on the output';
  $('timeBar').classList.toggle('planned',auto);$('timeBar').style.setProperty('--c',nx<0?'#a9b5b9':'#'+palette[nx]);
  padCue(buttons,scene,go,cue.tree);
