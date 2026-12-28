@@ -71,10 +71,11 @@ $('queueView').onclick=()=>{queueView=!queueView;sw('queueView',queueView);docum
 // NOW on the pad that plays, NEXT on the one that comes by itself.
 // A cue is amber, also while something keeps it waiting.
 function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),q=i===cued,up=i===next&&i!==now;b.classList.toggle('next',up&&!q);b.classList.toggle('cued',q);c.hidden=i!==now&&!up&&!q;c.textContent=q?'CUED':i===now?'NOW':up?'NEXT':''})}
+function seqSum(){$('tSeqSum').textContent=tSeq?dol(treeSpan())+' · '+(usesQueue()?'Queue':'All'):'Off: you change it'}
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
  sw('arm',any);sw('tMod',tMod);sw('tSnd',tSnd);
- sw('tSeqPill',tSeq);$('tSeqSum').textContent=tSeq?dol(treeSpan())+' · '+(usesQueue()?'Queue':'All'):'Off: you change it';
+ sw('tSeqPill',tSeq);seqSum();
  sw('tModPill',tMod);$('tModSay').textContent=tMod?optText('motion')+' · '+num('period'):'Off';
  $('tModSum').textContent=!tMod?'off: the sliders stay put':profile<0?'moves speed, brightness, hue':programs[profile][0]+(tDirty?' · edited':'');
  $('tWave').setAttribute('d',wavePath(vals.motion,num('depth')));$('tWave').setAttribute('stroke',tMod?'#bdff57':'#a9b5b9');
@@ -126,7 +127,8 @@ function byHand(l,run){
  const at=phrase,backAt=back.on?backPhrase:0;onHold[l]=false;run();
  // Only what would change by itself has to be held.
  if(afterClick==='hold')onHold[l]=l==='tree'?tSeq:back.on&&back.auto.seq;
- if(afterClick==='keep'){phrase=at;backPhrase=backAt}
+ // A block that is shorter than what has passed goes on from where that falls in it.
+ if(afterClick==='keep'){phrase=at%treeSpan();backPhrase=backAt%backSpan()}
 }
 // A pad picks the scene.
 function padTree(i){cueTree(i);swapPane('backPane','treePane')}
@@ -144,7 +146,8 @@ function nextScene(){
  const order=vals.order,q=order==='all'?allScenes:route;
  if(!q.length)return item;
  if(q.length===1)return q[0];
- let i=q.indexOf(item);
+ // “In order” knows only scenes, not the blocks of a queue.
+ const i=q.indexOf(order==='all'?sceneOf(item):item);
  if(smartOrders.includes(order))return orderPick(order,q,item,treeHues,ord,true);
  if(order==='random'){
   if(!bag.length)fillBag();
@@ -159,7 +162,7 @@ function nextScene(){
 // A queue that waits for this change comes in first and starts afresh, see seqBoundary.
 function peekNext(p=seq.tree.pend){
  const order=p?p.order:vals.order,q=order==='all'?allScenes:p?p.route:route;
- const at=p&&!q.includes(item)?itemFor(q,-1,scene):item;
+ const at=order==='all'?sceneOf(item):p&&!q.includes(item)?itemFor(q,-1,scene):item;
  if(!q.length)return at;
  if(q.length===1)return q[0];
  const i=q.indexOf(at);

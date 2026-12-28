@@ -115,7 +115,7 @@ function backAdvance(db,dt){
 }
 // The background after the next change, -1 for a random one, and the turn of its colour: when the tree goes to scene t, or without t at the background's own change. go: “Go” asks, which ends a hold. A queue that waits for that change comes in with it.
 function backComes(t,go){
- const a=back.auto,own=t===undefined,p=own||go||backWithTree()?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?item:t,{back:pair,shift:turn}=pairOf(i,t===undefined?{[item]:itemOwn()}:(seq.tree.pend||{own:usesQueue()?treeOwn:{}}).own,pairs,shifts);
+ const a=back.auto,own=t===undefined,p=own||go||backWithTree()?seq.back.pend:null,{link,pairs,shifts}=p||{...a,link:a.seq?a.link:'manual'},i=own?item:t,{back:pair,shift:turn}=pairOf(i,t===undefined?{[item]:itemOwn()}:(o=>o.order==='all'?{}:o.own)(seq.tree.pend||{order:vals.order,own:treeOwn}),pairs,shifts);
  if(!own&&onHold.back&&!go)return {back:back.mode,shift:0};
  if(cue.back>=0&&back.on&&(own||p||link==='scene'))return {back:cue.back,shift:link==='scene'&&pair===cue.back?turn:0};
  if(link==='scene')return {back:pair,shift:turn};

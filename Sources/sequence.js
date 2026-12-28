@@ -8,7 +8,7 @@ const seq={tree:{draft:null,pend:null,past:[],future:[]},back:{draft:null,pend:n
 let sequencing=false,seqLayer='tree',seqAt=-1,seqShown='';
 const sameSeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),seqNow=l=>seq[l].draft||seqLayers[l].live();
 // What a queue's items have of their own, without the ones that are gone.
-function seqTidy(d){const own={};for(const id of d.route){const o=d.own?.[id];if(o&&Object.keys(o).length)own[id]=o}d.own=own}
+function seqTidy(d){const own={};for(const id of d.route){const o={};for(const k of ['len','back','shift'])if(d.own?.[id]?.[k]!==undefined)o[k]=d.own[id][k];if(Object.keys(o).length)own[id]=o}d.own=own}
 const lenOf=(d,id)=>d.order!=='all'&&d.own?.[id]?.len||d.span;
 // An edit: change gets a copy to work on.
 function seqEdit(change,l=seqLayer){
@@ -16,8 +16,9 @@ function seqEdit(change,l=seqLayer){
  s.past.push(seqMark(was,++seqNo));if(s.past.length>70)s.past.shift();seq.tree.future=[];seq.back.future=[];seqPut(l,d)
 }
 // What of a queue has a say in the show: one that is not in use does not, nor does the order in a set.
-const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,own:q&&d.own||{},order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
-function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seq[l].idle=null;seqFollow();seqDraw()}
+const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,own:q?Object.fromEntries(Object.entries(d.own||{}).map(([id,o])=>[id,{...o,len:o.len===d.span?undefined:o.len}]).filter(x=>Object.values(x[1]).some(v=>v!==undefined))):{},order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
+// While a queue waits, going back to what plays is an edit too: it stays when that queue comes in.
+function seqPut(l,d){seq[l].draft=!seq[l].pend&&sameSeq(d,seqLayers[l].live())?null:d;seq[l].idle=null;seqFollow();seqDraw()}
 // A draft that changes nothing goes along when the show is changed elsewhere, so that it never becomes a change nobody made. idle: the show it was last the same as.
 function seqFollow(){
  let moved=false;
@@ -27,7 +28,7 @@ function seqFollow(){
    const d={...s.draft};const same=sameSeq(d.route,s.idle.route);for(const k in live)if(sameSeq(d[k],s.idle[k])&&(k!=='own'||same))d[k]=live[k];
    s.draft=d;if(seqDrafts().includes(l))s.draft=null;moved=true
   }
-  s.idle=s.draft&&!seqDrafts().includes(l)?live:null
+  s.idle=s.draft&&!s.pend&&!seqDrafts().includes(l)?live:null
  }
  return moved
 }
@@ -138,8 +139,8 @@ const seqDrop=()=>seqEdit(d=>{if(!seqUses(d)||!(seqAt in d.route))return;d.route
 // The draft, drawn. Blocks are as long as they last.
 const beatsTime=n=>{const s=Math.round(n*60/num('tempo'));return s<60?s+' s':Math.floor(s/60)+' min '+two(s%60)+' s'},beatsAt=n=>{const s=Math.floor(n*60/num('tempo')+1e-6);return Math.floor(s/60)+':'+two(s%60)};
 const degrees=n=>(n>0?'+':n<0?'−':'')+Math.abs(n)+'°';
-// The layers whose draft would change the show. A draft that differs only in a queue that is not in use is kept, but not counted.
-const seqDrafts=()=>Object.keys(seq).filter(l=>seq[l].draft&&!sameSeq(seqSays(seq[l].draft),seqSays(seqLayers[l].live())));
+// The layers whose draft would change the show, or what waits to come in. A draft that differs only in a queue that is not in use is kept, but not counted.
+const seqDrafts=()=>Object.keys(seq).filter(l=>{const {draft,pend}=seq[l];return draft&&[seqLayers[l].live(),pend].some(x=>x&&!sameSeq(seqSays(draft),seqSays(x)))});
 // The scenes a queue goes through, by place: none for a background without a count of its own.
 const seqPlaces=(l,d)=>d.link==='scene'||d.link==='manual'?[]:d.order==='all'?seqLayers[l].names.map((_,i)=>i):d.route;
 // The orders that go by place, and so have a time for every block; the others only have a set. Two of those go by colour.
@@ -327,9 +328,9 @@ function seqDiff(){
   }
   if(own){
    // What blocks that stay have of their own now. A new block says so in one line with it.
-   const lens=q.filter(i=>p.includes(i)&&(b.own[i]?.len||0)!==(a.own[i]?.len||0)),looks=tree?q.filter(i=>p.includes(i)&&(b.own[i]?.back!==a.own[i]?.back||b.own[i]?.shift!==a.own[i]?.shift)):[],B=seqNow('back');
+   const [ao,bo]=[a,b].map(d=>seqUses(d)?d.own:{}),lens=q.filter(i=>p.includes(i)&&lenOf(b,i)!==lenOf(a,i)&&(bo[i]?.len||0)!==(ao[i]?.len||0)),looks=tree?q.filter(i=>p.includes(i)&&(bo[i]?.back!==ao[i]?.back||bo[i]?.shift!==ao[i]?.shift)):[],B=seqNow('back');
    if(lens.length>4)out.push(['~',who+lens.length+' blocks last another time']);else for(const i of lens)out.push(['~',who+name(i)+' lasts '+dol(lenOf(b,i))+', not '+lenOf(a,i)]);
-   if(looks.length>4)out.push(['~','The looks of '+looks.length+' blocks']);else for(const i of looks){const k=pairOf(i,b.own,B.pairs,B.shifts);out.push(['~',name(i)+' over '+backNames[k.back]+(k.shift?' at '+degrees(k.shift):'')])}
+   if(looks.length>4)out.push(['~','The looks of '+looks.length+' blocks']);else for(const i of looks){const k=pairOf(i,bo,B.pairs,B.shifts);out.push(['~',name(i)+' over '+backNames[k.back]+(k.shift?' at '+degrees(k.shift):'')])}
   }
   if(!tree){const i=names.map((_,i)=>i).filter(i=>a.pairs[i]!==b.pairs[i]||a.shifts[i]!==b.shifts[i]);if(i.length>4)out.push(['~','The backgrounds of '+i.length+' scenes']);else for(const k of i)out.push(['~',names[k]+' over '+backNames[b.pairs[k]]+(b.shifts[k]?' at '+degrees(b.shifts[k]):'')])}
   if(tree){const x=roundBeats(l,a),y=roundBeats(l,b);if(x&&y&&x!==y)out.push(['=','A round: '+beatsTime(x)+' → '+beatsTime(y)])}
@@ -365,7 +366,7 @@ function seqAir(){
 function seqShow(){
  if(seqFollow())seqDraw();
  const pend=Object.keys(seq).filter(l=>seq[l].pend),drafts=seqDrafts(),show=sequencing||!!pend.length,todo=drafts.filter(l=>!seq[l].pend||!sameSeq(seqSays(seq[l].draft),seqSays(seq[l].pend))),can=todo.filter(seqCan),empty=drafts.find(l=>seqEmpty(seq[l].draft)),left=can.length?Math.min(...can.map(seqLeft)):0;
- if(sequencing&&num('tempo')!==seqTempo&&!seqDrag)seqDraw();
+ if(sequencing&&num('tempo')!==seqTempo&&!seqDrag&&!$('sqTable').contains(document.activeElement))seqDraw();
  const key=[show,holding(),onHold.tree,onHold.back,back.on,pend.map(seqWaits),drafts,todo,can,left,empty,sequencing&&[scene,back.mode,back.auto.seq,treeNext(),Math.floor(phrase),tSeq,tDirty,cue.tree,direction]].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=pend.length?'follow':drafts.length?'draft':'same';if(!show)return;
  const n=drafts.length?seqDiff().filter(x=>x[0]!=='=').length:0,no=l=>l==='back'&&!back.on?' No next change for the background: its layer is off.':' No next change for the '+(l==='tree'?'tree':'background')+': “Change” is off.';

@@ -131,7 +131,7 @@ function select(i,id){
   previous=scene;scene=i;fade=duration=num('fade')
  }
  if(cue.tree===scene)cue.tree=-1;
- backFollowScene();
+ seqSum();backFollowScene();
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);

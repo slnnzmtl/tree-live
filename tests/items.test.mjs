@@ -74,6 +74,59 @@ test("what is drawn is what plays, whatever the blocks", async () => {
   assert.deepEqual(bad.slice(0, 2), []);
 });
 
+test("a scene clicked with “keep” goes on inside its own block", async () => {
+  await fresh("afterClick='keep';0");
+  await go(40);
+  await page.eval("cueTree(1);0");
+  assert.deepEqual((await go(0.01)).slice(0, 3), [1, 1, 16]);
+  assert.equal(await page.eval("Math.round(phrase)"), 8);
+  assert.deepEqual((await go(8)).slice(0, 2), [0, 100]);
+  await fresh("afterClick='keep';back.auto.link='queue';back.auto.own={4:{len:16}};backGoOn(3);backPhrase=20;byHand('back',()=>backSelect(4));backAdvance(.01,0)");
+  assert.deepEqual(await page.eval("[back.mode,Math.round(backPhrase)]"), [4, 4]);
+  await page.eval("afterClick='again';0");
+});
+
+test("“In order” goes on from the scene, whichever block that was", async () => {
+  const start = "Object.assign(back.auto,{link:'scene'});runTree({profile:-1,order:'set',span:64,route:[5,1,105,2],own:{105:{back:6,shift:20}}});select(5,105)";
+  await fresh(`${start};setControl('order','all')`);
+  assert.equal(await page.eval("sceneOf(peekNext())"), 6);
+  assert.equal((await go(64))[0], 6);
+  for (const how of ["applyNow('tree')", "applyNext('tree')"]) {
+    await fresh(`${start};seqEdit(d=>d.order='all','tree');${how}`);
+    assert.equal(await page.eval("sceneOf(goItem('tree'))"), 6);
+    assert.equal((await go(64))[0], 6);
+  }
+});
+
+test("what is announced is what comes, with cues, waiting queues and blocks of their own", async () => {
+  await fresh();
+  const bad = await page.eval(`(()=>{let n=11;const r=k=>(n=n*16807%2147483647)%k,bad=[],turn=k=>{phrase=treeSpan();advance(0,0)};
+    seqForget();
+    for(let t=0;t<1500;t++){
+      const a=r(9);
+      if(a<3)seqEdit(d=>{d.order=['set','bounce','anchor','skip','contrast','hue','all'][r(7)];if(r(2)){d.route=[];d.own={};for(let i=1+r(6);i--;){const id=newItem(d.route,r(5));d.route.push(id);if(r(2))d.own[id]={len:[8,32,128][r(3)],...(r(2)?{back:r(11),shift:r(90)}:{})}}}},'tree');
+      else if(a===3)applyNow('tree');else if(a<6)applyNext('tree');else if(a===6)setCue('tree',r(6));else if(a===7&&cue.tree<0)cueTree(r(6));
+      if(!seq.tree.pend&&usesQueue()&&!route.length)continue;
+      const next=goItem('tree'),look=nextPair(),p=seq.tree.pend,len=p?lenOf(p,next):usesQueue()&&treeOwn[next]?.len||num('auto');turn();
+      if(sceneOf(next)!==scene||look.back!==back.mode||(look.shift||0)!==backPairShift()||len!==treeSpan()||$('tSeqSum').textContent.split(' ')[0]!==String(treeSpan())){bad.push([t,vals.order,route.slice(),next,item,look,back.mode,len,treeSpan(),$('tSeqSum').textContent]);if(bad.length>3)break}
+    }
+    seqForget();return bad})()`);
+  assert.deepEqual(bad, []);
+});
+
+test("the list of changes names only what will be heard and seen", async () => {
+  await fresh("seqEdit(d=>{d.own[0]={len:32,back:9};d.order='all'},'tree')");
+  const list = await page.eval("seqDiff().map(x=>x[1])");
+  assert.ok(!list.some((x) => /lasts 64 beats, not 64|Black Parasite over Rays/.test(x)), list.join("; "));
+  // Set, put back and set again in another order is no change.
+  await fresh("runTree({profile:-1,order:'set',span:64,route:[0,1],own:{1:{len:16,back:6,shift:20}}});seqAt=1;seqDraw()");
+  await page.eval("$('sqLenOwn').click();[...$('sqLens').children].find(b=>b.textContent==='16').click()");
+  assert.deepEqual(await page.eval("[seqDrafts(),seq.tree.draft]"), [[], null]);
+  // Nor is a length of its own that is the queue's.
+  await fresh("runTree({profile:-1,order:'set',span:16,route:[0,1],own:{1:{len:16}}});seqEdit(d=>d.own={},'tree')");
+  assert.deepEqual(await page.eval("[seqDrafts(),seqDiff()]"), [[], []]);
+});
+
 test("blocks are repeated, set and put back in the draft only", async () => {
   await fresh("seqAt=1;0");
   const show = await page.eval("JSON.stringify([route,treeOwn])");

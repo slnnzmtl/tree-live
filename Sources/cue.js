@@ -14,8 +14,8 @@ const backWithTree=()=>back.on&&back.auto.seq&&seqWithTree()&&!onHold.back;
 let turning=false;
 // What “Go” would play, as in treeNext: -1 for a random one, -2 when there is nothing to go to.
 const goPeek=l=>sceneOf(goItem(l));
-// The same as an item of the queue. A cue stands for the next item with its scene, in the queue that waits when there is one.
-const cuedItem=()=>{const p=seq.tree.pend,q=p?p.route:route;return (p?p.order:vals.order)==='all'?cue.tree:itemFor(q,q.includes(item)?item:itemFor(q,-1,scene),cue.tree)};
+// The same as an item of the queue. A cue stands for the item that is due anyway when that has its scene, or else for the next one with it, in the queue that waits when there is one.
+const cuedItem=()=>{const p=seq.tree.pend,q=p?p.route:route,due=peekNext();return sceneOf(due)===cue.tree?due: (p?p.order:vals.order)==='all'?cue.tree:itemFor(q,q.includes(item)?item:itemFor(q,-1,scene),cue.tree)};
 function goItem(l){
  if(holding())return -2;
  if(cue[l]>=0)return l==='tree'?cuedItem():cue[l];
