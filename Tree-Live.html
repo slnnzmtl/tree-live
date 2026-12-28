@@ -2671,7 +2671,20 @@ function seqEdit(change,l=seqLayer){
 }
 // What of a queue has a say in the show: one that is not in use does not, nor does the order in a set.
 const seqSays=d=>{const own=!d.link||d.link==='queue',q=own&&d.order!=='all';return {...d,order:own&&d.order,span:own&&d.span,route:!q?[]:seqPlaced(d)?d.route:d.route.slice().sort((a,b)=>a-b)}};
-function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seqDraw()}
+function seqPut(l,d){seq[l].draft=sameSeq(d,seqLayers[l].live())?null:d;seq[l].idle=null;seqFollow();seqDraw()}
+// A draft that changes nothing goes along when the show is changed elsewhere, so that it never becomes a change nobody made. idle: the show it was last the same as.
+function seqFollow(){
+ let moved=false;
+ for(const l of Object.keys(seq)){
+  const s=seq[l],live=s.draft&&seqLayers[l].live();
+  if(live&&s.idle&&!sameSeq(s.idle,live)){
+   const d={...s.draft};for(const k in live)if(sameSeq(d[k],s.idle[k]))d[k]=live[k];
+   s.draft=d;if(seqDrafts().includes(l))s.draft=null;moved=true
+  }
+  s.idle=s.draft&&!seqDrafts().includes(l)?live:null
+ }
+ return moved
+}
 // Undo and redo go through the edits of both layers in the order they were made.
 let seqNo=0;const seqWhen=new WeakMap(),seqMark=(d,n)=>(seqWhen.set(d,n),d);
 function seqStep(a,b){
@@ -2941,7 +2954,7 @@ function seqDiff(){
 }
 function seqThen(){
  if(!seqDrafts().length)return 'Nothing: the draft is what plays.';
- const d=seq.tree.draft;if(!d||seqEmpty(d))return '';
+ const d=seqDrafts().includes('tree')&&seq.tree.draft;if(!d||seqEmpty(d))return '';
  if(!seqCan('tree'))return '“Change” of the tree is off. “Apply now” turns it on.';
  if(holding())return 'Changes wait until the output is back on Program.';
  const n=cue.tree>=0?cue.tree:peekNext(d);return (onHold.tree?'With “Go” ':'At the next change ')+names[scene]+' ends as planned, and '+(n<0?'a random scene of the new queue':names[n]+(cue.tree>=0?', the cued scene,':''))+' starts.'
@@ -2966,7 +2979,8 @@ function seqAir(){
 }
 // The bar under the header, for both layers, and the state of the show in the tab. Once a frame.
 function seqShow(){
- const pend=Object.keys(seq).filter(l=>seq[l].pend),drafts=seqDrafts(),show=sequencing||!!pend.length,todo=drafts.filter(l=>!sameSeq(seq[l].draft,seq[l].pend)),can=todo.filter(seqCan),empty=drafts.find(l=>seqEmpty(seq[l].draft)),left=can.length?Math.min(...can.map(seqLeft)):0;
+ if(seqFollow())seqDraw();
+ const pend=Object.keys(seq).filter(l=>seq[l].pend),drafts=seqDrafts(),show=sequencing||!!pend.length,todo=drafts.filter(l=>!seq[l].pend||!sameSeq(seqSays(seq[l].draft),seqSays(seq[l].pend))),can=todo.filter(seqCan),empty=drafts.find(l=>seqEmpty(seq[l].draft)),left=can.length?Math.min(...can.map(seqLeft)):0;
  if(sequencing&&num('tempo')!==seqTempo&&!seqDrag)seqDraw();
  const key=[show,holding(),onHold.tree,onHold.back,back.on,pend.map(seqWaits),drafts,todo,can,left,empty,sequencing&&[scene,back.mode,back.auto.seq,treeNext(),Math.floor(phrase),tSeq,tDirty,cue.tree,direction]].join();if(key===seqShown)return;seqShown=key;
  $('seqBar').hidden=!show;$('seqBar').dataset.state=pend.length?'follow':drafts.length?'draft':'same';if(!show)return;
