@@ -310,3 +310,17 @@ test("the picture stays where it is while a map is edited, computed, applied and
     await page.width(1360);
   }
 });
+
+test("the bar of a waiting queue keeps its one line in Map, where the bar of the map has two", async () => {
+  await fresh();
+  try {
+    for (const w of [900, 1180]) {
+      await page.width(w);
+      const tall = await page.eval("(()=>{const b=$('seqBar'),was=b.hidden;b.hidden=false;const h=['seqBar','draftBar'].map(id=>$(id).offsetHeight);b.hidden=was;return h})()");
+      assert.ok(tall[0] > 30 && tall[0] <= 48, `the queue's bar is ${tall[0]} high at ${w}`);
+      assert.ok(tall[1] > 60, `the map's bar is ${tall[1]} high at ${w}`);
+    }
+  } finally {
+    await page.width(1360);
+  }
+});
