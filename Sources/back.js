@@ -3,7 +3,7 @@ const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0
 const backUnits={backHue:'°',backGap:' px',backRot:'°'};
 const backHues=backColors.map(hueOf);
 let back={on:false,mode:0,follow:false,snd:true,sets:backDefaults.map(s=>s.slice()),auto:backAuto0()};
-let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
+let backLevel=0,backTime=0,backPrev=0,backFade=0,backDur=0,backPhrase=0,backPhase=0,backRate=1,backModGain=1,backModHue=0,backModTurn=0,backPace=1,backDir=1,backBag=[],backTurn=backAll.map(()=>0),backFlown=backAll.map(()=>0),backShown='',backBase=0,backOldOff=0,backOrd={left:[],at:0},backPairHue=0;
 function backConfig(){return JSON.parse(JSON.stringify(back))}
 function backRestart(){backPhase=backPhrase=0;backDir=1;backBag=[];backOrd={left:[],at:0}}
 function applyBack(o){
@@ -35,8 +35,7 @@ function backShow(){
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(a.span)+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
  sw('bModPill',a.mod);$('bModSay').textContent=a.mod?optText('backMotion')+' · '+a.period:'Off';
- $('bProgState').textContent=!any?'off':a.profile<0?'no program':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
- $('bModSum').textContent=a.mod?optText('backMotion')+' · cycle '+a.period+' · depth '+a.depth+'%':'off: the sliders stay put';
+ $('bModSum').textContent=!a.mod?'off: the sliders stay put':a.profile<0?'moves speed, brightness, hue':backPrograms[a.profile][0]+(a.dirty?' · edited':'');
  $('bWave').setAttribute('d',wavePath(a.motion,a.depth));$('bWave').setAttribute('stroke',a.mod?'#bdff57':'#a9b5b9');
  $('backDepth').value=a.depth;$('backDepthO').textContent=a.depth+'%';
  padQueue(backPads,backUsesQueue()?a.route:null);
@@ -86,17 +85,20 @@ function backLive(){
  return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain,speed:L(1)/100*backRate,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
 }
 const backFlight=()=>[backFlown[back.mode],backFlown[backPrev],+(back.sets[back.mode][8]>0),+(back.sets[backPrev][8]>0)];
+// A motion shape only leans on the background's pace: half as far as on the tree's and never backwards.
+const leanBack=([r,g,h],d)=>[Math.max(.3,Math.min(2,1+(r-1)*d*.5)),1+(g-1)*d,h*d];
 function backAdvance(db,dt){
  const a=back.auto,live=!holding();
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
  if(live&&a.seq&&back.on&&a.link==='queue'&&backPhrase>=a.span){const rem=backPhrase%a.span;seqBoundary('back');if(a.seq&&a.link==='queue')backSelect(backNext(true));else backFollowScene(scene);backPhrase=rem}
  const p=backPhase/a.period,depth=a.mod?a.depth/100:0,s=1-Math.exp(-dt*15),k=backReactNow();
- const [r,g,h]=pattern(a.motion,p%1,p);
- // A motion shape only leans on the background's pace: half as far as on the tree's, never backwards, and eased over about a third of a second, so a pattern in flight does not lurch or run in reverse.
+ const [r,g,h]=leanBack(pattern(a.motion,p%1,p),depth);
+ // The pace is eased over about a third of a second, so a pattern in flight does not lurch.
  // Sound works apart from automation: bass nudges the pace, mids turn the hue; brightness follows the bass in the shader.
- const pace=Math.max(.3,Math.min(2,1+(r-1)*depth*.5))*(1+.25*levels[0]*k);
- backRate+=(pace-backRate)*(1-Math.exp(-dt*3));backModGain+=(1+(g-1)*depth-backModGain)*s;backModHue+=(h*depth+50*levels[1]*k-backModHue)*s;
+ // backPace and backModTurn are the pace and the hue without the sound, for the dots on the bars.
+ const e=1-Math.exp(-dt*3);
+ backRate+=(r*(1+.25*levels[0]*k)-backRate)*e;backPace+=(r-backPace)*e;backModGain+=(g-backModGain)*s;backModHue+=(h+50*levels[1]*k-backModHue)*s;backModTurn+=(h-backModTurn)*s;
  // The pair's colour shift comes in over the beats of the fade, the short way round the colour circle; with no fade it is there at once.
  const turn=((backPairShift()-backPairHue)%360+540)%360-180,fd=+a.fade;
  backPairHue=((backPairHue+turn*(fd>0?1-Math.exp(-db*3/fd):1))%360+540)%360-180;

@@ -135,16 +135,13 @@ test("all pads and the controls for an emergency fit the window; the small one k
       await p.eval("for(const id of ['treeOn','orbsOn'])$(id).click();setLanes(false,false)");
       assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
     }
-    // A window this small starts with the details closed.
+    // The tab that was open comes back; a list of open sections from before the tabs opens the first of them.
+    await p.eval("heads.find(b=>b.dataset.pane==='soundPane').click()");
     await p.reload();
-    assert.equal(await p.eval("$('details').hidden"), true);
-    await p.eval("$('detailsBtn').click()");
+    assert.deepEqual(await p.eval("heads.map(b=>b.dataset.pane).filter(paneOpen)"), ["soundPane"]);
+    await p.eval("localStorage.setItem('treelive2.panes','[\"gone\",\"fxPane\",\"outPane\"]')");
     await p.reload();
-    assert.equal(await p.eval("$('details').hidden"), false);
-    // So are the sections in it.
-    await p.eval("for(const id of ['fxPane','soundPane'])if(!paneOpen(id))heads.find(b=>b.dataset.pane===id).click()");
-    await p.reload();
-    assert.deepEqual(await p.eval("heads.map(b=>b.dataset.pane).filter(paneOpen)"), ["fxPane", "soundPane"]);
+    assert.deepEqual(await p.eval("heads.map(b=>b.dataset.pane).filter(paneOpen)"), ["fxPane"]);
     // Six pads in a row where eight are too narrow to read, and three in the narrowest window.
     for (const [w, n] of [[1181, 8], [1100, 6], [760, 3]]) {
       await p.width(w, 800);
@@ -241,4 +238,124 @@ test("the strobe has a button that keeps it on and one that works while held, an
   assert.deepEqual(await page.eval("['strobe','strobeF'].map(id=>$(id).disabled)"), [true, true]);
   await page.eval("$('black').click()");
   assert.deepEqual(await page.eval("['strobe','strobeF'].map(id=>$(id).disabled)"), [false, false]);
+});
+
+test("every slider of the right column is a bar that can be pressed anywhere, with its name and value inside", async () => {
+  await open();
+  // The bars are drawn on every other frame.
+  await page.eval("setEditing(false);if(!paused)$('pause').click();setLanes(false,false);setControl('gain',35);setControl('hue',-90);frame(performance.now());frame(performance.now());showPane('backPane')");
+  await settle(page);
+  const sliders = await page.eval("[...document.querySelectorAll('#mixer input[type=range]')].map(s=>[s.id,!!s.closest('.sl')&&s.closest('.sl').querySelector('output')?.id===s.id+'O',!!s.getAttribute('aria-label')])");
+  assert.equal(sliders.length, 22);
+  for (const [id, bar, named] of sliders) assert.ok(bar && named, id);
+  // The names and values that can be seen are not cut and the control covers its bar.
+  assert.deepEqual(await page.eval("[...document.querySelectorAll('#mixer .sl')].filter(b=>b.getClientRects().length).filter(b=>{const r=b.getBoundingClientRect(),i=b.querySelector('input').getBoundingClientRect();return [b,b.querySelector('span')].some(e=>e.scrollWidth>e.clientWidth+1)||r.height<28||Math.abs(i.width-r.width)>3||Math.abs(i.height-r.height)>3}).map(b=>b.textContent)"), []);
+  // The value fills the bar from its zero.
+  const fill = (id) => page.eval(`(()=>{const b=$('${id}').closest('.sl'),r=b.getBoundingClientRect(),f=b.querySelector('.fill').getBoundingClientRect();return [(f.left-r.left)/r.width,(f.right-r.left)/r.width].map(v=>Math.round(v*100))})()`);
+  assert.deepEqual([await fill("gain"), await fill("hue")], [[0, 20], [25, 50]]);
+  // A press near the top edge, over the name, sets the value under the pointer.
+  const at = await page.eval("(()=>{const r=$('gain').getBoundingClientRect();return [r.width*.6,3]})()");
+  await page.click("#gain", ...at);
+  assert.ok(Math.abs(await page.eval("num('gain')") - 105) <= 1, "gain " + await page.eval("num('gain')"));
+  // A value set by a file or a program moves the bar too.
+  await page.eval("setControl('gain',70);frame(performance.now());frame(performance.now())");
+  assert.deepEqual(await fill("gain"), [0, 40]);
+  await page.eval("setControl('gain',175);setControl('hue',0);$('pause').click()");
+});
+
+test("the dots on a bar are where Motion takes the value, and the white dot is where it is now", async () => {
+  await open();
+  await page.eval("setEditing(false);setLanes(false,false);if(!paused)$('pause').click();demo=false;0");
+  // left and right end of each dotted piece, and the white dot, in percent of the bar.
+  const seen = (id) => page.eval(`(()=>{summaries();if(typeof showNowDots==='function')showNowDots();const b=$('${id}').closest('.sl,.rng'),r=b.getBoundingClientRect(),at=x=>Math.round((x-r.left)/r.width*1000)/10,d=b.querySelector('.nowDot');
+    return {on:!$('${id}Tag').hidden,bands:[...b.querySelectorAll('.band')].filter(e=>e.getClientRects().length).map(e=>{const q=e.getBoundingClientRect();return [at(q.left),at(q.right)]}),now:d?.getClientRects().length?at(d.getBoundingClientRect().left):null}})()`);
+  const near = (a, b, what) => { assert.equal(a.length, b.length, what); a.flat().forEach((v, i) => assert.ok(Math.abs(v - b.flat()[i]) < 1, `${what}: ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`)); };
+  assert.deepEqual(await seen("gain"), { on: false, bands: [], now: null });
+  // Breath moves brightness between .47 and .97 and speed between .32 and 1.16 at full depth, hue 22° each way.
+  await page.eval("setControl('motion','breath');setControl('depth',50);setControl('gain',140);setControl('speed',100);setControl('hue',170);setLanes(false,true);displayAuto()");
+  near((await seen("gain")).bands, [[80 * .735, 80 * .985]], "brightness");
+  near((await seen("speed")).bands, [[50 * .66, 50 * 1.08]], "speed");
+  // Colour runs round: past 180° it goes on from the other end.
+  near((await seen("hue")).bands, [[(159 + 180) / 3.6, 100], [0, 1 / 3.6]], "hue");
+  // Another shape at once, and speed beyond the end of the bar stops there.
+  await page.eval("setControl('motion','reverse');setControl('depth',100);setControl('speed',200);displayAuto()");
+  near((await seen("speed")).bands, [[0, 100]], "reverse");
+  // The background's speed is moved half as far.
+  await page.eval("Object.assign(back.auto,{mod:true,motion:'breath',depth:100});back.sets[back.mode][0]=100;back.sets[back.mode][1]=150;backShow()");
+  near((await seen("backGain")).bands, [[66.7 * .47, 66.7 * .97]], "background brightness");
+  await page.eval("showPane('backPane')");
+  near((await seen("backSpeed")).bands, [[50 * .66, 50 * 1.08]], "background speed");
+  // The white dot is the value the output gets, without what sound adds. It walks through the range and stays in it.
+  const walk = await page.eval(`(()=>{setControl('gain',100);setControl('speed',100);setControl('hue',0);const out=[];
+    for(const mode of motionNames){setControl('motion',mode);setControl('depth',100);back.auto.motion=mode;displayAuto();backShow();summaries();
+      for(let i=0;i<40;i++){advance(0,.1);backAdvance(0,.1)}
+      const go=[1e9,-1e9];let off=0,hue=0;
+      for(let i=0;i<1200;i++){levels=[1,1,1];advance(.0667,.0333);backAdvance(.0667,.0333);showNowDots();
+        const [lo,hi]=motionSpan('gain'),v=100*modGain;off=Math.max(off,lo-v,v-hi);go[0]=Math.min(go[0],v);go[1]=Math.max(go[1],v);
+        for(const id of ['speed','hue','backGain','backSpeed','backHue']){const [a,b]=motionSpan(id),n=motionNow(id);off=Math.max(off,a-n,n-b)}}
+      out.push([mode,+off.toFixed(2),go[1]-go[0]>5])}
+    levels=[0,0,0];return out})()`);
+  for (const [mode, off, moved] of walk) assert.ok(off < 1.5 && moved, `${mode} leaves its range by ${off}`);
+  await page.eval("back.auto.motion='breath';setControl('motion','breath');setControl('gain',175);setLanes(false,true);displayAuto();0");
+  const dot = await seen("gain");
+  assert.ok(Math.abs(dot.now - Math.min(100, await page.eval("num('gain')*modGain/1.75"))) < 1.5, JSON.stringify(dot));
+  // Off: only the value is left.
+  await page.eval("setLanes(false,false);back.auto.mod=false;displayAuto();backShow()");
+  assert.deepEqual(await seen("gain"), { on: false, bands: [], now: null });
+  page.close(); page = null;
+});
+
+test("Details are tabs in one place: opening one moves nothing, and a long one scrolls inside", async () => {
+  const p = await openPage({ still: true, dir });
+  try {
+    for (const [w, h] of [[1360, 855], [1280, 800]]) {
+      await p.width(w, h);
+      await settle(p);
+      const places = () => p.eval("[...document.querySelectorAll('.hits,.quick,#details,#details [role=tab]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round).join()})");
+      await p.eval("showPane('treePane')");
+      const first = await places();
+      assert.equal(first.length, 8);
+      for (const pane of ["treePane", "backPane", "fxPane", "soundPane", "outPane"]) {
+        await p.eval(`heads.find(b=>b.dataset.pane==='${pane}').click()`);
+        assert.deepEqual(await places(), first, `${pane} at ${w}`);
+        assert.deepEqual(await p.eval("[heads.filter(b=>b.getAttribute('aria-selected')==='true').map(b=>b.dataset.pane),heads.map(b=>b.dataset.pane).filter(paneOpen)]"), [[pane], [pane]]);
+        assert.ok(await p.eval("(()=>{const a=document.querySelector('aside'),d=$('details').getBoundingClientRect();return a.scrollHeight<=a.clientHeight+1&&d.bottom<=innerHeight})()"), `the column does not scroll at ${w}`);
+        assert.ok(await p.eval(`(()=>{const e=$('${pane}');return e.scrollWidth<=e.clientWidth+1&&(e.scrollHeight<=e.clientHeight+1||getComputedStyle(e).overflowY==='auto')&&e.clientHeight>180})()`), `${pane} at ${w}`);
+      }
+      assert.ok(await p.eval("heads.every(b=>b.scrollWidth<=b.clientWidth+1)"), `the names of the tabs at ${w}`);
+    }
+    // A pad of one layer brings up that layer's tab in place of the other layer's, and leaves the others alone.
+    await p.eval("showPane('backPane');padTree(3)");
+    assert.equal(await p.eval("paneOpen('treePane')"), true);
+    await p.eval("showPane('soundPane');padBack(3)");
+    assert.equal(await p.eval("paneOpen('soundPane')"), true);
+    // A dot on the tab whose layer moves by itself, and the summary as its title.
+    await p.eval("setLanes(true,false);summaries()");
+    assert.deepEqual(await p.eval("[heads[0].classList.contains('lit'),heads[2].classList.contains('lit'),/no program/.test(heads[0].title)]"), [true, false, true]);
+    // Where the column lies under the pads its width does not follow the tab, and the bars keep their length.
+    for (const w of [1181, 900, 822]) {
+      await p.width(w, 800);
+      await settle(p);
+      const wide = await p.eval("heads.map(b=>{b.click();return Math.round(document.querySelector('.quick').getBoundingClientRect().width)})");
+      assert.equal(new Set(wide).size, 1, `${w}: ${wide}`);
+      assert.deepEqual(await p.eval("(()=>{showPane('treePane');return [...document.querySelectorAll('.chips[data-for=fxEntry] button')].filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent)})()"), [], `Scenes enter at ${w}`);
+    }
+    // A low window keeps a usable tab: the column scrolls.
+    await p.width(1360, 600);
+    await settle(p);
+    assert.ok(await p.eval("$('treePane').clientHeight>180"));
+    await p.width(760, 800);
+    assert.equal(await p.eval("document.documentElement.scrollWidth<=innerWidth"), true);
+  } finally { p.close(); }
+});
+
+test("a fault of the output does not take the clicks of the time strip", async () => {
+  await open();
+  await page.eval("setEditing(false);if(paused)$('pause').click();0");
+  await settle(page);
+  await page.eval("$('nativeStatus').textContent='Frame error: something long enough to lie over the whole of the pause button and the sound switch beside it';0");
+  assert.ok(await page.eval("(()=>{const a=$('nativeStatus').getBoundingClientRect(),b=$('pause').getBoundingClientRect();return a.bottom>b.top+5&&a.left<b.right-5})()"), "it lies over Pause");
+  await page.click("#pause", 60, 5);
+  assert.equal(await page.eval("paused"), true);
+  await page.eval("$('pause').click();$('nativeStatus').textContent=''");
 });

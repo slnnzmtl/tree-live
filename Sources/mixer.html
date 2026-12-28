@@ -1,48 +1,40 @@
 <div id="mixer">
 <section class="card hits" aria-label="Accents"><button id="hit" class="accent" title="A wave from the trunk to the branches">Impulse <kbd>D</kbd></button><button id="strobe" title="The strobe stays on until you press again"><span id="strobeTxt">Strobe</span><small>toggle <kbd>S</kbd></small></button><button id="strobeF" title="The strobe works only while the button or the key is held">Strobe<small>hold <kbd>F</kbd></small></button></section>
 <section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3></div><div class="look">
-<div><label>Tree brightness<em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output></label><div class="rng"><input id="gain" type="range" min="0" max="175" value="175"><i class="band" id="gainBand"></i></div></div>
-<div><label>Background brightness<em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output></label><div class="rng"><input id="backGain" type="range" min="0" max="150" value="45"><i class="band" id="backGainBand"></i></div></div>
-<div><label>Tree speed<em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output></label><div class="rng"><input id="speed" type="range" min="0" max="200" step="5" value="100"><i class="band" id="speedBand"></i></div></div>
-<div><label>Tree hue<em class="autoTag" id="hueTag" hidden>auto</em><output id="hueO"></output></label><div class="rng"><input id="hue" type="range" min="-180" max="180" value="0"><i class="band" id="hueBand"></i></div></div>
-<div><label>Transition<output id="fadeO"></output></label><input id="fade" type="range" min="0" max="8" step=".5" value="2"></div>
-<div><label>Tree to sound<output id="pulseO"></output></label><input id="pulse" type="range" min="0" max="180" value="72"></div>
+<label class="sl"><span>Tree brightness</span><em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output><input id="gain" type="range" min="0" max="175" value="175" aria-label="Tree brightness"></label>
+<label class="sl"><span>Background brightness</span><em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output><input id="backGain" type="range" min="0" max="150" value="45" aria-label="Background brightness"></label>
+<label class="sl"><span>Tree speed</span><em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output><input id="speed" type="range" min="0" max="200" step="5" value="100" aria-label="Tree speed"></label>
+<label class="sl"><span>Tree hue</span><em class="autoTag" id="hueTag" hidden>auto</em><output id="hueO"></output><input id="hue" type="range" min="-180" max="180" value="0" aria-label="Tree hue"></label>
+<label class="sl"><span>Transition</span><output id="fadeO"></output><input id="fade" type="range" min="0" max="8" step=".5" value="2" aria-label="Transition"></label>
+<label class="sl"><span>Tree to sound</span><output id="pulseO"></output><input id="pulse" type="range" min="0" max="180" value="72" aria-label="Tree to sound"></label>
 </div></section>
-<button id="detailsBtn" class="accHead" aria-controls="details" aria-expanded="false"><b>Details</b><span class="sum">transitions, motion, accents, sound, circles</span><span class="mark" aria-hidden="true">+</span></button>
-<div id="details">
-<button class="accHead" data-pane="treePane" aria-expanded="false"><b>Tree</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="treePane" class="accBody" hidden>
-<div class="blk"><h3>Scene transition</h3>
-<div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select>
+<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button></div>
+<div id="treePane" class="pane" role="tabpanel" aria-labelledby="treePaneTab" hidden>
+<div class="blk"><div class="opt inline"><span>Scenes enter</span><div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select></div>
 <p id="entryNote" class="note" hidden></p>
 </div>
 <div class="blk"><div class="blkHead"><h3>Audio reactive</h3><button id="tSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Tree reacts to sound"><i class="tgl"></i></button></div>
-<p class="note">Bass pushes speed and brightness, mids shift the hue. Works without auto.</p>
+<p class="note">Bass: speed and brightness. Mids: hue.</p>
 <div class="warnRow" id="tNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="tProgState"></span></div>
-<div class="lane">
-<div class="laneHead"><button class="laneOpen" id="tModOpen" aria-expanded="false" aria-controls="tModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="tModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="tWave" fill="none" stroke-width="1.6"/></svg></button><button id="tMod" class="switch bare" role="switch" aria-checked="false" aria-label="Tree motion"><i class="tgl"></i></button></div>
-<div class="laneBody" id="tModBody" hidden>
+<div class="blk"><div class="blkHead"><h3>Motion</h3><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="tWave" fill="none" stroke-width="1.6"/></svg><span class="note" id="tModSum"></span><button id="tMod" class="switch bare push" role="switch" aria-checked="false" aria-label="Tree motion"><i class="tgl"></i></button></div>
 <div class="chips" data-for="motion" role="group" aria-label="Motion shape"></div><select id="motion" hidden><option value="breath">Breath</option><option value="tide">Tide</option><option value="reverse">Reverse</option><option value="step">Sequencer</option><option value="build">Build</option><option value="drift">Drift</option><option value="pump">Pump</option><option value="drop">Drop</option><option value="gate">Gate</option><option value="heart">Heart</option><option value="bounce">Bounce</option><option value="ratchet">Ratchet</option><option value="acid">Acid</option><option value="glitch">Glitch</option><option value="spiral">Spiral</option><option value="triplet">Triplet</option></select>
 <div class="opt inline"><span title="The period in which brightness, speed and hue change within a scene">Cycle, beats</span><div class="chips" data-for="period" role="group" aria-label="Motion cycle, beats"></div><select id="period" hidden><option>4</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></div>
-<div><label>Depth<output id="depthO">70%</output></label><input id="depth" type="range" min="0" max="100" value="70"></div>
-</div></div>
+<label class="sl"><span>Depth</span><output id="depthO">70%</output><input id="depth" type="range" min="0" max="100" value="70" aria-label="Tree motion depth"></label>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="backPane" aria-expanded="false"><b>Background</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="backPane" class="accBody" hidden>
+<div id="backPane" class="pane" role="tabpanel" aria-labelledby="backPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3>Look · <span id="deckBackName"></span></h3><button id="backReset" class="mini push" title="Reset this background to its original values">↺ Reset</button></div>
 <p class="note">Each background keeps its own values.</p>
 <div class="look">
-<div><label>Speed<em class="autoTag" id="backSpeedTag" hidden>auto</em><output id="backSpeedO"></output></label><div class="rng"><input id="backSpeed" type="range" min="0" max="300" step="5" value="100"><i class="band" id="backSpeedBand"></i></div></div>
-<div><label>Hue<em class="autoTag" id="backHueTag" hidden>auto</em><output id="backHueO"></output></label><div class="rng"><input id="backHue" type="range" min="-180" max="180" value="0"><i class="band" id="backHueBand"></i></div></div>
-<div><label>Scale<output id="backScaleO"></output></label><input id="backScale" type="range" min="40" max="250" step="5" value="100"></div>
-<div><label title="A dark margin between the tree and the background">Gap around the tree<output id="backGapO"></output></label><input id="backGap" type="range" min="0" max="120" step="2" value="36"></div>
-<div><label title="A fixed angle for the background">Angle<output id="backRotO"></output></label><input id="backRot" type="range" min="-180" max="180" step="5" value="0"></div>
-<div><label title="The background turns slowly; the sign sets the direction">Spin<output id="backSpinO"></output></label><input id="backSpin" type="range" min="-100" max="100" step="5" value="0"></div>
-<div><label title="Movement towards the viewer: grids and stars fly faster, flat patterns grow out of the centre. 0 keeps the background at one depth">Flight to the viewer<output id="backFlyO"></output></label><input id="backFly" type="range" min="0" max="200" step="5" value="100"></div>
+<label class="sl"><span>Speed</span><em class="autoTag" id="backSpeedTag" hidden>auto</em><output id="backSpeedO"></output><input id="backSpeed" type="range" min="0" max="300" step="5" value="100" aria-label="Background speed"></label>
+<label class="sl"><span>Hue</span><em class="autoTag" id="backHueTag" hidden>auto</em><output id="backHueO"></output><input id="backHue" type="range" min="-180" max="180" value="0" aria-label="Background hue"></label>
+<label class="sl"><span>Scale</span><output id="backScaleO"></output><input id="backScale" type="range" min="40" max="250" step="5" value="100" aria-label="Background scale"></label>
+<label class="sl" title="A dark margin between the tree and the background"><span>Gap around the tree</span><output id="backGapO"></output><input id="backGap" type="range" min="0" max="120" step="2" value="36" aria-label="Background gap around the tree"></label>
+<label class="sl" title="A fixed angle for the background"><span>Angle</span><output id="backRotO"></output><input id="backRot" type="range" min="-180" max="180" step="5" value="0" aria-label="Background angle"></label>
+<label class="sl" title="The background turns slowly; the sign sets the direction"><span>Spin</span><output id="backSpinO"></output><input id="backSpin" type="range" min="-100" max="100" step="5" value="0" aria-label="Background spin"></label>
+<label class="sl" title="Movement towards the viewer: grids and stars fly faster, flat patterns grow out of the centre. 0 keeps the background at one depth"><span>Flight to the viewer</span><output id="backFlyO"></output><input id="backFly" type="range" min="0" max="200" step="5" value="100" aria-label="Background flight to the viewer"></label>
 </div>
 <button id="backFollow" class="switch wide" role="switch" aria-checked="false" title="The background takes the colour of the current tree scene">Colour from the tree scene<i class="tgl"></i></button>
 </div>
@@ -50,23 +42,18 @@
 <div class="opt inline"><span title="How many beats the new background takes to fade in over the old one">Length, beats</span><div class="chips" data-for="backFade" role="group" aria-label="Background transition, beats"></div><select id="backFade" hidden><option>0</option><option>1</option><option>2</option><option>4</option><option>8</option></select></div>
 </div>
 <div class="blk"><div class="blkHead"><h3>Audio reactive</h3><button id="bSnd" class="switch bare push" role="switch" aria-checked="true" aria-label="Background reacts to sound"><i class="tgl"></i></button></div>
-<div><label>Strength<output id="backReactO"></output></label><input id="backReact" type="range" min="0" max="200" step="5" value="60"></div>
-<p class="note">Bass pushes speed and brightness, mids shift the hue. Works without auto. Each background has its own strength.</p>
+<label class="sl"><span>Strength</span><output id="backReactO"></output><input id="backReact" type="range" min="0" max="200" step="5" value="60" aria-label="Background strength"></label>
+<p class="note">Bass: speed and brightness. Mids: hue. Each background has its own strength.</p>
 <div class="warnRow" id="bNoSound" hidden><span>The sound input is off: only the pulse on the beat is left.</span><button data-act="listen">Turn on input</button><button data-act="demo">Demo</button></div>
 </div>
-<div class="blk"><div class="blkHead"><h3>Auto</h3><span class="note" id="bProgState"></span></div>
-<div class="lane">
-<div class="laneHead"><button class="laneOpen" id="bModOpen" aria-expanded="false" aria-controls="bModBody"><span class="laneTxt"><b>Motion</b><span class="laneSum" id="bModSum"></span></span><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="bWave" fill="none" stroke-width="1.6"/></svg></button><button id="bMod" class="switch bare" role="switch" aria-checked="false" aria-label="Background motion"><i class="tgl"></i></button></div>
-<div class="laneBody" id="bModBody" hidden>
+<div class="blk"><div class="blkHead"><h3>Motion</h3><svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path id="bWave" fill="none" stroke-width="1.6"/></svg><span class="note" id="bModSum"></span><button id="bMod" class="switch bare push" role="switch" aria-checked="false" aria-label="Background motion"><i class="tgl"></i></button></div>
 <div class="chips" data-for="backMotion" role="group" aria-label="Background motion shape"></div><select id="backMotion" hidden><option value="breath">Breath</option><option value="tide">Tide</option><option value="reverse">Reverse</option><option value="step">Sequencer</option><option value="build">Build</option><option value="drift">Drift</option><option value="pump">Pump</option><option value="drop">Drop</option><option value="gate">Gate</option><option value="heart">Heart</option><option value="bounce">Bounce</option><option value="ratchet">Ratchet</option><option value="acid">Acid</option><option value="glitch">Glitch</option><option value="spiral">Spiral</option><option value="triplet">Triplet</option></select>
 <div class="opt inline"><span title="The period in which the background’s brightness, speed and hue change">Cycle, beats</span><div class="chips" data-for="backPeriod" role="group" aria-label="Background motion cycle, beats"></div><select id="backPeriod" hidden><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></div>
-<div><label>Depth<output id="backDepthO"></output></label><input id="backDepth" type="range" min="0" max="100" value="60" aria-label="Background motion depth"></div>
-</div></div>
+<label class="sl"><span>Depth</span><output id="backDepthO"></output><input id="backDepth" type="range" min="0" max="100" value="60" aria-label="Background motion depth"></label>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="fxPane" aria-expanded="false"><b>Accents</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="fxPane" class="accBody" hidden>
+<div id="fxPane" class="pane" role="tabpanel" aria-labelledby="fxPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note">a wave from the trunk to the branches · D</span></div>
 <div class="opt inline"><span title="An automatic impulse every N beats">Auto, every</span><div class="chips" data-for="punch" role="group" aria-label="Impulse every, beats"></div><select id="punch" hidden><option value="0">Off</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
 <button id="bassHit" class="switch wide" role="switch" aria-checked="false">On a bass hit<i class="tgl"></i></button>
@@ -77,41 +64,39 @@
 <div class="opt inline"><span title="“Tint” flashes in the colour of the current scene. “Picture” flashes the scene itself, without a fill">Flash colour</span><div class="chips" data-for="strobeColor" role="group" aria-label="Flash colour"></div><select id="strobeColor" hidden><option value="white">White</option><option value="tint">Tint</option><option value="scene">Picture</option></select></div>
 <div class="opt inline"><span title="You can turn on several. The background flashes only while it is on">What flashes</span><div class="chips" id="strobeTargets" role="group" aria-label="What flashes"><button data-t="t">Tree</button><button data-t="o">Circles</button><button data-t="b">Background</button></div></div>
 <div class="look">
-<div><label title="How much of the period the flash is lit">Flash length<output id="strobeDutyO"></output></label><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></div>
-<div><label title="100%: full darkness between flashes, 0%: the picture does not go dark">Darkness between<output id="strobeDarkO"></output></label><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Darkness between flashes"></div>
+<label class="sl" title="How much of the period the flash is lit"><span>Flash length</span><output id="strobeDutyO"></output><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></label>
+<label class="sl" title="100%: full darkness between flashes, 0%: the picture does not go dark"><span>Darkness between</span><output id="strobeDarkO"></output><input id="strobeDark" type="range" min="0" max="100" step="5" value="100" aria-label="Darkness between flashes"></label>
 </div>
 <p class="note">Fast flashes are dangerous for people with photosensitive epilepsy: warn the audience.</p>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="soundPane" aria-expanded="false"><b>Sound</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="soundPane" class="accBody" hidden>
+<div id="soundPane" class="pane" role="tabpanel" aria-labelledby="soundPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3>Sound input</h3><button class="push" id="demo" aria-pressed="false" title="Simulated levels, no sound">Demo</button><button id="listen" class="switch" role="switch" aria-checked="false">Listen<i class="tgl"></i></button></div>
 <select id="device" class="full" aria-label="Audio device"><option value="">System input</option></select>
 <div id="meters"></div>
 <div id="audioStatus" class="note">Input is off. The beat follows the BPM.</div>
-<div><label>Sensitivity<output id="senseO"></output></label><input id="sense" type="range" min="10" max="300" value="120"></div>
+<label class="sl"><span>Sensitivity</span><output id="senseO"></output><input id="sense" type="range" min="10" max="300" value="120" aria-label="Sensitivity"></label>
 </div>
 <div class="blk"><h3>What listens to sound</h3>
 <div id="listeners"></div>
 <p class="note">Click a row to go to its settings. Audio reaction works without auto.</p>
 </div>
-</section>
+</div>
 
-<button class="accHead" data-pane="outPane" aria-expanded="false"><b>Circles and output</b><i class="live"></i><span class="sum"></span><span class="mark" aria-hidden="true">+</span></button>
-<section id="outPane" class="accBody" hidden>
+<div id="outPane" class="pane" role="tabpanel" aria-labelledby="outPaneTab" hidden>
 <div class="blk"><div class="blkHead"><h3 title="Up to six circles around the tree: eyes, rings, snowflakes">Circles</h3><button id="orbGo" class="push" title="Add, remove, move and resize circles: the “Map” tab, step 4">Arrange</button></div>
 <p class="note"><span id="orbCountO2"></span>. Arrange them in “Map”, step 4.</p>
 <div class="look">
-<div><label title="How far all circles float around their place. 0 keeps them still">Float<output id="orbMoveO"></output></label><input id="orbMove" type="range" min="0" max="100" step="5" value="40" aria-label="Circle motion"></div>
-<div><label title="A dark disc under a circle. 0: the background shows wherever the circle is not lit. 100: the background is hidden under the whole circle, and the disc is as big as the circle">Shadow under circles<output id="orbShadeO"></output></label><input id="orbShade" type="range" min="0" max="100" step="5" value="0" aria-label="Dark disc under circles"></div>
+<label class="sl" title="How far all circles float around their place. 0 keeps them still"><span>Float</span><output id="orbMoveO"></output><input id="orbMove" type="range" min="0" max="100" step="5" value="40" aria-label="Circle motion"></label>
+<label class="sl" title="A dark disc under a circle. 0: the background shows wherever the circle is not lit. 100: the background is hidden under the whole circle, and the disc is as big as the circle"><span>Shadow under circles</span><output id="orbShadeO"></output><input id="orbShade" type="range" min="0" max="100" step="5" value="0" aria-label="Dark disc under circles"></label>
 </div></div>
 <div class="blk"><h3>Output</h3>
-<div><label title="A soft fade to black at the edges of the whole projection">Edge vignette<output id="vignetteO"></output></label><input id="vignette" type="range" min="0" max="100" step="5" value="40"></div>
+<label class="sl" title="A soft fade to black at the edges of the whole projection"><span>Edge vignette</span><output id="vignetteO"></output><input id="vignette" type="range" min="0" max="100" step="5" value="40" aria-label="Edge vignette"></label>
 </div>
 <div class="blk"><h3>Settings file</h3>
 <p class="note">Scenes, backgrounds, auto, accents, circles and tempo in one file. The mask is saved separately. The strobe is always off after loading.</p>
 <div class="row"><button id="saveSet">Save</button><label class="btn">Load<input id="readSet" hidden type="file" accept=".json"></label></div>
 </div>
-</section>
-</div></div>
+</div>
+</section></div>
