@@ -31,10 +31,11 @@ static Class sourceClass(){
  if(![c instancesRespondToSelector:@selector(initWithName:context:options:)]||![c instancesRespondToSelector:@selector(publishFrameTexture:textureTarget:imageRegion:textureDimensions:flipped:)]||![c instancesRespondToSelector:@selector(stop)])return Nil;
  return c;
 }
-// The page uses Esc to close and to cancel. What it leaves over comes here, where macOS would take the window out of full screen in the middle of a show.
+// The page uses Esc to close and to cancel, and hears it first. After that the web view hands it to the window as cancelOperation:, and in full screen NSWindow answers this command by leaving full screen, in the middle of a show, before its own cancelOperation: is even called.
 @interface TreeWindow : NSWindow
 @end
 @implementation TreeWindow
+-(void)doCommandBySelector:(SEL)s{if(s!=@selector(cancelOperation:))[super doCommandBySelector:s];}
 -(void)cancelOperation:(id)s{}
 @end
 @interface TreeApp : NSObject<NSApplicationDelegate,NSWindowDelegate,WKScriptMessageHandler,WKUIDelegate,WKNavigationDelegate,AVCaptureAudioDataOutputSampleBufferDelegate>{
