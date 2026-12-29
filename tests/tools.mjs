@@ -254,7 +254,7 @@ function rendererTool(name, source, flags) {
 export function received(mask, frames) {
   const input = rendererFiles(mask, frames);
   rendererTool("syphon", "syphon.mm", ["-fobjc-arc", "-framework", "Foundation"]);
-  const done = spawnSync("./syphon", ["atlas.bin", "parts.bin"], { cwd: renderer, input, encoding: "utf8" });
+  const done = spawnSync("./syphon", ["atlas.bin", "parts.bin"], { cwd: renderer, input, encoding: "utf8", timeout: 180_000 });
   if (done.status !== 0) throw new Error(`syphon ended with ${done.status ?? done.signal ?? done.error}\n${done.stderr}`);
   return done.stdout.trim().split("\n").map((l) => l.split(" ").map(Number));
 }

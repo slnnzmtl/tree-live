@@ -44,10 +44,10 @@ int main(int argc,char**argv){@autoreleasepool{
  auto apart=[](const vector<unsigned char>&a,const vector<unsigned char>&b){size_t n=0;for(size_t i=0;i<a.size();i+=4)n+=abs(a[i]-b[i])>3||abs(a[i+1]-b[i+1])>3||abs(a[i+2]-b[i+2])>3;return n;};
  while(fread(v,4,FRAME_SIZE,stdin)==FRAME_SIZE){
   if(fread(&size,4,1,stdin)!=1||(list.resize(size),fread(list.data(),4,list.size(),stdin))!=list.size())return 7;
-  // As main.mm does it, a few times over, like a show that stands still.
-  for(int i=0;i<8;i++)@autoreleasepool{
+  // As main.mm does it. Each frame once, so that one that arrives a frame late is seen; only the first a few times, while the two find each other.
+  for(int i=0;i<(first.empty()?8:1);i++)@autoreleasepool{
    CGLSetCurrentContext(ours);engine.draw(v,list.data(),list.size());glBindFramebuffer(GL_FRAMEBUFFER,0);
-   [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,W,H) textureDimensions:NSMakeSize(W,H) flipped:NO];glFlush();CGLSetCurrentContext(NULL);wait(.016);
+   [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,W,H) textureDimensions:NSMakeSize(W,H) flipped:NO];glFlush();CGLSetCurrentContext(NULL);wait(.05);
   }
   CGLSetCurrentContext(theirs);id image=[client newFrameImage];if(!image){fprintf(stderr,"No picture\n");return 5;}
   if(!fbo)glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_RECTANGLE,[[image valueForKey:@"textureName"] unsignedIntValue],0);

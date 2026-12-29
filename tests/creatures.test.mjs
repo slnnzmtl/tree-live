@@ -293,10 +293,12 @@ test("a project keeps its creature, and a file without one or with a damaged one
 
 const dir = buildPage();
 
-test("every creature reaches a receiver of the Syphon output, as it was drawn", () => {
-  const got = received(tree, [plain(), ...KINDS.map((k) => posed(k))]);
-  assert.equal(got.length, 13);
-  KINDS.forEach((k, i) => { const [there, wrong] = got[i + 1]; assert.ok(there > 20_000, `${k} is not in the picture that arrives: ${there} pixels`); assert.ok(wrong < 200, `${k}: ${wrong} pixels are not as drawn`); });
+test("every picture reaches a receiver of the Syphon output in its turn, with its creature", () => {
+  const refused = posed("weaver", {}, { "show.scene": 11 }); delete refused.list;
+  const got = received(tree, [plain(), ...KINDS.map((k) => posed(k)), plain({ "show.scene": 3 }), plain({ "show.scene": 9 }), refused, posed("skull"), plain({ "show.scene": 3 })]);
+  assert.equal(got.length, 18);
+  got.forEach(([, wrong], i) => assert.ok(wrong < 200, `picture ${i}: ${wrong} pixels are not as drawn`));
+  KINDS.forEach((k, i) => assert.ok(got[i + 1][0] > 20_000, `${k} is not in the picture that arrives: ${got[i + 1][0]} pixels`));
 });
 
 test("the page and the Mac app draw the same creature from the same frame", async () => {

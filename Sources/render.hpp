@@ -78,7 +78,9 @@ struct Engine{
  glBindFramebuffer(GL_READ_FRAMEBUFFER,smoothFbo);glBindFramebuffer(GL_DRAW_FRAMEBUFFER,platesFbo);glBlitFramebuffer(0,0,W,H,0,0,W,H,GL_COLOR_BUFFER_BIT,GL_NEAREST);
  glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);glBindVertexArray(vao);return true;
  }
- void draw(const float* values,const float*list=nullptr,size_t count=0){
+ // Syphon copies the picture in a context of its own, which sees only what this one has handed on. Without the flush it takes the picture before, or one without its creature.
+ void draw(const float* values,const float*list=nullptr,size_t count=0){paint(values,list,count);glFlush();}
+ void paint(const float* values,const float*list,size_t count){
  glBindFramebuffer(GL_FRAMEBUFFER,fbo);glViewport(0,0,W,H);glDisable(GL_BLEND);glDisable(GL_SCISSOR_TEST);glDisable(GL_DEPTH_TEST);
  glUseProgram(program);glBindVertexArray(vao);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(loc[i],1,values+4*i);
@@ -88,7 +90,5 @@ struct Engine{
  glUseProgram(creature);glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(creatureLoc[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
- // Handed on now. Without this Syphon copies the picture while the plates are not in it yet, and the output shows no creature.
- glFlush();
  }
 };
