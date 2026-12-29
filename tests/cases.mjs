@@ -52,11 +52,11 @@ const all = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 
 /** Every scene and every background once, as the 2.0 harness drew them. */
 export const scenes = all(24, (i) => [`scene-${two(i + 1)}`, { "show.scene": i }]);
-export const backgrounds = all(11, (i) => [`background-${two(i + 1)}`, back(i + 1, i === 10 ? { "backA.gain": 1, "backA.time": 2.96 } : {})]);
+export const backgrounds = all(17, (i) => [`background-${two(i + 1)}`, back(i + 1, i === 10 ? { "backA.gain": 1, "backA.time": 2.96 } : {})]);
 
 // Turned by 45 degrees with the flight on, and one background fading into another.
-const turned = all(11, (i) => [`background-${two(i + 1)}-turned`, back(i + 1, { "backD.angle": 0.125, "fly.currentOn": 1, ...(i === 10 ? { "backA.gain": 1, "backA.time": 2.96 } : {}) })]);
-const change = [[1, 4, 20], [8, 2, 50], [5, 11, 80]].map(([to, from, p]) => [`background-change-${two(from)}-${two(to)}-${p}`, back(to, { "backD.previous": from, "backD.mix": 1 - p / 100, "clk.back": 2.5, "fly.previous": 3.1 })]);
+const turned = all(17, (i) => [`background-${two(i + 1)}-turned`, back(i + 1, { "backD.angle": 0.125, "fly.currentOn": 1, ...(i === 10 ? { "backA.gain": 1, "backA.time": 2.96 } : {}) })]);
+const change = [[1, 4, 20], [8, 2, 50], [5, 11, 80], [12, 2, 50], [3, 17, 20], [14, 15, 50]].map(([to, from, p]) => [`background-change-${two(from)}-${two(to)}-${p}`, back(to, { "backD.previous": from, "backD.mix": 1 - p / 100, "clk.back": 2.5, "fly.previous": 3.1 })]);
 
 // A second moment, on a strong bass hit.
 const loud = { ...put("audio", 0.95, 0.6, 0.5), ...put("clockData", 61.7, 40.04, 0.31) };
@@ -88,7 +88,7 @@ const strobe = [
 // Everything on, so that whatever escapes the switch shows.
 const full = { ...back(2), ...put("fx", 0, 1, 1, 0), "audio.strobe": 7, "clockData.drop": 0.5, "backD.previous": 11, "backD.mix": 0.5 };
 /** Blackout during every scene and every background, with the flash and without it: the flash covers the picture, which could hide a leak. */
-export const blackouts = [["flash", {}], ["plain", put("fx", 0, 0, 0, 1)]].flatMap(([name, fx]) => all(24, (i) => [`blackout-${two(i + 1)}-${name}`, { ...full, ...fx, "show.scene": i, "backA.id": (i % 11) + 1, "show.master": 0 }]));
+export const blackouts = [["flash", {}], ["plain", put("fx", 0, 0, 0, 1)]].flatMap(([name, fx]) => all(24, (i) => [`blackout-${two(i + 1)}-${name}`, { ...full, ...fx, "show.scene": i, "backA.id": (i % 17) + 1, "show.master": 0 }]));
 const switches = [["white-mask", { ...full, "show.white": 1 }], ["outline", { ...full, "show.white": 2 }]];
 
 const everything = [...scenes, ...bass, ...backgrounds, ...turned, ...change, ...switches, ...bolts, ...entry, ...impulse, ...strobe];

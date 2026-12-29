@@ -12,17 +12,18 @@ const tiny = async (p, wait) => {
   await wait();
   // What was drawn for the console left the output its own size.
   assert.deepEqual(await p.eval("[...gl.getParameter(gl.VIEWPORT)]"), [0, 0, 16, 9]);
+  assert.deepEqual(await p.eval("[...gl.getUniform(program,sizeAt)]"), [16, 9]);
   await output(160, 90);
 };
 
 test("every pad gets a still of its scene or background on this tree, and the output's picture is not touched", async () => {
   const p = await openPage({ small: true, dir });
   try {
-    await tiny(p, () => p.until("stillNo===35&&!stillWait"));
+    await tiny(p, () => p.until("stillNo===41&&!stillWait"));
     const sums = "stillPads.map(c=>c.getImageData(0,0,192,108).data.reduce((s,v,i)=>i%4===3?s:s+v,0))";
     const before = await p.eval(sums);
     assert.ok(before.every((s) => s > 20000), "no still is black: " + before);
-    assert.equal(new Set(before).size, 35);
+    assert.equal(new Set(before).size, 41);
     assert.deepEqual(await p.eval("[gl.getParameter(gl.FRAMEBUFFER_BINDING),[...gl.getParameter(gl.VIEWPORT)],gl.getError()]"), [null, [0, 0, 160, 90], 0]);
     // One frame with a still and one without leave the same picture on the output.
     const pictures = await p.eval(`(()=>{const shot=()=>{const a=new Uint8Array(160*90*4);gl.readPixels(0,0,160,90,gl.RGBA,gl.UNSIGNED_BYTE,a);return a.reduce((s,v)=>(s*31+v)%1e9,7)},was=paused;paused=true;const real=stills,at=performance.now();
@@ -31,7 +32,7 @@ test("every pad gets a still of its scene or background on this tree, and the ou
     assert.equal(pictures[2], 4);
     // Another map: the stills are made again.
     await p.eval("m.groups.splice(5);sync();showDraft();applyMap();0");
-    await tiny(p, () => p.until("mapData===air.map&&!hasDraft()&&stillMap===mapData&&stillNo===35&&!stillWait"));
+    await tiny(p, () => p.until("mapData===air.map&&!hasDraft()&&stillMap===mapData&&stillNo===41&&!stillWait"));
     const after = await p.eval(sums);
     assert.ok(after.every((s, i) => s !== before[i]));
     assert.deepEqual(p.errors, []);
@@ -42,7 +43,7 @@ test("the pictures of the next look and of Blackout are what the output will sho
   const p = await openPage({ small: true, dir });
   try {
     // The pads' stills are not what is tested here.
-    await p.eval("{const real=stills;stills=n=>{stillNo=35;real(n)}}keepLook({fold:false,at:'br'});if(!paused)$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);select(3);displayAuto();backShow();0");
+    await p.eval("{const real=stills;stills=n=>{stillNo=41;real(n)}}keepLook({fold:false,at:'br'});if(!paused)$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);select(3);displayAuto();backShow();0");
     const ready = (k) => tiny(p, () => p.until(`looks.${k}.key&&looks.${k}.pair===JSON.stringify(${k === "next" ? "nextPair" : "darkPair"}())&&looks.${k}.key===lookFrame(${k === "next" ? "nextPair" : "darkPair"}()).join()&&!stillWait`));
     const sum = (k) => p.eval(`looks.${k}.ctx.getImageData(0,0,384,216).data.reduce((s,v,i)=>i%4===3?s:s+v,0)`);
     await ready("next");
@@ -51,7 +52,7 @@ test("the pictures of the next look and of Blackout are what the output will sho
     // The numbers that make the look are those the output gets once the change is through, with no Motion and no sound.
     const same = await p.eval(`(()=>{// What is sent: the pads' stills are packed in the same frame.
       const now=()=>{let v;const real=sendFrame;sendFrame=x=>{v=x};frame(performance.now());sendFrame=real;return v};
-      setControl('gain',120);setControl('hue',35);back.sets[back.auto.pairs[4]][0]=77;back.sets[back.auto.pairs[4]][2]=-20;setLanes(true,false);
+      setControl('gain',120);setControl('hue',41);back.sets[back.auto.pairs[4]][0]=77;back.sets[back.auto.pairs[4]][2]=-20;setLanes(true,false);
       const look=lookFrame(nextPair());select(4);fade=0;backFade=0;backPairHue=backPairShift();treeLevel=orbLevel=backLevel=1;modGain=backModGain=1;modHue=backModHue=0;const out=now();
       return ['knobs.gain','knobs.hue','show.scene','show.master','backA.id','backA.gain','backA.hue','backB.scale','backB.gap','backB.follow','backC.r','backC.g','backC.b','backC.vignette','backD.shade','parts.tree','parts.circles','clk.reach'].map(n=>[n,look[FRAME[n]],out[FRAME[n]]]).filter(([,a,b])=>!(Math.abs(a-b)<1e-6))})()`);
     assert.deepEqual(same, []);

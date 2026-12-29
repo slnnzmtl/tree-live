@@ -38,7 +38,7 @@
    "master": "level of the whole picture, 0 to 1; 0 is blackout"
   }},
   {"name": "backA", "about": "Background", "fields": {
-   "id": "current background, 1-11, 0 for none",
+   "id": "current background, 1-17, 0 for none",
    "gain": "brightness, including the layer's fade",
    "time": "background clock",
    "hue": "hue turn, in turns"
@@ -58,7 +58,7 @@
   {"name": "backD", "about": "Background angle, circle shade, background change", "fields": {
    "angle": "rotation, in turns",
    "shade": "how much the disc under a circle hides the background",
-   "previous": "background being left, 1-11, 0 for none",
+   "previous": "background being left, 1-17, 0 for none",
    "mix": "share of the background being left, 1 to 0"
   }},
   {"name": "fx", "about": "Scene entrance and strobe", "fields": {

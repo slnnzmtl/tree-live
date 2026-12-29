@@ -2,6 +2,7 @@
 // without a page; the last tests hold it against the page itself.
 //   fixtures/projects/blank.treelive, full.treelive   version 1, frozen: every later version must open them
 //   fixtures/projects/items.treelive                  version 2, frozen: a queue with repeats and blocks of their own
+//   fixtures/projects/backgrounds.treelive            version 3, frozen: optical backgrounds in the queue, in a pair and on a block
 //   fixtures/projects/legacy-settings.json            written by the released 2.0 page, every value moved
 //   fixtures/projects/legacy-mask.json                a made-up tree with crowns, a cutout and a periphery
 import assert from "node:assert/strict";
@@ -13,13 +14,22 @@ import { ROOT, SOURCES, buildPage, openPage } from "./tools.mjs";
 const P = new Function(["paths.js", "lists.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
   ";return {newProject,upgradeProject,projectProblem,projectSettings,importLegacyMask,importLegacySettings,jpegSize}")();
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8"));
-const blank1 = read("blank.treelive"), full1 = read("full.treelive"), blank = P.upgradeProject(blank1), full = read("items.treelive"), mask = read("legacy-mask.json"), settings = read("legacy-settings.json");
+const blank1 = read("blank.treelive"), full1 = read("full.treelive"), blank = P.upgradeProject(blank1), items2 = read("items.treelive"), full = P.upgradeProject(items2), latest = read("backgrounds.treelive"), mask = read("legacy-mask.json"), settings = read("legacy-settings.json");
 const clone = (x) => structuredClone(x);
+// The backgrounds there were before version 3.
+const FIRST = Array.from({ length: 11 }, (_, i) => i);
 /** A copy with one place changed: change(full, "show.tree.span", 5). undefined takes the field out. */
 function change(o, where, value) {
   const copy = clone(o), keys = where.split("."), last = keys.pop(), at = keys.reduce((x, k) => x[k], copy);
   if (value === undefined) delete at[last]; else at[last] = value;
   return JSON.parse(JSON.stringify(copy));
+}
+/** The settings of a file from before version 3, as they come out now: the new backgrounds with their first sliders, and “All” as a queue of the eleven of then. */
+function grown(file) {
+  const now = clone(file), { sets, auto } = now.back;
+  sets.push(...P.projectSettings(P.newProject()).back.sets.slice(sets.length));
+  for (const h of [auto, auto.man]) if (h.order === "all") Object.assign(h, { order: "set", route: FIRST });
+  return now;
 }
 /** Every object field in a project, as paths. */
 const paths = (o, at = "") => Object.entries(o ?? {}).flatMap(([k, v]) => {
@@ -32,15 +42,38 @@ let page;
 const open = async () => (page ??= await openPage({ still: true, dir }));
 after(() => page?.close());
 
-test("a project of version 2 reads back exactly as it was written, one of version 1 with every block as long as its queue", () => {
-  assert.deepEqual(P.upgradeProject(full), full);
+test("a project of version 3 reads back exactly as it was written, one of version 1 with every block as long as its queue", () => {
+  assert.deepEqual(P.upgradeProject(latest), latest);
+  assert.deepEqual(P.importLegacySettings(P.projectSettings(latest), latest), latest);
   for (const old of [blank1, full1]) {
     const before = clone(old), now = P.upgradeProject(old), bare = clone(now);
     assert.deepEqual(old, before, "the file itself is left alone");
     for (const h of [bare.show.tree, bare.show.tree.manual, bare.show.background, bare.show.background.manual]) { assert.deepEqual(h.items, []); delete h.items; }
-    assert.deepEqual(bare, { ...old, version: 2 });
+    const first = clone(old), { background } = first.show;
+    background.sets.push(...now.show.background.sets.slice(11));
+    for (const h of [background, background.manual]) if (h.order === "all") Object.assign(h, { order: "set", route: FIRST });
+    assert.deepEqual(bare, { ...first, version: 3 });
     assert.deepEqual(P.upgradeProject(now), now);
   }
+});
+
+test("in a show from before the optical backgrounds, All goes on meaning the eleven of then", () => {
+  const starts = P.newProject().show.background.sets.slice(11);
+  assert.equal(starts.length, 6);
+  const all = change(change(items2, "show.background.order", "all"), "show.background.manual.order", "bounce");
+  const { background } = P.upgradeProject(all).show;
+  assert.deepEqual([background.order, background.route, background.items], ["set", FIRST, []]);
+  assert.deepEqual([background.manual.order, background.manual.route], ["bounce", items2.show.background.manual.route]);
+  assert.deepEqual(background.sets, [...items2.show.background.sets, ...starts], "the new ones come with the sliders they start with");
+  assert.deepEqual(P.upgradeProject(change(items2, "show.background.order", "contrast")).show.background.route, items2.show.background.route, "a queue is left alone");
+  assert.match(P.projectProblem(change(items2, "show.background.sets", items2.show.background.sets.slice(0, 9))), /show.background.sets must be a list/);
+  // The same for a settings file; one written with all seventeen keeps its All.
+  const file = P.projectSettings(change(full, "show.background.order", "all"));
+  assert.equal(P.importLegacySettings(file, blank).show.background.order, "all");
+  file.back.sets.length = 11;
+  const old = P.importLegacySettings(file, blank).show.background;
+  assert.deepEqual([old.order, old.route, old.items], ["set", FIRST, []]);
+  assert.deepEqual(P.newProject().show.background.order, "all");
 });
 
 test("blocks of a queue keep what they have of their own through the page's shape and back", () => {
@@ -55,6 +88,9 @@ test("a new project is valid, has no wood, and gets an id of its own", () => {
   assert.equal(P.projectProblem(a), "");
   assert.deepEqual([a.name, a.mask.groups, a.mask.root, a.photo, a.draft], ["Oak", [], null, null, null]);
   assert.notEqual(a.id, b.id);
+  // The file of version 1 was as new then; only what “All” means has grown since.
+  const { background } = a.show, all = { order: "all", route: Array.from({ length: 17 }, (_, i) => i) }, first = { order: "set", route: FIRST };
+  for (const h of [background, background.manual]) { assert.deepEqual({ order: h.order, route: h.route }, all); Object.assign(h, first); }
   assert.deepEqual({ ...a, id: blank.id, name: blank.name }, blank);
 });
 
@@ -93,13 +129,13 @@ test("damaged values are refused, and the message names the place", () => {
     ["show.scene", 24, -1, 1.5],
     ["show.sliders.tempo", 0, 261, "128"],
     ["show.tree.route", Array(65).fill(1), [24], [0.5], "all"],
-    ["show.tree.items", [{ at: 9, span: null, background: null, shift: null }], [{ at: 0, span: 24, background: null, shift: null }], [{ at: 0, span: null, background: 11, shift: null }], [{ at: 0, span: null, background: null, shift: 200 }], [0, 0].map((at) => ({ at, span: 8, background: null, shift: null })), "all"],
+    ["show.tree.items", [{ at: 9, span: null, background: null, shift: null }], [{ at: 0, span: 24, background: null, shift: null }], [{ at: 0, span: null, background: 17, shift: null }], [{ at: 0, span: null, background: null, shift: 200 }], [0, 0].map((at) => ({ at, span: 8, background: null, shift: null })), "all"],
     ["show.tree.order", "toString", "manual"],
     ["show.tree.motion", "sound"],
     ["show.tree.span", 0, 5, "64"],
     ["show.tree.profile", 18, -2],
-    ["show.background.mode", 11],
-    ["show.background.pairs", Array(23).fill(0), Array(24).fill(11)],
+    ["show.background.mode", 17],
+    ["show.background.pairs", Array(23).fill(0), Array(24).fill(17)],
     ["show.background.shifts", Array(24).fill(181)],
     ["show.background.sets.2.gap", 121],
     ["show.background.fade", 3],
@@ -150,7 +186,7 @@ test("a mask with endless lines is refused before anything has to draw it", () =
 });
 
 test("a project from a newer version is refused in its own words", () => {
-  assert.match(P.projectProblem({ ...full, version: 3, show: "something new" }), /newer version of Tree Live/);
+  assert.match(P.projectProblem({ ...full, version: 4, show: "something new" }), /newer version of Tree Live/);
   for (const version of [undefined, 0, 1.5, "1"]) assert.match(P.projectProblem({ ...full, version }), /version must be/);
 });
 
@@ -172,7 +208,7 @@ test("PROJECT-FORMAT.md names every field, and its example is a valid project", 
 test("a 2.0 settings file comes back from a project with nothing lost", () => {
   const before = clone(blank), file = clone(settings);
   const project = P.importLegacySettings(file, before);
-  assert.deepEqual(P.projectSettings(project), settings);
+  assert.deepEqual(P.projectSettings(project), grown(settings));
   assert.equal(P.projectProblem(project), "");
   assert.deepEqual([before, file], [blank, settings], "the import changed what it was given");
   assert.deepEqual([project.id, project.name, project.mask], [blank.id, blank.name, blank.mask]);
@@ -209,7 +245,7 @@ test("settings from before the two lanes, the colour shifts and the six circles 
   assert.deepEqual([show.tree.seq, show.tree.mod, show.tree.span, show.tree.motion], [false, true, 64, "breath"]);
   assert.deepEqual([show.background.seq, show.background.mod, show.background.link], [false, true, "queue"]);
   assert.deepEqual(show.background.shifts, Array(24).fill(0));
-  assert.deepEqual([show.background.sets.length, show.background.sets[0].fly], [11, 100]);
+  assert.deepEqual([show.background.sets.length, show.background.sets[0].fly], [17, 100]);
   assert.equal(show.accents.layer, "to");
   assert.deepEqual(circles, { count: 4, size: 100, move: 40, shade: 0, manual: [null, [1500, 500, 90, 90], [900, 200, 80, 80], null, null, null] });
 });
@@ -250,8 +286,9 @@ test("a new project holds the show the page starts with", async () => {
   const fresh = await openPage({ still: true, dir });
   try {
     const start = await fresh.eval("config()");
-    assert.deepEqual(P.importLegacySettings(start, blank).show, blank.show);
-    assert.equal(start.orbs.count, blank.circles.count);
+    const mine = P.newProject();
+    assert.deepEqual(P.importLegacySettings(start, blank).show, mine.show);
+    assert.equal(start.orbs.count, mine.circles.count);
     assert.equal(await fresh.eval("bassHit"), blank.show.tree.bassImpulse);
   } finally { fresh.close(); }
 });
@@ -273,7 +310,7 @@ test("what the 2.0 page saved opens as the project Tripfoundation, looking as it
       // Without its own mark, 2.0 also moved a cutout on the right down with the crown; that was a fault.
       const cutoutMoved = config.orbs.manual[1] && !storage["treelive2.nudge.crownB2"];
       const bare = (groups) => groups.filter((s) => s.g < 2 || !cutoutMoved).map(({ n, slot, cut, ...s }) => s);
-      assert.deepEqual(got.config, config, name);
+      assert.deepEqual(got.config, storage["treelive2.back"] ? grown(config) : { ...config, back: P.projectSettings(P.newProject()).back }, name);
       assert.deepEqual(bare(got.mask.groups), bare(shown.groups), name);
       assert.deepEqual([got.mask.dx, got.mask.dy, got.mask.zoom, got.mask.width, got.mask.edge, got.mask.on], [shown.dx, shown.dy, shown.zoom, shown.width.slice(0, 3), shown.edge.slice(0, 3), shown.on.slice(0, 3)], name);
       assert.deepEqual([got.bassHit, got.name, got.photo], [bassHit, "Tripfoundation", "sample"], name);

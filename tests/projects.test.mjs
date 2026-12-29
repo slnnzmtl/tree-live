@@ -91,7 +91,7 @@ test("a file that is damaged, newer or something else changes nothing", async ()
     ["null", /not a Tree Live file/],
     [{ hello: 1 }, /not a Tree Live file/],
     [{ ...full, circles: { ...full.circles, count: 9 } }, /circles\.count must be/],
-    [{ ...full, version: 3 }, /newer version/],
+    [{ ...full, version: 4 }, /newer version/],
     [{ version: 1, groups: [] }, /not a Tree Live mask file/],
     [{ version: "TreeLive-2" }, /not a Tree Live settings file/],
   ]) assert.match(await openFile(file), message);

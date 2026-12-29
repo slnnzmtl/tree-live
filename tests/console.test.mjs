@@ -47,13 +47,13 @@ test("amber is only for a cue: the strobe that is on is lime, what comes next is
 test("the pad None turns the background off, and what the layer plays comes back", () => run(async (p) => {
   await p.eval("cueBack(4)");
   const at = () => p.eval("[back.on,back.mode,backNone.getAttribute('aria-pressed'),document.querySelectorAll('#backBank button').length]");
-  assert.deepEqual(await at(), [true, 4, "false", 12]);
+  assert.deepEqual(await at(), [true, 4, "false", 18]);
   await p.eval("backNone.click()");
-  assert.deepEqual(await at(), [false, 4, "true", 12]);
+  assert.deepEqual(await at(), [false, 4, "true", 18]);
   await p.eval("backNone.click()");
-  assert.deepEqual(await at(), [false, 4, "true", 12], "a second press leaves it off");
+  assert.deepEqual(await at(), [false, 4, "true", 18], "a second press leaves it off");
   await p.eval("$('backOn').click()");
-  assert.deepEqual(await at(), [true, 4, "false", 12]);
+  assert.deepEqual(await at(), [true, 4, "false", 18]);
 }));
 
 test("sliders can be pinned to Quick Mix, moved and taken out, and the choice is remembered on this computer", () => run(async (p) => {

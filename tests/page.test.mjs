@@ -15,7 +15,7 @@ test("the page starts, compiles the shader and draws", async () => {
   const page = await openPage({ small: true, dir });
   try {
     assert.equal(await page.eval("$('warn').hidden"), true, await page.eval("$('warn').textContent"));
-    assert.equal(await page.eval("names.length+'/'+backNames.length"), "24/11");
+    assert.equal(await page.eval("names.length+'/'+backNames.length"), "24/17");
     assert.deepEqual(page.errors, []);
   } finally { page.close(); }
 });

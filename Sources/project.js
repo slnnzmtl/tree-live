@@ -1,6 +1,6 @@
 // A project: one tree and its show in one .treelive file, described in PROJECT-FORMAT.md. Below it, the files and saves of 2.0 and older, and how they become part of a project.
 // Nothing here touches the page or changes what it is given, except the …Upgrade functions and nudgeCrown, which work in place.
-const PROJECT_VERSION=2,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x));
+const PROJECT_VERSION=3,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x));
 const isObject=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 
 // The shape of the file. Each checker takes a value and its place in the file, and returns a clean copy without unknown fields or throws an Error that names the place.
@@ -102,12 +102,22 @@ function itemsFrom1(o){
  for(const h of [show?.tree,show?.tree?.manual,show?.background,show?.background?.manual])if(isObject(h))h.items=[];
  return {...o,version:2,show}
 }
+// “All” in a show from before the optical backgrounds: a queue of the ones there were, in their order, so that it plays as it did.
+const queueFirst=h=>{if(h.order==='all'){h.order='set';h.route=backAll.slice(0,BACKS_FIRST)}};
+// Version 2 had eleven backgrounds: the others come with the sliders they start with.
+function backsFrom2(o){
+ const show=isObject(o.show)?clone(o.show):o.show,b=show?.background;
+ for(const h of [b,b?.manual])if(isObject(h)&&h.order==='all'){queueFirst(h);h.items=[]}
+ if(Array.isArray(b?.sets)&&b.sets.length===BACKS_FIRST)b.sets.push(...backDefaults.slice(BACKS_FIRST).map(s=>Object.fromEntries(backSliders.map((k,i)=>[k,s[i]]))));
+ return {...o,version:3,show}
+}
 // A parsed .treelive file as a project of this version. Throws an Error whose message can be shown to the user.
 function upgradeProject(o){
  if(!isObject(o)||o.format!=='treelive')throw Error('This is not a Tree Live project.');
  if(!Number.isInteger(o.version)||o.version<1)throw Error('This project is damaged: version must be a whole number from 1.');
  if(o.version>PROJECT_VERSION)throw Error('This project was made in a newer version of Tree Live. Update Tree Live to open it.');
- return readShape(o.version<2?itemsFrom1(o):o,'project')
+ if(o.version<2)o=itemsFrom1(o);
+ return readShape(o.version<3?backsFrom2(o):o,'project')
 }
 // What is wrong with a project, in words; empty when nothing is.
 function projectProblem(o){try{upgradeProject(o);return ''}catch(e){return e.message}}
@@ -239,6 +249,7 @@ function validManual(s){
 function backUpgrade(o){
  try{
   // A save made before a background was added gets that background's defaults; one made before a slider was added gets that slider's default.
+  const first=o.sets.length<=BACKS_FIRST;
   while(o.sets.length<backDefaults.length)o.sets.push(backDefaults[o.sets.length].slice());
   o.sets.forEach((s,i)=>{while(s.length<backIds.length)s.push(s.length<8?0:backDefaults[i][s.length])});
   if(typeof o.snd!=='boolean')o.snd=true;
@@ -253,6 +264,7 @@ function backUpgrade(o){
   if(Array.isArray(o.auto.pairs)){o.auto.pairs=o.auto.pairs.slice(0,names.length);while(o.auto.pairs.length<names.length)o.auto.pairs.push(backPairs0[o.auto.pairs.length])}
   if(Array.isArray(o.auto.shifts)){o.auto.shifts=o.auto.shifts.slice(0,names.length);while(o.auto.shifts.length<names.length)o.auto.shifts.push(0)}
   if(!validBackMan(o.auto.man))o.auto.man=backMan0();
+  if(first)for(const h of [o.auto,o.auto.man]){if(h.order==='all')delete h.own;queueFirst(h)}
   if(!Array.isArray(o.auto.memo)||o.auto.memo.length!==2)o.auto.memo=[true,true];
  }catch{}
  return o

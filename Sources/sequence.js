@@ -162,11 +162,11 @@ const roundBeats=(l,d)=>seqRound(l,d).reduce((n,id)=>n+lenOf(d,id),0);
 function seqOrderOnScreen(l,d){const q=seqPlaces(l,d),hue=l==='tree'?treeHues:backHues,at=q.map((_,i)=>i);return seqByHue(d)?at.sort((a,b)=>hue[sceneOf(q[a])]-hue[sceneOf(q[b])]||q[a]-q[b]):at}
 // The scene that is chosen in the tree lane, −1 for none.
 const seqChosen=()=>seqLayer==='tree'?seqPlaces('tree',seqNow('tree'))[seqAt]??-1:-1;
-// How many beats a row holds: eight blocks of one length, sixteen of the shortest when they differ. What fits into one row fills it. Two lanes share one scale, and stay in one row each down to a 32nd of it.
+// How many beats a row holds: eight blocks of one length, sixteen of the shortest when they differ. What fits into one row fills it. Two lanes share one scale, and stay in one row each down to a 34th of it: all 17 backgrounds, twice as long each as the scenes over them.
 function seqPer(tree,back){
  const cap=(l,n)=>n*Math.min(...l),sum=l=>l.reduce((a,b)=>a+b,0),wide=cap(tree,cap(tree,1)===Math.max(...tree)?8:16),longest=Math.max(...tree,...back||[]);
  if(!back)return Math.max(Math.min(Math.max(sum(tree),cap(tree,2)),wide),longest);
- const all=Math.max(sum(tree),sum(back),cap(tree,2)),fine=Math.min(cap(tree,32),cap(back,32));
+ const all=Math.max(sum(tree),sum(back),cap(tree,2)),fine=Math.min(cap(tree,34),cap(back,34));
  return Math.max(all<=fine?all:Math.min(wide,fine),longest)
 }
 // A row ends early when the next block does not fit.
@@ -287,7 +287,7 @@ function seqDraw(){
  const tr=roundBeats('tree',T),br=roundBeats('back',B);
  $('sqCount').textContent=own?'Tree '+dol(tr)+' · Background '+dol(br):ti.length+' '+(ti.length===1?'scene':'scenes')+' · '+dol(tr)+' · '+beatsTime(tr);
  const meet=own&&tr&&br&&tr!==br&&seqTimed(T)&&seqTimed(B)?lcm(tr,br):0;
- $('sqHint').textContent=!uses&&l==='back'?(d.link==='manual'?'The background changes only by hand. Click one below to give it a queue of its own.':with_?'The background changes with the tree scene. Click a block to choose its background.':meet?'The two rounds start together again after '+dol(meet)+', '+beatsTime(meet)+'.':'All 11 backgrounds in order. Click one below to start a queue of your own.')
+ $('sqHint').textContent=!uses&&l==='back'?(d.link==='manual'?'The background changes only by hand. Click one below to give it a queue of its own.':with_?'The background changes with the tree scene. Click a block to choose its background.':meet?'The two rounds start together again after '+dol(meet)+', '+beatsTime(meet)+'.':'All '+backNames.length+' backgrounds in order. Click one below to start a queue of your own.')
   :!places.length?'The queue is empty. Click '+L.many+' below in the order you want.':seqTimed(d)?(meet?'The two rounds start together again after '+dol(meet)+', '+beatsTime(meet)+'.':!uses?'All 24 scenes in order. Click one below to start a queue of your own.':'Drag blocks to reorder, or click one and use the buttons or Shift+← →.')
   :d.order==='random'?'Shuffle draws a new order each round.':'A round from '+L.names[sceneOf(d.route[0])]+': '+seqRound(l,d).map(i=>L.names[sceneOf(i)]).join(' → ')+'.';
  $('sqHint').title=$('sqHint').textContent;

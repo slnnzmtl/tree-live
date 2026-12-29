@@ -1,5 +1,5 @@
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
-let editing=false,gl,program,uniforms,sizeAt,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
+let editing=false,gl,program,uniforms,sizeAt,optical,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
 let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 /*include:state.js*/
@@ -52,18 +52,28 @@ function drawCreature(list=creThings){
  creatureUniforms.forEach((u,i)=>u&&gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
  gl.disable(gl.BLEND);gl.useProgram(program)
 }
+// tree.glsl once more with optical.glsl before it, for the backgrounds from 12 on. render.hpp has the same two.
+function opticalSetup(){
+ const program=buildProgram('#define OPTICAL\n'+opticalFragment+fragment),at=n=>gl.getUniformLocation(program,n);
+ gl.useProgram(program);gl.uniform1i(at('atlas'),0);return {program,uniforms:FRAME_NAMES.map(at),sizeAt:at('resolution')}
+}
+// The first pass: one frame, into whatever is bound. Afterwards the program and its size are those of the output again.
+function drawShow(v,w=gpu.width,h=gpu.height){
+ const more=v[FRAME['backA.id']]>11.5||(v[FRAME['backD.mix']]>.001&&v[FRAME['backD.previous']]>11.5),P=more?optical:{program,uniforms,sizeAt};
+ gl.useProgram(P.program);gl.uniform2f(P.sizeAt,w,h);P.uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(program);gl.uniform2f(sizeAt,gpu.width,gpu.height)
+}
 function setup(){
  if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
  if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
- program=buildProgram(fragment);creatureProgram=buildProgram(creatureFragment);
+ program=buildProgram(fragment);optical=opticalSetup();creatureProgram=buildProgram(creatureFragment);
  gl.useProgram(creatureProgram);creatureUniforms=FRAME_NAMES.map(n=>gl.getUniformLocation(creatureProgram,n));gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),gpu.width,gpu.height);gl.uniform1i(gl.getUniformLocation(creatureProgram,'atlas'),0);
 gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);gl.uniform1i(gl.getUniformLocation(creatureProgram,'below'),4);platesSetup();
  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);
- sizeAt=loc('resolution');stillReset();gl.uniform2f(sizeAt,gpu.width,gpu.height);gl.uniform1i(loc('atlas'),0);
+ sizeAt=loc('resolution');stillReset();gl.uniform1i(loc('atlas'),0);
  [draftTexture,texture]=[0,1].map(()=>{
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
   for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
@@ -72,8 +82,8 @@ gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);gl.uniform1i(gl.
  });draftShown=null;
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  if(mapData)upload();
- // A shader is finished at its first draw. That happens here, with nothing to show, and not when the creature first comes in.
- vf.fill(0);vf[FRAME['creA.kind']]=1;drawCreature();vf[FRAME['creA.kind']]=2;drawCreature(new Float32Array(CRE_ITEM));vf.fill(0)
+ // A shader is finished at its first draw. That happens here, with nothing to show, and not when an optical background or the creature first comes in.
+ vf.fill(0);vf[FRAME['backA.id']]=12;drawShow(vf);vf.fill(0);vf[FRAME['creA.kind']]=1;drawCreature();vf[FRAME['creA.kind']]=2;drawCreature(new Float32Array(CRE_ITEM));vf.fill(0)
 }
 const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
@@ -436,14 +446,14 @@ function frame(now){
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);drawCreature();
+  vf.set(v);drawShow(vf);drawCreature();
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
   if(orbEdit&&!onDraft()&&draftMap){
    gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap)}
    const own=orbUniform(SW.map(()=>[0,0]),{count:orbs.count,list:orbList});FRAME_NAMES.forEach((n,i)=>{const z='ABCDEF'.indexOf(n.at(-1));if(/^zone[A-F]$/.test(n))vf.set(own.slice(z*4,z*4+4),i*4)});vf[FRAME['clk.reach']]=draftMap.reach;vf[FRAME['show.master']]=1;
-   uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.bindTexture(gl.TEXTURE_2D,texture)
+   drawShow(vf);gl.bindTexture(gl.TEXTURE_2D,texture)
   }
  }
  frameTotal++;if(orbEdit)orbRings();

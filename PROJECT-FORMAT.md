@@ -1,4 +1,4 @@
-# The `.treelive` file, version 2
+# The `.treelive` file, version 3
 
 One tree and its show in one file: the photo, the mask, the circles and every setting that travels with the show. It is JSON in UTF-8. `Sources/project.js` reads and checks it; `tests/fixtures/projects/` holds a blank and a full example.
 
@@ -6,7 +6,7 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 
 - All fields are required, unless the text says otherwise. A file with a missing or wrong value is refused as a whole, and the message names the place, such as `mask.groups[3].p[2][0]`.
 - Unknown fields are ignored and are not kept when the project is saved again.
-- `version` goes up whenever a new file would be read wrongly, or refused, by an older Tree Live. That includes a new scene, background, program, order or motion. A file with a higher version than the program knows is refused with a message to update. A lower version is brought up to date when it is read: version 1 had no `items`, so every block takes the queue's length and the pair of its scene.
+- `version` goes up whenever a new file would be read wrongly, or refused, by an older Tree Live. That includes a new scene, background, program, order or motion. A file with a higher version than the program knows is refused with a message to update. A lower version is brought up to date when it is read: version 1 had no `items`, so every block takes the queue's length and the pair of its scene; version 2 had 11 backgrounds, so the other six come with the sliders they start with, and the order `all` of the background and of its `manual` becomes `set` with a `route` of those 11, which plays the same.
 - Scenes, backgrounds and programs are numbers that count from 0 in the lists of `Sources/lists.js`. Those lists only grow at the end.
 - The strobe has settings but no "on". No project can start it.
 - Nothing in the file is a link. A project opens without a network.
@@ -89,7 +89,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `profile` | the program, 0 to 17, or −1 for none |
 | `dirty` | the program was edited |
 | `route` | the queue: up to 64 scenes, may repeat or be empty |
-| `items` | what the blocks of the queue have of their own, only for those that have something: `at` the place in `route` from 0, `span` its beats, `background` 0 to 10 and `shift` −180 to 180 for while the background follows the tree; `null` takes the queue's `span` or the pair of the scene |
+| `items` | what the blocks of the queue have of their own, only for those that have something: `at` the place in `route` from 0, `span` its beats, `background` 0 to 16 and `shift` −180 to 180 for while the background follows the tree; `null` takes the queue's `span` or the pair of the scene |
 | `order` | `all`, `set`, `bounce`, `random`, `contrast`, `hue`, `anchor` or `skip`. `all` leaves the queue unused |
 | `span` | change every 8, 16, 32, 64, 128 or 256 beats |
 | `motion` | `breath`, `tide`, `reverse`, `step`, `build`, `drift`, `pump`, `drop`, `gate`, `heart`, `bounce`, `ratchet`, `acid`, `glitch`, `spiral` or `triplet` |
@@ -104,10 +104,10 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | Field | Value |
 |---|---|
 | `on` | the layer is on |
-| `mode` | the background, 0 to 10 |
+| `mode` | the background, 0 to 16 |
 | `follow` | the colour follows the tree |
 | `sound` | the background answers sound |
-| `sets` | the sliders of all 11 backgrounds in order: `gain` 0–150, `speed` 0–300, `hue` −180–180, `scale` 40–250, `react` 0–200, `gap` 0–120, `rot` −180–180, `spin` −100–100, `fly` 0–200 |
+| `sets` | the sliders of all 17 backgrounds in order: `gain` 0–150, `speed` 0–300, `hue` −180–180, `scale` 40–250, `react` 0–200, `gap` 0–120, `rot` −180–180, `spin` −100–100, `fly` 0–200 |
 | `memo` | the two lanes as "Auto" brings them back |
 | `link` | `queue` for its own queue, `scene` to change with the tree by the pairs below |
 | `span` | 16, 32, 64, 128 or 256 beats |
@@ -143,7 +143,7 @@ Both kinds are read into a project that exists already. They are never written i
 
 **Mask** (`Tree-Map.json`, `"version": 1` without `format`). The trunk, branches, cutouts and alignment come in unchanged. Its fourth zone, the periphery, lit nothing and is left out. A contour of zone 2 without `cut` is an old crown: the first two circles take its place and size. The root is `null`, unless the file was saved by 2.1 with one.
 
-**Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles, parts or the creature leaves that part of the project as it was, and so does a missing vignette; one outside its range is brought to the nearest limit. An unknown program counts as none, and damaged "No program" settings become the default ones. If anything else is wrong, the whole file is refused.
+**Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. A file with 11 backgrounds or fewer is brought up to date as version 2 is. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles, parts or the creature leaves that part of the project as it was, and so does a missing vignette; one outside its range is brought to the nearest limit. An unknown program counts as none, and damaged "No program" settings become the default ones. If anything else is wrong, the whole file is refused.
 
 ## Example
 
@@ -152,7 +152,7 @@ A project with a trunk and one branch, not much else changed:
 ```json
 {
  "format": "treelive",
- "version": 2,
+ "version": 3,
  "id": "0123456789abcdef0123456789abcdef",
  "name": "Oak",
  "output": { "width": 1920, "height": 1080 },
@@ -244,7 +244,13 @@ A project with a trunk and one branch, not much else changed:
     { "gain": 60, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 24, "rot": 0, "spin": 0, "fly": 100 },
     { "gain": 40, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 36, "rot": 0, "spin": 0, "fly": 50 },
     { "gain": 35, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 40, "rot": 0, "spin": 0, "fly": 70 },
-    { "gain": 100, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 0, "rot": 0, "spin": 0, "fly": 0 }
+    { "gain": 100, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 0, "rot": 0, "spin": 0, "fly": 0 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 24, "speed": 48, "hue": 0, "scale": 100, "react": 35, "gap": 36, "rot": 0, "spin": 0, "fly": 65 },
+    { "gain": 24, "speed": 48, "hue": 0, "scale": 100, "react": 35, "gap": 36, "rot": 0, "spin": 0, "fly": 65 }
    ],
    "seq": false,
    "mod": false,

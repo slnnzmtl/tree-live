@@ -1,5 +1,5 @@
 // Background layer, run like the tree: a strip of pads, per-background sliders, and automation in two lanes, “Change” (seq) and “Motion” (mod).
-const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0 ff8a1e a8b8ff'.split(' ');
+const backColors='9a4dff 4d66ff 2fc9b8 ffa028 ff3d7a 51ffc1 6f7dff a8cfff 3dffa0 ff8a1e a8b8ff ff6f9c 14cfc0 8e3df0 ff5a35 e6e6ea dcf52a'.split(' ');
 const backUnits={backHue:'°',backGap:' px',backRot:'°'};
 const backHues=backColors.map(hueOf);
 let back={on:false,mode:0,follow:false,snd:true,sets:backDefaults.map(s=>s.slice()),auto:backAuto0()};
@@ -18,7 +18,7 @@ const backPads=backNames.map((n,i)=>{
  b.innerHTML=padInside(n,backColors[i],i<10?'⇧'+(i+1)%10:'');
  b.onclick=e=>{if(e.altKey)setCue('back',i);else padBack(i);b.blur()};$('backBank').append(b);return b
 });
-// The twelfth pad: no background. It only turns the layer off, so what it plays next stays.
+// The last pad: no background. It only turns the layer off, so what it plays next stays.
 const backNone=document.createElement('button');backNone.id='backNone';backNone.title='No background · G';backNone.innerHTML='<span class="marks"><em class="cue">OFF</em></span><b>None</b>';
 backNone.onclick=e=>{if(back.on&&!e.altKey)$('backOn').click();backNone.blur()};$('backBank').append(backNone);
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}

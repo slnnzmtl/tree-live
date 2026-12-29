@@ -11,7 +11,7 @@ import { draw } from "./tools.mjs";
 const light = (img) => { let n = 0; for (let i = 0; i < img.length; i += 4) if (img[i] + img[i + 1] + img[i + 2] > 60) n++; return n / (img.length / 4); };
 const unique = (all) => new Set(all.map((b) => crypto.createHash("sha1").update(b).digest("hex"))).size;
 
-for (const [what, count, list] of [["scene", 24, scenes], ["background", 11, backgrounds]]) {
+for (const [what, count, list] of [["scene", 24, scenes], ["background", 17, backgrounds]]) {
   test(`every ${what} draws its own picture`, () => {
     const all = draw(fixtures["built-in"].map, Object.values(frames("built-in", list)), 640).pictures;
     assert.equal(all.length, count);

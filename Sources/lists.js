@@ -32,7 +32,9 @@ const manual0=()=>({route:allScenes.slice(),order:'all',auto:'64',motion:'breath
 const ranges={tempo:[40,260],depth:[0,100],fade:[0,8],speed:[0,200],gain:[0,175],hue:[-180,180],pulse:[0,180],sense:[10,300]};
 const choices={motion:motionNames,order:orderNames,period:['4','8','16','32','64','128'],auto:['8','16','32','64','128','256'],punch:['0','4','8','16','32','64']};
 // Backgrounds. The nine sliders of each, in the order they are saved.
-const backNames=['Grid','Tunnel','Terrain','Hive','Lasers','Matrix','Dots','Warp','Aurora','Rays','Storm'];
+const backNames=['Grid','Tunnel','Terrain','Hive','Lasers','Matrix','Dots','Warp','Aurora','Rays','Storm','Petal Vault','Nautilus','Spore Tide','Solar Fold','Quill','Twin Eclipse'];
+// How many there were before the optical ones. In a show from then, “All” goes on meaning these.
+const BACKS_FIRST=11;
 const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap','backRot','backSpin','backFly'];
 const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180],[-100,100],[0,200]];
 // Creatures, by name in what is saved, and the range of each of their sliders.
@@ -40,7 +42,8 @@ const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken',
 const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true});
 const backAll=backNames.map((_,i)=>i);
 // The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.
-const backDefaults=[[40,100,0,100,70,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,30,0,0,60],[45,100,0,100,70,30,0,0,50],[45,100,0,100,90,30,0,0,50],[50,100,0,100,70,30,0,0,60],[60,100,0,100,70,24,0,0,100],[40,100,0,100,60,36,0,0,50],[35,100,0,100,70,40,0,0,70],[100,100,0,100,60,0,0,0,0]];
+const backDefaults=[[40,100,0,100,70,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,30,0,0,60],[45,100,0,100,70,30,0,0,50],[45,100,0,100,90,30,0,0,50],[50,100,0,100,70,30,0,0,60],[60,100,0,100,70,24,0,0,100],[40,100,0,100,60,36,0,0,50],[35,100,0,100,70,40,0,0,70],[100,100,0,100,60,0,0,0,0],
+ [38,72,0,100,50,32,0,0,90],[38,72,0,100,50,32,0,0,90],[38,72,0,100,50,32,0,0,90],[38,72,0,100,50,32,0,0,90],[24,48,0,100,35,36,0,0,65],[24,48,0,100,35,36,0,0,65]];
 // Which background goes with which tree scene in “With the tree”, and how far that background's colour is turned for the pair, in degrees.
 // Picked against the scene's colour: the background sits about half the colour circle away from the tree, and no background serves more than three scenes.
 const backPairs0=[4,2,8,0,3,1,7,5,9,8,5,6,4,3,0,9,1,3,6,8,2,9,7,10];
