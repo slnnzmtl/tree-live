@@ -244,7 +244,13 @@ A project with a trunk and one branch, not much else changed:
     { "gain": 60, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 24, "rot": 0, "spin": 0, "fly": 100 },
     { "gain": 40, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 36, "rot": 0, "spin": 0, "fly": 50 },
     { "gain": 35, "speed": 100, "hue": 0, "scale": 100, "react": 70, "gap": 40, "rot": 0, "spin": 0, "fly": 70 },
-    { "gain": 100, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 0, "rot": 0, "spin": 0, "fly": 0 }
+    { "gain": 100, "speed": 100, "hue": 0, "scale": 100, "react": 60, "gap": 0, "rot": 0, "spin": 0, "fly": 0 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 38, "speed": 72, "hue": 0, "scale": 100, "react": 50, "gap": 32, "rot": 0, "spin": 0, "fly": 90 },
+    { "gain": 24, "speed": 48, "hue": 0, "scale": 100, "react": 35, "gap": 36, "rot": 0, "spin": 0, "fly": 65 },
+    { "gain": 24, "speed": 48, "hue": 0, "scale": 100, "react": 35, "gap": 36, "rot": 0, "spin": 0, "fly": 65 }
    ],
    "seq": false,
    "mod": false,
