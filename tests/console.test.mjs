@@ -11,7 +11,7 @@ const run = async (work) => {
 };
 const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Pointer events on a bar: at is a part of its width, or "number" for the middle of its value. */
-const hand = (p, id, ...steps) => p.eval(`(()=>{const s=$('${id}'),r=s.getBoundingClientRect(),o=$('${id}O').getBoundingClientRect();s.setPointerCapture=()=>{};for(const [type,at,shift] of ${JSON.stringify(steps)})s.dispatchEvent(new PointerEvent('pointer'+type,{pointerId:3,bubbles:true,button:0,shiftKey:!!shift,clientX:at==='number'?o.left+o.width/2:r.left+1+(r.width-2)*at,clientY:r.top+4}));return num('${id}')})()`);
+const hand = (p, id, ...steps) => p.eval(`(()=>{const s=$('${id}'),r=s.getBoundingClientRect(),o=$('${id}O').getBoundingClientRect();s.setPointerCapture=()=>{};for(const [type,at,shift] of ${JSON.stringify(steps)})s.dispatchEvent(new PointerEvent('pointer'+type,{pointerId:3,bubbles:true,button:0,buttons:type==='up'?0:1,shiftKey:!!shift,clientX:at==='number'?o.left+o.width/2:r.left+1+(r.width-2)*at,clientY:r.top+4}));return num('${id}')})()`);
 
 test("a message never lies on the pads or the picture in Live, and Map keeps its line", () => run(async (p) => {
   for (const [w, h] of [[1280, 720], [1440, 900]]) for (const k of ["standard", "performance", "preview"]) {
@@ -236,4 +236,34 @@ test("a fault on the picture is red, and the focused name of the project white",
   assert.equal(await p.eval("getComputedStyle($('warn')).color"), "rgb(255, 157, 146)");
   await p.eval("$('projName').focus();0"); await nap(400);
   assert.equal(await p.eval("getComputedStyle($('projName')).borderTopColor"), "rgb(233, 239, 236)");
+}));
+
+test("Blackout stays whole in the header with the strobe on, the room dimmed and the output lost", async () => {
+  for (const native of [false, true]) {
+    const p = await openPage({ still: true, dir, native });
+    try {
+      await p.eval("$('strobe').click();setMaster2=v=>{$('master').value=v;$('master').oninput();showOutput()};0".replace("setMaster2=", "window.setMaster2="));
+      const cut = [];
+      for (const w of [1181, 1230, 1280, 1360, 1460, 1461, 1512, 1600, 1700, 1701, 1760, 1920]) {
+        await p.width(w, 855);
+        for (const state of ["lost='';0", "lost='The window was closed.';0"]) for (const level of [100, 55, 99.9]) {
+          await p.eval(state + `;setMaster2(${level});0`);
+          if (!await p.eval("$('black').getBoundingClientRect().right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth&&!$('strobeChip').hidden")) cut.push([native, w, state.length > 9, level].join());
+        }
+      }
+      assert.deepEqual(cut, []);
+      assert.deepEqual(p.errors, []);
+    } finally { p.close(); }
+  }
+});
+
+test("a drag on a slider of a background ends when the background changes, or when the button is up", () => run(async (p) => {
+  await p.eval("cueBack(3);0");
+  const send = (type, at, buttons) => p.eval(`(()=>{const s=$('backGain'),r=s.getBoundingClientRect();s.setPointerCapture=()=>{};s.dispatchEvent(new PointerEvent('pointer${type}',{pointerId:3,bubbles:true,button:0,buttons:${buttons},clientX:r.left+1+(r.width-2)*${at},clientY:r.top+4}));return [num('backGain'),!!slide]})()`);
+  assert.deepEqual(await send("down", .4, 1), [60, true]);
+  await p.eval("cueBack(4);0");
+  const own = await p.eval("num('backGain')");
+  assert.deepEqual(await send("move", .8, 1), [own, false]);
+  await send("down", .4, 1);
+  assert.deepEqual(await send("move", .8, 0), [60, false]);
 }));

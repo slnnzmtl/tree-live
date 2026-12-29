@@ -36,6 +36,8 @@ editMix(false);showMix();
 
 // The hand on a bar. A press sets the value under the pointer in the slider's own steps. With Shift the value moves a tenth as far as the pointer, in steps of 0.1. A click on the number opens it for typing.
 let slide=null,typing=null;
+// A slider of a background shows another value once the background has changed.
+const elsewhere=(s,mode)=>backIds.includes(s.id)&&mode!==back.mode;
 const tenth=v=>Math.round(v*10)/10;
 function slideTo(s,v,fine){
  const lo=+s.min,step=+s.dataset.notch;v=Math.max(lo,Math.min(+s.max,tenth(fine?v:lo+Math.round((v-lo)/step)*step)));
@@ -47,7 +49,7 @@ function typeIn(s){
  if(typing)typing.end(true);
  const f=document.createElement('input'),out=$(s.id+'O');f.type='number';f.className='typed';f.step='any';f.value=s.value;f.setAttribute('aria-label',s.getAttribute('aria-label')+', '+s.min+' to '+s.max);
  const end=keep=>{if(typing?.f!==f)return;const away=typing.gone();typing=null;const v=f.value;f.remove();out.style.visibility='';if(keep&&v!==''&&v!==first&&!away){slideTo(s,+v,true);slideDone(s)}};
- const first=f.value,mode=back.mode,gone=()=>backIds.includes(s.id)&&mode!==back.mode;typing={f,end,gone};out.style.visibility='hidden';out.after(f);
+ const first=f.value,mode=back.mode,gone=()=>elsewhere(s,mode);typing={f,end,gone};out.style.visibility='hidden';out.after(f);
  f.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();end(e.key==='Enter')}};
  f.onblur=()=>end(true);f.ondblclick=e=>{e.stopPropagation();end(false);s.ondblclick?.(e)};f.focus();f.select()
 }
@@ -60,7 +62,7 @@ for(const {s} of sliderBars){
   if(e.button||e.ctrlKey||slide)return;
   s.focus({preventScroll:true});try{s.setPointerCapture(e.pointerId)}catch{}
   const o=$(s.id+'O').getBoundingClientRect(),number=o.width>0&&e.clientX>=o.left-4;
-  slide={s,id:e.pointerId,was:s.value,x:e.clientX,v:+s.value,fine:e.shiftKey,number,under};
+  slide={s,id:e.pointerId,was:s.value,x:e.clientX,v:+s.value,fine:e.shiftKey,number,under,mode:back.mode};
   if(!number&&!e.shiftKey){slide.v=under(e.clientX);slideTo(s,slide.v)}
  };
  s.addEventListener('keydown',e=>{
@@ -71,7 +73,7 @@ for(const {s} of sliderBars){
 // Heard on the window, as with the strobe: a layout can take the bar from under the hand, and its release would be lost. Then the drag ends with the value it had.
 addEventListener('pointermove',e=>{
  const d=slide;if(d?.id!==e.pointerId)return;
- const {s}=d,w=s.getBoundingClientRect().width,range=s.max-s.min;if(!w)return slideEnd();
+ const {s}=d,w=s.getBoundingClientRect().width,range=s.max-s.min;if(!w||!e.buttons||elsewhere(s,d.mode))return slideEnd();
  if(d.number){if(Math.abs(e.clientX-d.x)<4)return;d.number=false;if(!e.shiftKey){d.x=e.clientX;d.v=d.under(d.x)}}
  if(d.fine!==e.shiftKey){d.x=e.clientX;d.v=+s.value;d.fine=e.shiftKey}
  slideTo(s,d.v+(e.clientX-d.x)/(w-2)*range*(d.fine?.1:1),d.fine)
