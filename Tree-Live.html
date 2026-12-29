@@ -3990,10 +3990,10 @@ function creaturePoints(c,kind){
  const out=kind==='serpent'?c.spine.filter((_,i)=>i&&i%5===0):[...c.grips.map(g=>g.p),...(kind==='weaver'?[c.belly]:[])];
  while(out.length<16)out.push([0,0]);return out.slice(0,16)
 }
-// The creature in Live: its settings (cre, saved with the show), what a hand is doing right now (held, creDrag, creBy; never saved) and its pose (beastie, in creature-sim.js). One step a frame; the preview, the stills and the next look never move it.
+// The creature in Live: its settings (cre, saved with the show), what a hand is doing right now (creHeld, creDrag, creBy; never saved) and its pose (beastie, in creature-sim.js). One step a frame; the preview, the stills and the next look never move it.
 let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creLevel=0,creSwap=1,creShown=cre.kind;
-// held: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
-const held=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames={watcher:'Watcher',weaver:'Weaver',serpent:'Serpent'},creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike'};
+// creHeld: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
+const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames={watcher:'Watcher',weaver:'Weaver',serpent:'Serpent'},creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike'};
 let creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
 const NO_WOOD='Apply a map with wood first.';
 const creInLive=()=>!editing&&!sequencing,creManual=()=>cre.mode==='manual';
@@ -4010,7 +4010,7 @@ function applyCreatures(o){
  creLocked=false;creLevel=0;creShown=cre.kind;creSwap=1;beastie=newCreature(7);creShow();return known
 }
 // Ends everything a hand has begun, without a lunge. Its place and its gaze stay.
-function creDrop(){held.clear();creBy=creDrag=null;creatureCalm(beastie)}
+function creDrop(){creHeld.clear();creBy=creDrag=null;creatureCalm(beastie)}
 function creSet(o){
  if('mode' in o&&o.mode!==cre.mode){creDrop();creatureLetGoPlan()}
  if('kind' in o&&o.kind!==cre.kind)creDrop();
@@ -4035,7 +4035,7 @@ function creLoose(by){if(creBy!==by)return;creBy=null;if(!creCan()||!creatureFir
 // The keys of the creature, by their place on the keyboard. True when the key was one of them.
 function creKey(e){
  const on=()=>{e.preventDefault();return true},move=creMoves[e.code];
- if(e.code==='ShiftLeft'||e.code==='ShiftRight'){for(const k of held.keys())held.set(k,true);if(held.size&&!creLocked)creLock(true);return false}
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight'){for(const k of creHeld.keys())creHeld.set(k,true);if(creHeld.size&&!creLocked)creLock(true);return false}
  if(!move&&!['KeyC','KeyM','KeyY','KeyI','KeyR','Comma','Period'].includes(e.code)||e.shiftKey&&!move)return false;
  if(!creInLive()||bankEdit||document.body.classList.contains('mixing')||e.target?.isContentEditable||document.querySelector('dialog[open]'))return true;
  if(e.code==='KeyC')creSwitch();else if(e.code==='KeyM')creMode();else if(e.code==='Comma')creKind(-1);else if(e.code==='Period')creKind(1);
@@ -4043,11 +4043,11 @@ function creKey(e){
  else{
   // A move by hand takes over from Auto where the creature is.
   if(!creManual()&&cre.on)creSet({mode:'manual'});
-  if(creCan()){held.set(e.code,e.shiftKey);if(e.shiftKey&&!creLocked)creLock(true)}
+  if(creCan()){creHeld.set(e.code,e.shiftKey);if(e.shiftKey&&!creLocked)creLock(true)}
  }
  return on()
 }
-function creKeyUp(e){held.delete(e.code);if(e.code==='KeyI')creLoose('key');if(e.code.startsWith('Shift')&&!e.shiftKey)for(const k of held.keys())held.set(k,false)}
+function creKeyUp(e){creHeld.delete(e.code);if(e.code==='KeyI')creLoose('key');if(e.code.startsWith('Shift')&&!e.shiftKey)for(const k of creHeld.keys())creHeld.set(k,false)}
 
 // The hand on the picture. A place on it is a place on the output, whatever the size, the margins or the screen.
 const creStage=document.querySelector('.monitor');
@@ -4162,14 +4162,14 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.prevent
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
  if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creDrop();creatureLetGo(beastie)}
- if((held.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
+ if((creHeld.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap=creLevel>0?creSwap-dt/.12:0;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.12);
  // Paused, it takes only the one step that seats it, or it would not show at all after C, another kind or another map.
  const seated=creShown==='serpent'?beastie.spine.length:beastie.grips.length;
  if((moving||!seated)&&creLevel>0&&!onDraft()){
-  const dir=[0,0],gaze=[0,0];for(const [k,look] of held){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
+  const dir=[0,0],gaze=[0,0];for(const [k,look] of creHeld){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
   stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze})
  }
  creBar()

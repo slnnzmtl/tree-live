@@ -201,7 +201,7 @@ test("the keys of the creature lead it, by their place on the keyboard, and only
   await p.eval("go(.5);beastie.target=[900,500];0"); await p.down("KeyK", { shift: true }); await p.eval("go(.2)"); await p.up("KeyK"); assert.equal(await p.eval("creLocked&&beastie.target[0]>1000"), true, "Shift moves the gaze and locks it");
   await p.press("KeyR"); assert.equal(await p.eval("creLocked"), false); await p.eval("go(6)"); assert.ok(await p.eval("creGap(beastie.body,creatureHome(creHolds))<6"), "home");
   // Not in a field, a dialog, with a command key, in Map or in Sequence.
-  const now = () => p.eval("JSON.stringify([cre,held.size,creBy])"), before = await now();
+  const now = () => p.eval("JSON.stringify([cre,creHeld.size,creBy])"), before = await now();
   await p.press("KeyC", { meta: true }); await p.eval("$('keysCard').showModal()"); await p.press("KeyC"); await p.eval("$('keysCard').close();setEditing(true)"); await p.press("KeyC"); await p.press("KeyM"); await p.eval("setEditing(false);openSequence()"); await p.press("KeyC"); await p.eval("setEditing(false)");
   assert.equal(await now(), before); assert.deepEqual(p.errors, []);
 });
@@ -211,7 +211,7 @@ test("one hold and one release is one lunge; whatever takes the hand away ends t
   await p.down("KeyI"); for (let i = 0; i < 30; i++) await p.down("KeyI", { repeat: true }); await p.eval("go(1)"); assert.equal(await p.eval("beastie.charge"), 1); await p.up("KeyI"); await p.up("KeyI"); assert.equal(await p.eval("shots"), 1);
   for (const [what, end] of Object.entries({ blur: "window.dispatchEvent(new Event('blur'))", pause: "$('pause').click()", blackout: "$('black').click()", map: "setEditing(true);go(.1)", sequence: "openSequence();go(.1)", layout: "setLayout('performance')", off: "creSwitch()", kind: "creKind(1)", auto: "creMode()", project: "applyCreatures({...creatures0(),on:true})", "applied map": "creMap=null;go(.1)" })) {
     await p.eval(fresh); await p.down("KeyI"); await p.eval("go(.5)"); assert.ok(await p.eval("beastie.charge>.5"), what); await p.eval(end + ";0"); await p.up("KeyI");
-    assert.deepEqual(await p.eval("[shots,beastie.charge,creBy,held.size]"), [0, 0, null, 0], what);
+    assert.deepEqual(await p.eval("[shots,beastie.charge,creBy,creHeld.size]"), [0, 0, null, 0], what);
   }
   assert.equal(await p.eval("applyCreatures({...creatures0(),on:true}),creWind('key'),creLoose('key'),beastie.charging"), false, "let go before its first step");
   // The button and the right button of the mouse; one never lets go what the other holds.
@@ -236,7 +236,7 @@ test("the pointer on the output picture leads the gaze and pulls the body, at an
 
 test("nothing of the hand is saved: only the settings change the project", async () => {
   const p = await open(); await p.eval(fresh); const kept = await p.eval("JSON.stringify(config())");
-  await p.eval("held.set('KeyK',false);go(20);held.clear();held.set('KeyJ',true);go(20);creLock(true);creWind('key');go(1);0"); assert.equal(await p.eval("JSON.stringify(config())"), kept); await p.eval("creDrop();0");
+  await p.eval("creHeld.set('KeyK',false);go(20);creHeld.clear();creHeld.set('KeyJ',true);go(20);creLock(true);creWind('key');go(1);0"); assert.equal(await p.eval("JSON.stringify(config())"), kept); await p.eval("creDrop();0");
   assert.equal(await p.eval("applyCreatures(undefined),'creatures' in config()"), false);
   const back = await p.eval("applyCreatures({...creatures0(),on:true,kind:'weaver',size:140}),(()=>{const o=config();applyCreatures();applyConfig(o);return cre})()"); assert.deepEqual([back.on, back.kind, back.size], [true, "weaver", 140]);
   assert.deepEqual(await p.eval("applyConfig({...config(),creatures:{...cre,size:999}}),[cre.kind,cre.size]"), ["weaver", 140], "a damaged block leaves it");
