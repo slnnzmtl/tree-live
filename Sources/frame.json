@@ -35,7 +35,7 @@
    "scene": "current scene, 0-23",
    "mix": "share of the scene being left, 1 to 0",
    "white": "1 shows the white mask, 2 its outline",
-   "master": "0 is blackout"
+   "master": "level of the whole picture, 0 to 1; 0 is blackout"
   }},
   {"name": "backA", "about": "Background", "fields": {
    "id": "current background, 1-11, 0 for none",

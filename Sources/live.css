@@ -196,7 +196,7 @@ body:not(.editing) .steps{display:none}
 /* Blackout and the state of the output stay in reach however far the page is scrolled. */
 #top{position:sticky;top:0;z-index:6;background:#0d1012}header{position:relative}
 .air{display:grid;gap:1px;padding:4px 10px;border:1px solid #2b363a;border-radius:7px;font-size:12px;line-height:1.35;white-space:nowrap}
-.air b{font-weight:600}.air small{color:#a9b5b9;font:11px ui-monospace,Menlo,monospace;min-width:16ch}
+.air b{font-weight:600}#airLevel{margin-left:.4em}.air small{color:#a9b5b9;font:11px ui-monospace,Menlo,monospace;min-width:16ch}
 .air i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5a676b}
 .air.on{border-color:#5b7a2a}.air.on i{background:#b8f34a}.air.hold{border-color:#8a6a2f}.air.hold i{background:#ffb454}.air.bad{border-color:#c8372c;background:#2a1513}.air.bad i{background:#ff5a4c}
 button.lost{color:#ff9d92;border-color:#c8372c}
@@ -407,7 +407,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .lay-preview{--side:150px;--mon:max(400px,calc(100vh - var(--top,95px) - 98px))}
  .lay-preview .laneRow,.lay-preview .deckHead button{display:none}
  .lay-preview .deck{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.lay-preview .deckHead{position:static}.lay-preview .deck .prog{grid-area:1/2}
- .lay-preview .hits{padding:8px}.lay-preview #hit{flex:0 1 180px;margin-top:auto}
+ .lay-preview .hits{padding:8px}.lay-preview #masterBar .long{display:none}.lay-preview #masterBar{flex:none}.lay-preview #hit{flex:0 1 180px;margin-top:auto}
  .lay-preview .peek{position:relative;inset:auto;width:auto;max-width:none;flex-wrap:wrap}.lay-preview #lookMove{display:none}.lay-preview .lookNames{white-space:normal}.lay-preview .peek canvas{max-width:200px}
 }
 @media(min-width:1181px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}

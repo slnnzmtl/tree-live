@@ -134,7 +134,7 @@ If correction still dominates, test a camera feedback loop. Compare a photo of t
 
 ## 2.3 and beyond
 
-- **2.3 — Live control.** Prioritize MIDI Learn through CoreMIDI and OSC over UDP through the native bridge according to VJ requests. Test blackout, audio disconnection, window minimization, and panel recovery during a full set. Restore the project, scene, tempo, and automation after a crash. Keep the strobe off until explicitly enabled.
+- **2.3 — Live control.** Begin with the changes to Live that a review of 2.2 asked for, in steps that each work on their own: master brightness, clearer colours and the faults found, roomier Performance and Preview layouts, a Quick Mix the VJ arranges, and banks of scenes. Then prioritize MIDI Learn through CoreMIDI and OSC over UDP through the native bridge according to VJ requests. Test blackout, audio disconnection, window minimization, and panel recovery during a full set. Restore the project, scene, tempo, and automation after a crash. Keep the strobe off until explicitly enabled.
 - **2.4 — Artist release.** Use beta feedback to prioritize portable presets, version history, complete localization, separate Syphon layers, additional resolutions, and loop export. Review Ableton Link licensing before scheduling integration.
 - **3.0 — Extensions.** Extract scene modules when a new effect or contributor needs them. Test the design by adding a scene without editing unrelated scenes, then verify that 2.x projects still render correctly. The console was rebuilt in 2.1 and is being revised after an audit of Live and Sequence, in steps that each work on their own. After that, change it again only for a measured usability or maintenance problem.
 

@@ -1,6 +1,7 @@
 <div id="mixer">
 <section class="card hits" aria-label="Accents"><button id="hit" class="accent" title="A wave from the trunk to the branches">Impulse <kbd>D</kbd></button><button id="strobe" title="The strobe stays on until you press again"><span id="strobeTxt">Strobe</span><small>toggle <kbd>S</kbd></small></button><button id="strobeF" title="The strobe works only while the button or the key is held">Strobe<small>hold <kbd>F</kbd></small></button></section>
 <section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3></div><div class="look">
+<label class="sl" id="masterBar" title="The whole output at once. The layers keep their balance"><span>Master<span class="long"> brightness</span></span><output id="masterO"></output><input id="master" type="range" min="0" max="100" value="100" aria-label="Master brightness"></label>
 <label class="sl"><span>Tree brightness</span><em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output><input id="gain" type="range" min="0" max="175" value="175" aria-label="Tree brightness"></label>
 <label class="sl"><span>Background brightness</span><em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output><input id="backGain" type="range" min="0" max="150" value="45" aria-label="Background brightness"></label>
 <label class="sl"><span>Tree speed</span><em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output><input id="speed" type="range" min="0" max="200" step="5" value="100" aria-label="Tree speed"></label>

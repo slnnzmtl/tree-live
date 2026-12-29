@@ -1,5 +1,5 @@
 // The sliders of the right column are bars: the whole bar takes the pointer, with the name and the value inside, filled from zero to the value. Where Motion moves a value, dots mark how far it goes and a white dot where it is now.
-const sliderBars=[...document.querySelectorAll('#mixer .sl')].map(el=>{
+const sliderBars=[...document.querySelectorAll('#mixer .sl,.hits .sl')].map(el=>{
  const s=el.querySelector('input'),fill=document.createElement('i');fill.className='fill';el.prepend(fill);
  // The control lies over its label, so it says what the label would.
  if(el.title)s.title=el.title+'. '+s.title;

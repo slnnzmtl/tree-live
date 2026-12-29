@@ -10,6 +10,7 @@ function showLayout(){
  if(plain)put(hits,$('mixer'),document.querySelector('.quick'));else put(hits,row,row.querySelector('.decks'));
  if(now==='performance')put(grounds,$('mixer'),$('details'));else put(grounds,$('treeLayer').parentNode,$('keysCard'));
  if(now==='preview')put($('nextLook'),hits,$('hit'));else put($('nextLook'),document.querySelector('.monitor'),$('darkCard'));
+ if(now==='preview')put($('masterBar'),hits,$('nextLook'));else{const mix=document.querySelector('.quick .look');put($('masterBar'),mix,[...mix.children].find(e=>e!==$('masterBar')))}
  if(now!=='performance')detailsOpen=false;
  for(const k of LAYOUTS){document.body.classList.toggle('lay-'+k,k===now);const b=$('lay-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
  document.body.classList.toggle('detOpen',detailsOpen);lookShown='';if(uniforms)showLook()
