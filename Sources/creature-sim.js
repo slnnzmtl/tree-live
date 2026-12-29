@@ -11,11 +11,12 @@ const creLimbs={
  wraith:{at:[-1.39+5*CRE_TAU/7,-1.39+CRE_TAU/7],reach:455,lifted:1,step:.31,arc:70}
 };
 const creSpined={serpent:true,centipede:true};
-// What letting go does, by kind. push: how much of the way of a lunge the body goes. span: how long the act takes, in seconds. peak: where in it it is strongest. wave: how long a ring runs over the wood.
+// What letting go does, by kind. push: how much of the way of a lunge the body goes. span: how long the act takes, in seconds. peak: where in it it is strongest. wave: how long what it sends out runs: a ring over the wood, the year and its fireworks, the waves, the woods waking. big: it fills the picture, lasts longer the more it was charged, and takes the place of the one before.
 const creActsOf={
  watcher:{push:1,span:.56,peak:.23},weaver:{push:1,span:.56,peak:.23},serpent:{push:1,span:.56,peak:.23},
  centipede:{push:1,span:1,peak:.15},mantis:{push:.28,span:1.15,peak:.17,second:.26},kraken:{push:.07,span:1.35,peak:.29},skull:{push:0,span:1.12,peak:.3},scorpion:{push:.08,span:1.4,peak:.18,wave:1.4},
- parasite:{push:0,span:1.65,peak:.32,wave:1.6,shrink:true},leviathan:{push:0,span:1.22,peak:.3,turn:true},wraith:{push:0,span:1.55,peak:.34},swarm:{push:0,span:1.6,peak:.24,flies:true}
+ parasite:{push:0,span:1.65,peak:.32,wave:1.6,shrink:true},leviathan:{push:0,span:1.22,peak:.3,turn:true},wraith:{push:0,span:1.55,peak:.34},swarm:{push:0,span:1.6,peak:.24,flies:true},
+ santa:{push:0,span:2.65,peak:.22,wave:2.65,turn:true,big:true},mermaid:{push:.16,span:2.18,peak:.28,wave:2.18,big:true},leshiy:{push:0,span:2.45,peak:.31,wave:2.45,big:true}
 };
 const creBurst=(t,peak)=>t>=1?0:creEase(t<peak?t/peak:(1-t)/(1-peak));
 const creClamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),creEase=t=>t*t*(3-2*t),creGap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -56,16 +57,16 @@ function creatureHome(holds){
 }
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
-  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,waves:[],aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],cue:0,cueAt:null,pull:0,aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
 }
 // push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
 const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
 /** Another map: every limb lets go, one in the middle of a step too, and steps to a new hold from where it is. The rest of the body stays. */
 function creatureReseat(c){for(const g of c.grips){g.to=null;g.t=1}c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
 /** Another kind: another anatomy in the same place. It does not go on with the lunge of the one before. */
-function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c.shrink=c.effort=0;c.waves=[];if(c.attack){c.attack=null;creSlack(c)}}
+function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c.shrink=c.effort=c.cue=0;c.waves=[];if(c.attack){c.attack=null;creSlack(c)}}
 /** Out of sight: a lunge that was cut off does not go on when it comes back. */
-function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=0;c.waves=[];c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
+function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=c.cue=0;c.waves=[];c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
 /** Ends what a hand had begun, without firing. */
 function creatureCalm(c){if(c.charging)creSlack(c);c.charging=false;c.charge=0;c.homing=false}
 function creatureCharge(c){if(c.charging)return;creSlack(c);c.charging=true;c.charge=0;c.attack=null;c.homing=false}
@@ -73,7 +74,7 @@ function creatureCharge(c){if(c.charging)return;creSlack(c);c.charging=true;c.ch
 function creatureFire(c){
  if(!c.charging||!c.body)return false;
  let dir=creUnit(c.target[0]-c.body[0],c.target[1]-c.body[1]);if(!dir[0]&&!dir[1])dir=[Math.cos(c.heading),Math.sin(c.heading)];
- c.attack={t:0,dir,power:.42+.58*c.charge,went:0,point:c.target.slice(),from:c.body.slice()};creSlack(c,.12);c.charging=false;c.charge=0;return true
+ c.attack={t:0,dir,power:.42+.58*c.charge,charge:c.charge,span:0,went:0,point:c.target.slice(),from:c.body.slice()};creSlack(c,.12);c.charging=false;c.charge=0;return true
 }
 /**
  * Goes on by dt seconds. how: {kind, mode, surface, size, speed, holds, dir:[x,y] of the held keys, goal: where a drag pulls to or null, gaze:[x,y] of the held keys}
@@ -105,20 +106,26 @@ function creStep(c,h,how){
  const act=creActsOf[kind];let hit=0,hit2=0,small=0,effort=0;
  if(c.charging){c.charge=Math.min(1,c.charge+h/.75);out=-60*c.charge*act.push;effort=c.charge}
  else if(c.attack){
-  const A=c.attack;A.t+=h;dir=A.dir;const up=creEase(creClamp(A.t/.13,0,1)),back=creEase(creClamp((A.t-.13)/.43,0,1)),far=A.power*act.push*(kind==='serpent'?330:270),t=Math.min(1,A.t/act.span);
+  const A=c.attack;if(!A.span){A.span=act.span*(act.big?.58+.42*A.charge:1);if(act.big)A.power=.62+.38*A.charge}
+  A.t+=h;dir=A.dir;const up=creEase(creClamp(A.t/.13,0,1)),back=creEase(creClamp((A.t-.13)/.43,0,1)),far=A.power*act.push*(kind==='serpent'?330:270),t=Math.min(1,A.t/A.span);
   if(kind==='weaver'){
    const go=(up-A.went)*far*c.scale;A.went=up;
    const was=c.body;c.body=creInside([was[0]+dir[0]*go,was[1]+dir[1]*go]);c.center=[c.center[0]+c.body[0]-was[0],c.center[1]+c.body[1]-was[1]]
   }else out=far*up*(1-back);
   hit=A.power*creBurst(t,act.peak);if(act.second)hit2=A.power*creBurst(t,act.second);if(act.shrink)small=A.power*Math.sin(Math.PI*creClamp((t-.49)/.51,0,1));
-  effort=A.power*(act.span>.56?1-t:1-back);if(act.turn)c.turn=(c.turn+h/act.span*CRE_TAU)%CRE_TAU;
+  effort=A.power*(act.span>.56?1-t:1-back);if(act.turn)c.turn=(c.turn+h/A.span*CRE_TAU)%CRE_TAU;
   // The Swarm gathers again where it looked.
   if(act.flies){const go=creEase(creClamp((t-.23)/.55,0,1)),to=creInside(A.point);c.body=[A.from[0]+(to[0]-A.from[0])*go,A.from[1]+(to[1]-A.from[1])*go];c.vel=[0,0]}
-  if(act.wave&&!A.rang){A.rang=true;if(c.waves.length<8)c.waves.push({t:0,at:kind==='scorpion'?A.point:c.center.slice(),power:A.power})}
+  if(act.wave&&!A.rang){
+   A.rang=true;if(act.big){for(const w of c.waves)w.over=true;if(c.waves.length>7)c.waves.shift()}
+   if(c.waves.length<8)c.waves.push({t:0,span:act.wave*A.span/act.span,at:kind==='parasite'?c.center.slice():A.point,power:A.power,over:false,gone:0})
+  }
   if(t>=1&&A.t>=.56)c.attack=null
  }
- // A ring runs to its end, also when the next act sends another after it.
- for(const w of c.waves)w.t+=h;if(c.waves.length&&c.waves[0].t>=(act.wave||0))c.waves.shift();
+ // A ring runs to its end, also when the next act sends another after it. Of the big ones the older fades instead.
+ for(let i=c.waves.length-1;i>=0;i--){const w=c.waves[i];w.t+=h;if(w.over)w.gone+=h/.3;if(w.t>=w.span||w.gone>=1)c.waves.splice(i,1)}
+ // What a charge draws in from the branches, and the mark where it will go; both fade when it ends.
+ c.pull=(c.pull+h*(.56+.31*c.charge))%1;c.cue=Math.max(c.charging?c.charge:0,c.cue*(1-near(.07)));if(c.charging||!c.cueAt)c.cueAt=c.target.slice();
  // Cut off, an act runs out within a moment instead of stopping: some of them fill the picture. The two oldest kinds draw their effort at once.
  const out1=near(.09),ease=(was,to)=>to>was?to:was+(to-was)*out1;c.hit=Math.max(hit,c.hit+(0-c.hit)*out1);c.hit2=Math.max(hit2,c.hit2*(1-out1));c.shrink=ease(c.shrink,small);
  if(c.charging||c.attack)c.effort=kind==='watcher'?effort:c.effort+(effort-c.effort)*near(.03);else c.effort*=1-near(.08);
@@ -137,6 +144,8 @@ function creStep(c,h,how){
  c.slackT+=h;const rest=1-creEase(Math.min(1,c.slackT/c.slackIn));c.push=[dir[0]*out*c.scale+c.slack[0]*rest,dir[1]*out*c.scale+c.slack[1]*rest];
  const gx=c.target[0]-c.center[0]-c.push[0],gy=c.target[1]-c.center[1]-c.push[1],g=Math.hypot(gx,gy),u=creUnit(gx,gy),r=Math.min(1,g/175),e=near(.055);
  c.look=[c.look[0]+(u[0]*r-c.look[0])*e,c.look[1]+(u[1]*r-c.look[1])*e];
+ // A heavy head comes after the gaze.
+ const slow=near(.24);c.nod=[c.nod[0]+(c.look[0]-c.nod[0])*slow,c.nod[1]+(c.look[1]-c.nod[1])*slow];
  if(creLimbs[kind])creFeet(c,h,kind,holds);else if(creSpined[kind])creSpine(c,h);
  // The abdomen of the weaver hangs behind on a spring.
  const at=creatureAt(c);for(const k of [0,1]){c.bellyVel[k]+=((at[k]+(k?-104*c.scale:0)-c.belly[k])*160-c.bellyVel[k]*17)*h;c.belly[k]+=c.bellyVel[k]*h}

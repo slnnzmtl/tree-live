@@ -27,8 +27,11 @@ flat in vec4 look;
 out vec4 frag;
 vec4 ink(int i){return texelFetch(mesh,ivec2(i%1024,i/1024),0);}
 void main(){
- float t=clamp(look.y>.5?length(shade):shade.x,0.,1.)*float(ROW-1);int row=sizes.y+int(look.x+.5)*ROW,i=int(t);
- vec4 c=mix(ink(row+i),ink(row+min(i+1,ROW-1)),fract(t));c.a*=look.z;
+ float t=clamp(look.y>.5?length(shade):shade.x,0.,1.)*float(ROW-1);int row=sizes.y+int(look.x+.5)*ROW;
+ // Where a thing is narrower than its row of colours, a pixel takes the mean of those it covers: thin bark would sparkle otherwise.
+ float wide=min(fwidth(t),24.);vec4 c=vec4(0.);
+ for(int k=0;k<4;k++){float at=clamp(t+wide*(float(k)*.25-.375),0.,float(ROW-1));int i=int(at);c+=.25*mix(ink(row+i),ink(row+min(i+1,ROW-1)),fract(at));}
+ c.a*=look.z;
  if(look.w>.5){vec4 m=texture(atlas,vec2(place.x,place.y*2./3.));c.a*=m.r*(1.-m.g);}
  frag=vec4(c.rgb*c.a,c.a);
 }

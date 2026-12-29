@@ -24,7 +24,7 @@ function platesSetup(){
  const {data}=creatureMesh(),head=Math.ceil((4+2*data[0])/4),lines=Math.ceil(data.length/4096),full=new Float32Array(lines*4096);full.set(data);
  numbers(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,lines,0,gl.RGBA,gl.FLOAT,full);
  numbers(2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,CRE_ITEM*CRE_ITEMS/4096,0,gl.RGBA,gl.FLOAT,null);
- plates={program,picture:numbers(3),page:new Float32Array(CRE_ITEM*CRE_ITEMS),run:new Uint32Array(1<<18),soft:gl.createRenderbuffer(),softTo:gl.createFramebuffer(),to:gl.createFramebuffer(),vao:gl.createVertexArray(),corners:gl.createBuffer(),w:0,h:0};
+ plates={program,picture:numbers(3),page:new Float32Array(CRE_ITEM*CRE_ITEMS),run:new Uint32Array(CRE_CORNERS),soft:gl.createRenderbuffer(),softTo:gl.createFramebuffer(),to:gl.createFramebuffer(),vao:gl.createVertexArray(),corners:gl.createBuffer(),w:0,h:0};
  gl.useProgram(program);gl.uniform1i(at('atlas'),0);gl.uniform1i(at('mesh'),1);gl.uniform1i(at('list'),2);gl.uniform2i(at('sizes'),head,head+data[1]*2);
  gl.bindVertexArray(plates.vao);gl.bindBuffer(gl.ARRAY_BUFFER,plates.corners);const corner=gl.getAttribLocation(program,'corner');gl.enableVertexAttribArray(corner);gl.vertexAttribIPointer(corner,1,gl.UNSIGNED_INT,0,0);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)
 }

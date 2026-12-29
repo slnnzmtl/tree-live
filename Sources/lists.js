@@ -36,7 +36,7 @@ const backNames=['Grid','Tunnel','Terrain','Hive','Lasers','Matrix','Dots','Warp
 const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap','backRot','backSpin','backFly'];
 const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180],[-100,100],[0,200]];
 // Creatures, by name in what is saved, and the range of each of their sliders.
-const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
+const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
 const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true});
 const backAll=backNames.map((_,i)=>i);
 // The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.

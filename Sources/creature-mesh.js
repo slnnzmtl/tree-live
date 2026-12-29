@@ -18,7 +18,7 @@ function creOutlines(path){
   else if(op==='L')line.points.push(p=pt());
   else if(op==='Z'){line.closed=true;op=''}
   else if(op==='Q'||op==='C'){
-   const a=p,b=pt(),c=op==='C'?pt():null,e=pt(),long=creGap(a,b)+(c?creGap(b,c)+creGap(c,e):creGap(b,e)),steps=Math.max(4,Math.min(14,Math.ceil(long/14)));
+   const a=p,b=pt(),c=op==='C'?pt():null,e=pt(),long=creGap(a,b)+(c?creGap(b,c)+creGap(c,e):creGap(b,e)),steps=Math.max(4,Math.min(long>900?44:14,Math.ceil(long/14)));
    for(let i=1;i<=steps;i++){const u=i/steps,v=1-u;line.points.push([0,1].map(k=>c?a[k]*v*v*v+3*b[k]*u*v*v+3*c[k]*u*u*v+e[k]*u*u*u:a[k]*v*v+2*b[k]*u*v+e[k]*u*u))}p=e
   }else throw Error('creature path: '+path)
  }
@@ -70,6 +70,16 @@ function crePen(paints,emit){
   line:(points,color,w)=>stroke(points,false,color,w),
   curve([a,b,c,d],color,w){const f=v=>v.map(n=>n.toFixed(3)).join(' ');o.shape(`M${f(a)} C${f(b)} ${f(c)} ${f(d)}`,null,color,w)},
   disc(x,y,r,fill,edge,w=1){const n=r>120?72:r>30?40:20,points=Array.from({length:n},(_,i)=>[x+r*Math.cos(i*CRE_TAU/n),y+r*Math.sin(i*CRE_TAU/n)]);if(fill){const paint=flat(fill);for(let i=1;i<n-1;i++)put(paint,points[0],points[i],points[i+1])}if(edge)stroke(points,true,edge,w)},
+  /**
+   * A twisted piece of wood. knots: [x, y, half the width there], a smooth way goes through them; colors: from one side to the other, so the grain runs along it.
+   * twist: how far the grain is turned at each step, 0 where it lies flat. Thin pieces are made of fewer triangles.
+   */
+  bark(knots,colors,twist){
+   const paint={row:paints.row(colors),at:p=>[p[2],0,0]},wide=Math.max(...knots.map(k=>k[2])),steps=wide>20?6:wide>8?4:2,across=wide>20?[-1,-.5,0,.5,1]:wide>8?[-1,0,1]:[-1,1],n=knots.length-1,axis=[];
+   for(let j=0;j<=n*steps;j++){const i=Math.min(n-1,Math.floor(j/steps)),u=j/steps-i,a=knots[Math.max(0,i-1)],b=knots[i],d=knots[i+1],e=knots[Math.min(i+2,n)];axis.push(b.map((v,k)=>v+.5*u*(d[k]-a[k]+u*(2*a[k]-5*v+4*d[k]-e[k]+u*(3*(v-d[k])+e[k]-a[k])))))}
+   const rows=axis.map(([x,y,r],i)=>{const a=axis[Math.max(0,i-1)],b=axis[Math.min(axis.length-1,i+1)],[dx,dy]=creUnit(b[0]-a[0],b[1]-a[1]),turn=twist(i*6/steps);return across.map(k=>{const w=(k+(1-k*k)*turn)*Math.max(0,r);return [x-dy*w,y+dx*w,k*.5+.5]})});
+   for(let i=1;i<rows.length;i++)for(let k=1;k<across.length;k++){const a=rows[i-1][k-1],b=rows[i-1][k],c=rows[i][k-1],d=rows[i][k];put(paint,a,b,c,c,b,d)}
+  },
   /** A soft round light or shadow of radius r (and ry). */
   glow(x,y,r,colors,ry=r){const paint={row:paints.row(colors),at:([a,b])=>[a,b,1]};o.at(x,y,0,r,()=>put(paint,[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]),ry)}
  })
@@ -93,15 +103,19 @@ function creatureParts(parts,inks){
  return {index,table,data:new Float32Array([...head,...v,...colours]),paint(c){const r=paints.row(c);if(r>=fixed)throw Error('creature ink '+c);return r}}
 }
 // A thing in a frame: 16 numbers. A part: its number, alpha, -1, 1 for the wood only; its six numbers of place; the rest 0. A ribbon: its strip, alpha, its paint, wood only; four points; half the width at both ends, 1 for a tentacle, its phase.
-const CRE_ITEM=16,CRE_ITEMS=4096;
+const CRE_ITEM=16,CRE_ITEMS=4096,CRE_CORNERS=1<<18;
 /** Collects the things of a frame, in the order they are drawn. */
 function creatureList(mesh){
- const o=crePlace0(),data=new Float32Array(CRE_ITEM*CRE_ITEMS);let n=0;
- const item=(...v)=>{if(n<CRE_ITEMS)data.set(v,CRE_ITEM*n++)},wide=()=>Math.sqrt(Math.abs(o.m[0]*o.m[3]-o.m[1]*o.m[2]));
+ const o=crePlace0(),data=new Float32Array(CRE_ITEM*CRE_ITEMS);let n=0,corners=0,kept=[0,0],dim=1;
+ const item=(...v)=>{const k=corners+mesh.table[v[0]][1];if(n<CRE_ITEMS&&k<=CRE_CORNERS){v[1]*=dim;data.set(v,CRE_ITEM*n++);corners=k}},wide=()=>Math.sqrt(Math.abs(o.m[0]*o.m[3]-o.m[1]*o.m[2]));
  return Object.assign(o,{
-  clear(){n=0;o.m=[1,0,0,1,0,0]},
-  /** Whether that many more fit. */
-  room:many=>n+many<=CRE_ITEMS,
+  clear(){n=corners=0;kept=[0,0];dim=1;o.m=[1,0,0,1,0,0]},
+  /** Keeps places for things, and for their corners, that are drawn later: room() leaves them free. */
+  keep(things,points){kept=[things,points]},
+  /** Whether that many more things, with that many corners, fit. */
+  room:(many,points=0)=>n+many+kept[0]<=CRE_ITEMS&&corners+points+kept[1]<=CRE_CORNERS,
+  /** Everything it runs is that much fainter. */
+  fade(alpha,run){if(alpha<=.003)return;const was=dim;dim*=Math.min(1,alpha);run();dim=was},
   taken:()=>data.subarray(0,n*CRE_ITEM),
   part(name,alpha=1,wood=0){const i=mesh.index[name];if(i===undefined)throw Error('creature part '+name);if(alpha>.003)item(i,alpha,-1,wood,...o.m)},
   stamp(name,p,r,ry=r,alpha=1){o.at(p[0],p[1],0,r,()=>o.part(name,alpha),ry)},
