@@ -234,7 +234,7 @@ function advance(db,dt,dbc=db){
 }
 function config(){
  let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String(vals[id]);
- return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts}}
+ return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts},...(creSaved()?{creatures:creSaved()}:{})}
 }
 function applyConfig(o){
  const s=readSettings(o),v=s.values;dropCues();
@@ -244,12 +244,12 @@ function applyConfig(o){
  // The strobe goes off with every loaded file, whatever its accents hold.
  fxs.strobe=strobeHold=false;fxShow();
  if(o.fx)applyFx(o.fx);
- if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);
+ if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);if(validCreatures(o.creatures))applyCreatures(creaturesShape(o.creatures,'creatures'));
  tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
  route=o.route.slice();treeOwn=s.own;item=-1;phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
 }
 // The file holds the show, so its circles are those on the output, not the ones of a draft.
-$('saveSet').onclick=()=>{const o=config();Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
+$('saveSet').onclick=()=>{const o=config();o.creatures={...cre};Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
 $('readSet').onchange=e=>openInput(e.target);
 resetRoute();

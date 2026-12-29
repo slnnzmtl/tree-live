@@ -78,6 +78,9 @@ const BANKS_MAX=8,banksShape=listOf((v,at)=>{
  const b=fields({name:label(1),scenes:listOf(whole(0,names.length-1),0,names.length)})(v,at);
  is('scenes, each once',l=>new Set(l).size===l.length)(b.scenes,at+'.scenes');return b
 },0,BANKS_MAX);
+// The creature over the tree. A show that leaves it as the program starts it, off, does without the field. A kind from a newer version is let through: it opens switched off, see applyCreatures.
+const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo});
+const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
@@ -89,7 +92,7 @@ const showShape={
 };
 const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}return s}
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));return s}
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
@@ -144,7 +147,7 @@ function projectSettings(p){
  const {scene,sliders,tree,background,accents,parts}=p.show,{vignette,...rest}=sliders,{route,own,...values}=treeTo(tree);
  return {version:'TreeLive-2',values:Object.fromEntries(Object.entries({...rest,...values}).map(([k,v])=>[k,String(v)])),vignette,route,scene,
   auto:{seq:tree.seq,mod:tree.mod,profile:tree.profile,dirty:tree.dirty,manual:treeTo(tree.manual),sound:tree.sound,...(own?{own}:{})},
-  back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles}}
+  back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles},...(p.show.creatures?{creatures:{...p.show.creatures}}:{})}
 }
 // A settings file of 2.0 or older, checked: its values and the state of the tree's automation. Its blocks for the background, accents, circles and parts have checks of their own.
 function readSettings(o){
@@ -169,6 +172,7 @@ function importLegacySettings(file,project){
  take(validBack(backUpgrade(o.back)),()=>show.background=backFrom(o.back));
  take(validFx(o.fx),()=>{const {entry,rate,duty,dark,color,layer}=o.fx;show.accents={entry,rate,duty,dark,color,layer}});
  take(validParts(o.parts),()=>show.parts={tree:o.parts.tree,circles:o.parts.orbs});
+ take(validCreatures(o.creatures),()=>putCreatures(show,creaturesShape(o.creatures,'creatures')));
  take(validOrbs(o.orbs),()=>{
   let c=orbUpgrade(o.orbs);
   // Four circles are from before the crowns became circles: the first two of the project stay in front of them.
@@ -267,6 +271,7 @@ function validBack(o){
  }catch{return false}
 }
 const validFx=o=>{try{fxUpgrade(o);return Object.keys(fxChoices).every(k=>fxChoices[k].includes(o[k]))&&[o.duty,o.dark].every(Number.isFinite)&&o.duty>=5&&o.duty<=90&&o.dark>=0&&o.dark<=100}catch{return false}};
+const validCreatures=o=>{try{creaturesShape(o,'creatures');return true}catch{return false}};
 const validParts=o=>{try{return typeof o.tree==='boolean'&&typeof o.orbs==='boolean'}catch{return false}};
 const validOrbs=o=>{try{if(o.move===undefined)o.move=40;if(o.shade===undefined)o.shade=0;const n=o.six===true?6:4;if(o.six!==undefined&&o.six!==true)return false;if(!(Number.isFinite(o.shade)&&o.shade>=0&&o.shade<=100))return false;return Number.isFinite(o.move)&&o.move>=0&&o.move<=100&&Number.isInteger(o.count)&&o.count>=0&&o.count<=n&&Number.isFinite(o.size)&&o.size>=50&&o.size<=150&&Array.isArray(o.manual)&&o.manual.length===n&&o.manual.every(p=>p===null||(Array.isArray(p)&&(p.length===3||p.length===4)&&p.every(Number.isFinite)&&p.slice(2).every(r=>r>=30&&r<=500)))}catch{return false}};
 const orbUpgrade=o=>{for(const p of o.manual)if(p&&p.length===3)p.push(p[2]);return o};

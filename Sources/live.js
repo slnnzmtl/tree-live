@@ -8,17 +8,29 @@ $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
 function fail(s){warn.hidden=false;warn.classList.add('fault');warn.textContent=s;$('nativeStatus').textContent=s}
-function setup(){
- if(bridge){gpu.width=960;gpu.height=540}
- gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
- if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
- program=gl.createProgram();
- for(let [type,src] of [[gl.VERTEX_SHADER,'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,fragment]]){
+let creatureProgram=null,creatureUniforms=null;
+function buildProgram(source){
+ const program=gl.createProgram();
+ for(let [type,src] of [[gl.VERTEX_SHADER,'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,source]]){
   let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n'+src);gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
   gl.attachShader(program,s);gl.deleteShader(s)
  }
- gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));return program
+}
+// The second pass, over the picture tree.glsl has just made.
+function drawCreature(){
+ if(vf[FRAME['creA.kind']]<.5)return;
+ gl.useProgram(creatureProgram);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ creatureUniforms.forEach((u,i)=>u&&gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.disable(gl.BLEND);gl.useProgram(program)
+}
+function setup(){
+ if(bridge){gpu.width=960;gpu.height=540}
+ gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
+ if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
+ program=buildProgram(fragment);creatureProgram=buildProgram(creatureFragment);
+ gl.useProgram(creatureProgram);creatureUniforms=FRAME_NAMES.map(n=>gl.getUniformLocation(creatureProgram,n));gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),gpu.width,gpu.height);gl.uniform1i(gl.getUniformLocation(creatureProgram,'atlas'),0);
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);
@@ -30,7 +42,9 @@ function setup(){
   return t
  });draftShown=null;
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
- if(mapData)upload()
+ if(mapData)upload();
+ // A shader is finished at its first draw. That happens here, with nothing to show, and not when the creature first comes in.
+ vf.fill(0);vf[FRAME['creA.kind']]=1;drawCreature();vf.fill(0)
 }
 const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
@@ -135,7 +149,7 @@ function select(i,id){
  buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);if(!bankEdit)b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
-$('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
+$('pause').onclick=()=>{paused=!paused;creDrop();active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
 let hitLit=0;
 $('hit').onclick=()=>{drop=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
@@ -181,6 +195,7 @@ function shortcut(e){
   if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
   return
  }
+ if(creKey(e))return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -297,6 +312,9 @@ function fft(dt){
 
 /*include:output.js*/
 
+/*include:creature-sim.js*/
+/*include:creatures.js*/
+
 /*include:stills.js*/
 /*include:look.js*/
 /*include:banks.js*/
@@ -310,14 +328,14 @@ function fft(dt){
 
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
-const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane']].map(([name,pane])=>{
+const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane'],['Creature','fxPane']].map(([name,pane])=>{
  const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);
  b.onclick=()=>{showPane(pane);b.blur()};$('listeners').append(b);return st
 });
 let sumKey='';
 function summaries(){
  const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
- const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette')].join();
+ const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette'),cre.on,cre.sound].join();
  if(key===sumKey)return;sumKey=key;
  const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.title=text[0].toUpperCase()+text.slice(1)};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
@@ -329,7 +347,7 @@ function summaries(){
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
  // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
- [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
+ [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on'],[cre.on&&cre.sound,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  showBands()
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';
@@ -352,6 +370,7 @@ function frame(now){
  }
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
+ creatureFrame(dt,!paused);
  const span=treeSpan(),at=Math.floor(phrase)%span;
  const uiKey=at+'/'+span;
  if(uiKey!==uiShown){
@@ -381,11 +400,12 @@ function frame(now){
   drift2:tipLen.slice(0,4),
   fly:backFlight(),
   parts:{tree:treeLevel,circles:orbLevel,tip5:tipLen[4],tip6:tipLen[5]},
-  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,spare2:0}
+  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,spare2:0},
+  ...creatureNumbers(onDraft())
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
+  vf.set(v);uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);drawCreature();
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.

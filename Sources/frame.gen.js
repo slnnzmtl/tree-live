@@ -94,8 +94,56 @@
  * @property {number} "clk.back" added to backA.time for the previous background
  * @property {number} "clk.reach" longest connected path along the wood from the root, output pixels; 0 is taken as 2193
  * @property {number} "clk.spare2" unused, 0
+ * @property {number} "creA.kind" 0 none, 1 watcher, 2 weaver, 3 serpent
+ * @property {number} "creA.level" how much of it shows, 0 to 1
+ * @property {number} "creA.x" centre x, output pixels
+ * @property {number} "creA.y" centre y, output pixels
+ * @property {number} "creB.scale" size, 1 = 100%
+ * @property {number} "creB.heading" heading of the head, radians
+ * @property {number} "creB.gazeX" where the pupil is, -1 to 1 across the eye
+ * @property {number} "creB.gazeY" the same, down the eye
+ * @property {number} "creC.effort" charge or lunge, 0 to 1
+ * @property {number} "creC.lid" how far the eye is open, 0 to 1
+ * @property {number} "creC.wood" 1 draws it on the wood alone
+ * @property {number} "creC.phase" its own clock, in turns of 20 s
+ * @property {number} "creD.gain" brightness, 1 = 100%
+ * @property {number} "creD.glow" inner glow from the bass or the beat, 0 to 1
+ * @property {number} "creD.flutter" small motion from mids and highs, 0 to 1
+ * @property {number} "creD.spare" unused, 0
+ * @property {number} "creP1.x1" point 1, x
+ * @property {number} "creP1.y1" point 1, y
+ * @property {number} "creP1.x2" point 2, x
+ * @property {number} "creP1.y2" point 2, y
+ * @property {number} "creP2.x1" point 3, x
+ * @property {number} "creP2.y1" point 3, y
+ * @property {number} "creP2.x2" point 4, x
+ * @property {number} "creP2.y2" point 4, y
+ * @property {number} "creP3.x1" point 5, x
+ * @property {number} "creP3.y1" point 5, y
+ * @property {number} "creP3.x2" point 6, x
+ * @property {number} "creP3.y2" point 6, y
+ * @property {number} "creP4.x1" point 7, x
+ * @property {number} "creP4.y1" point 7, y
+ * @property {number} "creP4.x2" point 8, x
+ * @property {number} "creP4.y2" point 8, y
+ * @property {number} "creP5.x1" point 9, x
+ * @property {number} "creP5.y1" point 9, y
+ * @property {number} "creP5.x2" point 10, x
+ * @property {number} "creP5.y2" point 10, y
+ * @property {number} "creP6.x1" point 11, x
+ * @property {number} "creP6.y1" point 11, y
+ * @property {number} "creP6.x2" point 12, x
+ * @property {number} "creP6.y2" point 12, y
+ * @property {number} "creP7.x1" point 13, x
+ * @property {number} "creP7.y1" point 13, y
+ * @property {number} "creP7.x2" point 14, x
+ * @property {number} "creP7.y2" point 14, y
+ * @property {number} "creP8.x1" point 15, x
+ * @property {number} "creP8.y1" point 15, y
+ * @property {number} "creP8.x2" point 16, x
+ * @property {number} "creP8.y2" point 16, y
  */
-const FRAME_NAMES=["zoneA","zoneB","knobs","audio","clockData","show","backA","backB","backC","backD","fx","tgA","tgB","tgC","tgD","zoneC","zoneD","zoneE","zoneF","drift2","fly","parts","clk"];
+const FRAME_NAMES=["zoneA","zoneB","knobs","audio","clockData","show","backA","backB","backC","backD","fx","tgA","tgB","tgC","tgD","zoneC","zoneD","zoneE","zoneF","drift2","fly","parts","clk","creA","creB","creC","creD","creP1","creP2","creP3","creP4","creP5","creP6","creP7","creP8"];
 const FRAME={
  'zoneA.x':0,
  'zoneA.y':1,
@@ -188,6 +236,54 @@ const FRAME={
  'clk.scene':88,
  'clk.back':89,
  'clk.reach':90,
- 'clk.spare2':91
+ 'clk.spare2':91,
+ 'creA.kind':92,
+ 'creA.level':93,
+ 'creA.x':94,
+ 'creA.y':95,
+ 'creB.scale':96,
+ 'creB.heading':97,
+ 'creB.gazeX':98,
+ 'creB.gazeY':99,
+ 'creC.effort':100,
+ 'creC.lid':101,
+ 'creC.wood':102,
+ 'creC.phase':103,
+ 'creD.gain':104,
+ 'creD.glow':105,
+ 'creD.flutter':106,
+ 'creD.spare':107,
+ 'creP1.x1':108,
+ 'creP1.y1':109,
+ 'creP1.x2':110,
+ 'creP1.y2':111,
+ 'creP2.x1':112,
+ 'creP2.y1':113,
+ 'creP2.x2':114,
+ 'creP2.y2':115,
+ 'creP3.x1':116,
+ 'creP3.y1':117,
+ 'creP3.x2':118,
+ 'creP3.y2':119,
+ 'creP4.x1':120,
+ 'creP4.y1':121,
+ 'creP4.x2':122,
+ 'creP4.y2':123,
+ 'creP5.x1':124,
+ 'creP5.y1':125,
+ 'creP5.x2':126,
+ 'creP5.y2':127,
+ 'creP6.x1':128,
+ 'creP6.y1':129,
+ 'creP6.x2':130,
+ 'creP6.y2':131,
+ 'creP7.x1':132,
+ 'creP7.y1':133,
+ 'creP7.x2':134,
+ 'creP7.y2':135,
+ 'creP8.x1':136,
+ 'creP8.y1':137,
+ 'creP8.x2':138,
+ 'creP8.y2':139
 };
-const FRAME_SIZE=92;
+const FRAME_SIZE=140;

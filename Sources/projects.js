@@ -27,7 +27,7 @@ function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'
 function snapshot(){
  const mask=maskShape(projectMask(m),'mask'),draft=hasDraft()?{mask,circles:circlesOf(orbs)}:null,o=config();if(draft)Object.assign(o.orbs,copy(air.circles));
  const p=importLegacySettings(o,{...proj,photo:null,mask:draft?airLocked():mask,draft});
- p.show.tree.bassImpulse=bassHit;return p
+ p.show.tree.bassImpulse=bassHit;putCreatures(p.show,creSaved());return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
@@ -68,7 +68,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
  historyStack=[];future=[];pickNone();zoom(.01);
- applyConfig({...projectSettings(p),orbs:null});loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
+ applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();pickBank(-1);
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
@@ -128,7 +128,7 @@ async function createProject(kind,file){
 async function openText(text,file){
  let o;try{o=JSON.parse(text)}catch{throw Error('“'+file+'” is not a Tree Live file.')}
  if(o?.format==='treelive'){await openFile(upgradeProject(o));return 'project'}
- if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
+ if(o?.version==='TreeLive-2'){creNews();applyConfig(o);const news=creNews();say('Settings loaded into “'+proj.name+'”'+(news&&'.'+news));return}
  if(o?.version===1&&Array.isArray(o.groups)){
   const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);pickNone();Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
   say('Mask loaded into “'+proj.name+'” as a draft. Apply it in Map. Undo in Map brings the earlier one back.');return
@@ -153,7 +153,7 @@ async function openFile(p){
  }catch{throw Error('Not opened: this Mac has a save of this project that cannot be read, and there is no room to keep both.')}
  const sample=p.photo===samplePhoto;
  showProject(p,sample?'sample':p.photo?'file':null,false);if(p.photo&&!sample)storePhoto();
- closePanels();say('Opened “'+p.name+'”.'+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
+ closePanels();say('Opened “'+p.name+'”.'+creNews()+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
 }
 async function openInput(input){
  const f=input.files[0];if(!f)return;

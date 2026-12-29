@@ -23,6 +23,12 @@ test("the shader lists the uniforms of frame.json in its order", () => {
   assert.deepEqual(lines[0][1].split(",").map((s) => s.trim()), names);
 });
 
+test("the creature's shader reads uniforms of the frame only", () => {
+  const own = /uniform vec4 ([^;]+);/.exec(read("creature.glsl"))[1].split(",");
+  assert.deepEqual(own.filter((n) => !names.includes(n)), []);
+  assert.deepEqual(names.filter((n) => n.startsWith("cre") && !own.includes(n)), []);
+});
+
 test("the page and the app take the names and the size from the generated files", () => {
   for (const f of ["live.js", "render.hpp", "main.mm"]) {
     const text = read(f);

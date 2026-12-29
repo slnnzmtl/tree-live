@@ -1,0 +1,165 @@
+// The creature over the tree: where it is, where it looks and what it holds, in output pixels. Pure, like map-geometry.js: nothing here knows the page or the frame.
+// Everything runs in steps of 1/120 s on the show clock, so the same hand makes the same motion at 30 and at 60 frames a second.
+const CRE_STEP=1/120,CRE_TAU=Math.PI*2,CRE_HOME=[960,540],CRE_LINKS=80,CRE_LINK=16.2;
+// Limbs by kind: the angle each reaches for, how far, how many may be in the air at once, and how long a step takes. The serpent has none: its spine follows the head.
+const creLimbs={
+ watcher:{at:Array.from({length:7},(_,i)=>-1.39+i*CRE_TAU/7),reach:470,lifted:2,step:.31,arc:70},
+ weaver:{at:[-2.08,-2.68,2.98,2.35,-1.06,-.46,.16,.79],reach:430,lifted:3,step:.17,arc:78}
+};
+const creClamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),creEase=t=>t*t*(3-2*t),creGap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const creUnit=(x,y)=>{const l=Math.hypot(x,y);return l>1e-6?[x/l,y/l]:[0,0]},creTurn=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const creInside=(p,edge=60)=>[creClamp(p[0],edge,1920-edge),creClamp(p[1],edge,1080-edge)];
+/** Numbers from a seed, 0 to 1: the same creature lives the same life. */
+function creRandom(seed){let a=seed>>>0;return ()=>{a=a+0x6d2b79f5>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+/**
+ * The places a limb can hold, as [x, y, half the thickness of the wood there], read once from a mask and its computed map.
+ * The map decides: zoom, shift, hidden groups, islands and cutouts are all in it. Middle lines come first, so that holds lie on the axis of a branch.
+ */
+function creatureHolds(mask,map){
+ const W=1920,H=1080,b=map.buf,k=mask.zoom*.9375,out=[],seen=new Set;
+ const put=(x,y,thin,grain)=>{
+  x=Math.round(x);y=Math.round(y);if(x<24||y<24||x>W-25||y>H-25)return;
+  const i=4*(x+y*W),half=b[4*(W*H+(x>>1)+(y>>1)*W)+2]/3;if(b[i]<100||b[i+1]>40||half<thin)return;
+  const key=Math.floor(x/grain)+':'+Math.floor(y/grain);if(seen.has(key))return;seen.add(key);out.push([x,y,half])
+ };
+ for(const s of mask.groups)if(s.g<2&&!s.poly&&mask.on[s.g])for(const [x,y] of sample(s.p,false))put((x-1024)*k+960+mask.dx,(y-640)*k+540+mask.dy,0,16);
+ for(let y=24;y<H-24;y+=16)for(let x=24;x<W-24;x+=16)put(x,y,12,16);
+ // A tree of nothing but thin outlines still has something to hold.
+ if(out.length<8)for(let y=24;y<H-24;y+=4)for(let x=24;x<W-24;x+=4)put(x,y,0,12);
+ return out
+}
+// The wide hold nearest to the middle of the picture: the first seat, and where Center goes.
+function creatureHome(holds){
+ let best=null,least=Infinity;for(const h of holds){const c=creGap(h,CRE_HOME)-4*Math.min(h[2],60);if(c<least){least=c;best=h}}
+ return best?creInside(best):CRE_HOME.slice()
+}
+function newCreature(seed=1){
+ return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,auto:{state:'still',left:1,goal:null,want:null}}
+}
+// push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
+const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
+/** Another map: every limb lets go, one in the middle of a step too, and steps to a new hold from where it is. The rest of the body stays. */
+function creatureReseat(c){for(const g of c.grips){g.to=null;g.t=1}c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
+/** Another kind: another anatomy in the same place. It does not go on with the lunge of the one before. */
+function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];if(c.attack){c.attack=null;creSlack(c)}}
+/** Out of sight: a lunge that was cut off does not go on when it comes back. */
+function creatureRest(c){c.attack=null;c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
+/** Ends what a hand had begun, without firing. */
+function creatureCalm(c){if(c.charging)creSlack(c);c.charging=false;c.charge=0;c.homing=false}
+function creatureCharge(c){if(c.charging)return;creSlack(c);c.charging=true;c.charge=0;c.attack=null;c.homing=false}
+/** Lets the charge go: one lunge towards where it looks at this moment. */
+function creatureFire(c){
+ if(!c.charging||!c.body)return false;
+ let dir=creUnit(c.target[0]-c.body[0],c.target[1]-c.body[1]);if(!dir[0]&&!dir[1])dir=[Math.cos(c.heading),Math.sin(c.heading)];
+ c.attack={t:0,dir,power:.42+.58*c.charge,went:0};creSlack(c,.12);c.charging=false;c.charge=0;return true
+}
+/**
+ * Goes on by dt seconds. how: {kind, mode, surface, size, speed, holds, dir:[x,y] of the held keys, goal: where a drag pulls to or null, gaze:[x,y] of the held keys}
+ */
+function stepCreature(c,dt,how){
+ if(!how.holds.length)return;
+ const n=Math.max(1,Math.min(60,Math.round(dt/CRE_STEP))),h=dt/n;
+ if(!c.body){c.body=creatureHome(how.holds);c.center=c.body.slice();c.vel=[0,0];c.belly=c.body.slice();c.bellyVel=[0,0]}
+ if(!c.scale)c.scale=how.size/100;
+ for(let i=0;i<n;i++)creStep(c,h,how)
+}
+function creStep(c,h,how){
+ const {kind,holds}=how,pace=how.speed/100,auto=how.mode==='auto',near=(tau)=>1-Math.exp(-h/tau);
+ c.clock+=h;c.phase=(c.phase+h/20)%1;c.scale+=(how.size/100-c.scale)*near(.11);
+ // The lids: a blink every few seconds.
+ const since=c.clock-c.blinkAt;if(since>.2){c.blinkAt=c.clock+2.4+4*c.rand();c.lid=1}else c.lid=since<0?1:Math.abs(Math.cos(Math.PI*since/.2));
+ if(auto)creAuto(c,h,how);
+ // What the body wants: the keys, a hand or its own plan. Speed and the change of speed are limited, whatever asks.
+ let want=[0,0];const V=620*pace,towards=(p,top)=>{const x=p[0]-c.body[0],y=p[1]-c.body[1],l=Math.hypot(x,y),u=creUnit(x,y),v=Math.min(top,l*7);return [u[0]*v,u[1]*v]};
+ if(auto){if(c.auto.goal)want=towards(c.auto.goal,V*.5)}
+ else if(how.dir[0]||how.dir[1]){const u=creUnit(...how.dir);want=[u[0]*V,u[1]*V];c.homing=false}
+ else if(how.goal){want=towards(how.goal,V*1.9);c.homing=false}
+ else if(c.homing){const home=creatureHome(holds);want=towards(home,V);if(creGap(home,c.body)<3)c.homing=false}
+ let ax=(want[0]-c.vel[0])*near(.06),ay=(want[1]-c.vel[1])*near(.06);const a=Math.hypot(ax,ay),most=9000*Math.max(.3,pace)*h;if(a>most){ax*=most/a;ay*=most/a}
+ c.vel=[c.vel[0]+ax,c.vel[1]+ay];c.body=creInside([c.body[0]+c.vel[0]*h,c.body[1]+c.vel[1]*h]);
+ if(!auto&&(how.gaze[0]||how.gaze[1])){const u=creUnit(...how.gaze);c.target=[creClamp(c.target[0]+u[0]*900*h,0,1920),creClamp(c.target[1]+u[1]*900*h,0,1080)]}
+ // Charging draws back; the lunge starts on the first step, is at its farthest after 0.13 s and back after another 0.43 s. The weaver stays where it lands.
+ let out=0,dir=c.look;
+ if(c.charging){c.charge=Math.min(1,c.charge+h/.75);out=-60*c.charge;c.effort=c.charge}
+ else if(c.attack){
+  const A=c.attack;A.t+=h;dir=A.dir;const up=creEase(creClamp(A.t/.13,0,1)),back=creEase(creClamp((A.t-.13)/.43,0,1)),far=A.power*(kind==='serpent'?330:270);
+  if(kind==='weaver'){
+   const go=(up-A.went)*far*c.scale;A.went=up;
+   const was=c.body;c.body=creInside([was[0]+dir[0]*go,was[1]+dir[1]*go]);c.center=[c.center[0]+c.body[0]-was[0],c.center[1]+c.body[1]-was[1]]
+  }else out=far*up*(1-back);
+  c.effort=A.power*(1-back);if(A.t>=.56)c.attack=null
+ }else c.effort*=1-near(.08);
+ // On the wood alone the body sits on a branch. It changes to another only when that one is clearly nearer, so it does not flutter between two.
+ let aim=c.body;
+ if(how.surface==='wood'){
+  const cost=p=>creGap(p,c.body)-1.2*Math.min(p[2],70);let best=null,least=Infinity;for(const p of holds){const v=cost(p);if(v<least){least=v;best=p}}
+  if(!c.seat||least<cost(c.seat)-36)c.seat=best;
+  const off=creGap(c.seat,c.body);if(off>220)c.body=[c.seat[0]+(c.body[0]-c.seat[0])*220/off,c.seat[1]+(c.body[1]-c.seat[1])*220/off];
+  aim=c.seat
+ }else c.seat=null;
+ // The eye is quicker than the body it sits in.
+ const m=near(.12);c.center=[c.center[0]+(aim[0]-c.center[0])*m,c.center[1]+(aim[1]-c.center[1])*m];
+ c.slackT+=h;const rest=1-creEase(Math.min(1,c.slackT/c.slackIn));c.push=[dir[0]*out*c.scale+c.slack[0]*rest,dir[1]*out*c.scale+c.slack[1]*rest];
+ const gx=c.target[0]-c.center[0]-c.push[0],gy=c.target[1]-c.center[1]-c.push[1],g=Math.hypot(gx,gy),u=creUnit(gx,gy),r=Math.min(1,g/175),e=near(.055);
+ c.look=[c.look[0]+(u[0]*r-c.look[0])*e,c.look[1]+(u[1]*r-c.look[1])*e];
+ if(creLimbs[kind])creFeet(c,h,kind,holds);else creSpine(c,h);
+ // The abdomen of the weaver hangs behind on a spring.
+ const at=creatureAt(c);for(const k of [0,1]){c.bellyVel[k]+=((at[k]+(k?83*c.scale:0)-c.belly[k])*160-c.bellyVel[k]*17)*h;c.belly[k]+=c.bellyVel[k]*h}
+}
+/** Where the body is drawn: with the lunge. */
+const creatureAt=c=>creInside([c.center[0]+c.push[0],c.center[1]+c.push[1]],40);
+// By itself: look at a hold, go there, stay, look around. It never lunges.
+function creAuto(c,h,{holds}){
+ const A=c.auto,pick=()=>{
+  // A few tries for a wide hold that is neither here nor across the picture.
+  let best=null,most=-Infinity;for(let i=0;i<14;i++){const p=holds[Math.floor(c.rand()*holds.length)],d=creGap(p,c.body),v=Math.min(p[2],50)-(d<170?170-d:d>720?(d-720)*.5:0)+40*c.rand();if(v>most){most=v;best=p}}
+  return creInside(best,150)
+ };
+ A.left-=h;
+ if(A.left<=0){
+  if(A.state==='still'){A.state='look';A.goal=null;A.next=pick();A.want=A.next;A.left=.5+.7*c.rand()}
+  else if(A.state==='look'){A.state='move';A.goal=A.next;A.left=5}
+  else if(A.state==='move'){A.state='recover';A.goal=null;A.left=.5}
+  else{A.state='still';A.left=1.2+3*c.rand();A.want=[200+1520*c.rand(),130+820*c.rand()]}
+ }
+ if(A.state==='move'&&creGap(c.body,A.goal)<26)A.left=0;
+ if(A.want){const m=1-Math.exp(-h/.22);c.target=[c.target[0]+(A.want[0]-c.target[0])*m,c.target[1]+(A.want[1]-c.target[1])*m]}
+}
+// A planted limb does not slide: its end moves only while it is lifted. The most stretched ones step first, never all at once. One with no hold in reach is tucked under the body.
+function creFeet(c,h,kind,holds){
+ const L=creLimbs[kind],s=c.scale,at=creatureAt(c),far=L.reach*1.42*s,want=[],search=c.tick++%4===0||!c.grips.length;let up=0;
+ // Holds are looked for thirty times a second: a limb decides no faster than that.
+ const taken=(p,i)=>c.grips.some((g,j)=>j!==i&&g.to&&creGap(g.to,p)<55*s);
+ L.at.forEach((a,i)=>{
+  const ux=Math.cos(a),uy=Math.sin(a),reach=L.reach*s,mark=[c.center[0]+ux*reach+c.vel[0]*.12,c.center[1]+uy*reach+c.vel[1]*.12];
+  const cost=p=>creGap(p,mark)+.5*Math.abs(creGap(p,c.center)-reach);
+  let best=null,least=Infinity;if(search&&!(c.grips[i]?.t<1))for(const p of holds){if(Math.abs(p[0]-mark[0])>reach||Math.abs(p[1]-mark[1])>reach)continue;const v=cost(p);if(v<least&&creGap(p,c.center)<far&&!taken(p,i)){least=v;best=p}}
+  const tuck=[at[0]+ux*150*s,at[1]+uy*150*s];
+  let g=c.grips[i];if(!g)g=c.grips[i]={to:best,from:null,p:(best||tuck).slice(0,2),t:1,lift:0};
+  if(g.to&&g.t<1){
+   g.t=Math.min(1,g.t+h/L.step);const e=creEase(g.t);g.lift=Math.sin(Math.PI*g.t);up+=g.t<1;
+   g.p=g.t===1?g.to.slice(0,2):[g.from[0]+(g.to[0]-g.from[0])*e-ux*g.lift*L.arc*s,g.from[1]+(g.to[1]-g.from[1])*e-uy*g.lift*L.arc*s-(kind==='weaver'?g.lift*60*s:0)];return
+  }
+  if(g.to&&creGap(g.to,c.center)>far)g.to=null;
+  if(!g.to){const m=1-Math.exp(-h/.13);g.p=[g.p[0]+(tuck[0]-g.p[0])*m,g.p[1]+(tuck[1]-g.p[1])*m];g.lift=0;if(best)want.push({i,best,loss:1e4+c.rand()});return}
+  if(best&&best!==g.to){const loss=cost(g.to)-least;if(loss>90*s)want.push({i,best,loss})}
+ });
+ want.sort((a,b)=>b.loss-a.loss);
+ for(const {i,best} of want){if(up>=L.lifted)break;if(taken(best,i))continue;const g=c.grips[i];g.from=g.p.slice();g.to=best;g.t=0;up++}
+}
+// The spine goes where the head went, link by link, and never bends sharper than its scales allow.
+function creSpine(c,h){
+ const at=creatureAt(c),link=CRE_LINK*c.scale,S=c.spine;
+ if(!S.length)for(let i=0;i<=CRE_LINKS;i++){const u=i/CRE_LINKS;S.push([at[0]-845*u*c.scale,at[1]+(190*Math.sin(1.62*CRE_TAU*u)-40*u)*c.scale])}
+ S[0]=at;
+ const fast=Math.hypot(...c.vel),lead=c.attack?c.attack.dir:fast>85?c.vel:c.look,turn=lead[0]||lead[1]?creTurn(Math.atan2(lead[1],lead[0])-c.heading):0;
+ c.heading=creTurn(c.heading+creClamp(turn,-h*5,h*5));
+ let a=c.heading+Math.PI;
+ for(let i=1;i<S.length;i++){const p=S[i-1],q=S[i];a+=creClamp(creTurn(Math.atan2(q[1]-p[1],q[0]-p[0])-a),-.195,.195);S[i]=[p[0]+Math.cos(a)*link,p[1]+Math.sin(a)*link]}
+}
+/** Sixteen points for the shader: the ends of the limbs and the abdomen, or the spine behind the head. */
+function creaturePoints(c,kind){
+ const out=kind==='serpent'?c.spine.filter((_,i)=>i&&i%5===0):[...c.grips.map(g=>g.p),...(kind==='weaver'?[c.belly]:[])];
+ while(out.length<16)out.push([0,0]);return out.slice(0,16)
+}

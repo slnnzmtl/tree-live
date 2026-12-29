@@ -193,6 +193,8 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       page.letGo = () => mouse("mouseReleased", at.at(-1), 0);
       if (up) await page.letGo();
     },
+    /** The right button at a place of the window, down or up. */
+    right: (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "right", buttons: type === "mousePressed" ? 2 : 0, clickCount: 1 }),
     /** Give the window another size, in CSS pixels. */
     width: (width, height = 855) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }),
     /** Load the page again, as after a crash or a new start. */
@@ -239,7 +241,7 @@ let renderer;
 export function draw(mask, frames, width) {
   if (!renderer) {
     renderer = tempDir();
-    fs.copyFileSync(path.join(SOURCES, "tree.glsl"), path.join(renderer, "tree.glsl"));
+    for (const f of ["tree.glsl", "creature.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
     run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", `-I${SOURCES}`, path.join(ROOT, "tests/render.cpp"), "-o", path.join(renderer, "render")]);
   }
   fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);

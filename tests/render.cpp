@@ -20,8 +20,8 @@ int main(int argc,char**argv){
  check(CGLChoosePixelFormat(att,&pix,&num));if(!pix)return 3;
  check(CGLCreateContext(pix,NULL,&ctx));check(CGLSetCurrentContext(ctx));
  int w=atoi(argv[2]),h=w*9/16;
- Engine engine;ifstream s("tree.glsl");string src((istreambuf_iterator<char>(s)),{});
- try{engine.start(w,h,src);}catch(exception&e){fprintf(stderr,"%s\n",e.what());return 3;}
+ Engine engine;ifstream s("tree.glsl"),c("creature.glsl");string src((istreambuf_iterator<char>(s)),{}),creature((istreambuf_iterator<char>(c)),{});
+ try{engine.start(w,h,src,creature);}catch(exception&e){fprintf(stderr,"%s\n",e.what());return 3;}
  fprintf(stderr,"GPU %s | %s\n",glGetString(GL_RENDERER),glGetString(GL_VERSION));
  vector<unsigned char> img(1920*1620*4),out(w*h*4);ifstream in(argv[1],ios::binary);
  if(!in.read((char*)img.data(),img.size())){fprintf(stderr,"Short atlas\n");return 6;}

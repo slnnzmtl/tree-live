@@ -120,6 +120,21 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 
 `parts`: `tree` and `circles`, each shown or not.
 
+`creatures`, optional: the creature over the tree. A show whose creature is off and as the program starts it has no such field, and a file without it always opens with the creature off. The version stays: an older Tree Live opens the file without its creature, and drops it when it saves.
+
+| Field | |
+|---|---|
+| `on` | shown or not |
+| `kind` | `watcher`, `weaver` or `serpent`. Another name of 1 to 40 characters is taken for one of a newer version: the file opens, the creature is off, and a message says so |
+| `mode` | `manual` or `auto` |
+| `surface` | `stage`, over the whole picture, or `wood`, on the wood alone |
+| `size` | 50 to 165 percent |
+| `speed` | 25 to 200 percent |
+| `gain` | brightness, 0 to 175 percent |
+| `sound` | it answers sound |
+
+Where it stands, where it looks and what a hand is doing with it are never saved.
+
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
 
 ## Files of 2.0 and older
@@ -128,7 +143,7 @@ Both kinds are read into a project that exists already. They are never written i
 
 **Mask** (`Tree-Map.json`, `"version": 1` without `format`). The trunk, branches, cutouts and alignment come in unchanged. Its fourth zone, the periphery, lit nothing and is left out. A contour of zone 2 without `cut` is an old crown: the first two circles take its place and size. The root is `null`, unless the file was saved by 2.1 with one.
 
-**Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles or parts leaves that part of the project as it was, and so does a missing vignette; one outside its range is brought to the nearest limit. An unknown program counts as none, and damaged "No program" settings become the default ones. If anything else is wrong, the whole file is refused.
+**Settings** (`Tree-Automation.json`, `"version": "TreeLive-2"`). The show and the circles come in. `route` and the lanes of files from before the two lanes are translated as the panel does. A missing or damaged block for the background, accents, circles, parts or the creature leaves that part of the project as it was, and so does a missing vignette; one outside its range is brought to the nearest limit. An unknown program counts as none, and damaged "No program" settings become the default ones. If anything else is wrong, the whole file is refused.
 
 ## Example
 

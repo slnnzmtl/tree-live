@@ -1,5 +1,5 @@
 uniform sampler2D atlas;
-uniform vec4 zoneA,zoneB,knobs,audio,clockData,show,backA,backB,backC,backD,fx,tgA,tgB,tgC,tgD,zoneC,zoneD,zoneE,zoneF,drift2,fly,parts,clk;
+uniform vec4 zoneA,zoneB,knobs,audio,clockData,show,backA,backB,backC,backD,fx,tgA,tgB,tgC,tgD,zoneC,zoneD,zoneE,zoneF,drift2,fly,parts,clk,creA,creB,creC,creD,creP1,creP2,creP3,creP4,creP5,creP6,creP7,creP8;
 uniform vec2 resolution;
 out vec4 frag;
 const float PI=3.141592654,TAU=6.283185307;
