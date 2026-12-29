@@ -6,7 +6,8 @@
 #include "frame.gen.hpp"
 struct Engine{
  // creature: the second pass, see creature.glsl. Its own uniforms are a part of the frame's; one it does not have is at -1, which GL ignores.
- GLuint program=0,creature=0,vao=0,input=0,output=0,fbo=0;int W,H;GLint loc[UNIFORM_COUNT],creatureLoc[UNIFORM_COUNT];
+ // optical: tree.glsl once more with optical.glsl before it, for the backgrounds from 12 on.
+ GLuint program=0,optical=0,creature=0,vao=0,input=0,output=0,fbo=0;int W,H;GLint loc[UNIFORM_COUNT],opticalLoc[UNIFORM_COUNT],creatureLoc[UNIFORM_COUNT];
  // The plates of a creature, see creature-parts.glsl: parts holds its shapes, things what one frame does with them, smooth is the picture with soft edges and plates the finished one.
  static const int ITEM=16,ITEMS=4096,CORNERS=1<<18;
  GLuint partProgram=0,partVao=0,corners=0,parts=0,things=0,smooth=0,smoothFbo=0,plates=0,platesFbo=0;GLint partSizes=-1;std::vector<GLint> table;std::vector<GLuint> run;std::vector<float> page;
@@ -26,8 +27,8 @@ struct Engine{
  glUseProgram(program);glUniform1i(glGetUniformLocation(program,"atlas"),0);glUniform2f(glGetUniformLocation(program,"resolution"),W,H);
  for(int i=0;i<UNIFORM_COUNT;i++)loc[i]=glGetUniformLocation(program,FRAME_UNIFORMS[i]);
  }
- void start(int w,int h,std::string src,std::string creatureSrc,std::string partSrc){
- W=w;H=h;program=build(src);creature=build(creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
+ void start(int w,int h,std::string src,std::string opticalSrc,std::string creatureSrc,std::string partSrc){
+ W=w;H=h;program=build(src);optical=build("#define OPTICAL\n"+opticalSrc+src);creature=build(creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
  glGenVertexArrays(1,&vao);glBindVertexArray(vao);
  glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
  auto alloc=[](GLuint*name,int w,int h){
@@ -48,8 +49,8 @@ struct Engine{
  glGenVertexArrays(1,&partVao);glBindVertexArray(partVao);glGenBuffers(1,&corners);glBindBuffer(GL_ARRAY_BUFFER,corners);glBufferData(GL_ARRAY_BUFFER,CORNERS*sizeof(GLuint),nullptr,GL_STREAM_DRAW);
  GLint at=glGetAttribLocation(partProgram,"corner");glEnableVertexAttribArray(at);glVertexAttribIPointer(at,1,GL_UNSIGNED_INT,0,nullptr);
  glBindVertexArray(vao);glBindFramebuffer(GL_FRAMEBUFFER,fbo);bind(creature,creatureLoc);glUniform1i(glGetUniformLocation(creature,"plates"),3);glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);
- // A shader is finished at its first draw. That happens here, with nothing to show, and not when the creature first comes in.
- glViewport(0,0,W,H);glDrawArrays(GL_TRIANGLES,0,3);bind(program,loc);
+ // A shader is finished at its first draw. That happens here, with nothing to show, and not when an optical background or the creature first comes in.
+ glViewport(0,0,W,H);glDrawArrays(GL_TRIANGLES,0,3);bind(optical,opticalLoc);glDrawArrays(GL_TRIANGLES,0,3);bind(program,loc);
  }
  void update(const void*image){
  glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
@@ -82,8 +83,9 @@ struct Engine{
  void draw(const float* values,const float*list=nullptr,size_t count=0){paint(values,list,count);glFlush();}
  void paint(const float* values,const float*list,size_t count){
  glBindFramebuffer(GL_FRAMEBUFFER,fbo);glViewport(0,0,W,H);glDisable(GL_BLEND);glDisable(GL_SCISSOR_TEST);glDisable(GL_DEPTH_TEST);
- glUseProgram(program);glBindVertexArray(vao);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
- for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(loc[i],1,values+4*i);
+ bool more=values[F_backA_id]>11.5f||(values[F_backD_mix]>.001f&&values[F_backD_previous]>11.5f);const GLint*at=more?opticalLoc:loc;
+ glUseProgram(more?optical:program);glBindVertexArray(vao);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
+ for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(at[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);
  if(values[F_creA_kind]<.5f)return;
  if(values[F_creA_kind]>1.5f&&!plate(list,count))return;

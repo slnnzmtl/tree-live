@@ -383,6 +383,13 @@ vec3 backdrop(vec2 p,int id){
  // backD.x: the angle in turns, the fixed one plus the spin so far.
  float ro=backD.x;z0=vec2(z0.x*cs(ro)+z0.y*sn(ro),z0.y*cs(ro)-z0.x*sn(ro));
  float lo=2.*re*audio.x,md=2.*re*audio.y,tp=2.*re*audio.z,hit=re*exp(-5.*fract(bt));
+#ifdef OPTICAL
+ // The optical backgrounds bring colours of their own; “Colour from the tree scene” tints them, as it does the storm.
+ if(id>11){
+  vec3 s=psyField(z0*vec2(1.,-1.),id-12,t,F,clamp(re*audio.xyz,0.,1.),2./(resolution.y*backB.x));
+  return turnHue(mix(s,s*backC.rgb*1.6,backB.w*.6),backA.w)*max(.3,1.+re*(1.4*audio.x-.2)+.5*hit);
+ }
+#endif
  // Beat-switched cells come on over a few frames instead of in one.
  float b1=fract(bt),b2=fract(bt*2.),soft1=sm(0.,.1,b1)*exp(-4.*b1),soft2=sm(0.,.16,b2)*exp(-4.*b2);
  // Flat patterns fly by endless zoom: two copies an octave apart. The far one opens out of the centre as a soft-edged disc that grows past the frame, then becomes the near one.

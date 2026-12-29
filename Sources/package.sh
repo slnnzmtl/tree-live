@@ -12,7 +12,7 @@ APP="$DEST/TreeLive.app"
 mkdir -p "$APP/Contents/"{MacOS,Resources}
 cp Info.plist "$APP/Contents/"
 cp TreeLive "$APP/Contents/MacOS/"
-cp tree.glsl creature.glsl creature-parts.glsl "$DEST/Tree-Live.html" "$APP/Contents/Resources/"
+cp tree.glsl optical.glsl creature.glsl creature-parts.glsl "$DEST/Tree-Live.html" "$APP/Contents/Resources/"
 plutil -lint "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"

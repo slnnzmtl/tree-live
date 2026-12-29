@@ -37,11 +37,10 @@ function stills(now){
  if(!due&&(stillNo>=stillPads.length||now<stillAt))return;
  if(!stillGL)stillSetup();
  const v=new Float32Array(due?due.v:stillFrame(stillNo)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
- gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);gl.uniform2f(sizeAt,w,h);
- uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);drawShow(v,w,h);
  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
  stillWait={i:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height);gl.uniform2f(sizeAt,gpu.width,gpu.height)
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height)
 }
 // The layer switches: when a layer is off, its switch says what comes back.
 let layersShown='';

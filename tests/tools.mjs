@@ -239,7 +239,7 @@ let renderer;
 function rendererFiles(mask, frames) {
   if (!renderer) {
     renderer = tempDir();
-    for (const f of ["tree.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
+    for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
     fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes.mesh.data);
   }
   fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);

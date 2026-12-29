@@ -26,7 +26,7 @@
  * @property {number} "show.mix" share of the scene being left, 1 to 0
  * @property {number} "show.white" 1 shows the white mask, 2 its outline
  * @property {number} "show.master" level of the whole picture, 0 to 1; 0 is blackout
- * @property {number} "backA.id" current background, 1-11, 0 for none
+ * @property {number} "backA.id" current background, 1-17, 0 for none
  * @property {number} "backA.gain" brightness, including the layer's fade
  * @property {number} "backA.time" background clock
  * @property {number} "backA.hue" hue turn, in turns
@@ -40,7 +40,7 @@
  * @property {number} "backC.vignette" fade width, share of the frame height
  * @property {number} "backD.angle" rotation, in turns
  * @property {number} "backD.shade" how much the disc under a circle hides the background
- * @property {number} "backD.previous" background being left, 1-11, 0 for none
+ * @property {number} "backD.previous" background being left, 1-17, 0 for none
  * @property {number} "backD.mix" share of the background being left, 1 to 0
  * @property {number} "fx.entry" 0 fade, 1 fill, 2 grow, 3 flash
  * @property {number} "fx.flash" 1 while the strobe's flash is lit

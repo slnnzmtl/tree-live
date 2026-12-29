@@ -27,7 +27,7 @@ enum FrameSlot{
  F_show_mix=21, // share of the scene being left, 1 to 0
  F_show_white=22, // 1 shows the white mask, 2 its outline
  F_show_master=23, // level of the whole picture, 0 to 1; 0 is blackout
- F_backA_id=24, // current background, 1-11, 0 for none
+ F_backA_id=24, // current background, 1-17, 0 for none
  F_backA_gain=25, // brightness, including the layer's fade
  F_backA_time=26, // background clock
  F_backA_hue=27, // hue turn, in turns
@@ -41,7 +41,7 @@ enum FrameSlot{
  F_backC_vignette=35, // fade width, share of the frame height
  F_backD_angle=36, // rotation, in turns
  F_backD_shade=37, // how much the disc under a circle hides the background
- F_backD_previous=38, // background being left, 1-11, 0 for none
+ F_backD_previous=38, // background being left, 1-17, 0 for none
  F_backD_mix=39, // share of the background being left, 1 to 0
  F_fx_entry=40, // 0 fade, 1 fill, 2 grow, 3 flash
  F_fx_flash=41, // 1 while the strobe's flash is lit
