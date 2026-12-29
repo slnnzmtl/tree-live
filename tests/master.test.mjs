@@ -139,7 +139,7 @@ test("the master level stays on this computer: it survives a reload, and no file
   } finally { p.close(); }
   // What is not a level is not taken.
   await open();
-  assert.deepEqual(await page.eval("[null,'','abc','-5','400','NaN','12.5','0','100'].map(masterOf)"), [100, 100, 100, 100, 100, 100, 100, 0, 100]);
+  assert.deepEqual(await page.eval("[null,'','abc','-5','400','NaN','12.5','0','100'].map(masterOf)"), [100, 100, 100, 100, 100, 100, 12.5, 0, 100]);
 });
 
 test("the Mac app is sent the same master level", async () => {

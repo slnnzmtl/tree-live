@@ -9,6 +9,7 @@ const sliderBars=[...document.querySelectorAll('#mixer .sl,.hits .sl')].map(el=>
 });
 const percent=(s,v)=>Math.max(0,Math.min(100,(v-s.min)/(s.max-s.min)*100));
 function fillBars(){
+ if(typing?.gone())typing.end(false);
  for(const b of sliderBars){
   const d=b.s.dataset.def??b.s.defaultValue;if(d!==b.was){b.was=d;b.def.style.left=percent(b.s,+d)+'%'}
   const v=b.s.value;if(v===b.at)continue;b.at=v;

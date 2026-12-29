@@ -7,7 +7,7 @@ const active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padSt
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
-function fail(s){warn.hidden=false;warn.textContent=s;$('nativeStatus').textContent=s}
+function fail(s){warn.hidden=false;warn.classList.add('fault');warn.textContent=s;$('nativeStatus').textContent=s}
 function setup(){
  if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
@@ -299,6 +299,7 @@ function fft(dt){
 
 /*include:stills.js*/
 /*include:look.js*/
+/*include:banks.js*/
 /*include:layouts.js*/
 
 /*include:projects.js*/
@@ -306,7 +307,6 @@ function fft(dt){
 
 /*include:bars.js*/
 /*include:quickmix.js*/
-/*include:banks.js*/
 
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
@@ -327,7 +327,7 @@ function summaries(){
  set('outPane',false,kinds(orbs.count)+' · vignette '+num('vignette')+'%');
  active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
- // The sound switch in the time strip turns amber when something waits for bass and no input is on.
+ // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
  [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  showBands()

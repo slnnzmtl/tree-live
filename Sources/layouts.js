@@ -13,9 +13,11 @@ function showLayout(){
  // Messages have a place of their own under the picture. Map has its line, and a narrow window, where the picture can be out of sight, its corner.
  if(layoutRoom.matches&&!editing&&!sequencing)put($('msg'),$('monBar'),null);else put($('msg'),document.querySelector('article'),null);
  for(const k of LAYOUTS){document.body.classList.toggle('lay-'+k,k===now);const b=$('lay-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
+ // Without the pads nothing would say that the number keys fill a bank.
+ if(bankEdit&&(now==='preview'||editing||sequencing))pickBank(bankAt);
  lookShown='';if(uniforms)showLook()
 }
-function setLayout(k){if(!layoutRoom.matches)return;layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
+function setLayout(k){if(!layoutRoom.matches)return;slideEnd();layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
 const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%3]);
 for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();setLayout(k)};
 layoutRoom.addEventListener('change',showLayout);

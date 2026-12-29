@@ -8,7 +8,9 @@ let mix=MIX.slice();try{mix=mixTidy(JSON.parse(localStorage.getItem('treelive2.m
 const mixParts=new Map([...mixBars].map(([id,el])=>{
  const s=$(id),name=el.querySelector('span'),keys=document.createElement('b'),place=mixTab[id]?null:document.createComment(id);keys.className='mixKeys';
  if(place)el.before(place);
- const key=(text,say,go)=>{const b=document.createElement('button');b.textContent=text;b.title=b.ariaLabel=say+' '+s.getAttribute('aria-label');b.onclick=e=>{e.preventDefault();go();if(b.getClientRects().length&&!b.disabled)b.focus()};keys.append(b);return b};
+ const key=(text,say,go)=>{const b=document.createElement('button');b.textContent=text;b.title=b.ariaLabel=say+' '+s.getAttribute('aria-label');b.onclick=e=>{e.preventDefault();go();
+  // The keyboard keeps its place; after a click Return belongs to “Go”.
+  if(!e.detail&&b.getClientRects().length&&!b.disabled)b.focus();else b.blur()};keys.append(b);return b};
  const step=d=>()=>{const l=mix.slice(),i=l.indexOf(id),j=i+d;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];setMix(l)};
  const up=key('↑','Move up:',step(-1)),down=key('↓','Move down:',step(1)),pin=key('','',()=>setMix(mix.includes(id)?mix.filter(x=>x!==id):[...mix,id]));
  el.append(keys);return [id,{el,place,name,short:name.textContent,full:s.getAttribute('aria-label'),up,down,pin}]
@@ -44,36 +46,39 @@ const slideDone=s=>s.dispatchEvent(new Event('change',{bubbles:true}));
 function typeIn(s){
  if(typing)typing.end(true);
  const f=document.createElement('input'),out=$(s.id+'O');f.type='number';f.className='typed';f.step='any';f.value=s.value;f.setAttribute('aria-label',s.getAttribute('aria-label')+', '+s.min+' to '+s.max);
- const end=keep=>{if(typing?.f!==f)return;typing=null;const v=f.value;f.remove();out.style.visibility='';if(keep&&v!==''&&v!==first){slideTo(s,+v,true);slideDone(s)}};
- const first=f.value;typing={f,end};out.style.visibility='hidden';out.after(f);
+ const end=keep=>{if(typing?.f!==f)return;const away=typing.gone();typing=null;const v=f.value;f.remove();out.style.visibility='';if(keep&&v!==''&&v!==first&&!away){slideTo(s,+v,true);slideDone(s)}};
+ const first=f.value,mode=back.mode,gone=()=>backIds.includes(s.id)&&mode!==back.mode;typing={f,end,gone};out.style.visibility='hidden';out.after(f);
  f.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();end(e.key==='Enter')}};
  f.onblur=()=>end(true);f.ondblclick=e=>{e.stopPropagation();end(false);s.ondblclick?.(e)};f.focus();f.select()
 }
 for(const {s} of sliderBars){
  // notch: the slider's own step. A value between two of them has to stay in it, also when a file brings it.
- s.dataset.notch=s.step||1;s.step=.1;
+ s.dataset.notch??=s.step||1;s.step=.1;
  const range=s.max-s.min,under=x=>{const r=s.getBoundingClientRect();return +s.min+(x-r.left-1)/(r.width-2)*range};
  s.onmousedown=e=>{if(!e.button&&!e.ctrlKey)e.preventDefault()};
  s.onpointerdown=e=>{
   if(e.button||e.ctrlKey||slide)return;
   s.focus({preventScroll:true});try{s.setPointerCapture(e.pointerId)}catch{}
-  const o=$(s.id+'O').getBoundingClientRect(),number=e.clientX>=o.left-4;
-  slide={s,id:e.pointerId,was:s.value,x:e.clientX,v:+s.value,fine:e.shiftKey,number};
+  const o=$(s.id+'O').getBoundingClientRect(),number=o.width>0&&e.clientX>=o.left-4;
+  slide={s,id:e.pointerId,was:s.value,x:e.clientX,v:+s.value,fine:e.shiftKey,number,under};
   if(!number&&!e.shiftKey){slide.v=under(e.clientX);slideTo(s,slide.v)}
- };
- s.onpointermove=e=>{
-  const d=slide;if(d?.s!==s||d.id!==e.pointerId)return;
-  if(d.number){if(Math.abs(e.clientX-d.x)<4)return;d.number=false;if(!e.shiftKey){d.x=e.clientX;d.v=under(d.x)}}
-  if(d.fine!==e.shiftKey){d.x=e.clientX;d.v=+s.value;d.fine=e.shiftKey}
-  slideTo(s,d.v+(e.clientX-d.x)/(s.getBoundingClientRect().width-2)*range*(d.fine?.1:1),d.fine)
- };
- s.onpointerup=s.onpointercancel=e=>{
-  const d=slide;if(d?.s!==s||d.id!==e.pointerId)return;slide=null;
-  if(s.value!==d.was)slideDone(s);else s.blur();
-  if(d.number&&e.type==='pointerup')typeIn(s)
  };
  s.addEventListener('keydown',e=>{
   const d={ArrowUp:1,ArrowDown:-1}[e.key];if(!d||e.metaKey||e.ctrlKey||e.altKey)return;
   e.preventDefault();const was=s.value;slideTo(s,+was+d*(e.shiftKey?.1:+s.dataset.notch),e.shiftKey);if(s.value!==was)slideDone(s)
  })
 }
+// Heard on the window, as with the strobe: a layout can take the bar from under the hand, and its release would be lost. Then the drag ends with the value it had.
+addEventListener('pointermove',e=>{
+ const d=slide;if(d?.id!==e.pointerId)return;
+ const {s}=d,w=s.getBoundingClientRect().width,range=s.max-s.min;if(!w)return slideEnd();
+ if(d.number){if(Math.abs(e.clientX-d.x)<4)return;d.number=false;if(!e.shiftKey){d.x=e.clientX;d.v=d.under(d.x)}}
+ if(d.fine!==e.shiftKey){d.x=e.clientX;d.v=+s.value;d.fine=e.shiftKey}
+ slideTo(s,d.v+(e.clientX-d.x)/(w-2)*range*(d.fine?.1:1),d.fine)
+},true);
+function slideEnd(type){
+ const d=slide;if(!d)return;slide=null;
+ if(d.s.value!==d.was)slideDone(d.s);else d.s.blur();
+ if(d.number&&type==='pointerup')typeIn(d.s)
+}
+for(const k of ['pointerup','pointercancel','lostpointercapture'])addEventListener(k,e=>{if(slide?.id===e.pointerId)slideEnd(k)},true);

@@ -35,7 +35,7 @@ label{font-size:13px}
 .tabs button.active{background:#e9efec;color:#0b0e0f;font-weight:650}
 .status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font:12px ui-monospace,Menlo,monospace;color:#a9b5b9}
 #nativeStatus{color:#e9efec}#fps{white-space:nowrap}
-#syphon{color:#baff56}#syphon.active{color:#101a06}
+#syphon{color:#e9efec}#syphon.active{color:#101a06}
 button.alarm{min-height:42px;padding:0 18px;font-weight:700;color:#ff9d92;border-color:#c8372c;background:#0b0e0f}
 button.alarm:hover{background:#2a1513}
 button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
@@ -49,7 +49,7 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 .switch.wide{justify-content:space-between;width:100%}
 
 .tag{position:absolute;left:10px;top:8px;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#cfd8d6;background:#0b0e0f;padding:2px 7px;border-radius:4px}
-#warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#c6ff76;white-space:pre-wrap}
+#warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#e9efec;white-space:pre-wrap}#warn.fault{color:#ff9d92}
 /* Right column: accents, Quick Mix and, in the room that is left, the tabs of Details. */
 #mixer{display:flex;flex-direction:column;gap:8px}
 #details{gap:0;padding:8px 0 0;overflow:hidden}
@@ -195,7 +195,7 @@ body:not(.editing) .steps{display:none}
 .proj{position:relative;display:flex;align-items:center;gap:6px;border-left:1px solid #465251;padding-left:14px}
 .proj input[type=text]{font:650 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#eff3ee;background:none;border:1px solid transparent;border-radius:7px;min-height:34px;padding:0 8px}
 .proj input[type=text]:hover,.projPanel input[type=text]{border-color:#2a3438}
-.proj input[type=text]:focus{background:#0b0e0f;border-color:#bdff57;outline:0}
+.proj input[type=text]:focus{background:#0b0e0f;border-color:#e9efec;outline:0}
 #projName{width:150px;text-overflow:ellipsis}
 #projState{font:12px ui-monospace,Menlo,monospace;color:#a9b5b9;margin-right:6px;min-width:66px}
 #projState.bad{color:#ff9d92;font-weight:700}
@@ -423,9 +423,10 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .lay-performance .stageBox{grid-area:1/1/-1/2}.lay-performance .stageRow>:not(.stageBox){grid-column:2}.lay-performance .peek{height:0;min-height:100%}
  .lay-performance #bank{grid-template-columns:repeat(var(--cols,8),minmax(0,1fr))}.lay-performance #backBank{grid-template-columns:repeat(12,minmax(0,1fr))}.lay-performance #backBank button{height:calc(var(--pad)*.8)}
  .lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
- .lay-preview{--mon:max(300px,calc(100vh - var(--top,95px) - 28px - 34px - 10px - 122px))}
- .lay-preview .stageRow{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.6fr);grid-template-rows:auto 122px}
- .lay-preview .stageBox{grid-area:1/1/2/-1;justify-self:center;width:min(100%,calc(var(--mon)*16/9))}
+ .lay-preview{--mon:max(300px,calc(100vh - var(--top,95px) - 28px - 34px - 10px - 122px));--shot:min(var(--mon),calc((100vw - 32px)*9/16))}
+ /* The height of the picture is given: WebKit makes a row of its own height too tall. */
+ .lay-preview .stageRow{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.6fr);grid-template-rows:calc(var(--shot) + 34px) 122px}
+ .lay-preview .stageBox{grid-area:1/1/2/-1;justify-self:center;width:calc(var(--shot)*16/9)}
  .lay-preview .decks{grid-area:2/1}.lay-preview .peek{grid-area:2/2;height:122px}.lay-preview .hits{grid-area:2/3}
  .lay-preview .deckHead button{display:none}.lay-preview .deck{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}.lay-preview .deckHead{position:static}.lay-preview .deck .prog{grid-area:1/2}
  .lay-preview #masterBar{grid-column:1/-1}
@@ -504,7 +505,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </div><div id="msg" role="status"></div></article><aside><div id="mixer">
 <section class="card hits" aria-label="Accents"><button id="hit" title="A wave from the trunk to the branches">Impulse <kbd>D</kbd></button><button id="strobe" title="The strobe stays on until you press again"><span id="strobeTxt">Strobe</span><small>toggle <kbd>S</kbd></small></button><button id="strobeF" title="The strobe works only while the button or the key is held">Strobe<small>hold <kbd>F</kbd></small></button></section>
 <section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3><button id="mixReset" class="push" title="The sliders Quick Mix starts with" hidden>Default</button><button id="mixEdit" aria-pressed="false" title="Pin sliders from Details and change their order">Edit</button></div><small id="mixSay" hidden>Pin sliders from the tabs below.</small><div class="look">
-<label class="sl" id="masterBar" title="The whole output at once. The layers keep their balance"><span>Master<span class="long"> brightness</span></span><output id="masterO"></output><input id="master" type="range" min="0" max="100" value="100" aria-label="Master brightness"></label>
+<label class="sl" id="masterBar" title="The whole output at once. The layers keep their balance"><span>Master<span class="long"> brightness</span></span><output id="masterO"></output><input id="master" type="range" min="0" max="100" step=".1" data-notch="1" value="100" aria-label="Master brightness"></label>
 <label class="sl"><span>Tree brightness</span><em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output><input id="gain" type="range" min="0" max="175" value="175" aria-label="Tree brightness"></label>
 <label class="sl"><span>Background brightness</span><em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output><input id="backGain" type="range" min="0" max="150" value="45" aria-label="Background brightness"></label>
 <label class="sl"><span>Tree speed</span><em class="autoTag" id="speedTag" hidden>auto</em><output id="speedO"></output><input id="speed" type="range" min="0" max="200" step="5" value="100" aria-label="Tree speed"></label>
@@ -2032,7 +2033,7 @@ const active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padSt
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
-function fail(s){warn.hidden=false;warn.textContent=s;$('nativeStatus').textContent=s}
+function fail(s){warn.hidden=false;warn.classList.add('fault');warn.textContent=s;$('nativeStatus').textContent=s}
 function setup(){
  if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
@@ -2765,7 +2766,7 @@ const backPads=backNames.map((n,i)=>{
 });
 // The twelfth pad: no background. It only turns the layer off, so what it plays next stays.
 const backNone=document.createElement('button');backNone.id='backNone';backNone.title='No background · G';backNone.innerHTML='<span class="marks"><em class="cue">OFF</em></span><b>None</b>';
-backNone.onclick=()=>{if(back.on)$('backOn').click();backNone.blur()};$('backBank').append(backNone);
+backNone.onclick=e=>{if(back.on&&!e.altKey)$('backOn').click();backNone.blur()};$('backBank').append(backNone);
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
 function cueBack(i){byHand('back',()=>{back.on=true;backSelect(i)})}
@@ -3610,7 +3611,7 @@ placeOrbs();orbShow();
 // lost says why a connection that was on is gone. unanswered counts the frames in a row that Syphon did not take.
 let lost='',unanswered=0,airShown='';
 // The master level, 0 to 100, dims the whole output and leaves the layers their balance. It fits the room and not the show, so it is remembered on this computer and is in no file.
-const MASTER='treelive2.master',masterOf=v=>/^\d+$/.test(v??'')&&+v<=100?+v:100;
+const MASTER='treelive2.master',masterOf=v=>/^\d+(\.\d)?$/.test(v??'')&&+v<=100?+v:100;
 let master=100;try{master=masterOf(localStorage.getItem(MASTER))}catch{}
 // The white mask and the outline are for aiming and stay at full light.
 const outLevel=white=>black?0:white?1:master/100;
@@ -3789,6 +3790,42 @@ function showLook(){
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
 $('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!folded()})};
 $('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};
+// Banks: named sets of scenes, kept in the project. Choosing one leaves only its pads; the queue, the keys and what plays do not change. While one is edited, a click on a pad puts the scene in or takes it out, and nothing is launched.
+let bankAt=-1,bankEdit=false,bankSure=0;
+const banksNow=()=>proj.show.banks||[];
+function setBanks(l){const {banks,...show}=proj.show;proj={...proj,show:l.length?{...show,banks:l}:show};showBanks()}
+function pickBank(i,edit=false){bankAt=banksNow()[i]?i:-1;bankEdit=edit&&bankAt>=0;bankSure=0;showBanks()}
+const changeBank=o=>setBanks(banksNow().map((b,i)=>i===bankAt?{...b,...o}:b));
+function bankFlip(i){const {scenes:l}=banksNow()[bankAt];changeBank({scenes:l.includes(i)?l.filter(x=>x!==i):[...l,i].sort((a,b)=>a-b)})}
+function showBanks(){
+ const l=banksNow();if(!l[bankAt]){bankAt=-1;bankEdit=false}
+ const b=l[bankAt],only=b&&!bankEdit?b.scenes:null;
+ $('bankPick').replaceChildren(...[{name:'All',scenes:names},...l].map((x,i)=>{
+  const k=document.createElement('button'),on=i-1===bankAt;k.textContent=x.name+' ';k.title=x.name;const n=document.createElement('small');n.textContent=x.scenes.length;k.append(n);
+  k.classList.toggle('active',on);k.setAttribute('aria-pressed',on);k.onclick=()=>pickBank(i-1,bankEdit);return k
+ }));
+ $('bankPick').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
+ document.body.classList.toggle('banking',bankEdit);
+ $('bankNew').disabled=l.length>=BANKS_MAX;$('bankEdit').hidden=!b;$('bankEdit').textContent=bankEdit?'Done':'Edit';active('bankEdit',bankEdit);$('bankEdit').setAttribute('aria-pressed',bankEdit);
+ $('bankTools').hidden=!bankEdit;$('bankDel').textContent=bankSure?'Really remove':'Remove';
+ if(b&&document.activeElement!==$('bankName'))$('bankName').value=b.name;
+ // As few columns as three rows need: the pads of a bank are larger and the console does not move.
+ $('bank').classList.toggle('some',!!only);$('bank').style.setProperty('--cols',!only?8:only.length<=12?4:only.length<=18?6:8);
+ $('bankNone').hidden=!only||only.length>0;
+ buttons.forEach((p,i)=>{const has=!!b?.scenes.includes(i);p.hidden=!!only&&!has;p.classList.toggle('inBank',bankEdit&&has);p.classList.toggle('noBank',bankEdit&&!has);p.setAttribute('aria-pressed',bankEdit?has:i===scene);p.title=names[i]+(bankEdit?has?': take out of '+b.name:': put in '+b.name:'')})
+}
+$('bankNew').onclick=()=>{
+ const l=banksNow();if(l.length>=BANKS_MAX)return;let n=l.length+1;while(l.some(b=>b.name==='Bank '+n))n++;
+ bankAt=l.length;bankEdit=true;bankSure=0;setBanks([...l,{name:'Bank '+n,scenes:[]}]);$('bankName').focus();$('bankName').select()
+};
+$('bankEdit').onclick=()=>{$('bankEdit').blur();pickBank(bankAt,!bankEdit)};
+$('bankName').oninput=()=>{const name=$('bankName').value.trim();if(name)changeBank({name})};
+$('bankName').onblur=()=>showBanks();
+$('bankName').onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();$('bankName').blur()}};
+$('bankDel').onclick=()=>{
+ $('bankDel').blur();if(!bankSure){bankSure=1;showBanks();return}
+ const i=bankAt;pickBank(-1);setBanks(banksNow().filter((_,j)=>j!==i))
+};
 // Three layouts of Live on the same parts: Setup, called “standard” here and in what is saved, with everything at hand; Performance, with larger pads, the next look beside the picture and one line for each layer; Preview, with the picture over one strip of controls. They need a window over 1000 px wide: a narrower one is always Setup. The canvas of the output never moves in the page.
 const LAYOUTS=['standard','performance','preview'],layoutRoom=matchMedia('(min-width:1001px)');
 let layoutKept='standard';
@@ -3804,9 +3841,11 @@ function showLayout(){
  // Messages have a place of their own under the picture. Map has its line, and a narrow window, where the picture can be out of sight, its corner.
  if(layoutRoom.matches&&!editing&&!sequencing)put($('msg'),$('monBar'),null);else put($('msg'),document.querySelector('article'),null);
  for(const k of LAYOUTS){document.body.classList.toggle('lay-'+k,k===now);const b=$('lay-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
+ // Without the pads nothing would say that the number keys fill a bank.
+ if(bankEdit&&(now==='preview'||editing||sequencing))pickBank(bankAt);
  lookShown='';if(uniforms)showLook()
 }
-function setLayout(k){if(!layoutRoom.matches)return;layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
+function setLayout(k){if(!layoutRoom.matches)return;slideEnd();layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
 const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%3]);
 for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();setLayout(k)};
 layoutRoom.addEventListener('change',showLayout);
@@ -4074,6 +4113,7 @@ const sliderBars=[...document.querySelectorAll('#mixer .sl,.hits .sl')].map(el=>
 });
 const percent=(s,v)=>Math.max(0,Math.min(100,(v-s.min)/(s.max-s.min)*100));
 function fillBars(){
+ if(typing?.gone())typing.end(false);
  for(const b of sliderBars){
   const d=b.s.dataset.def??b.s.defaultValue;if(d!==b.was){b.was=d;b.def.style.left=percent(b.s,+d)+'%'}
   const v=b.s.value;if(v===b.at)continue;b.at=v;
@@ -4135,7 +4175,9 @@ let mix=MIX.slice();try{mix=mixTidy(JSON.parse(localStorage.getItem('treelive2.m
 const mixParts=new Map([...mixBars].map(([id,el])=>{
  const s=$(id),name=el.querySelector('span'),keys=document.createElement('b'),place=mixTab[id]?null:document.createComment(id);keys.className='mixKeys';
  if(place)el.before(place);
- const key=(text,say,go)=>{const b=document.createElement('button');b.textContent=text;b.title=b.ariaLabel=say+' '+s.getAttribute('aria-label');b.onclick=e=>{e.preventDefault();go();if(b.getClientRects().length&&!b.disabled)b.focus()};keys.append(b);return b};
+ const key=(text,say,go)=>{const b=document.createElement('button');b.textContent=text;b.title=b.ariaLabel=say+' '+s.getAttribute('aria-label');b.onclick=e=>{e.preventDefault();go();
+  // The keyboard keeps its place; after a click Return belongs to “Go”.
+  if(!e.detail&&b.getClientRects().length&&!b.disabled)b.focus();else b.blur()};keys.append(b);return b};
  const step=d=>()=>{const l=mix.slice(),i=l.indexOf(id),j=i+d;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];setMix(l)};
  const up=key('↑','Move up:',step(-1)),down=key('↓','Move down:',step(1)),pin=key('','',()=>setMix(mix.includes(id)?mix.filter(x=>x!==id):[...mix,id]));
  el.append(keys);return [id,{el,place,name,short:name.textContent,full:s.getAttribute('aria-label'),up,down,pin}]
@@ -4171,75 +4213,42 @@ const slideDone=s=>s.dispatchEvent(new Event('change',{bubbles:true}));
 function typeIn(s){
  if(typing)typing.end(true);
  const f=document.createElement('input'),out=$(s.id+'O');f.type='number';f.className='typed';f.step='any';f.value=s.value;f.setAttribute('aria-label',s.getAttribute('aria-label')+', '+s.min+' to '+s.max);
- const end=keep=>{if(typing?.f!==f)return;typing=null;const v=f.value;f.remove();out.style.visibility='';if(keep&&v!==''&&v!==first){slideTo(s,+v,true);slideDone(s)}};
- const first=f.value;typing={f,end};out.style.visibility='hidden';out.after(f);
+ const end=keep=>{if(typing?.f!==f)return;const away=typing.gone();typing=null;const v=f.value;f.remove();out.style.visibility='';if(keep&&v!==''&&v!==first&&!away){slideTo(s,+v,true);slideDone(s)}};
+ const first=f.value,mode=back.mode,gone=()=>backIds.includes(s.id)&&mode!==back.mode;typing={f,end,gone};out.style.visibility='hidden';out.after(f);
  f.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();end(e.key==='Enter')}};
  f.onblur=()=>end(true);f.ondblclick=e=>{e.stopPropagation();end(false);s.ondblclick?.(e)};f.focus();f.select()
 }
 for(const {s} of sliderBars){
  // notch: the slider's own step. A value between two of them has to stay in it, also when a file brings it.
- s.dataset.notch=s.step||1;s.step=.1;
+ s.dataset.notch??=s.step||1;s.step=.1;
  const range=s.max-s.min,under=x=>{const r=s.getBoundingClientRect();return +s.min+(x-r.left-1)/(r.width-2)*range};
  s.onmousedown=e=>{if(!e.button&&!e.ctrlKey)e.preventDefault()};
  s.onpointerdown=e=>{
   if(e.button||e.ctrlKey||slide)return;
   s.focus({preventScroll:true});try{s.setPointerCapture(e.pointerId)}catch{}
-  const o=$(s.id+'O').getBoundingClientRect(),number=e.clientX>=o.left-4;
-  slide={s,id:e.pointerId,was:s.value,x:e.clientX,v:+s.value,fine:e.shiftKey,number};
+  const o=$(s.id+'O').getBoundingClientRect(),number=o.width>0&&e.clientX>=o.left-4;
+  slide={s,id:e.pointerId,was:s.value,x:e.clientX,v:+s.value,fine:e.shiftKey,number,under};
   if(!number&&!e.shiftKey){slide.v=under(e.clientX);slideTo(s,slide.v)}
- };
- s.onpointermove=e=>{
-  const d=slide;if(d?.s!==s||d.id!==e.pointerId)return;
-  if(d.number){if(Math.abs(e.clientX-d.x)<4)return;d.number=false;if(!e.shiftKey){d.x=e.clientX;d.v=under(d.x)}}
-  if(d.fine!==e.shiftKey){d.x=e.clientX;d.v=+s.value;d.fine=e.shiftKey}
-  slideTo(s,d.v+(e.clientX-d.x)/(s.getBoundingClientRect().width-2)*range*(d.fine?.1:1),d.fine)
- };
- s.onpointerup=s.onpointercancel=e=>{
-  const d=slide;if(d?.s!==s||d.id!==e.pointerId)return;slide=null;
-  if(s.value!==d.was)slideDone(s);else s.blur();
-  if(d.number&&e.type==='pointerup')typeIn(s)
  };
  s.addEventListener('keydown',e=>{
   const d={ArrowUp:1,ArrowDown:-1}[e.key];if(!d||e.metaKey||e.ctrlKey||e.altKey)return;
   e.preventDefault();const was=s.value;slideTo(s,+was+d*(e.shiftKey?.1:+s.dataset.notch),e.shiftKey);if(s.value!==was)slideDone(s)
  })
 }
-// Banks: named sets of scenes, kept in the project. Choosing one leaves only its pads; the queue, the keys and what plays do not change. While one is edited, a click on a pad puts the scene in or takes it out, and nothing is launched.
-let bankAt=-1,bankEdit=false,bankSure=0;
-const banksNow=()=>proj.show.banks||[];
-function setBanks(l){const {banks,...show}=proj.show;proj={...proj,show:l.length?{...show,banks:l}:show};showBanks()}
-function pickBank(i,edit=false){bankAt=banksNow()[i]?i:-1;bankEdit=edit&&bankAt>=0;bankSure=0;showBanks()}
-const changeBank=o=>setBanks(banksNow().map((b,i)=>i===bankAt?{...b,...o}:b));
-function bankFlip(i){const {scenes:l}=banksNow()[bankAt];changeBank({scenes:l.includes(i)?l.filter(x=>x!==i):[...l,i].sort((a,b)=>a-b)})}
-function showBanks(){
- const l=banksNow();if(!l[bankAt]){bankAt=-1;bankEdit=false}
- const b=l[bankAt],only=b&&!bankEdit?b.scenes:null;
- $('bankPick').replaceChildren(...[{name:'All',scenes:names},...l].map((x,i)=>{
-  const k=document.createElement('button'),on=i-1===bankAt;k.textContent=x.name+' ';k.title=x.name;const n=document.createElement('small');n.textContent=x.scenes.length;k.append(n);
-  k.classList.toggle('active',on);k.setAttribute('aria-pressed',on);k.onclick=()=>pickBank(i-1,bankEdit);return k
- }));
- $('bankPick').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
- document.body.classList.toggle('banking',bankEdit);
- $('bankNew').disabled=l.length>=BANKS_MAX;$('bankEdit').hidden=!b;$('bankEdit').textContent=bankEdit?'Done':'Edit';active('bankEdit',bankEdit);$('bankEdit').setAttribute('aria-pressed',bankEdit);
- $('bankTools').hidden=!bankEdit;$('bankDel').textContent=bankSure?'Really remove':'Remove';
- if(b&&document.activeElement!==$('bankName'))$('bankName').value=b.name;
- // As few columns as three rows need: the pads of a bank are larger and the console does not move.
- $('bank').classList.toggle('some',!!only);$('bank').style.setProperty('--cols',!only?8:only.length<=12?4:only.length<=18?6:8);
- $('bankNone').hidden=!only||only.length>0;
- buttons.forEach((p,i)=>{const has=!!b?.scenes.includes(i);p.hidden=!!only&&!has;p.classList.toggle('inBank',bankEdit&&has);p.classList.toggle('noBank',bankEdit&&!has);p.setAttribute('aria-pressed',bankEdit?has:i===scene);p.title=names[i]+(bankEdit?has?': take out of '+b.name:': put in '+b.name:'')})
+// Heard on the window, as with the strobe: a layout can take the bar from under the hand, and its release would be lost. Then the drag ends with the value it had.
+addEventListener('pointermove',e=>{
+ const d=slide;if(d?.id!==e.pointerId)return;
+ const {s}=d,w=s.getBoundingClientRect().width,range=s.max-s.min;if(!w)return slideEnd();
+ if(d.number){if(Math.abs(e.clientX-d.x)<4)return;d.number=false;if(!e.shiftKey){d.x=e.clientX;d.v=d.under(d.x)}}
+ if(d.fine!==e.shiftKey){d.x=e.clientX;d.v=+s.value;d.fine=e.shiftKey}
+ slideTo(s,d.v+(e.clientX-d.x)/(w-2)*range*(d.fine?.1:1),d.fine)
+},true);
+function slideEnd(type){
+ const d=slide;if(!d)return;slide=null;
+ if(d.s.value!==d.was)slideDone(d.s);else d.s.blur();
+ if(d.number&&type==='pointerup')typeIn(d.s)
 }
-$('bankNew').onclick=()=>{
- const l=banksNow();if(l.length>=BANKS_MAX)return;let n=l.length+1;while(l.some(b=>b.name==='Bank '+n))n++;
- bankAt=l.length;bankEdit=true;bankSure=0;setBanks([...l,{name:'Bank '+n,scenes:[]}]);$('bankName').focus();$('bankName').select()
-};
-$('bankEdit').onclick=()=>{$('bankEdit').blur();pickBank(bankAt,!bankEdit)};
-$('bankName').oninput=()=>{const name=$('bankName').value.trim();if(name)changeBank({name})};
-$('bankName').onblur=()=>showBanks();
-$('bankName').onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();$('bankName').blur()}};
-$('bankDel').onclick=()=>{
- $('bankDel').blur();if(!bankSure){bankSure=1;showBanks();return}
- const i=bankAt;pickBank(-1);setBanks(banksNow().filter((_,j)=>j!==i))
-};
+for(const k of ['pointerup','pointercancel','lostpointercapture'])addEventListener(k,e=>{if(slide?.id===e.pointerId)slideEnd(k)},true);
 
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
@@ -4260,7 +4269,7 @@ function summaries(){
  set('outPane',false,kinds(orbs.count)+' · vignette '+num('vignette')+'%');
  active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
- // The sound switch in the time strip turns amber when something waits for bass and no input is on.
+ // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
  [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  showBands()

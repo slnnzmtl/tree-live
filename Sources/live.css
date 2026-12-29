@@ -32,7 +32,7 @@ label{font-size:13px}
 .tabs button.active{background:#e9efec;color:#0b0e0f;font-weight:650}
 .status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font:12px ui-monospace,Menlo,monospace;color:#a9b5b9}
 #nativeStatus{color:#e9efec}#fps{white-space:nowrap}
-#syphon{color:#baff56}#syphon.active{color:#101a06}
+#syphon{color:#e9efec}#syphon.active{color:#101a06}
 button.alarm{min-height:42px;padding:0 18px;font-weight:700;color:#ff9d92;border-color:#c8372c;background:#0b0e0f}
 button.alarm:hover{background:#2a1513}
 button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
@@ -46,7 +46,7 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 .switch.wide{justify-content:space-between;width:100%}
 
 .tag{position:absolute;left:10px;top:8px;font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#cfd8d6;background:#0b0e0f;padding:2px 7px;border-radius:4px}
-#warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#c6ff76;white-space:pre-wrap}
+#warn{position:absolute;top:44%;left:4%;right:4%;font-size:14px;text-align:center;color:#e9efec;white-space:pre-wrap}#warn.fault{color:#ff9d92}
 /* Right column: accents, Quick Mix and, in the room that is left, the tabs of Details. */
 #mixer{display:flex;flex-direction:column;gap:8px}
 #details{gap:0;padding:8px 0 0;overflow:hidden}
@@ -192,7 +192,7 @@ body:not(.editing) .steps{display:none}
 .proj{position:relative;display:flex;align-items:center;gap:6px;border-left:1px solid #465251;padding-left:14px}
 .proj input[type=text]{font:650 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#eff3ee;background:none;border:1px solid transparent;border-radius:7px;min-height:34px;padding:0 8px}
 .proj input[type=text]:hover,.projPanel input[type=text]{border-color:#2a3438}
-.proj input[type=text]:focus{background:#0b0e0f;border-color:#bdff57;outline:0}
+.proj input[type=text]:focus{background:#0b0e0f;border-color:#e9efec;outline:0}
 #projName{width:150px;text-overflow:ellipsis}
 #projState{font:12px ui-monospace,Menlo,monospace;color:#a9b5b9;margin-right:6px;min-width:66px}
 #projState.bad{color:#ff9d92;font-weight:700}
@@ -420,9 +420,10 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .lay-performance .stageBox{grid-area:1/1/-1/2}.lay-performance .stageRow>:not(.stageBox){grid-column:2}.lay-performance .peek{height:0;min-height:100%}
  .lay-performance #bank{grid-template-columns:repeat(var(--cols,8),minmax(0,1fr))}.lay-performance #backBank{grid-template-columns:repeat(12,minmax(0,1fr))}.lay-performance #backBank button{height:calc(var(--pad)*.8)}
  .lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
- .lay-preview{--mon:max(300px,calc(100vh - var(--top,95px) - 28px - 34px - 10px - 122px))}
- .lay-preview .stageRow{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.6fr);grid-template-rows:auto 122px}
- .lay-preview .stageBox{grid-area:1/1/2/-1;justify-self:center;width:min(100%,calc(var(--mon)*16/9))}
+ .lay-preview{--mon:max(300px,calc(100vh - var(--top,95px) - 28px - 34px - 10px - 122px));--shot:min(var(--mon),calc((100vw - 32px)*9/16))}
+ /* The height of the picture is given: WebKit makes a row of its own height too tall. */
+ .lay-preview .stageRow{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.6fr);grid-template-rows:calc(var(--shot) + 34px) 122px}
+ .lay-preview .stageBox{grid-area:1/1/2/-1;justify-self:center;width:calc(var(--shot)*16/9)}
  .lay-preview .decks{grid-area:2/1}.lay-preview .peek{grid-area:2/2;height:122px}.lay-preview .hits{grid-area:2/3}
  .lay-preview .deckHead button{display:none}.lay-preview .deck{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}.lay-preview .deckHead{position:static}.lay-preview .deck .prog{grid-area:1/2}
  .lay-preview #masterBar{grid-column:1/-1}

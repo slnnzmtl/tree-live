@@ -2,7 +2,7 @@
 // lost says why a connection that was on is gone. unanswered counts the frames in a row that Syphon did not take.
 let lost='',unanswered=0,airShown='';
 // The master level, 0 to 100, dims the whole output and leaves the layers their balance. It fits the room and not the show, so it is remembered on this computer and is in no file.
-const MASTER='treelive2.master',masterOf=v=>/^\d+$/.test(v??'')&&+v<=100?+v:100;
+const MASTER='treelive2.master',masterOf=v=>/^\d+(\.\d)?$/.test(v??'')&&+v<=100?+v:100;
 let master=100;try{master=masterOf(localStorage.getItem(MASTER))}catch{}
 // The white mask and the outline are for aiming and stay at full light.
 const outLevel=white=>black?0:white?1:master/100;

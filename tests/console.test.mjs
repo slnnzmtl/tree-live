@@ -169,3 +169,71 @@ test("the head of the scenes fits with eight banks, also while one is edited", (
     assert.deepEqual(await p.eval("(()=>{const h=document.querySelector('#treeLayer .layerHead'),r=h.getBoundingClientRect(),l=[...h.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return [l.every(e=>e.left>=r.left-1&&e.right<=r.right+1),l.every((a,i)=>!i||a.left>=l[i-1].right-1),document.documentElement.scrollHeight<=innerHeight]})()"), [true, true, true], `${k} at ${w}, ${edit}`);
   }
 }));
+
+test("a fine step of the master stays where it is set, on the output and after a restart", () => run(async (p) => {
+  await hand(p, "master", ["down", .5], ["up", .5]);
+  const fine = await hand(p, "master", ["down", .5, true], ["move", .53, true], ["up", .53, true]);
+  assert.ok(Math.abs(fine - 50.3) < .11, String(fine));
+  assert.deepEqual(await p.eval("[master,outLevel(false)]"), [fine, fine / 100]);
+  await p.reload();
+  assert.equal(await p.eval("master"), fine);
+}));
+
+test("a drag ends when the layout changes under it, and the sliders go on working", () => run(async (p) => {
+  await p.eval("setLayout('performance');0");
+  const begin = (id) => p.eval(`(()=>{const s=$('${id}'),r=s.getBoundingClientRect();s.setPointerCapture=()=>{};s.dispatchEvent(new PointerEvent('pointerdown',{pointerId:3,bubbles:true,button:0,clientX:r.left+1+(r.width-2)*.4,clientY:r.top+4}));return +s.value})()`);
+  const rest = () => p.eval("(()=>{for(const t of ['pointermove','pointerup'])document.body.dispatchEvent(new PointerEvent(t,{pointerId:3,bubbles:true,clientX:700,clientY:300}));return slide})()");
+  for (const id of ["gain", "master"]) {
+    const v = await begin(id);
+    await p.press("KeyL");
+    // Master is still on the screen in Preview, but its bar is another one: the hand has to press it again.
+    assert.equal(await rest(), null, id);
+    assert.equal(await p.eval(`+$('${id}').value`), v, id);
+    await p.eval("setLayout('performance');0");
+  }
+  assert.equal(await hand(p, "gain", ["down", .2], ["up", .2]), 35);
+}));
+
+test("a press on a bar sets it while Quick Mix is edited too, and Return stays with Go after a click on Pin", () => run(async (p) => {
+  await p.eval("$('mixEdit').click();showPane('backPane')");
+  assert.equal(await hand(p, "gain", ["down", .4], ["up", .4]), 70);
+  assert.equal(await p.eval("document.querySelectorAll('.typed').length"), 0);
+  const at = await p.eval("(()=>{const b=mixParts.get('backScale').pin;b.id='pinIt';const r=b.getBoundingClientRect();return [r.width/2,r.height/2]})()");
+  await p.click("#pinIt", ...at);
+  assert.deepEqual(await p.eval("[mix.includes('backScale'),document.activeElement===document.body]"), [true, true]);
+}));
+
+test("a number typed for one background never goes to the next", () => run(async (p) => {
+  await p.eval("cueBack(3);showPane('backPane');0");
+  await hand(p, "backSpeed", ["down", "number"], ["up", "number"]);
+  await p.eval("document.querySelector('.typed').value='222';0");
+  const was = await p.eval("JSON.stringify(back.sets)");
+  await p.eval("cueBack(4);document.querySelector('.typed')?.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));0");
+  assert.equal(await p.eval("JSON.stringify(back.sets)"), was);
+  await p.eval("fillBars()");
+  assert.equal(await p.eval("document.querySelectorAll('.typed').length"), 0);
+}));
+
+test("leaving the pads ends the edit of a bank, and the number keys play again", () => run(async (p) => {
+  for (const leave of ["setLayout('preview')", "$('edit').click()", "$('tabSeq').click()"]) {
+    await p.eval("setLayout('performance');setBanks([{name:'A',scenes:[0]}]);pickBank(0,true);0");
+    await p.eval(leave + ";0");
+    assert.equal(await p.eval("bankEdit"), false, leave);
+    await p.eval("$('tabLive').click()");
+    await p.press("Digit4");
+    assert.deepEqual(await p.eval("[scene,banksNow()[0].scenes]"), [3, [0]], leave);
+    await p.eval("select(8);0");
+  }
+}));
+
+test("Option-click on None does nothing: it cues nothing, so it must not turn the layer off", () => run(async (p) => {
+  await p.eval("cueBack(2);backNone.dispatchEvent(new MouseEvent('click',{altKey:true,bubbles:true}))");
+  assert.equal(await p.eval("back.on"), true);
+}));
+
+test("a fault on the picture is red, and the focused name of the project white", () => run(async (p) => {
+  await p.eval("fail('WebGL');0");
+  assert.equal(await p.eval("getComputedStyle($('warn')).color"), "rgb(255, 157, 146)");
+  await p.eval("$('projName').focus();0"); await nap(400);
+  assert.equal(await p.eval("getComputedStyle($('projName')).borderTopColor"), "rgb(233, 239, 236)");
+}));

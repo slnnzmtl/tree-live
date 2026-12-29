@@ -20,7 +20,7 @@ const backPads=backNames.map((n,i)=>{
 });
 // The twelfth pad: no background. It only turns the layer off, so what it plays next stays.
 const backNone=document.createElement('button');backNone.id='backNone';backNone.title='No background · G';backNone.innerHTML='<span class="marks"><em class="cue">OFF</em></span><b>None</b>';
-backNone.onclick=()=>{if(back.on)$('backOn').click();backNone.blur()};$('backBank').append(backNone);
+backNone.onclick=e=>{if(back.on&&!e.altKey)$('backOn').click();backNone.blur()};$('backBank').append(backNone);
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
 function cueBack(i){byHand('back',()=>{back.on=true;backSelect(i)})}
