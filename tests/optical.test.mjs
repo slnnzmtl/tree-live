@@ -87,7 +87,7 @@ test("the optical backgrounds play as the others do: pads, keys, cue, All and th
   assert.equal(await p.eval("back.mode"), 13);
   assert.deepEqual(await p.eval("(()=>{const o=snapshot();return [o.version,o.show.background.mode,o.show.background.sets.length,o.show.background.sets[15].gain]})()"), [3, 13, 17, 70]);
   await p.eval("seqEdit(d=>{d.link='queue';d.order='all'},'back');openSequence('back');0");
-  assert.deepEqual(await p.eval("[document.querySelector('#seqTools [data-layer=back]').textContent,$('sqBank').children.length,$('sqBackSay').textContent.slice(0,6)]"), ["Backgrounds · 17", 17, "all 17"]);
+  assert.deepEqual(await p.eval("[document.querySelector('[data-layer=back]').textContent,$('sqBank').children.length,$('sqBackSay').textContent.slice(0,6)]"), ["Backgrounds · 17", 17, "all 17"]);
   assert.deepEqual(p.errors, []);
 });
 
