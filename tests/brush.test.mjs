@@ -9,7 +9,7 @@ after(() => page?.close());
 const near = (got, want, by, what = "") => assert.ok(Math.abs(got - want) <= by, `${what} ${got}, wanted ${want}`);
 /** A blank project with a level limb 20 px thick at y 500, or none, and nothing remembered of an earlier test. */
 const fresh = async (wood = true) => {
-  page ||= await openPage({ still: true, dir });
+  page ||= await openPage({ still: true, keepMaps: true, dir });
   await page.eval(`brush.start=16;brush.tip=5;Object.assign(again,{free:true,branch:false});attach.fit=true;createProject('blank').then(()=>{setEditing(true);m.groups=${wood}?[{n:'Limb',poly:false,g:1,p:[[1100,500,10],[1300,500,10],[1500,500,10]].map(([x,y,r])=>[...inv([x,y]),r])}]:[];sync();document.activeElement?.blur();draw()})`);
   await page.until("!working&&!jobs.draft&&!!draftMap");
 };

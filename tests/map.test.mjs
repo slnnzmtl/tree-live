@@ -7,7 +7,7 @@ const dir = buildPage();
 let page;
 /** A blank project on the Map tab, step 3, with the panel shown. */
 const fresh = async (width = 1360, height = 855) => {
-  page ??= await openPage({ still: true, dir });
+  page ??= await openPage({ still: true, keepMaps: true, dir });
   await page.width(width, height);
   await page.eval("closePanels();if($('keysCard').open)$('keysCard').close();showPanel(true);createProject('blank').then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(()=>{document.activeElement?.blur();draw()})");
 };

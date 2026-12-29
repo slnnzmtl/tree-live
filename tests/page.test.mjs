@@ -7,14 +7,17 @@ import { buildPage, openPage } from "./tools.mjs";
 // would open it even when --only matches nothing here, and after() would not close it.
 const dir = buildPage();
 let page;
-const open = async () => (page ??= await openPage({ dir }));
+const open = async () => (page ??= await openPage({ still: true, dir }));
 after(() => page?.close());
 
 test("the page starts, compiles the shader and draws", async () => {
-  await open();
-  assert.equal(await page.eval("$('warn').hidden"), true, await page.eval("$('warn').textContent"));
-  assert.equal(await page.eval("names.length+'/'+backNames.length"), "24/11");
-  assert.deepEqual(page.errors, []);
+  // The only page here that draws; it is closed again so that it does not hold up the others.
+  const page = await openPage({ small: true, dir });
+  try {
+    assert.equal(await page.eval("$('warn').hidden"), true, await page.eval("$('warn').textContent"));
+    assert.equal(await page.eval("names.length+'/'+backNames.length"), "24/11");
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
 });
 
 test("keys change the scene, the background and blackout", async () => {
@@ -62,7 +65,7 @@ test("the page accepts every mask the picture tests use", async () => {
 });
 
 test("in the Mac app every frame carries the 92 numbers the renderer reads", async () => {
-  const app = await openPage({ dir, native: true });
+  const app = await openPage({ still: true, dir, native: true });
   try {
     await app.eval("$('syphon').click()");
     await app.until("sent.some(m=>m.kind==='atlas')&&sent.filter(m=>m.kind==='frame').length>2");
