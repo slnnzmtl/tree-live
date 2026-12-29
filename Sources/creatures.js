@@ -1,8 +1,8 @@
 // The creature in Live: its settings (cre, saved with the show), what a hand is doing right now (creHeld, creDrag, creBy; never saved) and its pose (beastie, in creature-sim.js). One step a frame; the preview, the stills and the next look never move it.
 let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown=cre.kind;
 // creHeld: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
-const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames=Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike',centipede:'Bite',mantis:'Slash',kraken:'Crush',skull:'Portal',scorpion:'Sting',parasite:'Infect',leviathan:'Devour',wraith:'Unfold',swarm:'Scatter',santa:'Midnight',mermaid:'Tsunami',leshiy:'Awaken'};
-// The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty for the Watcher and while none shows.
+const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames=Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),creActs={watcher:'Stare',weaver:'Web',serpent:'Coil',centipede:'Rift',mantis:'Cut',kraken:'Maelstrom',skull:'Gate',scorpion:'Lightning',parasite:'Bloom',leviathan:'Eclipse',wraith:'Procession',swarm:'Moth',santa:'Midnight',mermaid:'Tsunami',leshiy:'Awaken'};
+// The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty while none shows, and for the Watcher outside of its act.
 let creMesh=null,creList=null,creThings=new Float32Array(0);
 const creatureMesh=()=>creMesh??=creatureParts(creatureArt.parts,creatureArt.inks);
 let creWord='',creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
@@ -196,7 +196,6 @@ function creatureNumbers(clean){
  // Sound lights it and stirs it. Where it goes and when it lunges is never in it.
  out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,0];
  for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
- if(creatureArt.plated(creShown))creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);
- return out
+ creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);return Object.assign(out,creatureArt.extra(creShown,c,cre.surface==='wood',creThings.length>0))
 }
 creShow();

@@ -1,8 +1,9 @@
 // The creature over the tree: a second pass over the finished picture, run only while a creature shows, see creatureFrame in creatures.js. It is a shader of its own because the compiler rounds tree.glsl differently as soon as anything is added to it, and the show without a creature has to stay as it is to the last bit.
 // The Watcher is drawn here. Every other kind comes as a picture, plates, that creature-parts.glsl has drawn just before; here it gets its light and its place in the show.
-// creA…creD say what it is and where it looks, creP1…creP8 hold the body points of the Watcher, in output pixels. frag is premultiplied: frag.a is how much of the picture below is covered.
+// creA…creD say what it is and where it looks, creP1…creP8 hold the body points of the Watcher, in output pixels, and in creP8 how far its eye has grown. For the Mantis creP1 holds its cut. frag is premultiplied: frag.a is how much of the picture below is covered.
 // Colours are laid over one another with bput, premultiplied too.
-uniform sampler2D atlas,plates;
+// below: a copy of the picture so far, made only while the Mantis cuts it.
+uniform sampler2D atlas,plates,below;
 uniform vec4 show,backC,creA,creB,creC,creD,creP1,creP2,creP3,creP4,creP5,creP6,creP7,creP8;
 uniform vec2 resolution;
 out vec4 frag;
@@ -64,6 +65,11 @@ void beye(inout vec4 c,vec2 z,float radius,vec2 look,float lid){
  bput(c,col,1.-smoothstep(1.-aa,1.+aa,r));
 }
 vec2 bpoint(int i){vec4 v=i<2?creP1:i<4?creP2:i<6?creP3:i<8?creP4:i<10?creP5:i<12?creP6:i<14?creP7:creP8;return (i&1)==0?v.xy:v.zw;}
+// Its eye, over everything else of it. During the act it grows.
+void bstare(inout vec4 c,vec2 p){
+ vec2 v=p-creA.zw;float s=bScale,grown=1.+.81*creP8.x;if(length(v)>235.*s*grown)return;
+ beye(c,v/(104.*s*grown*(1.+.02*bwave(7.,0.)+.09*creC.x)),104.*s*grown,creB.zw,creC.y);
+}
 void bwatcher(inout vec4 c,vec2 p){
  vec2 at=creA.zw;float s=bScale,far=length(p-at);
  for(int i=0;i<7;i++){
@@ -95,7 +101,28 @@ void bwatcher(inout vec4 c,vec2 p){
   col*=(1.-smoothstep(.34,.5,abs(f)))*.75+.25;col+=vec3(.35,1.,.88)*.42*exp(-sq((far-tip+5.*s)/(3.2*s)));
   bput(c,col,bmask(dist));
  }
- beye(c,v/(104.*s*(1.+.02*bwave(7.,0.)+.09*creC.x)),104.*s,creB.zw,creC.y);
+}
+// The plates at this pixel, in their own colours with a little of the scene in them; sound lights them from inside.
+vec4 bplate(vec2 uv0){
+ // Mids and highs stir them: a small shiver runs through the picture. The four texels are mixed here, as the picture is not filtered.
+ vec4 c;vec2 at=gl_FragCoord.xy-.5+creD.z*1.8*bScale/bAA*vec2(sin(uv0.y*50.+bwave(37.,0.)*2.),sin(uv0.x*70.+bwave(31.,1.)*2.)),part=fract(at);
+ ivec2 lo=ivec2(floor(at)),end=ivec2(resolution)-1;
+ if(creD.z<=0.)c=texelFetch(plates,ivec2(gl_FragCoord.xy),0);
+ else c=mix(mix(texelFetch(plates,clamp(lo,ivec2(0),end),0),texelFetch(plates,clamp(lo+ivec2(1,0),ivec2(0),end),0),part.x),mix(texelFetch(plates,clamp(lo+ivec2(0,1),ivec2(0),end),0),texelFetch(plates,clamp(lo+1,ivec2(0),end),0),part.x),part.y);
+ vec3 own=c.rgb;own=mix(own,bTint*dot(own,vec3(.3,.59,.11))*1.6,.16);c.rgb=own*(1.+.5*creD.y);return c;
+}
+// The cut of the Mantis: two lines cross at creP1.xy, and the four pieces of the picture between them move apart by creP1.z. light: how bright what shows in the gaps is; the pieces have their light already.
+vec3 bcut(vec2 p,float light){
+ vec2 q=creP1.xy;float b=creP1.z,g=length(p-q)/(900.*b+1.);
+ float glow=g<.333?mix(.94,.4,g*3.):g<.667?mix(.4,.15,g*3.-1.):.15*sat(3.-g*3.);
+ vec3 col=mix(vec3(.024,.075,.012),mix(vec3(.98,1.,.72),vec3(.72,1.,.2),sat(g*3.)),glow)*light;
+ for(int i=0;i<4;i++){
+  bool tall=(i&1)==1;vec2 way=i==0?vec2(1.,0.):i==1?vec2(0.,1.):i==2?vec2(-1.,0.):vec2(0.,-1.),from=p-way*(tall?120.:213.)*b,v=from-q;
+  float off=(tall?PI*.5-.56:.56)-abs(atan(dot(v,vec2(-way.y,way.x)),dot(v,way))),edge=length(v)*sin(clamp(off,-PI*.5,PI*.5));
+  if(from.x<0.||from.y<0.||from.x>1920.||from.y>1080.)continue;
+  col=mix(col,texture(below,vec2(from.x/1920.,1.-from.y/1080.)).rgb,smoothstep(-bAA,bAA,edge));
+ }
+ return col;
 }
 void main(){
  vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);frag=vec4(0.);
@@ -105,17 +132,10 @@ void main(){
  // The edge vignette of tree.glsl.
  vec2 rim=min(uv0,1.-uv0)*vec2(16./9.,1.);float vig=backC.w>.001?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;
  bScale=max(creB.x,.05);bAA=max(.6,960./resolution.x);bPhase=creC.w;bTint=mix(vec3(.18,.75,.72),backC.rgb,min(1.,dot(backC.rgb,vec3(1.))*2.));
- vec4 c=vec4(0.);
- if(creA.x<1.5)bwatcher(c,uv0*vec2(1920.,1080.));
- else{
-  // Mids and highs stir it: a small shiver runs through the picture. The four texels are mixed here, as the picture is not filtered.
-  vec2 at=gl_FragCoord.xy-.5+creD.z*1.8*bScale/bAA*vec2(sin(uv0.y*50.+bwave(37.,0.)*2.),sin(uv0.x*70.+bwave(31.,1.)*2.)),part=fract(at);
-  ivec2 lo=ivec2(floor(at)),end=ivec2(resolution)-1;
-  if(creD.z<=0.)c=texelFetch(plates,ivec2(gl_FragCoord.xy),0);
-  else c=mix(mix(texelFetch(plates,clamp(lo,ivec2(0),end),0),texelFetch(plates,clamp(lo+ivec2(1,0),ivec2(0),end),0),part.x),mix(texelFetch(plates,clamp(lo+ivec2(0,1),ivec2(0),end),0),texelFetch(plates,clamp(lo+1,ivec2(0),end),0),part.x),part.y);
-  // Its own colours, with a little of the scene in them; sound lights it from inside.
-  vec3 own=c.rgb;own=mix(own,bTint*dot(own,vec3(.3,.59,.11))*1.6,.16);c.rgb=own*(1.+.5*creD.y);
- }
- if(c.a<=0.)return;
- frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;
+ vec4 c=vec4(0.),under=vec4(0.);
+ // creP8.z says that there are plates over the Watcher. Its eye looks through them.
+ if(creA.x<1.5){bwatcher(c,uv0*vec2(1920.,1080.));if(creP8.z>.5){vec4 over=bplate(uv0);c=over+c*(1.-over.a);}bstare(c,uv0*vec2(1920.,1080.));}
+ else{c=bplate(uv0);if(creP1.w>0.)under=vec4(bcut(uv0*vec2(1920.,1080.),creD.x*vig*show.w),1.)*creP1.w*creA.y;}
+ if(c.a>0.)frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;
+ frag+=under*(1.-frag.a);
 }
