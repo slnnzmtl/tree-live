@@ -392,12 +392,27 @@ test("the master dims a creature with the rest, and the impulse and the strobe l
   }
 });
 
+test("a turn of its hue changes the colours of a creature, not its shape or the picture around it", () => {
+  // Every kind, and the Mantis while it cuts. Wood, circles and background off: what is left is the creature. The scene is grey, as the tint it gives is not turned.
+  const dark = { "show.scene": 7, "parts.tree": 0, "parts.circles": 0, "backC.r": .7, "backC.g": .7, "backC.b": .7 }, cases = [...KINDS.map((k) => [k, null]), ["mantis", .45]];
+  const all = draw(tree, cases.flatMap(([k, act]) => [0, 1 / 3, -1 / 3].map((h) => posed(k, { "creD.hue": h }, dark, act))), W).pictures;
+  const sums = (img) => { const s = [0, 0, 0]; for (let i = 0; i < img.length; i += 4) for (let j = 0; j < 3; j++) s[j] += img[i + j]; return s; };
+  cases.forEach(([k], i) => {
+    const [own, on, back] = all.slice(3 * i, 3 * i + 3), [r, g, b] = sums(own), most = Math.max(r, g, b);
+    // A third of a turn hands red to green, green to blue and blue to red, but for light too bright to show.
+    sums(on).forEach((v, j) => assert.ok(Math.abs(v - [b, r, g][j]) < .1 * most, `${k}: ${sums(on)} from ${[r, g, b]}`)); sums(back).forEach((v, j) => assert.ok(Math.abs(v - [g, b, r][j]) < .1 * most, `${k}: ${sums(back)} from ${[r, g, b]}`));
+    let out = 0; for (let n = 0; n < own.length; n += 4) if (own[n] + own[n + 1] + own[n + 2] === 0 && on[n] + on[n + 1] + on[n + 2] > 6) out++; assert.ok(out < 40, `${k}: ${out} pixels light up`);
+  });
+});
+
 test("a project keeps its creature, and a file without one or with a damaged one is told apart", () => {
-  const p = P.newProject("x"), mine = { on: true, kind: "serpent", mode: "auto", surface: "wood", size: 120, speed: 80, gain: 60, sound: false };
+  const p = P.newProject("x"), mine = { on: true, kind: "serpent", mode: "auto", surface: "wood", size: 120, speed: 80, gain: 60, sound: false, color: "match", hue: -40 };
   assert.equal(P.projectProblem(p), ""); assert.equal("creatures" in p.show, false); assert.equal("creatures" in P.projectSettings(p), false);
   p.show.creatures = mine; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, mine); assert.deepEqual(P.projectSettings(p).creatures, mine);
   p.show.creatures = P.creatures0(); assert.equal("creatures" in P.upgradeProject(p).show, false, "as it starts is no field");
-  for (const [key, v] of [["size", 49], ["speed", 201], ["gain", "9"], ["mode", "wild"], ["surface", 1], ["kind", " "], ["kind", 3], ["on", 1], ["sound", null]]) { p.show.creatures = { ...mine, [key]: v }; assert.match(P.projectProblem(p) ?? "", new RegExp(`creatures.${key}`), `${key} ${v}`); }
+  for (const [key, v] of [["size", 49], ["speed", 201], ["gain", "9"], ["mode", "wild"], ["surface", 1], ["kind", " "], ["kind", 3], ["on", 1], ["sound", null], ["color", "red"], ["hue", 181]]) { p.show.creatures = { ...mine, [key]: v }; assert.match(P.projectProblem(p) ?? "", new RegExp(`creatures.${key}`), `${key} ${v}`); }
+  // A file from before these fields came: the creature as it was then.
+  const { color, hue, ...older } = mine; p.show.creatures = older; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, { ...older, color: "own", hue: 0 });
   p.show.creatures = { ...mine, kind: "unicorn" }; assert.equal(P.projectProblem(p), "", "one of a newer version opens");
   for (const f of ["blank.treelive", "full.treelive", "items.treelive"]) assert.equal("creatures" in P.upgradeProject(JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8"))).show, false, f);
 });
@@ -522,6 +537,23 @@ test("the pointer on the output picture leads the gaze and pulls the body, at an
   await send("pointerup", l, t); await p.eval("go(1)"); assert.equal(await p.eval("creDrag"), null);
   // A press that closes the menu does not move it.
   await p.eval("$('creName').click();0"); await send("pointerdown", l + w * .9, t + h * .5, { button: 0 }); assert.deepEqual(await p.eval("[creFold,creDrag]"), [false, null]);
+});
+
+test("a creature takes its own colours, those of the scene or the opposite, and follows a change of scene over its transition", async () => {
+  const p = await open(); await p.eval(fresh); const shows = (o) => p.eval(`(()=>{Object.assign(cre,${JSON.stringify(o)});const t=creatureNumbers(false).creD[3]*360;return ((creatureHues[creShown]+t)%360+360)%360})()`);
+  const close = (a, b, say) => { const d = Math.abs(a - b) % 360; assert.ok(Math.min(d, 360 - d) < .01, `${say}: ${a}, not ${b}`); };
+  await p.eval("window.kept=[scene,previous,fade,duration,modTurn,vals.hue];modTurn=0;setControl('hue',0);0");
+  for (const kind of ["kraken", "mantis"]) for (const at of [6, 9]) {
+    await p.eval(`applyCreatures({...creatures0(),on:true,kind:'${kind}'});scene=previous=${at};fade=duration=0;go(1);0`); const hue = await p.eval(`treeHues[${at}]`), own = await p.eval(`creatureHues['${kind}']`);
+    assert.equal(await p.eval("creatureNumbers(false).creD[3]"), 0, "as it was drawn"); close(await shows({ hue: 50 }), own + 50, "the slider"); close(await shows({ color: "match", hue: 0 }), hue, kind); close(await shows({ color: "contrast" }), hue + 180, kind); close(await shows({ color: "match", hue: -20 }), hue - 20, "both");
+    await p.eval("setControl('hue',30);0"); close(await shows({ hue: 0 }), hue + 30, "Tree hue"); await p.eval("setControl('hue',0);0");
+    // Over the transition from one scene to another, without a jump at either end.
+    await p.eval(`previous=scene;scene=1;duration=2;fade=2;0`); close(await shows({}), hue, "still there"); await p.eval("fade=0;0"); close(await shows({}), await p.eval("treeHues[1]"), "arrived");
+  }
+  await p.eval("[scene,previous,fade,duration,modTurn]=kept;setControl('hue',kept[5]);0");
+  // The buttons, in the menu and under Accents, and the slider.
+  await p.eval("document.querySelector('#creMenu [data-cre=\"color:contrast\"]').click();$('creHue').value=-60;$('creHue').oninput();0"); assert.deepEqual(await p.eval("[cre.color,cre.hue,$('creHueO').textContent,[...document.querySelectorAll('[data-cre=\"color:contrast\"]')].map(b=>b.getAttribute('aria-pressed'))]"), ["contrast", -60, "-60°", ["true", "true"]]);
+  assert.deepEqual(p.errors, []);
 });
 
 test("nothing of the hand is saved: only the settings change the project", async () => {

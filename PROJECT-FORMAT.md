@@ -132,6 +132,10 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `speed` | 25 to 200 percent |
 | `gain` | brightness, 0 to 175 percent |
 | `sound` | it answers sound |
+| `color` | optional: `own`, `match`, turned to the colour of the tree scene, or `contrast`, turned to the opposite. Missing: `own` |
+| `hue` | optional: turns its colours on from there, −180 to 180 degrees. Missing: 0 |
+
+An older Tree Live opens a file with the optional fields without them, and drops them when it saves.
 
 Where it stands, where it looks and what a hand is doing with it are never saved.
 

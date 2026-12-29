@@ -79,7 +79,9 @@ const BANKS_MAX=8,banksShape=listOf((v,at)=>{
  is('scenes, each once',l=>new Set(l).size===l.length)(b.scenes,at+'.scenes');return b
 },0,BANKS_MAX);
 // The creature over the tree. A show that leaves it as the program starts it, off, does without the field. A kind from a newer version is let through: it opens switched off, see applyCreatures.
-const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo});
+// What came later may be missing: then it is as the program starts it.
+const later=(key,check)=>(v,at)=>v===undefined?creatures0()[key]:check(v,at);
+const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo,color:later('color',oneOf(creatureColors)),hue:later('hue',inRange(...creatureRanges.hue))});
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
 const showShape={
  scene:whole(0,names.length-1),

@@ -15,6 +15,8 @@ float hash(vec2 p){vec3 g=fract(p.xyx*vec3(.1031,.1030,.0973));g+=dot(g,g.yzx+33
 float noise(vec2 p){vec2 j=floor(p),z=fract(p);z=z*z*(3.-2.*z);return mix(mix(hash(j),hash(j+vec2(1,0)),z.x),mix(hash(j+vec2(0,1)),hash(j+vec2(1)),z.x),z.y);}
 float line(vec2 p,vec2 s,vec2 t){vec2 b=t-s;return length(p-s-b*sat(dot(p-s,b)/dot(b,b)));}
 float bAA,bScale,bPhase;vec3 bTint;
+// Turns a colour around the grey axis, as tree.glsl does for “Tree hue”: light and shade stay.
+vec3 bturn(vec3 col,float turns){vec3 k=vec3(.57735027);float s=sin(TAU*turns),c=cos(TAU*turns);return col*c+cross(k,col)*s+k*dot(k,col)*(1.-c);}
 float bwave(float turns,float shift){return sin(TAU*bPhase*turns+shift);}
 void bput(inout vec4 c,vec3 col,float a){a=sat(a);c=vec4(c.rgb*(1.-a)+col*a,c.a+a-c.a*a);}
 float bmask(float dist){return 1.-smoothstep(-bAA,bAA,dist);}
@@ -115,7 +117,7 @@ vec4 bplate(vec2 uv0){
 vec3 bcut(vec2 p,float light){
  vec2 q=creP1.xy;float b=creP1.z,g=length(p-q)/(900.*b+1.);
  float glow=g<.333?mix(.94,.4,g*3.):g<.667?mix(.4,.15,g*3.-1.):.15*sat(3.-g*3.);
- vec3 col=mix(vec3(.024,.075,.012),mix(vec3(.98,1.,.72),vec3(.72,1.,.2),sat(g*3.)),glow)*light;
+ vec3 col=mix(vec3(.024,.075,.012),mix(vec3(.98,1.,.72),vec3(.72,1.,.2),sat(g*3.)),glow);if(creD.w!=0.)col=max(bturn(col,creD.w),vec3(0.));col*=light;
  for(int i=0;i<4;i++){
   bool tall=(i&1)==1;vec2 way=i==0?vec2(1.,0.):i==1?vec2(0.,1.):i==2?vec2(-1.,0.):vec2(0.,-1.),from=p-way*(tall?120.:213.)*b,v=from-q;
   float off=(tall?PI*.5-.56:.56)-abs(atan(dot(v,vec2(-way.y,way.x)),dot(v,way)+1e-4)),edge=length(v)*sin(clamp(off,-PI*.5,PI*.5));
@@ -132,10 +134,13 @@ void main(){
  // The edge vignette of tree.glsl.
  vec2 rim=min(uv0,1.-uv0)*vec2(16./9.,1.);float vig=backC.w>.001?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;
  bScale=max(creB.x,.05);bAA=max(.6,960./resolution.x);bPhase=creC.w;bTint=mix(vec3(.18,.75,.72),backC.rgb,min(1.,dot(backC.rgb,vec3(1.))*2.));
+ // What it takes from the scene is turned back first, so that it is right again at the end.
+ if(creD.w!=0.)bTint=bturn(bTint,-creD.w);
  vec4 c=vec4(0.),under=vec4(0.);
  // creP8.z says that there are plates over the Watcher. Its eye looks through them.
  if(creA.x<1.5){bwatcher(c,uv0*vec2(1920.,1080.));if(creP8.z>.5){vec4 over=bplate(uv0);c=over+c*(1.-over.a);}bstare(c,uv0*vec2(1920.,1080.));}
  else{c=bplate(uv0);if(creP1.w>0.)under=vec4(bcut(uv0*vec2(1920.,1080.),creD.x*vig*show.w),1.)*creP1.w*creA.y;}
+ if(creD.w!=0.)c.rgb=bturn(c.rgb,creD.w);
  if(c.a>0.)frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;
  frag+=under*(1.-frag.a);
 }

@@ -109,7 +109,7 @@
  * @property {number} "creD.gain" brightness, 1 = 100%
  * @property {number} "creD.glow" inner glow from the bass or the beat, 0 to 1
  * @property {number} "creD.flutter" small motion from mids and highs, 0 to 1
- * @property {number} "creD.spare" unused, 0
+ * @property {number} "creD.hue" how far its colours are turned, in turns, -0.5 to 0.5
  * @property {number} "creP1.x1" point 1, x
  * @property {number} "creP1.y1" point 1, y
  * @property {number} "creP1.x2" point 2, x
@@ -252,7 +252,7 @@ const FRAME={
  'creD.gain':104,
  'creD.glow':105,
  'creD.flutter':106,
- 'creD.spare':107,
+ 'creD.hue':107,
  'creP1.x1':108,
  'creP1.y1':109,
  'creP1.x2':110,

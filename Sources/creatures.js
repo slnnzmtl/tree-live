@@ -100,7 +100,7 @@ creHit($('creSnd'),()=>creSet({sound:!cre.sound}));
 for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':');creHit(b,()=>creSet({[key]:v}))}
 
 // Size, speed and brightness. The menu has a second slider for the size, on the same value.
-const creSliders={creSize:'size',creSpeed:'speed',creGain:'gain',creMenuSize:'size'};
+const creSliders={creSize:'size',creSpeed:'speed',creGain:'gain',creHue:'hue',creMenuSize:'size'};
 function creSize(v){creSet({size:creClamp(Math.round(v*10)/10,...creatureRanges.size)})}
 for(const id in creSliders){
  const s=$(id),key=creSliders[id];s.title='Double-click to reset';
@@ -108,7 +108,7 @@ for(const id in creSliders){
 }
 
 function creShow(){
- for(const id in creSliders){const v=String(cre[creSliders[id]]);if($(id).value!==v)$(id).value=v;$(id+'O').textContent=v+'%'}
+ for(const id in creSliders){const v=String(cre[creSliders[id]]);if($(id).value!==v)$(id).value=v;$(id+'O').textContent=v+(id==='creHue'?'°':'%')}
  for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':'),on=cre[key]===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
  sw('creSnd',cre.sound);creBarShown='';creBar()
 }
@@ -186,6 +186,16 @@ function creatureFrame(dt,moving){
  }
  creBar()
 }
+/** How far its colours are turned, in turns, -.5 to .5: by the slider, and with “Match” or “Contrast” to the hue of the tree or the one across from it. A change of scene takes it there with the transition, the short way round. */
+function creTurned(){
+ let turn=cre.hue;
+ if(cre.color!=='own'){
+  const t=duration?fade/duration:0,back=((treeHues[previous]-treeHues[scene]+540)%360-180)*creEase(t);
+  // modTurn: Motion turns the tree and the creature alike; what sound does to the tree is not in it.
+  turn+=treeHues[scene]+back+num('hue')+modTurn-creatureHues[creShown]+(cre.color==='contrast'?180:0)
+ }
+ return (((turn+180)%360+360)%360-180)/360
+}
 /** Its numbers for the frame: all 0 while nothing of it shows. The list of its plates goes into creThings. */
 function creatureNumbers(clean){
  const none=[0,0,0,0],out={creA:none,creB:none,creC:none,creD:none};for(let i=1;i<9;i++)out['creP'+i]=none;creThings=creThings.subarray(0,0);
@@ -194,7 +204,7 @@ function creatureNumbers(clean){
  const at=creatureAt(c),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
  // Sound lights it and stirs it. Where it goes and when it lunges is never in it.
- out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,0];
+ out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,creTurned()];
  for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
  creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);return Object.assign(out,creatureArt.extra(creShown,c,cre.surface==='wood',creThings.length>0))
 }
