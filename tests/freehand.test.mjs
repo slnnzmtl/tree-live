@@ -7,7 +7,7 @@ const dir = buildPage();
 let page;
 /** A blank project on step 3 of Map, with the tools as they are on a Mac that never used them. */
 const fresh = async () => {
-  page ??= await openPage({ still: true, dir });
+  page ??= await openPage({ still: true, keepMaps: true, dir });
   await page.eval("if(typeof brush==='object'){brush.start=16;brush.tip=5;Object.assign(again,{free:true,branch:false})}createProject('blank').then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(()=>{document.activeElement?.blur();draw()})");
 };
 after(() => page?.close());

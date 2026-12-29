@@ -55,9 +55,20 @@ export function chromium() {
   return found;
 }
 
-// Nothing of the show is drawn, nor copied into the small "Output now" picture. Photos are still drawn.
+// Nothing of the show is drawn, nor copied into the small "Output now" picture. The stills on the pads stay empty then,
+// so copying them into the cards of Sequence is left out too: a redraw makes dozens of copies. Photos are still drawn.
 const STILL = `WebGL2RenderingContext.prototype.drawArrays=()=>{};{const real=CanvasRenderingContext2D.prototype.drawImage;
-CanvasRenderingContext2D.prototype.drawImage=function(from,...a){if(!(from instanceof HTMLCanvasElement&&from.getContext("webgl2")))real.call(this,from,...a)}}`;
+CanvasRenderingContext2D.prototype.drawImage=function(from,...a){if(!(from instanceof HTMLCanvasElement&&(from.matches(".still")||from.getContext("webgl2"))))real.call(this,from,...a)}}`;
+
+// A mask whose map this page has computed before gets the same answer again, a moment later as from the worker. The
+// first one is always computed. It keeps the last four: a map is 12 MB.
+const KEEP_MAPS = `{const Real=Worker;window.Worker=class extends Real{
+  #kept=new Map();#asked=null;
+  constructor(...a){super(...a);this.addEventListener("message",({data})=>{if(!data?.buf||!this.#asked)return;
+    this.#kept.set(this.#asked,structuredClone(data));this.#asked=null;if(this.#kept.size>4)this.#kept.delete(this.#kept.keys().next().value)})}
+  postMessage(ask,...a){const key=JSON.stringify(ask),was=this.#kept.get(key);if(!was){this.#asked=key;return super.postMessage(ask,...a)}
+    this.#kept.delete(key);this.#kept.set(key,was);const data=structuredClone(was);setTimeout(()=>this.onmessage?.({data}),0)}
+}}`;
 
 // What the Mac app answers, for tests of the code path that feeds Syphon.
 // Messages are kept in window.sent.
@@ -75,11 +86,20 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *   native: true       pretend to be the Mac app
  *   still: true        does not draw the show. This browser draws in software, which takes several cores
  *                      and holds up everything else; for tests that do not look at the picture
+ *   small: true        draws the show, but at 160 x 90 from the first frame on. In software a frame of 1920 x 1080 takes
+ *                      all cores for a good part of a second; for tests that look at the picture and not at its size
+ *   keepMaps: true     computes the map of a mask once. It takes half a second of CPU, and a test file that starts every test
+ *                      from the same tree asks for the same two each time; not for tests of how a map is computed or applied
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, still = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
-  const html = fs.readFileSync(path.join(dir, "Tree-Live.html"));
+export async function openPage({ native = false, still = false, small = false, keepMaps = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+  let html = fs.readFileSync(path.join(dir, "Tree-Live.html"), "utf8");
+  if (small) {
+    const full = '<canvas width="1920" height="1080" id="gpu">';
+    if (!html.includes(full)) throw new Error(`small: the page has no ${full}`);
+    html = html.replace(full, '<canvas width="160" height="90" id="gpu">');
+  }
   const server = http.createServer((q, r) => {
     if (q.url !== "/") return r.writeHead(204).end();
     r.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
@@ -88,8 +108,9 @@ export async function openPage({ native = false, still = false, storage = {}, wi
 
   const child = spawn(chromium(), [
     // Without a graphics card, 2D canvases and the page itself are drawn many times faster directly than through the
-    // emulated one. Only without the show: copying that into a 2D canvas then stalls the page.
-    ...(still ? ["--disable-accelerated-2d-canvas", "--disable-gpu-rasterization"] : []),
+    // emulated one, and putting the page together there 60 times a second takes over half a core for as long as it is open.
+    // Not with the show at full size: copying that into a 2D canvas then stalls the page.
+    ...(still || small ? ["--disable-accelerated-2d-canvas", "--disable-gpu-rasterization", "--disable-gpu-compositing"] : []),
     "--remote-debugging-port=0", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio",
     `--user-data-dir=${tempDir()}`, `--window-size=${width},${height}`, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
@@ -193,7 +214,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     await send("Runtime.enable");
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") + (keepMaps ? KEEP_MAPS : "") });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
     await page.until(READY);
   } catch (e) { page.close(); throw e; }

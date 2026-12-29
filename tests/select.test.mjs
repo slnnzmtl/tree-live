@@ -15,7 +15,7 @@ const TREE = [
 ];
 /** That tree on step 3, in pixels of the picture, with nothing selected and no steps to undo. */
 const fresh = async () => {
-  page ??= await openPage({ still: true, dir });
+  page ??= await openPage({ still: true, keepMaps: true, dir });
   await page.eval(`createProject('blank').then(()=>{m.groups=${JSON.stringify(TREE)}.map(s=>({...s,p:s.p.map(([x,y,r])=>[...inv([x,y]),...(r?[r]:[])])}));m.on=[true,true,true,true];historyStack=[];future=[];if(typeof pickNone==='function')pickNone();$('nodes').checked=true;$('mode').selectedIndex=0;sync();document.activeElement?.blur();draw()})`);
 };
 const click = async (x, y, count = 1, to) => { await page.click("#stage", x, y, count, to); await page.eval("draw()"); };
