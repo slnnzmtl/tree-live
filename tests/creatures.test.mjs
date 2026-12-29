@@ -219,9 +219,9 @@ let page;
 const SETTLED = "!working&&!jobs.air&&!jobs.draft&&draftMap&&air.map&&creMap===air.map&&creHolds.length>0";
 const open = async () => { page ??= await openPage({ still: true, dir }); await page.width(1440, 900); await page.until(SETTLED); return page; };
 after(() => page?.close());
-/** The show without its own clock, so that a test says when time passes: go(seconds). It waits for the one frame that was still on its way. */
+/** The show without its own clock, so that a test says when time passes: go(seconds). It waits for the one frame that was still on its way, and keeps the timer for hidden windows from taking over. */
 const fresh = `window.nextFrame??=requestAnimationFrame.bind(window);requestAnimationFrame=()=>0;window.go=(s)=>{for(let i=0;i<Math.round(s*60);i++)creatureFrame(1/60,!paused)};window.shots=0;if(!window.fire0){window.fire0=creatureFire;creatureFire=c=>{const r=fire0(c);if(r)shots++;return r}}
- creMenu(false);if(black)$('black').click();if(paused)$('pause').click();setEditing(false);setLayout('standard');applyCreatures({...creatures0(),on:true});go(1);new Promise(r=>nextFrame(()=>r(0)))`;
+ creMenu(false);if(black)$('black').click();if(paused)$('pause').click();setEditing(false);setLayout('standard');applyCreatures({...creatures0(),on:true});go(1);new Promise(r=>nextFrame(()=>{rafAt=Infinity;r(0)}))`;
 
 test("the keys of the creature lead it, by their place on the keyboard, and only where they should", async () => {
   const p = await open(); await p.eval(fresh);
@@ -284,7 +284,7 @@ test("nothing of the hand is saved: only the settings change the project", async
   assert.match(await p.eval(`(()=>{const o=newProject('Odd');o.show.creatures=${odd};return openText(JSON.stringify(o),'a.treelive').then(()=>$('msg').textContent)})()`), /^Opened “Odd”.*kraken/);
   assert.equal(await p.eval("cre.on"), false);
   // Back to the tree of the other tests.
-  await p.eval("showProject(sampleProject(),'sample',true);0"); await p.until(SETTLED);
+  await p.eval("showProject(sampleProject(),'sample',true);0"); await p.until(`(creatureFrame(0,false),${SETTLED})`);
 });
 
 test("the numbers of the creature are 0 while none shows, and its pose survives a scene, a pause and a draft on the output", async () => {
