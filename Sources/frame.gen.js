@@ -94,7 +94,7 @@
  * @property {number} "clk.back" added to backA.time for the previous background
  * @property {number} "clk.reach" longest connected path along the wood from the root, output pixels; 0 is taken as 2193
  * @property {number} "clk.spare2" unused, 0
- * @property {number} "creA.kind" 0 none, 1 watcher, 2 weaver, 3 serpent
+ * @property {number} "creA.kind" 0 none, 1 watcher, 2 and up the other kinds in the order of creatureKinds in lists.js, drawn from a list of plates
  * @property {number} "creA.level" how much of it shows, 0 to 1
  * @property {number} "creA.x" centre x, output pixels
  * @property {number} "creA.y" centre y, output pixels

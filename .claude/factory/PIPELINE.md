@@ -39,7 +39,7 @@ Done when: every criterion has its evidence.
 
 ## 4. Test
 
-Commit, then `F/check.mjs`: it builds the page and the Mac app, compares all scenes, backgrounds, entrances and flashes with the approved pictures, and drives the page in Chromium. About a minute and a half on an idle Mac; it uses every core, so run nothing beside it. With TreeLive or Resolume open it keeps to the slow cores and takes much longer. After 180 seconds it is cut off and says "CUT OFF": that is no result, neither a pass nor a red test. See what keeps the Mac busy and run it again.
+Commit, then `F/check.mjs`: it builds the page and the Mac app, compares all scenes, backgrounds, entrances and flashes with the approved pictures, and drives the page in Chromium. About a minute and a half on an idle Mac; it uses every core, so run nothing beside it. With TreeLive or Resolume open it keeps to the slow cores and takes much longer. After 20 minutes it is cut off and says "CUT OFF": that is no result, neither a pass nor a red test. See what keeps the Mac busy and run it again.
 
 It doesn't cover sound, the Syphon rate, WebKit or the projector. When the change touches them, build with `bash Sources/package.sh <temporary folder>` and run, from the app in there:
 

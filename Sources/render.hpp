@@ -2,18 +2,22 @@
 #include <string>
 #include <vector>
 #include <stdexcept>
+#include <cmath>
 #include "frame.gen.hpp"
 struct Engine{
  // creature: the second pass, see creature.glsl. Its own uniforms are a part of the frame's; one it does not have is at -1, which GL ignores.
  GLuint program=0,creature=0,vao=0,input=0,output=0,fbo=0;int W,H;GLint loc[UNIFORM_COUNT],creatureLoc[UNIFORM_COUNT];
- static GLuint build(std::string src){
+ // The plates of a creature, see creature-parts.glsl: parts holds its shapes, things what one frame does with them, smooth is the picture with soft edges and plates the finished one.
+ static const int ITEM=16,ITEMS=4096,CORNERS=1<<18;
+ GLuint partProgram=0,partVao=0,corners=0,parts=0,things=0,smooth=0,smoothFbo=0,plates=0,platesFbo=0;GLint partSizes=-1;std::vector<GLint> table;std::vector<GLuint> run;std::vector<float> page;
+ static GLuint build(std::string src,std::string vertex="void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}"){
  GLuint program=glCreateProgram();
  auto add=[&](GLenum type,std::string code){
    auto sh=glCreateShader(type);const char*txt=code.c_str();glShaderSource(sh,1,&txt,nullptr);glCompileShader(sh);GLint ok=0;glGetShaderiv(sh,GL_COMPILE_STATUS,&ok);
    if(!ok){char l[8192]={};glGetShaderInfoLog(sh,8191,NULL,l);throw std::runtime_error(l);}
    glAttachShader(program,sh);glDeleteShader(sh);
  };
- add(GL_VERTEX_SHADER,"#version 410 core\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}");
+ add(GL_VERTEX_SHADER,"#version 410 core\n"+vertex);
  add(GL_FRAGMENT_SHADER,"#version 410 core\n"+src);
  glLinkProgram(program);GLint ok;glGetProgramiv(program,GL_LINK_STATUS,&ok);if(!ok){char l[8192]={};glGetProgramInfoLog(program,8191,NULL,l);throw std::runtime_error(l);}
  return program;
@@ -22,8 +26,8 @@ struct Engine{
  glUseProgram(program);glUniform1i(glGetUniformLocation(program,"atlas"),0);glUniform2f(glGetUniformLocation(program,"resolution"),W,H);
  for(int i=0;i<UNIFORM_COUNT;i++)loc[i]=glGetUniformLocation(program,FRAME_UNIFORMS[i]);
  }
- void start(int w,int h,std::string src,std::string creatureSrc){
- W=w;H=h;program=build(src);creature=build(creatureSrc);
+ void start(int w,int h,std::string src,std::string creatureSrc,std::string partSrc){
+ W=w;H=h;program=build(src);creature=build(creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
  glGenVertexArrays(1,&vao);glBindVertexArray(vao);
  glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
  auto alloc=[](GLuint*name,int w,int h){
@@ -34,7 +38,16 @@ struct Engine{
  glActiveTexture(GL_TEXTURE0);alloc(&output,w,h);
  glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,output,0);
  if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)throw std::runtime_error("Output buffer");
- alloc(&input,1920,1620);bind(creature,creatureLoc);
+ alloc(&input,1920,1620);
+ glGenFramebuffers(1,&platesFbo);glBindFramebuffer(GL_FRAMEBUFFER,platesFbo);alloc(&plates,w,h);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,plates,0);
+ glGenFramebuffers(1,&smoothFbo);glBindFramebuffer(GL_FRAMEBUFFER,smoothFbo);glGenRenderbuffers(1,&smooth);glBindRenderbuffer(GL_RENDERBUFFER,smooth);glRenderbufferStorageMultisample(GL_RENDERBUFFER,4,GL_RGBA8,w,h);
+ glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_RENDERBUFFER,smooth);if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)throw std::runtime_error("Creature buffer");
+ auto numbers=[](GLuint*name){glGenTextures(1,name);glBindTexture(GL_TEXTURE_2D,*name);for(auto n:{GL_TEXTURE_MIN_FILTER,GL_TEXTURE_MAG_FILTER})glTexParameteri(GL_TEXTURE_2D,n,GL_NEAREST);};
+ numbers(&parts);numbers(&things);glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA32F,1024,ITEMS*ITEM/4096,0,GL_RGBA,GL_FLOAT,nullptr);glBindTexture(GL_TEXTURE_2D,input);
+ glUseProgram(partProgram);glUniform1i(glGetUniformLocation(partProgram,"atlas"),0);glUniform1i(glGetUniformLocation(partProgram,"mesh"),1);glUniform1i(glGetUniformLocation(partProgram,"list"),2);partSizes=glGetUniformLocation(partProgram,"sizes");
+ glGenVertexArrays(1,&partVao);glBindVertexArray(partVao);glGenBuffers(1,&corners);glBindBuffer(GL_ARRAY_BUFFER,corners);glBufferData(GL_ARRAY_BUFFER,CORNERS*sizeof(GLuint),nullptr,GL_STREAM_DRAW);
+ GLint at=glGetAttribLocation(partProgram,"corner");glEnableVertexAttribArray(at);glVertexAttribIPointer(at,1,GL_UNSIGNED_INT,0,nullptr);
+ glBindVertexArray(vao);glBindFramebuffer(GL_FRAMEBUFFER,fbo);bind(creature,creatureLoc);glUniform1i(glGetUniformLocation(creature,"plates"),3);glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);
  // A shader is finished at its first draw. That happens here, with nothing to show, and not when the creature first comes in.
  glViewport(0,0,W,H);glDrawArrays(GL_TRIANGLES,0,3);bind(program,loc);
  }
@@ -42,12 +55,38 @@ struct Engine{
  glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
  glTexSubImage2D(GL_TEXTURE_2D,0,0,0,1920,1620,GL_RGBA,GL_UNSIGNED_BYTE,image);
  }
- void draw(const float* values){
+ // The shapes of the creatures, once: the block creatureParts in creature-mesh.js makes. False when it is not one.
+ bool shapes(const float*block,size_t count){
+ if(count<4||count%4)return false;for(size_t i=0;i<count;i++)if(!std::isfinite(block[i])||(i<4&&(block[i]<0||block[i]>1<<20)))return false;size_t n=block[0],v=block[1],rows=block[2],head=(4+2*n+3)/4*4;
+ if(!n||n>4096||v>=1<<20||rows>4096||count!=head+v*8+rows*64*4)return false;
+ std::vector<GLint> next;for(size_t i=0;i<2*n;i++)if(block[4+i]<0||block[4+i]>1<<20)return false;else next.push_back((GLint)block[4+i]);
+ for(size_t i=0;i<n;i++)if(next[2*i]<0||next[2*i+1]<0||(size_t)next[2*i]+next[2*i+1]>v)return false;
+ size_t lines=(count/4+1023)/1024;std::vector<float> full(block,block+count);full.resize(lines*4096);
+ glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,parts);glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA32F,1024,(GLsizei)lines,0,GL_RGBA,GL_FLOAT,full.data());glActiveTexture(GL_TEXTURE0);
+ glUseProgram(partProgram);glUniform2i(partSizes,(GLint)head/4,(GLint)(head/4+v*2));table=next;return true;
+ }
+ // One picture of plates: every corner of every thing on the list, in its order.
+ bool plate(const float*list,size_t count){
+ size_t n=count/ITEM;if(table.empty()||!n||count%ITEM||n>ITEMS)return false;run.clear();
+ for(size_t i=0;i<n;i++){float k=list[i*ITEM];if(!(k>=0&&k<table.size()/2))return false;GLint from=table[2*(int)k],many=table[2*(int)k+1];if(run.size()+many>CORNERS)break;for(GLint j=0;j<many;j++)run.push_back((GLuint)i<<20|(GLuint)(from+j));}
+ size_t lines=(count+4095)/4096;page.assign(list,list+count);page.resize(lines*4096);
+ glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,things);glTexSubImage2D(GL_TEXTURE_2D,0,0,0,1024,(GLsizei)lines,GL_RGBA,GL_FLOAT,page.data());
+ glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,parts);glActiveTexture(GL_TEXTURE0);
+ glBindFramebuffer(GL_FRAMEBUFFER,smoothFbo);glClearColor(0,0,0,0);glClear(GL_COLOR_BUFFER_BIT);
+ glUseProgram(partProgram);glBindVertexArray(partVao);glBindBuffer(GL_ARRAY_BUFFER,corners);glBufferData(GL_ARRAY_BUFFER,CORNERS*sizeof(GLuint),nullptr,GL_STREAM_DRAW);glBufferSubData(GL_ARRAY_BUFFER,0,run.size()*sizeof(GLuint),run.data());
+ glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);glDrawArrays(GL_TRIANGLES,0,(GLsizei)run.size());glDisable(GL_BLEND);
+ glBindFramebuffer(GL_READ_FRAMEBUFFER,smoothFbo);glBindFramebuffer(GL_DRAW_FRAMEBUFFER,platesFbo);glBlitFramebuffer(0,0,W,H,0,0,W,H,GL_COLOR_BUFFER_BIT,GL_NEAREST);
+ glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);glBindVertexArray(vao);return true;
+ }
+ // Syphon copies the picture in a context of its own, which sees only what this one has handed on. Without the flush it takes the picture before, or one without its creature.
+ void draw(const float* values,const float*list=nullptr,size_t count=0){paint(values,list,count);glFlush();}
+ void paint(const float* values,const float*list,size_t count){
  glBindFramebuffer(GL_FRAMEBUFFER,fbo);glViewport(0,0,W,H);glDisable(GL_BLEND);glDisable(GL_SCISSOR_TEST);glDisable(GL_DEPTH_TEST);
  glUseProgram(program);glBindVertexArray(vao);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(loc[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);
  if(values[F_creA_kind]<.5f)return;
+ if(values[F_creA_kind]>1.5f&&!plate(list,count))return;
  glUseProgram(creature);glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(creatureLoc[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);

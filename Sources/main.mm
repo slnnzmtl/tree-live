@@ -170,7 +170,7 @@ static Class sourceClass(){
  if(pix){CGLCreateContext(pix,NULL,&context);CGLReleasePixelFormat(pix);}
  if(!context||CGLSetCurrentContext(context)!=kCGLNoError){[self shutdown];[self state:NO text:@"No hardware OpenGL context."];return;}
  auto shader=[](NSString*name){std::ifstream file([NSBundle.mainBundle pathForResource:name ofType:@"glsl"].fileSystemRepresentation);return std::string((std::istreambuf_iterator<char>(file)),{});};
- try{engine.start(1920,1080,shader(@"tree"),shader(@"creature"));}catch(const std::exception&e){
+ try{engine.start(1920,1080,shader(@"tree"),shader(@"creature"),shader(@"creature-parts"));}catch(const std::exception&e){
  [self shutdown];[self state:NO text:[NSString stringWithUTF8String:e.what()]];return;}
  glBindFramebuffer(GL_FRAMEBUFFER,0);
  server=[(LiveServer*)[cls alloc] initWithName:@"Tree Live" context:context options:nil];
@@ -207,9 +207,11 @@ static Class sourceClass(){
  else if([kind isEqual:@"stop"]){[self shutdown];[self state:NO text:@"Syphon is off"];}
  else if(server){
  CGLSetCurrentContext(context);
+ auto numbers=[&](NSString*name)->NSData*{return [msg[name] isKindOfClass:NSString.class]?[[NSData alloc]initWithBase64EncodedString:msg[name] options:0]:nil;};
+ if([kind isEqual:@"shapes"]){NSData*d=numbers(@"data");if(!engine.shapes((const float*)d.bytes,d.length/sizeof(float)))NSLog(@"The shapes of the creatures could not be read.");}
  if([kind isEqual:@"frame"]&&hasMap&&[msg[@"v"] count]==FRAME_SIZE){
  float v[FRAME_SIZE];for(int i=0;i<FRAME_SIZE;i++)v[i]=[msg[@"v"][i] floatValue];
- engine.draw(v);rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
+ NSData*list=numbers(@"plates");engine.draw(v,(const float*)list.bytes,list.length/sizeof(float));rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
  [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,1920,1080) textureDimensions:NSMakeSize(1920,1080) flipped:NO];glFlush();
  }
  }

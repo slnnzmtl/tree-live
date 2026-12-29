@@ -1,7 +1,10 @@
 // The creature in Live: its settings (cre, saved with the show), what a hand is doing right now (creHeld, creDrag, creBy; never saved) and its pose (beastie, in creature-sim.js). One step a frame; the preview, the stills and the next look never move it.
-let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creLevel=0,creSwap=1,creShown=cre.kind;
+let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown=cre.kind;
 // creHeld: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
-const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames={watcher:'Watcher',weaver:'Weaver',serpent:'Serpent'},creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike'};
+const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames=Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike',centipede:'Bite',mantis:'Slash',kraken:'Crush',skull:'Portal',scorpion:'Sting',parasite:'Infect',leviathan:'Devour',wraith:'Unfold',swarm:'Scatter'};
+// The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty for the Watcher and while none shows.
+let creMesh=null,creList=null,creThings=new Float32Array(0);
+const creatureMesh=()=>creMesh??=creatureParts(creatureArt.parts,creatureArt.inks);
 let creWord='',creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
 const NO_WOOD='Apply a map with wood first.';
 const creInLive=()=>!editing&&!sequencing,creManual=()=>cre.mode==='manual';
@@ -121,7 +124,7 @@ function creBar(){
  $('creName').firstChild.data=on?name+' ▾':'Creatures ▾';$('creName').title=wood?'Creature: '+name:NO_WOOD;
  $('creMode').firstChild.data=creManual()?'Manual ':'Auto ';$('creMode').title=(creManual()?'You lead the creature':'The creature moves by itself')+' · M';
  for(const id of ['creLock','creMenuLock']){$(id).firstChild.data=creLocked?'Locked ':'Lock ';active(id,creLocked);$(id).setAttribute('aria-pressed',creLocked);$(id).title='Keep the gaze on its point · Y'}
- for(const b of document.querySelectorAll('.creAct')){b.querySelector('span').firstChild.data=act+' ';b.title='Hold to charge, let go to '+act.toLowerCase()+' · I'}
+ for(const b of document.querySelectorAll('.creAct')){b.querySelector('span').firstChild.data=act+' ';b.title='Hold to charge, let go: '+act.toLowerCase()+' · I'}
  $('creMode').hidden=!on;$('creLock').hidden=$('creActBar').hidden=!on||!creManual();
  for(const id of ['creMenuLock','creActMenu','creCenter'])$(id).disabled=!ready;
  $('creHint').textContent=!wood?NO_WOOD:!creManual()?'Drag the picture, or press H J K U, to take over.':!cre.on?'Press C to bring it in.':'Point to look, drag to move, H J K U move it, Shift with them moves the gaze.';
@@ -171,29 +174,29 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.prevent
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
- if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creDrop();creatureReseat(beastie)}
+ if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
  if((creHeld.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap=creLevel>0?creSwap-dt/.12:0;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.12);
  // Paused, it takes only the one step that seats it, or it would not show at all after C, another kind or another map.
- const seated=creShown==='serpent'?beastie.spine.length:beastie.grips.length;
- if((moving||!seated)&&creLevel>0&&!onDraft()){
+ if((moving||!creatureSeated(beastie,creShown))&&creLevel>0&&!onDraft()){
   const dir=[0,0],gaze=[0,0];for(const [k,look] of creHeld){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
   stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze})
  }
  creBar()
 }
-/** Its numbers for the frame: all 0 while nothing of it shows. */
+/** Its numbers for the frame: all 0 while nothing of it shows. The list of its plates goes into creThings. */
 function creatureNumbers(clean){
- const none=[0,0,0,0],out={creA:none,creB:none,creC:none,creD:none};for(let i=1;i<9;i++)out['creP'+i]=none;
+ const none=[0,0,0,0],out={creA:none,creB:none,creC:none,creD:none};for(let i=1;i<9;i++)out['creP'+i]=none;creThings=creThings.subarray(0,0);
  const level=creEase(creLevel)*creEase(creSwap),c=beastie;if(clean||level<=0||!c.body||!creHolds.length)return out;
- if(creShown==='serpent'?!c.spine.length:!c.grips.length)return out;
+ if(!creatureSeated(c,creShown))return out;
  const at=creatureAt(c),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
  // Sound lights it and stirs it. Where it goes and when it lunges is never in it.
  out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,0];
  for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
+ if(creatureArt.plated(creShown))creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);
  return out
 }
 creShow();

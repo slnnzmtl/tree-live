@@ -323,7 +323,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #creHud{position:absolute;inset:0;pointer-events:none}#creDot{position:absolute;width:18px;height:18px;margin:-9px;border:2px solid #bdff57;border-radius:50%;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}#creDot::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#bdff57}
 #creCharge{position:absolute;left:50%;bottom:8px;width:120px;height:5px;margin-left:-60px;border-radius:3px;background:#0b0e0fcc;overflow:hidden}#creCharge i{display:block;height:100%;background:#bdff57}
 .creHand #gpu{cursor:crosshair;touch-action:none}:is(.editing,.sequencing) :is(#creHud,#creMenu){display:none}
-#creMenu{position:fixed;z-index:20;width:320px;max-width:calc(100vw - 16px);overflow-y:auto;padding:10px;gap:8px;box-shadow:0 8px 28px #000c}#creMenu:not([hidden]){display:flex;flex-direction:column}#creMenu .chips{flex-wrap:nowrap;flex:1}#creMenu .chips button{flex:1;padding:2px 4px}#creMenu .note{margin:0;font-size:12px;line-height:1.4}#creMenu>*{flex:none}#creMenu .row{display:flex;align-items:center;gap:8px}#creMenu .blk{padding:8px 0 0;border-top:1px solid #263034}#creMenu #creFoldBtn,#creMenu label:has(#creSize){display:none}
+#creMenu{position:fixed;z-index:20;width:320px;max-width:calc(100vw - 16px);overflow-y:auto;padding:8px;gap:5px;box-shadow:0 8px 28px #000c}#creMenu:not([hidden]){display:flex;flex-direction:column}#creMenu .chips{flex-wrap:nowrap;flex:1}#creMenu .chips button{flex:1;padding:2px 4px}#creMenu #creKinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#creMenu #creKinds button{padding:0;min-height:24px;font-size:12px}#creMenu .note{margin:0;font-size:12px;line-height:1.3}#creMenu>*{flex:none}#creMenu .row{display:flex;align-items:center;gap:8px}#creMenu .blk{padding:8px 0 0;border-top:1px solid #263034}#creMenu #creFoldBtn,#creMenu label:has(#creSize){display:none}
 #creBody{display:flex;flex-direction:column;gap:8px}#creFoldBtn{margin-left:auto}#creFoldBtn[aria-expanded=false]{transform:rotate(-90deg)}
 .editing.orbstep .stageBox{flex:1 1 100%}.editing:not(.orbstep) #monBar,.sequencing #monBar{display:none}
 .monitor{position:relative;flex:none;width:100%;min-width:0;aspect-ratio:16/9;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -497,13 +497,13 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </section>
 <div id="creMenu" class="card" role="dialog" aria-label="Creature" hidden>
 <div class="row"><button id="creMenuOn" aria-pressed="false">Off <kbd>C</kbd></button><div class="chips" role="group" aria-label="Who leads"><button data-cre="mode:manual">Manual</button><button data-cre="mode:auto">Auto</button></div><kbd>M</kbd></div>
-<div class="chips" role="group" aria-label="Kind of creature"><button data-cre="kind:watcher">Watcher</button><button data-cre="kind:weaver">Weaver</button><button data-cre="kind:serpent">Serpent</button></div>
+<div class="chips" id="creKinds" role="group" aria-label="Kind of creature"><button data-cre="kind:watcher">Watcher</button><button data-cre="kind:weaver">Weaver</button><button data-cre="kind:serpent">Serpent</button><button data-cre="kind:centipede">Centipede</button><button data-cre="kind:mantis">Mantis</button><button data-cre="kind:kraken">Kraken</button><button data-cre="kind:skull">Skull</button><button data-cre="kind:scorpion">Scorpion</button><button data-cre="kind:parasite">Parasite</button><button data-cre="kind:leviathan">Leviathan</button><button data-cre="kind:wraith">Wraith</button><button data-cre="kind:swarm">Swarm</button></div>
 <div class="chips"><button id="creMenuLock" aria-pressed="false">Lock <kbd>Y</kbd></button><button id="creActMenu" class="creAct"><span>Lunge <kbd>I</kbd></span></button><button id="creCenter" title="Back to the wide hold in the middle · R">Center <kbd>R</kbd></button></div>
 <label class="sl"><span>Size</span><output id="creMenuSizeO"></output><input id="creMenuSize" type="range" min="50" max="165" value="100" aria-label="Creature size"></label>
 <div class="chips" role="group" aria-label="Where it shows"><button data-cre="surface:stage" title="Over the whole picture, gaps included">Stage</button><button data-cre="surface:wood" title="On the wood of the applied map and nowhere else">Wood only</button></div>
 <p class="note" id="creHint"></p><div id="creMoreBox"></div><button id="creMoreBtn" aria-expanded="false" title="Speed, brightness and sound">More</button></div>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>C</kbd><span>creature on / off</span><kbd>M</kbd><span>creature: manual or auto</span><kbd>H J K U</kbd><span>move the creature: left, down, right, up</span><kbd>⇧ H J K U</kbd><span>move its gaze and lock it</span><kbd>Y</kbd><span>lock or free the gaze</span><kbd>I</kbd><span>hold to charge, let go to lunge</span><kbd>R</kbd><span>creature back to the middle</span><kbd>, .</kbd><span>previous and next creature</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Setup, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span><kbd>Shift + drag</kbd><span>a slider: fine steps</span><kbd>Click</kbd><span>the number of a slider: type it</span></div>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>C</kbd><span>creature on / off</span><kbd>M</kbd><span>creature: manual or auto</span><kbd>H J K U</kbd><span>move the creature: left, down, right, up</span><kbd>⇧ H J K U</kbd><span>move its gaze and lock it</span><kbd>Y</kbd><span>lock or free the gaze</span><kbd>I</kbd><span>hold to charge, let go: its act</span><kbd>R</kbd><span>creature back to the middle</span><kbd>, .</kbd><span>previous and next creature</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Setup, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span><kbd>Shift + drag</kbd><span>a slider: fine steps</span><kbd>Click</kbd><span>the number of a slider: type it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>1 2 3</kbd><span>while drawing: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing: thinner or thicker</span><kbd>Shift</kbd><span>pen or trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>Cmd+A</kbd><span>select all points</span><kbd>L</kbd><span>lock or unlock</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card" id="sqAir" aria-label="On the output"><div class="airHead"><b>ON THE OUTPUT</b><span id="sqAirProg"></span></div><div id="sqAirList"></div><span class="mono count" id="sqAirRound"></span></section>
 <section class="card" id="sqDraft" aria-label="Draft queue"><div class="row"><h3>Draft queue</h3><span class="seg" role="group" aria-label="View"><button id="sqAsLine">Timeline</button><button id="sqAsList">List</button></span><button id="sqProg" aria-haspopup="true"></button><span class="mono count push" id="sqCount"></span><button id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
@@ -581,7 +581,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="sl"><span>Size</span><output id="creSizeO"></output><input id="creSize" type="range" min="50" max="165" value="100" aria-label="Creature size"></label>
 <label class="sl"><span>Speed</span><output id="creSpeedO"></output><input id="creSpeed" type="range" min="25" max="200" value="100" aria-label="Creature speed"></label>
 <label class="sl"><span>Brightness</span><output id="creGainO"></output><input id="creGain" type="range" min="0" max="175" value="100" aria-label="Creature brightness"></label>
-</div><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, mids and highs stir it. Its way and its lunge stay yours">Audio reactive<i class="tgl"></i></button></div></div>
+</div><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, mids and highs stir it. Its way and its act stay yours">Audio reactive<i class="tgl"></i></button></div></div>
 <div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note">a wave from the trunk to the branches · D</span></div>
 <div class="opt inline"><span title="An automatic impulse every N beats">Auto, every</span><div class="chips" data-for="punch" role="group" aria-label="Impulse every, beats"></div><select id="punch" hidden><option value="0">Off</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
 <button id="bassHit" class="switch wide" role="switch" aria-checked="false">On a bass hit<i class="tgl"></i></button>
@@ -853,7 +853,7 @@ const backNames=['Grid','Tunnel','Terrain','Hive','Lasers','Matrix','Dots','Warp
 const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap','backRot','backSpin','backFly'];
 const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180],[-100,100],[0,200]];
 // Creatures, by name in what is saved, and the range of each of their sliders.
-const creatureKinds=['watcher','weaver','serpent'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
+const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
 const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true});
 const backAll=backNames.map((_,i)=>i);
 // The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.
@@ -1850,7 +1850,7 @@ for(let id of ['png','bw','svg'])$(id).onclick=()=>{let g=$('what').selectedInde
  if(id==='svg'){let t=copy(m);if(g>=0)t.on[g]=true;download(new Blob([svg(t,g)],{type:'image/svg+xml'}),n+'.svg');return}
  let out=make();render(out,g,false,id==='bw',false,true);out.toBlob(b=>download(b,n+(id==='bw'?'_bw':'')+'.png'))};
 const fragment="uniform sampler2D atlas;\nuniform vec4 zoneA,zoneB,knobs,audio,clockData,show,backA,backB,backC,backD,fx,tgA,tgB,tgC,tgD,zoneC,zoneD,zoneE,zoneF,drift2,fly,parts,clk,creA,creB,creC,creD,creP1,creP2,creP3,creP4,creP5,creP6,creP7,creP8;\nuniform vec2 resolution;\nout vec4 frag;\nconst float PI=3.141592654,TAU=6.283185307;\nconst vec3 cold=vec3(.63,.83,1),red=vec3(1,.036,.007),amber=vec3(1,.48,.072),mint=vec3(.059,1,.52),electric=vec3(.18,.25,1),uv=vec3(.49,.052,1),acid=vec3(.70,1,.013),rose=vec3(1,.015,.22),ice=vec3(.73,1,1),steel=vec3(.65,.69,.76);\nfloat tm,beat,kick,bass,mid,hi,drift,drop,wood,crown,r,a,d,u,dep,n,f,edge;\nvec2 P,Q;\nfloat sn(float v){return sin(TAU*v);}\nfloat cs(float v){return cos(TAU*v);}\nfloat sat(float v){return clamp(v,0.,1.);}\nfloat sq(float v){return v*v;}\nfloat peak(float v){float z=.5+.5*cs(v);return sq(sq(z));}\nfloat cyc(float v){return fract(v+.5)-.5;}\nfloat bell(float v){float b=1.+v*v*.4;return 1./(b*b*b);}\nfloat pulse(float v,float k){return bell(cyc(v)/k);}\nfloat tube(float v){return sqrt(max(0.,1.-v*v));}\nfloat sm(float x,float y,float z){float t=sat((z-x)/(y-x));return t*t*(3.-2.*t);}\nfloat hash(vec2 p){vec3 g=fract(p.xyx*vec3(.1031,.1030,.0973));g+=dot(g,g.yzx+33.33);return fract((g.x+g.y)*g.z);}\nfloat noise(vec2 p){vec2 j=floor(p),z=fract(p);z=z*z*(3.-2.*z);return mix(mix(hash(j),hash(j+vec2(1,0)),z.x),mix(hash(j+vec2(0,1)),hash(j+vec2(1)),z.x),z.y);}\nfloat line(vec2 p,vec2 s,vec2 t){vec2 b=t-s;return length(p-s-b*sat(dot(p-s,b)/dot(b,b)));}\nvec3 iron(float v){return steel*(.037+.33*tube(v)+.71*bell(11.*(v-.48))+.46*bell(9.*(v+.76)))+amber*.24*bell(6.*(v+.23));}\nfloat cells(vec2 p){vec2 j=floor(p);float b=4.,c=4.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 q=j+vec2(float(x),float(y));vec2 v=q+.16+.68*vec2(hash(q),hash(q+17.))-p;float k=dot(v,v);c=min(c,max(k,b));b=min(b,k);}return sqrt(c)-sqrt(b);}\nvec3 eye(vec2 z,float phase){\n float wake=sm(.05,.27,.5+.5*cs(phase*.051+.12))*(1.-pulse(phase*.176,.024));\n z.x*=1.05;z.y+=.046*sn(z.x*.52+tm*.049);\n float cut=.59*wake*(1.-sq(z.x))-abs(z.y),rim=bell(cut*21.);\n vec3 lid=amber*rim*(.4+.64*f)+rose*.36*bell(cut*7.);\n z.x-=.27*sn(tm*.09+.035*sn(tm*.37));z.y-=.076*cs(tm*.15);\n float l=length(z),theta=atan(z.y,z.x+.000001);\n float iris=bell((l-.307)*5.9),pupil=length(z*vec2(2.5-.56*bass,.69));\n float fiber=.61+.23*cos(theta*73.+l*5.)+.17*sin(theta*101.-l*13.);\n vec3 globe=mix(amber,vec3(.02,.87,.86),sm(.13,.36,l))*fiber*iris*1.8;\n globe+=amber*bell((l-.435)*32.)+.37*red*sm(.38,.54,l);\n globe*=sm(.175,.21,pupil);globe+=ice*1.4*bell(length(z-vec2(-.155,-.136))*22.);\n return lid+globe*sm(.0,.08,cut);\n}\n// Periphery mask: no scene lights it, it only shows on the white mask test.\nfloat fringe;\n// Which circle a pixel belongs to: 0 and 1 for the two crowns, 2 and up for the extra circles. Scenes use it to desynchronise them.\nfloat sideId;\n\n// Second set of scenes, ids 12–23, and the helpers they share. hash() keeps the preview and the Syphon output identical.\nfloat fbm(vec2 p);\n// Path length from the root at each of the six strike points, in output pixels; 0 where there is no tip.\nfloat jag(float x,float s);vec2 strikeAt(int i);float tipLen(int i){return i==0?drift2.x:i==1?drift2.y:i==2?drift2.z:i==3?drift2.w:i==4?parts.z:parts.w;}\nfloat h1(float v){return hash(vec2(v,v*.37+1.7));}\nfloat gb(float v){return exp(-v*v);}\nvec3 hsv(float h,float s,float v){vec3 k=clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.);return v*mix(vec3(1.),k,s);}\nvec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float md=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),c=g+vec2(hash(i+g),hash(i+g+31.7))-f;float d=dot(c,c);if(d<md){md=d;id=hash(i+g+5.3);}}return vec2(sqrt(md),id);}\n// Gap between the two nearest cell points: near zero along the borders, which read as cracks.\nfloat crack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float d=length(g+vec2(hash(i+g),hash(i+g+31.7))-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}\n// d: distance from the trunk base along the wood, 0..1. w: 0 at the bark ed, 1 on the axis. p: output pixels.\nvec3 skin2(int sc,float d,float w,vec2 p,float t){\n float s=d*1500.;\n if(sc==0){\n  vec2 q=vec2(s/11.,w*3.2);q.x+=.5*mod(floor(q.y),2.);vec2 c=fract(q)-.5;\n  float scale=smoothstep(.55,.15,abs(c.x)+abs(c.y)*.9);\n  float ph=s*.03-t*1.5,band=smoothstep(-.25,.25,sin(ph)),ring=smoothstep(.82,.97,sin(ph+1.3));\n  vec3 body=mix(vec3(.04,.36,.10),vec3(.36,1.,.14),band);body=mix(body,vec3(1.,.85,.15),ring);\n  float wave=gb((fract(d*1.6-t*.22)-.5)*9.);\n  return body*(.38+.9*scale)*(.45+.55*w)+vec3(.9,1.,.5)*wave*.4*scale;\n }\n if(sc==1){\n  vec2 v=vor(p/6.5);float bump=smoothstep(.75,.15,v.x);\n  float zone=fbm(p/240.+vec2(t*.04,-t*.03))+.25*sin(d*6.-t*.5);\n  float hue=.30+.55*smoothstep(.3,.75,zone)+.06*v.y+.18*sin(t*.11);\n  float bar=.72+.28*smoothstep(-.3,.3,sin(s/24.+4.*noise(p/80.)));\n  return hsv(hue,.88,1.)*(.22+.9*bump)*(.5+.5*w)*bar;\n }\n if(sc==2){\n  vec2 v=vor(p/30.);float ring=gb((v.x-.34)*9.)*step(.3,noise(p/9.+v.y*40.)+.2),core=smoothstep(.26,.1,v.x);\n  float fur=.75+.25*noise(vec2(s/3.,w*9.));\n  vec3 coat=mix(vec3(.85,.42,.06),vec3(1.,.78,.35),w*w)*fur;coat=mix(coat,vec3(.55,.2,.02),core*.8);\n  return mix(coat,vec3(.03,.015,0.),clamp(ring,0.,1.)*.95)*(.75+.35*sin(d*9.-t*1.3));\n }\n if(sc==3){\n  float barb=.5+.5*sin(s/5.-w*10.),hue=.42+.13*sin(s/85.-t*.7)+.1*w;\n  vec3 c=hsv(hue,.9,1.)*(.25+.75*barb)*(.4+.6*w);\n  float e=length(vec2((fract(s/130.-t*.05)-.5)*3.2,1.-w));\n  vec3 ey=mix(vec3(.02,.05,.4),vec3(0.,.75,.9),smoothstep(.18,.3,e));ey=mix(ey,vec3(.85,.55,.1),smoothstep(.34,.46,e));\n  return mix(ey,c,smoothstep(.5,.62,e));\n }\n if(sc==4){\n  float ln=gb((noise(vec2(s/90.,w*5.))-.5)*22.)+.6*gb((noise(vec2(s/40.+7.,w*9.))-.5)*26.);\n  float pul=gb((fract(d*3.-t*.3)-.5)*14.)+.6*gb((fract(d*5.+.4-t*.45)-.5)*20.);\n  float id=hash(floor(p/5.)),spore=step(.985,id)*(.5+.5*sin(t*3.+id*40.));\n  return vec3(.55,1.,.8)*(ln*(.5+1.4*pul)+.25*pul)+vec3(.03,.13,.11)+vec3(1.,.95,.7)*spore;\n }\n if(sc==5){\n  vec2 v=vor(p/20.);float facet=.35+.65*v.y,ed=smoothstep(.12,0.,abs(v.x-.42));\n  float spark=pow(max(0.,sin(t*2.+v.y*60.)),20.)*smoothstep(.3,.05,v.x),creep=.6+.4*sin(d*7.+t*.5);\n  return mix(vec3(.05,.2,.5),vec3(.75,.93,1.),facet*creep)*(.45+.55*w)+vec3(1.)*(spark*.9+ed*.25);\n }\n if(sc==6){\n  vec2 q=p/24.+vec2(t*.25,-t*.4),i=floor(q),f=fract(q)-.5;float id=hash(i);\n  vec2 off=.3*vec2(sin(t*.9+id*30.),cos(t*.7+id*17.));\n  float glow=gb(length(f-off)*5.),blink=pow(max(0.,sin(t*(1.+2.*id)+id*50.)),3.);\n  float trail=gb((fract(d*2.-t*.18)-.5)*10.);\n  return vec3(.03,.13,.11)*(.45+.55*w)*(1.+1.5*trail)+vec3(.9,1.,.35)*glow*blink*2.2;\n }\n if(sc==8){\n  float cell=floor(s/170.),id=h1(cell+3.),gap=smoothstep(0.,.04,.47-abs(fract(s/170.)-.5));\n  vec3 tb=id<.5?vec3(1.,.1,.6):vec3(.1,.9,1.);\n  float ed=gb((w-.25)*6.),flick=.7+.3*step(.1,h1(floor(t*18.)+cell*7.)),chase=.55+.7*gb((fract(d*2.-t*.5)-.5)*8.);\n  return tb*(ed*flick*chase*gap*1.7+.07);\n }\n if(sc==9){\n  vec2 g=abs(fract(p/22.)-.5);float ln=gb(min(g.x,g.y)*20.),node=gb(length(g)*9.);\n  float run=gb((fract(d*4.-t*.6)-.5)*12.)+.6*gb((fract(d*2.5+.3-t*.35)-.5)*9.);\n  return vec3(.55,.2,1.)*ln*(.4+.3*w)+vec3(.75,1.,.2)*run*(ln+.2+node)*1.3+vec3(.04,.02,.1);\n }\n if(sc==10){\n  float cr=crack(p/26.+.6*vec2(noise(p/40.),noise(p/40.+9.))),glow=smoothstep(.14,0.,cr),plate=.5+.5*noise(vec2(s/6.,w*8.));\n  float heat=.4+.6*gb((fract(d*1.5-t*.2)-.5)*5.)+.15*sin(t*1.7+d*20.);\n  return vec3(.2,.11,.06)*plate*(.5+.5*w)+mix(vec3(1.,.25,.02),vec3(1.,.85,.35),glow*glow)*glow*heat*1.6;\n }\n if(sc==11){\n  // Lightning on the wood, built like a real flash. A strike picks a branch tip (the storm's strike points) and its channel is the way from that tip down to the root: s is the path length from the root, tipLen the same at the tip, so on the channel the path left to the tip is about the straight distance to it.\n  // 0.3 s: a dim stepped leader jumps down the branch with a bright head. Then the return stroke lights the whole channel at once and the other branches as forks, up to three weaker re-strikes follow in the same channel, and it dies. The channel keeps its shape for the whole flash. Between strikes the tree is dark, the pauses are uneven.\n  vec3 c=vec3(.03,.04,.13)*(.55+.45*w);float hw=dep/max(.12,1.-abs(u));\n  for(int j=0;j<2;j++){\n   float fj=float(j),len=j==0?1.7:2.9,ck=tm/len+fj*.43,seed=floor(ck)*7.31+fj*57.,tt=fract(ck)*len-h1(seed+3.)*(len-1.15);\n   if(h1(seed+2.)>.85||tt<0.||tt>1.15)continue;\n   int ti=int(h1(seed+1.)*5.99);float sT=tipLen(ti);if(sT<50.){ti=0;sT=tipLen(0);}\n   float along=sT-s,e=along-length(p-strikeAt(ti)),top=.35*max(along,0.)+60.,own=smoothstep(-70.,-20.,e)*smoothstep(top+60.,top,e);\n   if(sT<50.){sT=1500.;along=sT-s;own=1.;}\n   float x=1.2*jag(s/85.,seed)+.55*jag(s/29.,seed+3.)+.22*jag(s/10.,seed+7.),q=abs(u-clamp(x,-.75,.75))*hw,I=0.,F=0.,A=0.;\n   if(tt<.3){\n    float st=floor(tt/.3*14.),reach=(st+h1(st+seed))/14.*sT;\n    I=.16*step(along,reach)*(.6+.4*h1(st+seed+9.))+.9*gb((along-reach)/28.);\n   }else{\n    float ts=tt-.3,at=0.;F=exp(-ts*11.);I=F+.1*exp(-ts*3.);\n    for(int i=0;i<3;i++){float fi=float(i);at+=.07+.1*h1(seed+11.+fi);if(h1(seed+20.+fi)<.75&&ts>at)I+=(.8-.17*fi)*exp(-(ts-at)*17.);}\n    I*=smoothstep(1.15,1.,tt);A=I;\n   }\n   float k=(I*own+F*.22*(1.-own))*smoothstep(.3,2.,dep);\n   c+=vec3(1.)*gb(q/(1.6+2.2*k))*k*1.8+vec3(.5,.62,1.)*gb(q/(8.+10.*k))*k*.8+vec3(.2,.28,.75)*A*.3;\n  }\n  return c;\n }\n float bt=pow(.5+.5*sin(d*16.-t*2.2),3.),rim=pow(1.-w,2.5),vein=gb((noise(vec2(s/14.,w*4.))-.5)*14.);\n vec3 c=mix(vec3(1.,.15,.7),vec3(.1,.8,1.),clamp(d*1.1+.2*sin(t*.3),0.,1.));\n return c*(.24+.8*bt*(.4+.6*w)+.9*rim)+vec3(.9,.8,1.)*vein*.3*bt;\n}\n// z: position inside a crown circle, r its length 0..1, a its angle, side 0 left crown, 1 right crown.\nvec3 orb2(int sc,vec2 z,float r,float a,float side,float t){\n if(sc==0){\n  float lid=.95*smoothstep(0.,.06,abs(fract(t*.11+side*.37)-.5)-.015);\n  float pup=smoothstep(0.,.06,abs(z.x)-(.13+.05*sin(t*.6+side))*sqrt(max(0.,1.-z.y*z.y*1.25)));\n  vec3 iris=mix(vec3(1.,.72,.05),vec3(.35,.75,.08),smoothstep(.25,.95,r))*(.6+.4*noise(vec2(a*14.,r*5.)));\n  return iris*pup*(1.-.8*smoothstep(.86,1.,r))*step(abs(z.y),lid);\n }\n if(sc==1){\n  vec2 pc=.3*vec2(sin(t*.5+side*2.1)+.4*sin(t*1.3+side),cos(t*.37+side*4.)+.3*sin(t*.9));\n  float fold=.6+.4*sin(length(z-pc*.55)*30.-1.);vec2 v=vor(z*16.);float bump=smoothstep(.8,.2,v.x);\n  vec3 c=hsv(.30+.2*sin(t*.11)+.25*r+.05*v.y,.85,1.)*fold*(.3+.8*bump);\n  float pd=length(z-pc);c=mix(vec3(0.),c,smoothstep(.1,.15,pd));\n  return c+vec3(1.,.9,.4)*gb((pd-.17)*30.)*.8;\n }\n if(sc==2){\n  float open=.10+.22*(.5+.5*sin(t*.45+side*1.7)),pup=smoothstep(1.,1.12,length(z/vec2(open,.62)));\n  vec3 iris=mix(vec3(.75,1.,.2),vec3(1.,.6,.05),smoothstep(.2,.9,r))*(.55+.45*noise(vec2(a*20.,r*6.)));\n  return iris*pup*(1.-.85*smoothstep(.85,1.,r));\n }\n if(sc==3){\n  float e=length(z*vec2(1.,1.15)+vec2(0.,.08)),barb=.55+.45*sin(a*70.+sin(r*9.-t)*1.5);\n  vec3 c=mix(vec3(.02,.04,.35),vec3(.05,.35,1.),smoothstep(.2,.3,e));\n  c=mix(c,vec3(0.,.85,.8),smoothstep(.36,.46,e));c=mix(c,vec3(.9,.6,.1),smoothstep(.52,.62,e));\n  c=mix(c,hsv(.36+.06*sin(t*.6+r*5.),.9,.9)*barb,smoothstep(.7,.8,e));\n  return c*(.85+.15*sin(t*1.2-r*8.));\n }\n if(sc==4){\n  float gill=gb((fract(a/(2.*PI)*46.+.05*sin(r*12.))-.5)*5.),ring=gb((fract(r*3.-t*.25)-.5)*7.);\n  float id=hash(floor(z*46.)),spore=step(.97,id)*(.5+.5*sin(t*3.+id*40.));\n  return vec3(.55,1.,.8)*gill*(.3+1.1*ring)*smoothstep(.08,.3,r)+vec3(1.,.95,.7)*spore+vec3(.03,.13,.11);\n }\n if(sc==5){\n  float k=PI/3.,a6=abs(mod(a+t*.12*(side>.5?-1.:1.),k)-k*.5);vec2 q=r*vec2(cos(a6),sin(a6));\n  float arm=gb(q.y*34.)*step(q.x,.95),twig=0.;\n  for(int i=1;i<=3;i++){vec2 e=q-vec2(float(i)*.24,0.);float along=dot(e,vec2(.5,.866)),perp=dot(e,vec2(-.866,.5));twig+=gb(perp*40.)*step(0.,along)*step(along,.3-.06*float(i));}\n  vec3 c=vec3(.75,.93,1.)*(arm+twig+gb((r-.16)*30.))+vec3(.03,.1,.25)*(1.-r);\n  return c*(.8+.2*sin(t*2.+r*10.));\n }\n if(sc==6){\n  vec2 q=z*7.+.4*vec2(sin(t*.3),cos(t*.23)),i=floor(q),f=fract(q)-.5;float id=hash(i);\n  vec2 off=.3*vec2(sin(t*.8+id*30.),cos(t*.6+id*17.));\n  float glow=gb(length(f-off)*7.),blink=pow(max(0.,sin(t*(1.+2.*id)+id*50.)),5.);\n  return vec3(.03,.13,.11)*(1.-r*.8)+vec3(.9,1.,.35)*glow*blink*2.2*(1.-r*r*.6);\n }\n if(sc==8){\n  float flick=.7+.3*step(.1,h1(floor(t*18.)+side*5.)),spin=gb((fract(a/(2.*PI)-t*.2)-.5)*5.);\n  return vec3(1.,.1,.6)*gb((r-.84)*16.)*flick*1.6+vec3(.1,.9,1.)*gb((r-.56)*18.)*(.4+1.2*spin)+vec3(1.,.9,.2)*gb((r-.28)*20.)*(.6+.4*sin(t*3.))+vec3(.05,.01,.05);\n }\n if(sc==9){\n  vec2 g=abs(fract(z*5.)-.5);float ln=gb(min(g.x,g.y)*14.),ping=gb((fract(r*1.5-t*.5)-.5)*8.);\n  return vec3(.55,.2,1.)*ln*.5+vec3(.75,1.,.2)*ping*(ln+.15)*1.4+vec3(.04,.02,.1);\n }\n if(sc==10){\n  float cr=crack(z*4.5+.3*vec2(noise(z*3.),noise(z*3.+9.))),glow=smoothstep(.14,0.,cr),heat=.45+.55*gb((fract(r*1.2-t*.2)-.5)*4.);\n  return vec3(.2,.11,.06)*(.5+.5*noise(z*24.))+mix(vec3(1.,.25,.02),vec3(1.,.85,.35),glow*glow)*glow*heat*1.6+vec3(1.,.5,.1)*gb(r*3.)*.5;\n }\n if(sc==11){\n  float tick=floor(t*14.),bolt=gb((fract(a/(2.*PI)*5.+.35*(2.*noise(vec2(r*5.,tick*3.7+side*9.))-1.))-.5)*9.);\n  return vec3(.04,.05,.16)*(1.-r*.5)+vec3(.7,.82,1.)*bolt*(1.-r*.75)*(.6+.9*step(.4,h1(tick+side)))+vec3(1.)*gb(r*5.);\n }\n float rr=r*(1.+.08*(.5+.5*sin(t*2.2)));\n float canal=gb((fract(a/(2.*PI)*8.)-.5)*9.),rings=pow(.5+.5*sin(rr*22.-t*2.2),3.),frill=gb((rr-.92+.03*sin(a*18.+t*2.))*16.);\n return mix(vec3(.1,.8,1.),vec3(1.,.15,.7),r)*(.12+.5*rings+.5*canal*(1.-r)+1.1*frill);\n}\n\nvec3 shade(int id){\n if(id>=12){\n  float t2=tm*.4,side=sideId;\n  return skin2(id-12,d*.733,sat(dep/12.),P,t2)*wood+orb2(id-12,Q,r,a*TAU,side,t2)*crown*(1.-wood)*sm(1.08,.9,r);\n }\n float sweep=pulse(tm*.5-d*1.53,.095),crest=bell((u-.6*sn(d+tm*.077))*6.);\n float wire=cyc(u*1.85+1.13*n+.43*f+.12*sn(3.*d-tm*.24));\n float wear=.7+.28*f+.12*noise(P*.62);\n float grow=.5-.5*cs(tm/32.);\n vec3 b=vec3(0),c=vec3(0);\n if(id==0){\n  float coldFront=sm(-.23,.06,1.55*grow-d+.22*n);\n  b=iron(wire*2.)*wear*vec3(.46,.63,.89)+cold*(edge*.42+bell(wire*17.)*(.24+1.27*sweep))*(.45+.89*coldFront);\n  float q=r-.23-.087*sn(3.*a+tm*.17)-.074*bass;\n  float v=cyc(11.*a+2.2*r+.64*n-.18*tm+.27*sn(r+tm*.086));\n  float fangs=sm(.42,.28,abs(cyc(25.*a+q*2.+tm*.072))-q*6.)*sm(.028,.002,q);\n  c=iron(v*2.)*(.31+.71*peak(15.*r-.57*tm+v))*(.57+1.15*sweep)*sm(.0,.074,q);\n  c+=red*bell(q*22.)+ice*(fangs+bell(q*103.)*.64);\n }else if(id==1){\n  b=red*(.084+.4*edge+bell(wire*16.)*.37)*(.72+.52*mid)+amber*sweep*bell(u*4.);\n  c=eye(Q,tm);\n  float track=cyc(d*5.07-.264);\n  b+=eye(vec2(track*10.4,u*.86),tm+floor(d*5.07+.236))*.76;\n }else if(id==2){\n  float z=cells(P/43.+vec2(.49*sn(d*5.-tm*.07),n+.25*sn(tm*.1+r*3.)));\n  float path=bell(z*11.),flood=sm(.08,.84,grow+.49*n-.29*d+.22*bass);\n  vec3 infection=uv*(.12+.54*path+.41*f)+mint*bell((z-.22-.1*sn(.23*tm+n))*24.)+rose*bell(z*18.)*(.16+1.74*sweep);\n  b=infection*(.29+flood+.26*hi)+cold*edge*.35;\n  c=b*(.37+peak(r-.05*tm))+.48*mint*bell((r-.36-.22*sn(tm*.07+n))*21.);\n }else if(id==3){\n  float phase=tm*.186-4.25*d+.084*sn(d*2.+drift);\n  for(int j=0;j<2;j++){\n   float turn=phase+float(j)*.5;\n   float x=.52*sn(turn),z=cs(turn),q=(u-x)/(.405+.07*bass);\n   float scales=pulse((d*62.-tm*2.7)+.34*cs(q*3.),.16);\n   vec3 skin=(j==0?mint:amber)*(.21+.41*tube(q)+scales*.42)+ice*(.54*bell((q-.43)*9.)+.37*bell((abs(q)-.88)*19.));\n   b+=skin*sm(1.,.87,abs(q))*sm(-.65,.13,z);\n  }\n  b+=amber*edge*.34+ice*.44*crest*sweep;\n  c=mix(mint,amber,.5+.5*cs(a*2.+drift))*pulse(r*4.+.37*sn(a*9.+tm*.084)-tm*.17,.105);\n }else if(id==4){\n  float v=abs(u-.12*sn(tm*.25+4.*d));\n  b=uv*(bell((v-.69)*11.)+.33*edge)+ice*(.46*edge+pulse(21.*d-.48*v+tm*.5,.067)*v*v);\n  vec2 z=Q-.22*vec2(sn(tm*.071),cs(tm*.043));\n  float depth=1./max(.036,length(z)),ang=atan(z.y,z.x+.0001)/TAU;\n  float face=cyc(6.*ang-.41*tm+.18*depth+.37*sn(drift));\n  float slab=2.*depth/cs(face/6.)+tm*(.75)+.33*mid;\n  float gleam=bell((abs(face)-.46)*14.);\n  c=(mix(electric,uv,.5+.5*sn(ang*3.+tm*.076))*(.16+gleam+.57*pulse(slab,.18))+ice*pulse(slab,.052)*(.43+.74*peak(ang*3.+drift)))*sm(14.,2.,depth);\n }else if(id==5){\n  vec2 h=vec2(abs(Q.x),Q.y);\n  float seal=min(abs(r-.49),min(abs(r-.739),abs(r-.836)));\n  seal=min(seal,line(h,vec2(0,.576),vec2(.488,-.276)));\n  seal=min(seal,line(h,vec2(0,-.276),vec2(.488,-.276)));\n  seal=min(seal,line(h,vec2(0,-.595),vec2(.27,-.246)));\n  seal=min(seal,min(abs(length(h-vec2(0,.04))-.134),max(h.x,abs(h.y)-.54)));\n  float glyph=bell((r-.784)*35.)*sm(.29,.19,abs(cyc(a*42.+.44*sn(a*11.+drift)+tm*.076)));\n  float sweep2=peak(2.*a+tm*.137);\n  c=(red*bell(seal*22.)+amber*(1.23*bell(seal*65.)+glyph)+ice*bell(seal*135.)*sweep2)*wear;\n  float arc=abs(cyc(d*17.))*2.;\n  b=red*(edge+.27)+amber*bell((abs(u)-.6*arc)*13.)*(.44+1.31*sweep)+cold*.55*bell(u*18.);\n }else if(id==6){\n  float note=sm(.02,.94,fract(tm));\n  float slide=mix(hash(vec2(floor(tm)-1.,11.)),hash(vec2(floor(tm),11.)),note);\n  float q=u-.51*sn(d*7.-tm*.5+slide*.36);\n  b=acid*(bell(q*6.)+.53*edge+kick*bell((abs(q)-.31)*15.))+mint*.31*crest;\n  float wave=Q.x*2.24-.35*tm+.39*slide;\n  float y=Q.y-(.24+.29*slide+.16*bass)*sn(wave)-.08*sn(3.*wave+drift);\n  c=acid*(bell(y*13.)+.47*bell((r-.76)*37.))+ice*bell(y*48.)+mint*.46*pulse(y*3.7,.104)*bell(y*4.);\n  c+=acid*sm(.31,.24,abs(cyc(32.*a+tm*.25)))*sm(.69,.72,r)*sm(.88+.055*mid,.81,r);\n }else if(id==7){\n  float k=cyc(d*11.4),piston=k+.17-.31*(.5+.5*cs(tm*.49-d+.035*bass));\n  float q=abs(u)-.706-.057*sn(9.*d-tm*.15);\n  b=iron(u/.32)*sm(.56,.19,abs(u))*.74+red*(.33+.65*kick)*bell((abs(u)-.36)*11.);\n  b=mix(b,iron(q/.21)*(.45+.72*peak(64.*d-u*.5)),sm(.24,.19,abs(q)));\n  b+=amber*bell(piston*33.)+.7*cold*bell((abs(k)-.448)*71.);\n  float ang=a+tm*.065+.07*sn(drift);\n  float teeth=sm(.31,.25,abs(cyc(ang*27.)));\n  float gear=r-.65-.046*teeth;\n  c=iron(gear*12.)*sm(.104,.093,abs(gear))*wear;\n  c+=amber*bell((r-.54)*62.)+.5*steel*bell((abs(cyc(6.*ang+.32*r))-.05)*15.)*sm(.66,.42,r);\n  c+=red*(.37+kick)*bell((r-.34)*15.)+ice*bell((r-.178)*49.);\n }else if(id==8){\n  float charge=pulse((beat-d*1.87)/8.,.045)+.45*pulse((beat-d*1.87-1.25)/8.,.024);\n  float stroke=u-.81*(n-.5)-.69*(f-.5);\n  b=cold*(.088*edge+(.44*edge+1.23*bell(stroke*13.)+.41*bell(stroke*4.))*charge);\n  c=ice*charge*pulse(5.*a+r+.81*n+.34*f,.057)*sm(.12,.45,r);\n }else if(id==9){\n  b=iron(wire*2.)*.52+red*(bell((abs(wire)-.44)*17.)+.42*edge+.65*crest)*(1.+kick);\n  float ang=a+.036*sn(tm*.29)+.23*r;\n  float q=r-.268-.145*sn(tm*.083)-.064*bass+.035*cs(9.*ang);\n  c=iron(cyc(9.*ang)*2.)*sm(.002,.032,q)*(.38+.23*cs(26.*r)+.52*peak(2.*a+tm*.13));\n  c+=red*(bell(q*19.)*1.7+bell((r-.61)*67.))+.93*amber*bell(q*87.);\n  c+=red*pulse(32.*a+tm*.49,.28)*bell((r-.756)*45.);\n }else if(id==10){\n  vec3 skin=rose*(.27+.33*tube(u)+.49*sweep)+uv*.47*edge;\n  float socket=length(vec2((abs(u+.22*sn(3.*d-.23*tm))-.39)*4.8,cyc(d*37.-tm*.48)*2.49));\n  b=skin*sm(.38,.77,socket)+ice*bell((socket-.67)*6.)*.85;\n  float curl=cyc(7.*a+2.9*r+.35*sn(tm*.084+2.*r)+.18*sn(3.*a+drift));\n  float width=.42*sm(.98,.34,r)+.031;\n  float suck=length(vec2((abs(curl/width)-.46)*3.2,cyc(r*8.-tm*.34)*2.74));\n  c=(skin+ice*bell((suck-.66)*8.)*.77)*sm(width,width*.83,abs(curl))*sm(.13,.18,r)+mint*bell((r-.16)*63.);\n }else{\n  float k=cells(P/29.+vec2(.81*sn(.29*tm+n),.53*cs(.22*tm+f)));\n  b=amber*(.58*bell(k*14.)+.26*edge)+red*.39*bell(wire*11.)+ice*.72*bell((k-.18)*23.)*sweep;\n  c=b*(.17+sm(.063,.18,abs(cyc(r*1.67+.13*tm+.12*n))))+amber*bell((r-.71-.092*sn(5.*a+tm*.167))*48.);\n }\n return b*wood+c*crown*(1.-wood)*sm(1.18,.71,r);\n}\n// Background layer. Drawn only outside the tree mask, with its own clock, colour and level.\nvec3 turnHue(vec3 c,float h){vec3 k=vec3(.577350269);return c*cs(h)+cross(k,c)*sn(h)+k*dot(k,c)*(1.-cs(h));}\nfloat fbm(vec2 p){float v=0.,w=.5;for(int i=0;i<4;i++){v+=w*noise(p);p=p*2.03+17.;w*=.5;}return v;}\n// Storm: tgA…tgD hold eight strike points in output pixels, six branch tips and the tops of the two crowns.\nvec2 strikeAt(int i){vec4 q=i<2?tgA:i<4?tgB:i<6?tgC:tgD;return (i&1)==0?q.xy:q.zw;}\n// Storm background. A bolt is a jagged channel from above the frame to a branch tip or a crown.\n// jag: straight segments between random heights, so the channel has corners instead of waves.\nfloat jag(float x,float s){float i=floor(x);return mix(h1(i+s),h1(i+1.+s),x-i)-.5;}\nfloat wig(float v,float s){return jag(v*5.,s)*190.+jag(v*13.,s+3.)*80.+jag(v*31.,s+7.)*30.+jag(v*74.,s+11.)*11.;}\n// Sideways shift of a channel at v, 0..1 along it: zero where it leaves its origin, and at the far end when that end is pinned.\nfloat sway(float v,float s,float amp,float pin){return wig(v,s)*amp*smoothstep(0.,.1,v)*mix(1.,smoothstep(1.,.82,v),pin);}\n// Distance in pixels from p to the channel a→b. The slope term keeps its width even where it runs steeply sideways.\nfloat channel(vec2 p,vec2 a,vec2 b,float s,float amp,float pin,out float v){\n vec2 ab=b-a;float L=length(ab);vec2 n=ab/L;float raw=dot(p-a,n)/L;v=clamp(raw,0.,1.);\n float o0=sway(v,s,amp,pin),slope=(sway(v+.004,s,amp,pin)-o0)/(.004*L);\n return abs(dot(p-a,vec2(-n.y,n.x))-o0)/sqrt(1.+slope*slope)+(raw<0.||raw>1.?1e3:0.);\n}\n// Thin white core, a tight glow and a wide violet haze.\nvec3 arc(float dd,float k){return (vec3(.92,.94,1.)*exp(-dd*.6)+vec3(.6,.68,1.)*exp(-dd*.13)*.4+vec3(.42,.45,1.)*exp(-dd*.028)*.16)*k;}\n// A strike has three parts: a dim leader creeps down and forks (0.1 s), the return stroke lights the whole channel, then it re-strikes twice and dies.\n// lit: how much light this pixel of the tree gets, strongest at the strike point.\nvec3 bolts(vec2 p,out float lit){\n vec3 c=vec3(0.);lit=0.;float t=backA.z+(int(backA.x+.5)==11?0.:clk.y);\n for(int k=0;k<3;k++){\n  float fk=float(k),rate=.42+.13*fk,tt=t*rate+fk*.37,slot=floor(tt),seed=slot*7.3+fk*13.;\n  float tau=(fract(tt)-.35*h1(seed+2.))/rate;\n  if(tau<0.||tau>.9||h1(seed+5.)<.18)continue;\n  vec2 T=strikeAt(int(h1(seed+1.)*7.99)),S=vec2(T.x+(h1(seed+4.)-.5)*760.,-60.),ab=T-S;float L=length(ab),amp=clamp(L/850.,.4,1.);vec2 n=ab/L,m=vec2(-n.y,n.x);\n  float head=clamp(tau/.1,0.,1.),tr=tau-.1,r1=.07+.06*h1(seed+6.),r2=.19+.09*h1(seed+8.);\n  float flick=.8+.2*step(.35,h1(floor(t*60.)+fk));\n  float stroke=step(0.,tr)*(exp(-tr*11.)+.7*step(r1,tr)*exp(-(tr-r1)*17.)+.5*step(r2,tr)*exp(-(tr-r2)*19.))*flick;\n  float fork=step(0.,tr)*exp(-tr*13.)*.9*flick+step(tr,0.)*.3;\n  float v,dd=channel(p,S,T,seed,amp,1.,v);\n  c+=arc(dd,(step(tr,0.)*.24+stroke*1.5)*step(v,head)*(.8+.3*jag(v*9.,seed+20.)));\n  // The leader's glowing tip, while it is still on its way down.\n  vec2 tip=S+ab*head+m*sway(head,seed,amp,1.);\n  c+=vec3(.75,.8,1.)*exp(-length(p-tip)*.07)*step(tr,0.)*.9;\n  for(int j=0;j<3;j++){\n   float fj=float(j),uj=.18+.2*fj+.12*h1(seed+30.+fj),side=h1(seed+40.+fj)<.5?-1.:1.,ang=side*(.4+.55*h1(seed+50.+fj));\n   vec2 A=S+ab*uj+m*sway(uj,seed,amp,1.),dir=vec2(n.x*cos(ang)-n.y*sin(ang),n.x*sin(ang)+n.y*cos(ang));\n   float Lb=max(150.,L*(.22+.25*h1(seed+60.+fj))),w,db=channel(p,A,A+dir*Lb,seed+70.+fj*9.,.42*amp,0.,w);\n   c+=arc(db*1.25,fork*(1.-w*.8)*step(w,clamp((head-uj)*L/Lb,0.,1.)));\n  }\n  float near=exp(-length(p-T)/230.),ring=gb((length(p-T)-tr*2200.)/70.)*step(0.,tr)*exp(-tr*7.);\n  c+=vec3(.7,.78,1.)*exp(-length(p-T)*.022)*stroke*1.3;\n  // Clouds above the strike light up from inside.\n  c+=vec3(.2,.24,.5)*stroke*fbm(p/vec2(380.,150.)+seed)*smoothstep(520.,0.,p.y)*exp(-pow((p.x-S.x)/640.,2.))*1.6+vec3(.03,.04,.09)*stroke;\n  lit+=stroke*(.28+1.7*near)+ring*.9;\n }\n return c;\n}\nvec3 stormSky;\n// fly: how far each background has flown towards the viewer (x the current one, y the one being left) and whether its “Flight” is on (z, w).\nvec3 backdrop(vec2 p,int id){\n // clk: what to add to the clocks for the scene (x) and the background (y) that are being left. The page restarts the clocks from small numbers at a change, so they stay fine after hours; the outgoing picture keeps its own.\n bool cur=id==int(backA.x+.5);float t=backA.z+(cur?0.:clk.y),re=backB.y,bt=clockData.y;float F=cur?fly.x:fly.y,on=cur?fly.z:fly.w;\n if(id==11){\n  // The bolts are drawn once in main() because the tree needs their light too. Scale and rotation do not apply: a bolt has to land on the tree.\n  vec3 s=stormSky*(1.+re*audio.x)+vec3(.02,.028,.07)*fbm(p/vec2(420.,190.)+vec2(t*.03,0.))*sm(900.,0.,p.y);\n  return turnHue(mix(s,s*backC.rgb*1.6,backB.w*.6),backA.w);\n }\n vec2 z0=(p-vec2(960.,540.))/(540.*backB.x);\n // backD.x: the angle in turns, the fixed one plus the spin so far.\n float ro=backD.x;z0=vec2(z0.x*cs(ro)+z0.y*sn(ro),z0.y*cs(ro)-z0.x*sn(ro));\n float lo=2.*re*audio.x,md=2.*re*audio.y,tp=2.*re*audio.z,hit=re*exp(-5.*fract(bt));\n // Beat-switched cells come on over a few frames instead of in one.\n float b1=fract(bt),b2=fract(bt*2.),soft1=sm(0.,.1,b1)*exp(-4.*b1),soft2=sm(0.,.16,b2)*exp(-4.*b2);\n // Flat patterns fly by endless zoom: two copies an octave apart. The far one opens out of the centre as a soft-edged disc that grows past the frame, then becomes the near one.\n bool plane=id==4||id==5||id==6||id==7||id==9;\n int layers=plane&&on>.5?2:1;float ph=fract(F*.15);\n vec3 A=vec3(0.),B=vec3(0.);float v=0.,w=0.;\n for(int k=0;k<layers;k++){\n  float wk=1.,v1=0.,w1=0.;vec2 z=z0;\n  if(layers==2){\n   float zoom=exp2(-(ph+float(k)))*1.5,gate=sm(.8,-.2,length(p-vec2(960.,540.))/540.-(ph*3.4-.9));wk=k==0?gate:1.-gate;\n   // Aurora curtains only spread sideways as they come closer.\n   z=id==9?vec2(z0.x*zoom,z0.y):z0*zoom;\n  }\n  float l=length(z);\n  if(id==1){\n   // Floor and ceiling grid flying forward, with a bright row running through it.\n   A=vec3(.49,.052,1);B=rose;\n   float y=abs(z.y)+.02,dz=.6/y,soft=14./(1.+.5*dz),far=sm(.02,.3,y);\n   float lx=bell(cyc((z.x+.35*sn(t*.021))*dz*1.5)*soft),ly=bell(cyc(dz*1.2+F*.8)*soft),run=pulse(dz*.12+F*.22,.08);\n   v1=(max(lx,ly)*(1.1+1.7*run)+.1)*far*(.7+.7*hit);w1=bell(z.y*12.)*(.6+lo)+max(lx,ly)*run*far*.7;\n  }else if(id==2){\n   // Square tunnel: frames rush past, a pulse travels down it on the beat.\n   A=electric;B=ice;\n   vec2 q=z;\n   float m=max(abs(q.x),abs(q.y))+.01,dz=.5/m,soft=18./(1.+.45*dz),far=sm(.03,.25,m);\n   float s=abs(q.x)>abs(q.y)?q.y/m:q.x/m;\n   float frames=bell(cyc(dz*1.1+F*.9)*soft),rails=bell(cyc(s*2.)*18.),run=pulse(dz*.1-bt*.25,.07);\n   v1=(max(frames,rails)*(1.+1.8*run)+.06)*far*(.7+.7*hit);w1=frames*run*far+bell(m*14.)*lo;\n  }else if(id==3){\n   // Wire terrain: the grid is bent by a moving height map, bass lifts the ridges.\n   A=vec3(.02,.6,.55);B=amber;\n   float yy=z.y+.2,dz=.6/(abs(yy)+.03),hgt=noise(vec2(z.x*dz*.7,dz*.7+F*.5));\n   float y=max(.02,abs(yy)+(hgt-.5)*.22*(1.+1.5*lo));dz=.6/y;\n   float soft=14./(1.+.5*dz),far=sm(.02,.3,abs(yy));\n   float lx=bell(cyc(z.x*dz*1.5)*soft),ly=bell(cyc(dz*1.2+F*.75)*soft);\n   v1=(max(lx,ly)*(.5+1.9*hgt)+.05)*far*(.7+.6*hit);w1=bell(yy*10.)*(.5+md)+ly*sq(hgt)*1.4*far;\n  }else if(id==4){\n   // Honeycomb: a wave lights the cells from the centre, random cells flash on every beat.\n   A=amber;B=acid;\n   vec2 q=z*7.*(1.+.08*sn(t*.02))+vec2(t*.09,0.)*(1.-on),s=vec2(1.,1.7320508);\n   vec2 g1=mod(q,s)-s*.5,g2=mod(q-s*.5,s)-s*.5,g=dot(g1,g1)<dot(g2,g2)?g1:g2,cell=q-g;\n   float e=.5-max(abs(g.x),dot(abs(g),s*.5));\n   float wave=pulse(length(cell-vec2(t*.09,0.)*(1.-on))*.11-t*.25+hash(cell)*.12,.13);\n   float flash=step(.82,hash(cell+floor(bt)*.37))*soft1;\n   v1=bell(e*26.)*(.45+1.6*wave)+.4*wave*sm(0.,.3,e);w1=flash*sm(.02,.2,e)*(.5+re)+bell(e*60.)*wave;\n  }else if(id==5){\n   // Laser lattice: two line families swing against each other, a scanner sweeps across.\n   A=rose;B=ice;\n   float th=.12+.07*sn(t*.017);\n   float l1=bell(cyc(dot(z,vec2(cs(th),sn(th)))*3.-t*.35)*16.),l2=bell(cyc(dot(z,vec2(cs(.5-th),sn(.5-th)))*3.-t*.35)*16.);\n   float scan=pulse(z.x*.25-t*.11,.05);\n   v1=(max(l1,l2)*(.7+1.6*scan)+.04)*(.7+.7*hit);w1=l1*l2*2.*(1.+tp)+scan*.25;\n  }else if(id==6){\n   // Step matrix: square cells switch on eighth notes, a diagonal stripe runs through.\n   A=mint;B=ice;\n   vec2 q=z*8.,cell=floor(q),g=fract(q)-.5;float m=max(abs(g.x),abs(g.y)),step8=floor(bt*2.);\n   float box=sm(.46,.38,m),h=hash(cell+step8*.37);\n   v1=bell((m-.46)*30.)*.5+box*(step(.72,h)*soft2*1.3*(.4+re)+.55*pulse((cell.x+cell.y)*.06-t*.18,.1));\n   w1=box*step(.92,h)*soft2*(1.+tp);\n  }else if(id==7){\n   // Dot matrix: dot size follows a wave that rolls out from the centre.\n   A=electric;B=rose;\n   vec2 q=z*14.,c=(floor(q)+.5)/14.,g=fract(q)-.5;\n   float wave=.5+.5*sn(length(c)*1.2-t*.3+.15*sn(c.x*.8+t*.07)),size=(.08+.34*wave)*(1.+.4*lo);\n   float dot_=sm(size,size*.7,length(g));\n   v1=dot_*(.25+1.3*wave)*(.7+.6*hit);w1=dot_*sq(sq(wave))*.8*(1.+tp);\n  }else if(id==8){\n   // Warp stars: streaks fly out from the centre and stretch as they speed up.\n   A=cold;B=amber;\n   float an=atan(z.y,z.x+.0001)/TAU;\n   for(int j=0;j<2;j++){\n    float count=j==0?90.:53.,h=hash(vec2(floor(an*count),float(j)+1.));\n    float s=fract(h*7.+F*.12*(.4+h)),rad=s*s*2.6;\n    float streak=bell((l-rad)/(.02+.25*s*s))*bell(cyc(an*count)*3.)*s;\n    v1+=streak*1.7*(1.+2.*tp+.6*hit);w1+=streak*step(.8,h);\n   }\n  }else if(id==9){\n   // Aurora curtains.\n   A=mint;B=vec3(.49,.052,1);\n   float x=z.x*1.3+.25*fbm(vec2(z.x*1.5,t*.18)),curtain=fbm(vec2(x*3.+t*.1,z.y*.35-t*.06));\n   float env=bell((z.y+.25-.5*(curtain-.5))*1.6),rays=noise(vec2(x*26.,t*.6));\n   v1=env*(.35+.65*rays)*sq(curtain)*4.4*(1.+md+.5*hit);w1=env*bell((curtain-.6)*9.)*.5*(1.+tp);\n  }else{\n   // Rays turning around the centre; with “Flight” light streams outward along them.\n   A=amber;B=red;\n   float ang=t*.012;vec2 dir=vec2(z.x*cs(ang)-z.y*sn(ang),z.x*sn(ang)+z.y*cs(ang))/max(l,.0001);\n   float q=noise(dir*6.+t*.2)*noise(dir*13.-t*.15+9.),flow=mix(1.,.45+1.3*noise(dir*4.+vec2(log(l+.04)*2.2-F*.3)),on);\n   v1=(sq(q)*7.+.5*q)*flow*sm(2.6,.1,l)*(.7+1.2*lo+.5*hit);w1=sq(sq(noise(dir*21.+t*.3)))*2.*flow*sm(1.8,0.,l)*(.3+tp);\n  }\n  v+=v1*wk;w+=w1*wk;\n }\n return turnHue(mix(A,backC.rgb,backB.w)*v+mix(B,ice,backB.w*.5)*w,backA.w)*max(.3,1.+re*(1.4*audio.x-.2)+.5*hit);\n}\n// When the growth from the root reaches a point: steady at first, and slower over the last third, so the far tips come one after another.\nfloat growKey(float s){return min(s<.7?s*1.315:.9205+(s-.7)*.382,1.035);}\n// The impulse: a glow that falls away, and a wave that runs from the root to the farthest tips and is still bright there. The wave is a band of wood of one width, narrower on a small tree.\nfloat impulse(float s){\n float size=(clk.z>0.?clk.z:2193.)/1100.,band=10.*size*clamp(2./size,1.,2.5);\n return drop*(.26+edge*.44)+1.17*sm(0.,.1,drop)*(.45+.55*drop)*bell((s-(1.-drop)/.95)*band);\n}\n// The outline of the mask, about four pixels wide on the wood and on every circle. Wood so thin and soft that it hardly shows on the white mask has none.\nfloat outline(vec2 uv){\n vec2 px=1./vec2(1920.,1080.),lo=px*.5,hi=1.-lo,k=vec2(1.,2./3.);\n vec4 near=vec4(texture(atlas,clamp(uv+vec2(px.x*2.,0.),lo,hi)*k).r,texture(atlas,clamp(uv-vec2(px.x*2.,0.),lo,hi)*k).r,texture(atlas,clamp(uv+vec2(0.,px.y*2.),lo,hi)*k).r,texture(atlas,clamp(uv-vec2(0.,px.y*2.),lo,hi)*k).r);\n float least=min(min(near.x,near.y),min(near.z,near.w)),most=max(max(near.x,near.y),max(near.z,near.w));\n // The edge runs between the neighbours: some are on the wood, some are not.\n float away=least<.25&&most>=.25?0.:9.;\n for(int i=0;i<6;i++){\n  vec4 z=i==0?zoneA:i==1?zoneB:i==2?zoneC:i==3?zoneD:i==4?zoneE:zoneF;if(z.z<1.)continue;\n  vec2 q=(uv*vec2(1920.,1080.)-z.xy)/z.zw;float rr=max(length(q),.001);\n  away=min(away,abs(rr-1.0775)*rr/max(length(q/z.zw),.0001));\n }\n return 1.-sm(1.4,2.6,away);\n}\nvoid main(){\n vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);\n if(show.z>1.5){frag=vec4(vec3(outline(uv0)*show.w),1);return;}\n vec4 mask=texture(atlas,vec2(uv0.x,uv0.y*2./3.));wood=mask.r;\n // Up to six circles, zoneA…zoneF, unused when z is 0. All are plain ovals placed in the console; the mask holds only the wood. The zone radius is 0.9 of the circle, so every scene fades out the same way.\n vec2 px0=uv0*vec2(1920.,1080.);crown=0.;\n int orbId=0;vec4 orbZone=vec4(-9999.,-9999.,1.,1.);float orbEdge=1e5;\n for(int i=0;i<6;i++){\n  vec4 z=i==0?zoneA:i==1?zoneB:i==2?zoneC:i==3?zoneD:i==4?zoneE:zoneF;if(z.z<1.)continue;\n  float rr=length((px0-z.xy)/z.zw),m=sm(1.115,1.04,rr);orbEdge=min(orbEdge,(rr-1.115)*min(z.z,z.w));\n  if(m>crown){crown=m;orbId=i;orbZone=z;}\n }\n fringe=show.z>.5?texture(atlas,vec2(max(.50027,.5+uv0.x*.5),max(.66698,(2.+uv0.y)/3.))).r:0.;\n float coverage=max(max(wood,crown),fringe);\n // Edge vignette over the whole output: backC.w is the fade width as a share of the frame height. The white test stays full.\n vec2 rim=min(uv0,1.-uv0)*vec2(16./9.,1.);\n float vig=backC.w>.001&&show.z<.5?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;\n vec3 bg=vec3(0.);\n float lit=max(wood,crown);\n // Storm share: 1 while “Storm” is the background, fading with the background change.\n int bk=int(backA.x+.5),bp=int(backD.z+.5);\n float stormK=bk==11?1.:0.,strike=0.;\n if(backD.w>.001&&bp>0)stormK=mix(stormK,bp==11?1.:0.,backD.w);\n stormSky=vec3(0.);\n if(stormK>.001&&show.z<.5&&show.w>.001)stormSky=bolts(uv0*vec2(1920.,1080.),strike);\n strike*=stormK*sat(backA.y*1.5);\n // Strobe: audio.w is what flashes, as bits (1 wood, 2 background, 4 circles), fx.y the flash, fx.z its colour (0 picture, 1 white, 2 scene colour), fx.w the level between flashes.\n int strobe=show.z<.5?int(audio.w+.5):0;float gate=mix(fx.w,1.,fx.y);vec3 flashC=fx.z>1.5?backC.rgb:vec3(1.);\n if(backA.x>.5&&show.z<.5&&show.w>.001&&wood<.998){\n  // The gap keeps a dark margin around the tree: a 12-tap dilation of the trunk and crown masks.\n  float near=0.;\n  if(backB.z>.5)for(int i=0;i<12;i++){\n   float turn=float(i)/12.;\n   vec2 q=clamp(uv0+backB.z*((i&1)==0?1.:.5)*vec2(cs(turn),sn(turn))/vec2(1920.,1080.),0.,1.);\n   vec4 m=texture(atlas,vec2(q.x,q.y*2./3.));near+=m.r/12.;\n  }\n  if(backB.z>.5)near=max(near,backD.y*sat(1.-orbEdge/backB.z));\n  // backD.z is the background being left, backD.w its remaining share while a change fades.\n  vec2 px=uv0*vec2(1920.,1080.);vec3 scene2=backdrop(px,int(backA.x+.5));\n  if(backD.w>.001&&backD.z>.5)scene2=mix(scene2,backdrop(px,int(backD.z+.5)),backD.w);\n  // mask.g: the “Cutout” zones of the mask, where the background is not drawn.\n  bg=max(scene2,vec3(0.))*(1.-wood)*(1.-mask.g)*(1.-sm(0.,.4,near))*backA.y;\n  // A filled flash of the background stops at the circles, so they flash only when “Circles” is chosen.\n  if((strobe&2)!=0){if(fx.z>.5)bg=mix(bg,flashC*(1.-wood)*(1.-crown)*(1.-mask.g),fx.y);bg*=gate;}\n }\n if(coverage<.002||show.w<.001){frag=vec4(min(bg,vec3(1.))*vig*show.w,1);return;}\n if(show.z>.5){frag=vec4(vec3(coverage*show.w),1);return;}\n P=uv0*vec2(1920,1080);\n vec4 zone=orbZone;sideId=float(orbId);\n Q=(P-zone.xy)/zone.zw;r=length(Q);a=atan(Q.y,Q.x+.00001)/TAU;\n // The tree map is kept at half resolution. Its four nearest cells are read one by one and blended here: the distance along the tree is packed into two bytes, and the sampler's own blending of packed bytes left dotted seams along the branches. The side coordinate is blended the same way instead of in 2 x 2 blocks.\n {\n  vec2 hp=P*.5-.5,fr=fract(hp);ivec2 i0=ivec2(floor(hp));\n  float dsum=0.,depsum=0.,usum=0.;\n  for(int k=0;k<4;k++){\n   ivec2 c=clamp(i0+ivec2(k&1,k>>1),ivec2(0),ivec2(959,539));\n   float wgt=((k&1)==1?fr.x:1.-fr.x)*((k>>1)==1?fr.y:1.-fr.y);\n   vec3 t=texelFetch(atlas,ivec2(c.x,1080+c.y),0).rgb;\n   dsum+=wgt*(t.r*256.+t.g);depsum+=wgt*t.b;usum+=wgt*texelFetch(atlas,c*2,0).b;\n  }\n  dep=depsum*85.;d=dsum*(255./17600.);u=usum*2.-1.;\n }\n n=noise(P/63.);f=noise(P/22.+.32*n);\n edge=bell(dep*.301);\n // The way from the root as a share of the longest connected path: 1 at the farthest tip, whatever the size of the tree. Loose wood and circles beyond it light together with the tips.\n float reach=clk.z>0.?clk.z:2193.,along=min(d*1100./reach,1.);\n tm=clockData.x;beat=clockData.y;drift=clockData.z;drop=clockData.w;\n bass=audio.x;mid=audio.y;hi=audio.z;kick=sat(.81*bass+.76*exp(-5.*fract(beat)));\n vec3 col=shade(int(show.x+.5));\n float cov=max(wood,crown*(1.-wood)*sm(1.18,.71,r));\n if(show.y>.001){\n  // Entrance of the new scene over the old one. fx.x: 0 crossfade, 1 fill from the ground up, 2 growth from the root, 3 flash.\n  tm=clockData.x+clk.x;vec3 old=shade(int(knobs.w+.5));tm=clockData.x;float pr=1.-show.y;int em=int(fx.x+.5);\n  if(em==0)col=mix(col,old,show.y);\n  else if(em==3)col=mix(vec3(1.15,1.1,1.)*cov,col,sm(0.,.75,pr))*(1.+2.5*exp(-pr*7.));\n  else{\n   // key: when a pixel switches on, 0 first, about 1 last. The crowns open from their centre once the trunk is lit.\n   float key=em==1?(1.-uv0.y)*.95+.012*sin(P.x/46.+tm*2.):mix(.5+.42*sat(r),growKey(along),wood);\n   float x=pr*1.12-key;\n   col=mix(old,col,sm(0.,.02,x))+vec3(1.,.97,.85)*gb(x*46.)*(1.-sm(.97,1.,pr))*cov*.7;\n  }\n }\n col+=ice*impulse(along)*max(wood,crown);\n vec3 axisC=vec3(.577350269);\n col=col*cs(knobs.y)+cross(axisC,col)*sn(knobs.y)+axisC*dot(axisC,col)*(1.-cs(knobs.y));\n col=max(col,vec3(0.))*(knobs.x*max(.2,1.+knobs.z*(1.1*kick+.76*mid+.6*hi-.25)));\n // A strike lights the tree, brightest near the point it hit.\n col=col*(1.+strike)+vec3(.62,.72,1.)*strike*cov*.2;\n // The strobe takes the wood (1) and the circles (4) separately: each pixel flashes by the share of it that belongs to a chosen part.\n if((strobe&5)!=0){\n  float cr=crown*(1.-wood),part=sat((((strobe&1)!=0?wood:0.)+((strobe&4)!=0?cr:0.))/(wood+cr+.0001));\n  vec3 fl=col;if(fx.z>.5)fl=mix(fl,flashC*cov,fx.y);col=mix(col,fl*gate,part);\n }\n // parts: the level of the wood (x) and of the circles (y), so either can be switched off while the background stays. The tree keeps its dark outline in the background.\n {float cr=crown*(1.-wood);col*=mix(parts.y,parts.x,wood/(wood+cr+.0001));}\n // The crown circles are soft shapes of their own, so the vignette leaves them alone.\n // Inside a circle the background is hidden only where the picture is bright, so no black disc is left around it. backD.y brings the disc back: 1 hides the background under the whole circle, as before.\n bg*=1.-crown*(1.-wood)*mix(sat(max(col.r,max(col.g,col.b))*2.5),1.,backD.y);\n // show.w is the master level. It comes last, after the light is cut at white, so that everything dims alike and the layers keep their balance.\n frag=vec4(min(col+bg,vec3(1.))*mix(vig,1.,crown)*show.w,1.);\n}\n";
-const creatureFragment="// The creature over the tree: a second pass over the finished picture, run only while a creature shows, see creatureFrame in creatures.js. It is a shader of its own because the compiler rounds tree.glsl differently as soon as anything is added to it, and the show without a creature has to stay as it is to the last bit.\n// creA…creD say what it is and where it looks, creP1…creP8 hold sixteen body points, in output pixels. frag is premultiplied: frag.a is how much of the picture below is covered.\n// Colours are laid over one another with bput, premultiplied too.\nuniform sampler2D atlas;\nuniform vec4 show,backC,creA,creB,creC,creD,creP1,creP2,creP3,creP4,creP5,creP6,creP7,creP8;\nuniform vec2 resolution;\nout vec4 frag;\nconst float PI=3.141592654,TAU=6.283185307;\nfloat sat(float v){return clamp(v,0.,1.);}\nfloat sq(float v){return v*v;}\nfloat sm(float x,float y,float z){float t=sat((z-x)/(y-x));return t*t*(3.-2.*t);}\nfloat hash(vec2 p){vec3 g=fract(p.xyx*vec3(.1031,.1030,.0973));g+=dot(g,g.yzx+33.33);return fract((g.x+g.y)*g.z);}\nfloat noise(vec2 p){vec2 j=floor(p),z=fract(p);z=z*z*(3.-2.*z);return mix(mix(hash(j),hash(j+vec2(1,0)),z.x),mix(hash(j+vec2(0,1)),hash(j+vec2(1)),z.x),z.y);}\nfloat line(vec2 p,vec2 s,vec2 t){vec2 b=t-s;return length(p-s-b*sat(dot(p-s,b)/dot(b,b)));}\nfloat bAA,bScale,bPhase;vec3 bTint;\nfloat bwave(float turns,float shift){return sin(TAU*bPhase*turns+shift);}\nvoid bput(inout vec4 c,vec3 col,float a){a=sat(a);c=vec4(c.rgb*(1.-a)+col*a,c.a+a-c.a*a);}\nfloat bmask(float dist){return 1.-smoothstep(-bAA,bAA,dist);}\nvec2 baxis(vec2 v){float l=length(v);return l>.001?v/l:vec2(1.,0.);}\n// Wet dark shell: light from the upper left, a hard highlight, and a rim in the colour of the scene.\nvec3 bshell(vec3 col,vec3 k,float gloss){\n float key=sat(dot(k,vec3(-.46,-.62,.635))),hi=pow(sat(dot(k,vec3(-.262,-.353,.898))),gloss),rim=sq(1.-sat(k.z));\n return col*(.2+1.05*key)+vec3(.75,.93,1.)*hi*.75+bTint*rim*.55;\n}\nvec3 bnormal(vec2 v,vec2 dir){float side=clamp(v.y,-.999,.999);return vec3(vec2(-dir.y,dir.x)*side+dir*v.x,sqrt(max(.001,1.-side*side-v.x*v.x)));}\n// Overlapping plates along a limb or a spine. along: length in pixels at 100%, side: -1 to 1 across, wide: the half width.\nvec3 bplates(float along,float side,vec2 dir,float wide,float size){\n float x=along/size-.55*side*side,id=floor(x),f=x-id,accent=step(4.5,mod(id,6.));\n vec3 base=mix(vec3(.045,.17,.21),vec3(.03,.06,.13),hash(vec2(id,3.7)));\n base=mix(base,vec3(.42,.2,.07),accent*.85);\n base=mix(base,bTint*.42,.38);\n // Fine ribs that run back over each plate, and rows of studs at its sides.\n base*=.8+.32*sin(side*17.+f*5.)*sat(wide/14.);\n vec3 col=bshell(base,bnormal(vec2((f-.45)*.75,side),dir),30.);\n col*=.35+.65*smoothstep(0.,.2,f);\n col+=mix(vec3(.3,.95,.85),vec3(1.,.72,.3),accent)*exp(-sq((f-.9)*13.))*.38*(1.-side*side);\n float stud=length(vec2((f-.52)*size/max(wide,1.),abs(side)-.66));\n col=mix(col,vec3(.95,.93,.75),(1.-smoothstep(.07,.13,stud))*sat((wide-13.)/8.)*.8);\n col+=bTint*creD.y*.55*exp(-sq(side*2.6))*(.5+.5*sin(along*.05-TAU*bPhase*24.));\n return col;\n}\n// A wet eye. z: -1 to 1 across it. The pupil narrows with the effort; slit makes it a reptile's.\nvoid beye(inout vec4 c,vec2 z,float radius,vec2 look,float lid,float slit){\n float r=length(z),aa=bAA/radius;if(r>1.32)return;\n bput(c,vec3(.008,.012,.024),1.-smoothstep(1.,1.3,r));\n float open=lid*.98*sqrt(max(0.,1.-z.x*z.x))-abs(z.y+.05*(1.-z.x*z.x)*lid);\n vec2 q=z-look*vec2(.36,.32);float l=length(q),a=atan(q.y,q.x+.00001);\n vec3 white=mix(vec3(.93,1.,.86),vec3(.28,.55,.58),smoothstep(.15,.95,length(z+vec2(.12,.16))));\n float vein=noise(vec2(a*5.,r*7.));white=mix(white,vec3(.75,.16,.13),.35*smoothstep(.62,.8,vein)*smoothstep(.45,.95,r));\n float fibre=.62+.24*sin(a*47.+4.*sin(l*17.))+.2*sin(a*89.-l*21.);\n vec3 ring=mix(vec3(1.,.6,.09),vec3(.26,.86,.42),smoothstep(.2,.52,l));ring=mix(ring,vec3(.01,.12,.14),smoothstep(.5,.63,l));\n ring=ring*fibre*1.35+vec3(1.,.42,.06)*exp(-sq((l-.24)*11.))*.7;\n vec3 col=mix(white,ring,1.-smoothstep(.6,.64,l));\n float wide=1.-.6*creC.x+.12*creD.y;vec2 pup=slit>.5?vec2(q.x/(.1*wide),q.y/.47):vec2(q.x/(.27*wide),q.y/(.33*mix(1.,wide,.4)));\n col=mix(col,vec3(.004,.004,.012),1.-smoothstep(.88,1.06,length(pup)));\n col*=1.-.72*smoothstep(.62,1.,r);\n // The lid throws a shadow, and the wet surface keeps its light whatever the eye does.\n col*=.35+.65*smoothstep(0.,.32,open);\n col+=vec3(1.)*(1.-smoothstep(.1,.15,length((z+vec2(.27,.33))*vec2(1.,1.25))))+vec3(.8)*(1.-smoothstep(.03,.06,length(z+vec2(.05,.47))));\n vec3 lidc=bshell(mix(vec3(.05,.12,.17),bTint*.35,.3)*(.8+.25*sin(z.y*34.)),vec3(z*.8,sqrt(max(.02,1.-.64*r*r))),18.);\n col=mix(lidc,col,smoothstep(-aa,aa,open));\n col+=vec3(1.,.55,.35)*.35*exp(-sq(open*22.));\n bput(c,col,1.-smoothstep(1.-aa,1.+aa,r));\n}\n// A straight, tapered piece of a leg.\nvoid blimb(inout vec4 c,vec2 p,vec2 a,vec2 b,float ra,float rb,float size){\n vec2 v=b-a;float len=max(length(v),1.);vec2 dir=v/len;vec2 q=p-a;float x=dot(q,dir),t=clamp(x/len,0.,1.),y=dot(q,vec2(-dir.y,dir.x)),r=mix(ra,rb,t),over=x-t*len;\n float dist=length(vec2(over,y))-r;if(dist>r+bAA)return;\n bput(c,vec3(.004,.008,.016),.7*(1.-smoothstep(0.,r*.7+1.,dist)));\n bput(c,bplates(x/bScale,y/r,dir,r/bScale,size),bmask(dist));\n}\nvec2 bpoint(int i){vec4 v=i<2?creP1:i<4?creP2:i<6?creP3:i<8?creP4:i<10?creP5:i<12?creP6:i<14?creP7:creP8;return (i&1)==0?v.xy:v.zw;}\nvoid bwatcher(inout vec4 c,vec2 p){\n vec2 at=creA.zw;float s=bScale,far=length(p-at);\n for(int i=0;i<7;i++){\n  vec2 b=bpoint(i),dir=baxis(b-at),a=at+dir*70.*s,ab=b-a;float len=max(length(ab),1.);dir=ab/len;vec2 q=p-a;\n  float x=dot(q,dir),y=dot(q,vec2(-dir.y,dir.x)),u=clamp(x/len,0.,1.);\n  if(x<-60.*s||x>len+40.*s||abs(y)>150.*s)continue;\n  // A long S between the body and the hold: the ends stay where they are, the middle sways and pulls straight with the effort.\n  float amp=(66.+24.*bwave(5.,float(i)*1.7)+16.*creD.z*bwave(37.,float(i)*2.3))*s*((i&1)==0?1.:-1.)*(1.-.7*creC.x)*sat(len/(330.*s));\n  float bend=amp*sin(TAU*u)*sin(PI*u),slope=amp*(TAU*cos(TAU*u)*sin(PI*u)+PI*sin(TAU*u)*cos(PI*u))/len;\n  float side=(y-bend)/sqrt(1.+slope*slope),r=s*(9.+38.*pow(1.-u,1.5)+2.5*sin(17.*u+float(i)-TAU*bPhase*9.)),over=x-u*len;\n  float dist=length(vec2(over,side))-r;\n  bput(c,vec3(.004,.008,.016),.72*(1.-smoothstep(0.,r*.8+2.,dist)));\n  vec2 way=baxis(dir+vec2(-dir.y,dir.x)*slope);\n  if(dist<bAA)bput(c,bplates(u*len/s,side/r,way,r/s,19.),bmask(dist));\n  // The hold: a clenched pad with a pale ring.\n  float pad=length(p-b)/(19.*s);if(pad<1.3){bput(c,vec3(.004,.008,.016),.8*(1.-smoothstep(.95,1.3,pad)));bput(c,bshell(mix(vec3(.4,.2,.07),vec3(.95,.85,.6),exp(-sq((pad-.62)*9.))),vec3((p-b)/(21.*s),sqrt(max(.05,1.-pad*pad*.82))),24.),1.-smoothstep(1.-bAA/(19.*s),1.,pad));}\n }\n if(far>235.*s)return;\n bput(c,vec3(.004,.008,.016),.85*(1.-smoothstep(130.*s,232.*s,far)));\n // Three rings of plates around the eye. They rise when it draws back.\n vec2 v=p-at;float a=atan(v.y,v.x+.00001)/TAU;\n for(int j=0;j<3;j++){\n  float n=j==0?23.:j==1?19.:15.,x=(a+.012*bwave(3.,float(j)*2.)+.021*float(j))*n,f=fract(x)-.5,id=mod(floor(x),n);\n  float outer=(182.-float(j)*21.+26.*creC.x+5.*bwave(4.,id*1.9)+7.*creD.y)*s,tip=outer*(1.-.16*pow(abs(f*2.),2.2));\n  float dist=far-tip;if(dist>bAA)continue;\n  vec3 base=mix(j==1?vec3(.36,.18,.07):vec3(.05,.2,.23),bTint*.4,.35)*(.75+.5*hash(vec2(id,float(j))));\n  vec2 dir=v/max(far,1.);\n  vec3 col=bshell(base,bnormal(vec2(.35*sin((far-outer)/(23.*s)),f*1.7),dir),26.);\n  col*=(1.-smoothstep(.34,.5,abs(f)))*.75+.25;col+=vec3(.35,1.,.88)*.42*exp(-sq((far-tip+5.*s)/(3.2*s)));\n  bput(c,col,bmask(dist));\n }\n beye(c,v/(104.*s*(1.+.02*bwave(7.,0.)+.09*creC.x)),104.*s,creB.zw,creC.y,0.);\n}\nvoid bweaver(inout vec4 c,vec2 p){\n vec2 at=creA.zw,belly=bpoint(8);float s=bScale;\n for(int i=0;i<8;i++){\n  float k=i<4?-1.:1.;vec2 foot=bpoint(i),dir=baxis(foot-at),hip=at+dir*vec2(62.,48.)*s;\n  // Knees are above the feet: that is what makes it a spider and not a star.\n  vec2 knee=mix(hip,foot,.42)+vec2(k*42.,-120.-50.*creC.x)*s,ankle=mix(knee,foot,.69)+vec2(k*38.,-34.)*s;\n  if(min(min(hip.y,knee.y),min(ankle.y,foot.y))>p.y+40.*s||max(hip.y,foot.y)<p.y-40.*s)continue;\n  blimb(c,p,ankle,foot,13.*s,4.*s,13.);blimb(c,p,knee,ankle,19.*s,11.*s,17.);blimb(c,p,hip,knee,27.*s,17.*s,19.);\n  float joint=length(p-knee)/(21.*s);if(joint<1.){bput(c,bshell(mix(vec3(.45,.22,.07),bTint*.5,.2),vec3((p-knee)/(23.*s),sqrt(max(.05,1.-joint*joint*.83))),24.),1.-smoothstep(1.-bAA/(21.*s),1.,joint));c.rgb+=vec3(1.,.9,.6)*exp(-sq(joint*4.))*.8*c.a;}\n }\n // The abdomen hangs behind and breathes.\n vec2 q=(p-belly)/(vec2(104.,136.)*s*(1.+.02*bwave(6.,0.)+.05*creD.y));float r=length(q),ab=bAA/(104.*s);\n bput(c,vec3(.004,.008,.016),.8*(1.-smoothstep(1.,1.35,r)));\n if(r<1.+ab){\n  float x=(q.y+.42*q.x*q.x)*4.2,f=fract(x),id=floor(x);\n  vec3 base=mix(mix(vec3(.07,.2,.3),vec3(.24,.08,.25),.5+.5*sin(id*2.1)),bTint*.45,.35)*(.75+.45*sin(q.x*46.+f*3.)*(1.-abs(q.x))+.2*hash(vec2(id,floor(q.x*17.))));\n  base=mix(base,vec3(1.,.68,.22),exp(-sq((abs(q.x)-.3-.12*sin(id*1.7))*9.))*.85*step(abs(q.y),.75));\n  vec3 col=bshell(base,vec3(q*.96,sqrt(max(.02,1.-.92*r*r))),22.)*(.45+.55*smoothstep(0.,.22,f));\n  col+=(vec3(.3,1.,.85)*.6+bTint*creD.y*.8)*exp(-sq((f-.9)*11.))*(1.-r*r);\n  bput(c,col,1.-smoothstep(1.-ab,1.+ab,r));\n }\n // Thorax, head and jaws.\n q=(p-at)/(vec2(98.,92.)*s);r=length(q);bput(c,vec3(.004,.008,.016),.7*(1.-smoothstep(1.,1.25,r)));\n if(r<1.05){float a=atan(q.y,q.x+.00001);float ray=abs(fract(a/TAU*14.)-.5);bput(c,bshell(mix(mix(vec3(.08,.3,.34),bTint*.45,.35),vec3(1.,.62,.22),exp(-sq((r-.68)*13.))*.8)*(.5+1.1*ray),vec3(q*.94,sqrt(max(.02,1.-.88*r*r))),26.)+vec3(.3,1.,.85)*.4*exp(-sq((r-.93)*20.)),1.-smoothstep(1.-bAA/(92.*s),1.,r));}\n vec2 head=at+(creB.zw*36.+vec2(0.,-54.))*s;\n for(int i=0;i<2;i++){\n  float k=float(i)*2.-1.;vec2 jaw=head+vec2(k*40.,-40.)*s,mid=jaw+vec2(k*(17.+20.*creC.x),-34.)*s,tip=jaw+vec2(k*(-11.+36.*creC.x),-68.)*s;\n  blimb(c,p,mid,tip,13.*s,3.*s,9.);blimb(c,p,jaw,mid,24.*s,14.*s,12.);\n }\n q=(p-head)/(vec2(112.,74.)*s);r=length(q);bput(c,vec3(.004,.008,.016),.7*(1.-smoothstep(1.,1.2,r)));\n if(r<1.05)bput(c,bshell(mix(mix(vec3(.08,.28,.34),bTint*.45,.3),vec3(1.,.66,.24),exp(-sq((abs(q.y+.34*q.x*q.x)-.55)*13.))*.8)*(.7+.45*cos(abs(q.x)*31.-q.y*7.)),vec3(q*.94,sqrt(max(.02,1.-.88*r*r))),30.),1.-smoothstep(1.-bAA/(74.*s),1.,r));\n for(int i=0;i<6;i++){\n  float k=(i&1)==0?-1.:1.,n=float(i/2),e=n<.5?31.:n<1.5?16.:9.;\n  beye(c,(p-head-vec2(k*(34.+31.*n),n*n*8.-8.)*s)/(e*s),e*s,creB.zw,creC.y,0.);\n }\n}\nvoid bserpent(inout vec4 c,vec2 p){\n float s=bScale,best=9.,along=0.,side=0.,wide=1.;vec2 dir=vec2(1.,0.);int held=-9;\n // One smooth curve through the middles between the points. From the tail to the head, so that a coil nearer to the head lies on top.\n vec2 C=bpoint(15),B,A;\n for(int i=14;i>=0;i--){\n  B=bpoint(i);A=i==0?creA.zw:.5*(B+bpoint(i-1));vec2 from=A,to=i==14?C:.5*(B+bpoint(i+1));\n  vec2 lo=min(min(from,to),B)-90.*s,hi=max(max(from,to),B)+90.*s;if(p.x<lo.x||p.y<lo.y||p.x>hi.x||p.y>hi.y)continue;\n  vec2 ab=to-from;float t=clamp(dot(p-from,ab)/max(dot(ab,ab),1.),0.,1.);vec2 d1=2.*(B-from),d2=from-2.*B+to,e,g;\n  for(int n=0;n<3;n++){e=from+t*(d1+t*d2)-p;g=d1+2.*t*d2;t=clamp(t-dot(e,g)/max(dot(g,g)+2.*dot(e,d2),1.),0.,1.);}\n  e=p-(from+t*(d1+t*d2));g=baxis(d1+2.*t*d2);\n  float u=i==0?t*1.5/16.:i==14?(14.5+1.5*t)/16.:(float(i)+.5+t)/16.;\n  float r=s*(5.+59.*(1.-pow(u,2.2))*(.62+.38*min(1.,u*5.))),d=length(e)/r;\n  if(d<best||(d<1.&&held-i>1)){best=d;along=u*1296.;side=dot(e,vec2(-g.y,g.x))/r;wide=r;dir=g;held=i;}\n }\n bput(c,vec3(.004,.008,.016),.75*(1.-smoothstep(1.,1.5,best)));\n if(best<1.+bAA/wide){\n  // Scales in offset rows, fixed to the body, with saddles down the back.\n  float w=asin(clamp(side,-.999,.999)),rows=w*4.2,row=floor(rows+.5),x=along/15.+.5*mod(row,2.),f=fract(x),g=rows-row,id=floor(x);\n  float edge=f-.32*g*g*4.;float diamond=abs(fract(along/108.)-.5)*2.+abs(w)*.8;\n  vec3 base=mix(vec3(.04,.2,.2),vec3(.02,.045,.09),1.-smoothstep(.62,.7,diamond));base=mix(base,vec3(.95,.6,.17),exp(-sq((diamond-.78)*11.))*.75);\n  base=mix(base,bTint*.45,.32)*(.75+.5*hash(vec2(id,row)));base=mix(base,vec3(.5,.62,.48),smoothstep(1.15,1.45,abs(w))*.5);\n  vec3 col=bshell(base,bnormal(vec2((f-.5)*.45,side),-dir),28.);\n  col*=.45+.55*smoothstep(0.,.26,min(edge+.15,1.));col+=vec3(.35,1.,.86)*.2*exp(-sq((f-.86)*8.))*(1.-side*side);\n  col+=bTint*creD.y*.7*exp(-sq(side*2.4))*(.5+.5*sin(along*.03+TAU*bPhase*20.));\n  bput(c,col,bmask((best-1.)*wide));\n }\n vec2 h=vec2(cos(creB.y),sin(creB.y)),v=(p-creA.zw)/s;v=vec2(dot(v,h),dot(v,vec2(-h.y,h.x)));vec2 q=vec2(v.x,abs(v.y));if(length(v)>270.)return;\n // The tongue, then the hood, the head and its two eyes.\n float out1=smoothstep(.55,1.,bwave(9.,0.))+creC.x,tx=clamp(v.x,60.,96.+62.*min(out1,1.)),reach=96.+62.*min(out1,1.);\n float tongue=length(vec2(v.x-tx,v.y-5.*sin(tx*.09+TAU*bPhase*90.)*out1))-3.;tongue=min(tongue,line(q,vec2(reach,3.),vec2(reach+30.*min(out1,1.)+1.,16.))-2.2);bput(c,vec3(1.,.16,.3),(1.-smoothstep(-bAA/s,bAA/s,tongue))*step(.01,out1));\n float flare=46.+58.*creC.x,hood=length(vec2((v.x+78.)/104.,v.y/(62.+flare*.75)))-1.;\n bput(c,vec3(.004,.008,.016),.75*(1.-smoothstep(0.,.28,hood)));\n if(hood<.03){float rib=abs(fract(atan(q.y,q.x+190.)*11.)-.5);vec3 col=bshell(mix(mix(vec3(.07,.32,.33),vec3(.75,.36,.1),smoothstep(.25,.95,q.y/(62.+flare*.75))),bTint*.4,.3)*(.6+.8*rib),vec3(vec2(-h.y,h.x)*v.y/135.,sqrt(max(.05,1.-sq(q.y/135.)))),24.);col+=vec3(.35,1.,.86)*.5*exp(-sq((hood+.03)*34.));col+=vec3(1.,.7,.25)*.55*exp(-sq((length(vec2(v.x+88.,q.y-52.-flare*.3))-15.)/4.));bput(c,col,1.-smoothstep(-.02,.0,hood));}\n float taper=mix(74.,40.,smoothstep(-40.,112.,v.x)),skull=length(vec2((v.x-14.)/112.,v.y/taper))-1.;\n bput(c,vec3(.004,.008,.016),.7*(1.-smoothstep(0.,.22,skull)));\n if(skull<.03){\n  vec2 k=vec2((v.x-14.)/112.,v.y/taper);float rows=v.y/13.,row=floor(rows+.5),f=fract(v.x/17.+.5*mod(row,2.));\n  vec3 base=mix(vec3(.05,.21,.2),vec3(.95,.6,.18),exp(-sq((q.y-26.+.16*v.x)/6.))*.7);base=mix(base,bTint*.42,.3)*(.72+.45*smoothstep(0.,.35,f));\n  vec3 n0=vec3(h*k.x+vec2(-h.y,h.x)*k.y,0.)*.95;n0.z=sqrt(max(.03,1.-dot(n0.xy,n0.xy)));\n  vec3 col=bshell(base,n0,32.);col*=1.-.85*exp(-sq(length(vec2(v.x-104.,q.y-15.))/5.5));bput(c,col,1.-smoothstep(-.02,.0,skull));\n }\n // The gaze is in the picture; the head turns under it.\n vec2 e=vec2(28.,46.);for(int i=0;i<2;i++){float k=float(i)*2.-1.;vec2 z=(v-vec2(e.x,k*e.y))/27.;beye(c,h*z.x+vec2(-h.y,h.x)*z.y,27.*s,creB.zw,creC.y,1.);}\n}\nvoid main(){\n vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);frag=vec4(0.);\n // The white mask and the outline are for aiming the projector: nothing stands on them.\n if(show.z>.5)return;\n vec4 mask=texture(atlas,vec2(uv0.x,uv0.y*2./3.));float on=creA.y*(creC.z>.5?mask.r*(1.-mask.g):1.);if(on<=0.)return;\n // The edge vignette of tree.glsl.\n vec2 rim=min(uv0,1.-uv0)*vec2(16./9.,1.);float vig=backC.w>.001?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;\n bScale=max(creB.x,.05);bAA=max(.6,960./resolution.x);bPhase=creC.w;bTint=mix(vec3(.18,.75,.72),backC.rgb,min(1.,dot(backC.rgb,vec3(1.))*2.));\n vec4 c=vec4(0.);vec2 p=uv0*vec2(1920.,1080.);int kind=int(creA.x+.5);\n if(kind==1)bwatcher(c,p);else if(kind==2)bweaver(c,p);else bserpent(c,p);\n if(c.a<=0.)return;\n frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;\n}\n";
+const creatureFragment="// The creature over the tree: a second pass over the finished picture, run only while a creature shows, see creatureFrame in creatures.js. It is a shader of its own because the compiler rounds tree.glsl differently as soon as anything is added to it, and the show without a creature has to stay as it is to the last bit.\n// The Watcher is drawn here. Every other kind comes as a picture, plates, that creature-parts.glsl has drawn just before; here it gets its light and its place in the show.\n// creA…creD say what it is and where it looks, creP1…creP8 hold the body points of the Watcher, in output pixels. frag is premultiplied: frag.a is how much of the picture below is covered.\n// Colours are laid over one another with bput, premultiplied too.\nuniform sampler2D atlas,plates;\nuniform vec4 show,backC,creA,creB,creC,creD,creP1,creP2,creP3,creP4,creP5,creP6,creP7,creP8;\nuniform vec2 resolution;\nout vec4 frag;\nconst float PI=3.141592654,TAU=6.283185307;\nfloat sat(float v){return clamp(v,0.,1.);}\nfloat sq(float v){return v*v;}\nfloat sm(float x,float y,float z){float t=sat((z-x)/(y-x));return t*t*(3.-2.*t);}\nfloat hash(vec2 p){vec3 g=fract(p.xyx*vec3(.1031,.1030,.0973));g+=dot(g,g.yzx+33.33);return fract((g.x+g.y)*g.z);}\nfloat noise(vec2 p){vec2 j=floor(p),z=fract(p);z=z*z*(3.-2.*z);return mix(mix(hash(j),hash(j+vec2(1,0)),z.x),mix(hash(j+vec2(0,1)),hash(j+vec2(1)),z.x),z.y);}\nfloat line(vec2 p,vec2 s,vec2 t){vec2 b=t-s;return length(p-s-b*sat(dot(p-s,b)/dot(b,b)));}\nfloat bAA,bScale,bPhase;vec3 bTint;\nfloat bwave(float turns,float shift){return sin(TAU*bPhase*turns+shift);}\nvoid bput(inout vec4 c,vec3 col,float a){a=sat(a);c=vec4(c.rgb*(1.-a)+col*a,c.a+a-c.a*a);}\nfloat bmask(float dist){return 1.-smoothstep(-bAA,bAA,dist);}\nvec2 baxis(vec2 v){float l=length(v);return l>.001?v/l:vec2(1.,0.);}\n// Wet dark shell: light from the upper left, a hard highlight, and a rim in the colour of the scene.\nvec3 bshell(vec3 col,vec3 k,float gloss){\n float key=sat(dot(k,vec3(-.46,-.62,.635))),hi=pow(sat(dot(k,vec3(-.262,-.353,.898))),gloss),rim=sq(1.-sat(k.z));\n return col*(.2+1.05*key)+vec3(.75,.93,1.)*hi*.75+bTint*rim*.55;\n}\nvec3 bnormal(vec2 v,vec2 dir){float side=clamp(v.y,-.999,.999);return vec3(vec2(-dir.y,dir.x)*side+dir*v.x,sqrt(max(.001,1.-side*side-v.x*v.x)));}\n// Overlapping plates along a limb or a spine. along: length in pixels at 100%, side: -1 to 1 across, wide: the half width.\nvec3 bplates(float along,float side,vec2 dir,float wide,float size){\n float x=along/size-.55*side*side,id=floor(x),f=x-id,accent=step(4.5,mod(id,6.));\n vec3 base=mix(vec3(.045,.17,.21),vec3(.03,.06,.13),hash(vec2(id,3.7)));\n base=mix(base,vec3(.42,.2,.07),accent*.85);\n base=mix(base,bTint*.42,.38);\n // Fine ribs that run back over each plate, and rows of studs at its sides.\n base*=.8+.32*sin(side*17.+f*5.)*sat(wide/14.);\n vec3 col=bshell(base,bnormal(vec2((f-.45)*.75,side),dir),30.);\n col*=.35+.65*smoothstep(0.,.2,f);\n col+=mix(vec3(.3,.95,.85),vec3(1.,.72,.3),accent)*exp(-sq((f-.9)*13.))*.38*(1.-side*side);\n float stud=length(vec2((f-.52)*size/max(wide,1.),abs(side)-.66));\n col=mix(col,vec3(.95,.93,.75),(1.-smoothstep(.07,.13,stud))*sat((wide-13.)/8.)*.8);\n col+=bTint*creD.y*.55*exp(-sq(side*2.6))*(.5+.5*sin(along*.05-TAU*bPhase*24.));\n return col;\n}\n// A wet eye. z: -1 to 1 across it. The pupil narrows with the effort.\nvoid beye(inout vec4 c,vec2 z,float radius,vec2 look,float lid){\n float r=length(z),aa=bAA/radius;if(r>1.32)return;\n bput(c,vec3(.008,.012,.024),1.-smoothstep(1.,1.3,r));\n float open=lid*.98*sqrt(max(0.,1.-z.x*z.x))-abs(z.y+.05*(1.-z.x*z.x)*lid);\n vec2 q=z-look*vec2(.36,.32);float l=length(q),a=atan(q.y,q.x+.00001);\n vec3 white=mix(vec3(.93,1.,.86),vec3(.28,.55,.58),smoothstep(.15,.95,length(z+vec2(.12,.16))));\n float vein=noise(vec2(a*5.,r*7.));white=mix(white,vec3(.75,.16,.13),.35*smoothstep(.62,.8,vein)*smoothstep(.45,.95,r));\n float fibre=.62+.24*sin(a*47.+4.*sin(l*17.))+.2*sin(a*89.-l*21.);\n vec3 ring=mix(vec3(1.,.6,.09),vec3(.26,.86,.42),smoothstep(.2,.52,l));ring=mix(ring,vec3(.01,.12,.14),smoothstep(.5,.63,l));\n ring=ring*fibre*1.35+vec3(1.,.42,.06)*exp(-sq((l-.24)*11.))*.7;\n vec3 col=mix(white,ring,1.-smoothstep(.6,.64,l));\n float wide=1.-.6*creC.x+.12*creD.y;vec2 pup=vec2(q.x/(.27*wide),q.y/(.33*mix(1.,wide,.4)));\n col=mix(col,vec3(.004,.004,.012),1.-smoothstep(.88,1.06,length(pup)));\n col*=1.-.72*smoothstep(.62,1.,r);\n // The lid throws a shadow, and the wet surface keeps its light whatever the eye does.\n col*=.35+.65*smoothstep(0.,.32,open);\n col+=vec3(1.)*(1.-smoothstep(.1,.15,length((z+vec2(.27,.33))*vec2(1.,1.25))))+vec3(.8)*(1.-smoothstep(.03,.06,length(z+vec2(.05,.47))));\n vec3 lidc=bshell(mix(vec3(.05,.12,.17),bTint*.35,.3)*(.8+.25*sin(z.y*34.)),vec3(z*.8,sqrt(max(.02,1.-.64*r*r))),18.);\n col=mix(lidc,col,smoothstep(-aa,aa,open));\n col+=vec3(1.,.55,.35)*.35*exp(-sq(open*22.));\n bput(c,col,1.-smoothstep(1.-aa,1.+aa,r));\n}\nvec2 bpoint(int i){vec4 v=i<2?creP1:i<4?creP2:i<6?creP3:i<8?creP4:i<10?creP5:i<12?creP6:i<14?creP7:creP8;return (i&1)==0?v.xy:v.zw;}\nvoid bwatcher(inout vec4 c,vec2 p){\n vec2 at=creA.zw;float s=bScale,far=length(p-at);\n for(int i=0;i<7;i++){\n  vec2 b=bpoint(i),dir=baxis(b-at),a=at+dir*70.*s,ab=b-a;float len=max(length(ab),1.);dir=ab/len;vec2 q=p-a;\n  float x=dot(q,dir),y=dot(q,vec2(-dir.y,dir.x)),u=clamp(x/len,0.,1.);\n  if(x<-60.*s||x>len+40.*s||abs(y)>150.*s)continue;\n  // A long S between the body and the hold: the ends stay where they are, the middle sways and pulls straight with the effort.\n  float amp=(66.+24.*bwave(5.,float(i)*1.7)+16.*creD.z*bwave(37.,float(i)*2.3))*s*((i&1)==0?1.:-1.)*(1.-.7*creC.x)*sat(len/(330.*s));\n  float bend=amp*sin(TAU*u)*sin(PI*u),slope=amp*(TAU*cos(TAU*u)*sin(PI*u)+PI*sin(TAU*u)*cos(PI*u))/len;\n  float side=(y-bend)/sqrt(1.+slope*slope),r=s*(9.+38.*pow(1.-u,1.5)+2.5*sin(17.*u+float(i)-TAU*bPhase*9.)),over=x-u*len;\n  float dist=length(vec2(over,side))-r;\n  bput(c,vec3(.004,.008,.016),.72*(1.-smoothstep(0.,r*.8+2.,dist)));\n  vec2 way=baxis(dir+vec2(-dir.y,dir.x)*slope);\n  if(dist<bAA)bput(c,bplates(u*len/s,side/r,way,r/s,19.),bmask(dist));\n  // The hold: a clenched pad with a pale ring.\n  float pad=length(p-b)/(19.*s);if(pad<1.3){bput(c,vec3(.004,.008,.016),.8*(1.-smoothstep(.95,1.3,pad)));bput(c,bshell(mix(vec3(.4,.2,.07),vec3(.95,.85,.6),exp(-sq((pad-.62)*9.))),vec3((p-b)/(21.*s),sqrt(max(.05,1.-pad*pad*.82))),24.),1.-smoothstep(1.-bAA/(19.*s),1.,pad));}\n }\n if(far>235.*s)return;\n bput(c,vec3(.004,.008,.016),.85*(1.-smoothstep(130.*s,232.*s,far)));\n // Three rings of plates around the eye. They rise when it draws back.\n vec2 v=p-at;float a=atan(v.y,v.x+.00001)/TAU;\n for(int j=0;j<3;j++){\n  float n=j==0?23.:j==1?19.:15.,x=(a+.012*bwave(3.,float(j)*2.)+.021*float(j))*n,f=fract(x)-.5,id=mod(floor(x),n);\n  float outer=(182.-float(j)*21.+26.*creC.x+5.*bwave(4.,id*1.9)+7.*creD.y)*s,tip=outer*(1.-.16*pow(abs(f*2.),2.2));\n  float dist=far-tip;if(dist>bAA)continue;\n  vec3 base=mix(j==1?vec3(.36,.18,.07):vec3(.05,.2,.23),bTint*.4,.35)*(.75+.5*hash(vec2(id,float(j))));\n  vec2 dir=v/max(far,1.);\n  vec3 col=bshell(base,bnormal(vec2(.35*sin((far-outer)/(23.*s)),f*1.7),dir),26.);\n  col*=(1.-smoothstep(.34,.5,abs(f)))*.75+.25;col+=vec3(.35,1.,.88)*.42*exp(-sq((far-tip+5.*s)/(3.2*s)));\n  bput(c,col,bmask(dist));\n }\n beye(c,v/(104.*s*(1.+.02*bwave(7.,0.)+.09*creC.x)),104.*s,creB.zw,creC.y);\n}\nvoid main(){\n vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);frag=vec4(0.);\n // The white mask and the outline are for aiming the projector: nothing stands on them.\n if(show.z>.5)return;\n vec4 mask=texture(atlas,vec2(uv0.x,uv0.y*2./3.));float on=creA.y*(creC.z>.5?mask.r*(1.-mask.g):1.);if(on<=0.)return;\n // The edge vignette of tree.glsl.\n vec2 rim=min(uv0,1.-uv0)*vec2(16./9.,1.);float vig=backC.w>.001?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;\n bScale=max(creB.x,.05);bAA=max(.6,960./resolution.x);bPhase=creC.w;bTint=mix(vec3(.18,.75,.72),backC.rgb,min(1.,dot(backC.rgb,vec3(1.))*2.));\n vec4 c=vec4(0.);\n if(creA.x<1.5)bwatcher(c,uv0*vec2(1920.,1080.));\n else{\n  // Mids and highs stir it: a small shiver runs through the picture. The four texels are mixed here, as the picture is not filtered.\n  vec2 at=gl_FragCoord.xy-.5+creD.z*1.8*bScale/bAA*vec2(sin(uv0.y*50.+bwave(37.,0.)*2.),sin(uv0.x*70.+bwave(31.,1.)*2.)),part=fract(at);\n  ivec2 lo=ivec2(floor(at)),end=ivec2(resolution)-1;\n  if(creD.z<=0.)c=texelFetch(plates,ivec2(gl_FragCoord.xy),0);\n  else c=mix(mix(texelFetch(plates,clamp(lo,ivec2(0),end),0),texelFetch(plates,clamp(lo+ivec2(1,0),ivec2(0),end),0),part.x),mix(texelFetch(plates,clamp(lo+ivec2(0,1),ivec2(0),end),0),texelFetch(plates,clamp(lo+1,ivec2(0),end),0),part.x),part.y);\n  // Its own colours, with a little of the scene in them; sound lights it from inside.\n  vec3 own=c.rgb;own=mix(own,bTint*dot(own,vec3(.3,.59,.11))*1.6,.16);c.rgb=own*(1.+.5*creD.y);\n }\n if(c.a<=0.)return;\n frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;\n}\n",partFragment="// The plates of a creature, drawn with smoothed edges into a picture of their own; creature.glsl lays that over the show. Both halves are here: VERTEX is set for the first.\n// mesh and list are tables of numbers, see creatureParts and creatureList in creature-mesh.js.\nuniform sampler2D mesh,list,atlas;\nuniform ivec2 sizes;\nconst int ROW=64;\n#ifdef VERTEX\nin uint corner;\nout vec2 place,shade;\nflat out vec4 look;\nvec4 at(int i){return texelFetch(mesh,ivec2(i%1024,i/1024),0);}\nvoid main(){\n int v=sizes.x+int(corner&0xfffffu)*2,n=int(corner>>20u)*4;ivec2 q=ivec2(n%1024,n/1024);\n vec4 a=at(v),b=at(v+1),I=texelFetch(list,q,0),J=texelFetch(list,q+ivec2(1,0),0),K=texelFetch(list,q+ivec2(2,0),0),L=texelFetch(list,q+ivec2(3,0),0);\n vec2 p;\n if(I.z<0.){p=J.xy*a.x+J.zw*a.y+K.xy;shade=a.zw;look=vec4(b.x,b.y,I.y,I.w);}\n else{\n  float u=a.x,h=1.-u;p=J.xy*h*h*h+3.*J.zw*u*h*h+3.*K.xy*u*u*h+K.zw*u*u*u;\n  vec2 d=(J.zw-J.xy)*h*h+2.*(K.xy-J.zw)*u*h+(K.zw-K.xy)*u*u;float l=length(d);d=l>.0001?d/l:vec2(1.,0.);\n  float w=L.z>.5?L.x*(1.-pow(u,1.1))*(1.+.1*sin(24.*u-L.w))+L.y:mix(L.x,L.y,u);\n  p+=vec2(-d.y,d.x)*a.y*w;shade=vec2(a.y*.5+.5,0.);look=vec4(I.z,0.,I.y,I.w);\n }\n place=p/vec2(1920.,1080.);gl_Position=vec4(place.x*2.-1.,1.-place.y*2.,0.,1.);\n}\n#else\nin vec2 place,shade;\nflat in vec4 look;\nout vec4 frag;\nvec4 ink(int i){return texelFetch(mesh,ivec2(i%1024,i/1024),0);}\nvoid main(){\n float t=clamp(look.y>.5?length(shade):shade.x,0.,1.)*float(ROW-1);int row=sizes.y+int(look.x+.5)*ROW,i=int(t);\n vec4 c=mix(ink(row+i),ink(row+min(i+1,ROW-1)),fract(t));c.a*=look.z;\n if(look.w>.5){vec4 m=texture(atlas,vec2(place.x,place.y*2./3.));c.a*=m.r*(1.-m.g);}\n frag=vec4(c.rgb*c.a,c.a);\n}\n#endif\n";
 // Generated by gen-frame.cjs from frame.json. Do not edit.
 /**
  * One frame by name.
@@ -1947,7 +1947,7 @@ const creatureFragment="// The creature over the tree: a second pass over the fi
  * @property {number} "clk.back" added to backA.time for the previous background
  * @property {number} "clk.reach" longest connected path along the wood from the root, output pixels; 0 is taken as 2193
  * @property {number} "clk.spare2" unused, 0
- * @property {number} "creA.kind" 0 none, 1 watcher, 2 weaver, 3 serpent
+ * @property {number} "creA.kind" 0 none, 1 watcher, 2 and up the other kinds in the order of creatureKinds in lists.js, drawn from a list of plates
  * @property {number} "creA.level" how much of it shows, 0 to 1
  * @property {number} "creA.x" centre x, output pixels
  * @property {number} "creA.y" centre y, output pixels
@@ -2162,19 +2162,43 @@ $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
 function fail(s){warn.hidden=false;warn.classList.add('fault');warn.textContent=s;$('nativeStatus').textContent=s}
-let creatureProgram=null,creatureUniforms=null;
-function buildProgram(source){
+let creatureProgram=null,creatureUniforms=null,plates=null;
+function buildProgram(source,vertex='void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'){
  const program=gl.createProgram();
- for(let [type,src] of [[gl.VERTEX_SHADER,'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'],[gl.FRAGMENT_SHADER,source]]){
+ for(let [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,source]]){
   let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n'+src);gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
   gl.attachShader(program,s);gl.deleteShader(s)
  }
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));return program
 }
-// The second pass, over the picture tree.glsl has just made.
-function drawCreature(){
+// The plates of a creature, as render.hpp draws them for the Mac app: the shapes once, then one draw of everything on the list into a picture with soft edges.
+function platesSetup(){
+ const program=buildProgram(partFragment,'#define VERTEX\n'+partFragment),at=n=>gl.getUniformLocation(program,n),numbers=unit=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);return t};
+ const {data}=creatureMesh(),head=Math.ceil((4+2*data[0])/4),lines=Math.ceil(data.length/4096),full=new Float32Array(lines*4096);full.set(data);
+ numbers(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,lines,0,gl.RGBA,gl.FLOAT,full);
+ numbers(2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,CRE_ITEM*CRE_ITEMS/4096,0,gl.RGBA,gl.FLOAT,null);
+ plates={program,picture:numbers(3),page:new Float32Array(CRE_ITEM*CRE_ITEMS),run:new Uint32Array(1<<18),soft:gl.createRenderbuffer(),softTo:gl.createFramebuffer(),to:gl.createFramebuffer(),vao:gl.createVertexArray(),corners:gl.createBuffer(),w:0,h:0};
+ gl.useProgram(program);gl.uniform1i(at('atlas'),0);gl.uniform1i(at('mesh'),1);gl.uniform1i(at('list'),2);gl.uniform2i(at('sizes'),head,head+data[1]*2);
+ gl.bindVertexArray(plates.vao);gl.bindBuffer(gl.ARRAY_BUFFER,plates.corners);const corner=gl.getAttribLocation(program,'corner');gl.enableVertexAttribArray(corner);gl.vertexAttribIPointer(corner,1,gl.UNSIGNED_INT,0,0);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)
+}
+function drawPlates(list){
+ const P=plates,w=gpu.width,h=gpu.height,count=creatureCorners(creatureMesh().table,list,P.run),lines=Math.ceil(list.length/4096);
+ if(P.w!==w||P.h!==h){
+  P.w=w;P.h=h;gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.activeTexture(gl.TEXTURE0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,P.to);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,P.picture,0);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,P.soft);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,4,gl.RGBA8,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,P.softTo);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,P.soft)
+ }
+ P.page.set(list);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,1024,lines,gl.RGBA,gl.FLOAT,P.page,0);gl.activeTexture(gl.TEXTURE0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,P.softTo);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.useProgram(P.program);gl.bindVertexArray(P.vao);gl.bindBuffer(gl.ARRAY_BUFFER,P.corners);gl.bufferData(gl.ARRAY_BUFFER,P.run,gl.STREAM_DRAW,0,count);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,count);gl.disable(gl.BLEND);gl.bindVertexArray(null);
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.softTo);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,P.to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+}
+// The second pass, over the picture tree.glsl has just made. list: the plates, for every kind but the Watcher.
+function drawCreature(list=creThings){
  if(vf[FRAME['creA.kind']]<.5)return;
+ if(vf[FRAME['creA.kind']]>1.5){if(!list.length)return;drawPlates(list)}
  gl.useProgram(creatureProgram);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  creatureUniforms.forEach((u,i)=>u&&gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
  gl.disable(gl.BLEND);gl.useProgram(program)
@@ -2185,6 +2209,7 @@ function setup(){
  if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
  program=buildProgram(fragment);creatureProgram=buildProgram(creatureFragment);
  gl.useProgram(creatureProgram);creatureUniforms=FRAME_NAMES.map(n=>gl.getUniformLocation(creatureProgram,n));gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),gpu.width,gpu.height);gl.uniform1i(gl.getUniformLocation(creatureProgram,'atlas'),0);
+gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);platesSetup();
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);
@@ -2198,7 +2223,7 @@ function setup(){
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  if(mapData)upload();
  // A shader is finished at its first draw. That happens here, with nothing to show, and not when the creature first comes in.
- vf.fill(0);vf[FRAME['creA.kind']]=1;drawCreature();vf.fill(0)
+ vf.fill(0);vf[FRAME['creA.kind']]=1;drawCreature();vf[FRAME['creA.kind']]=2;drawCreature(new Float32Array(CRE_ITEM));vf.fill(0)
 }
 const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
@@ -3813,7 +3838,7 @@ if(bridge){
  $('syphon').onclick=()=>{stopping=syphon&&!lost;$('syphon').disabled=true;bridge.postMessage({kind:stopping?'stop':'start'})};
  window.syphonState=(on,msg)=>{
   const was=syphon||!!lost;syphon=on;sending=false;unanswered=0;$('syphon').disabled=false;
-  if(on){lost='';sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
+  if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
   stopping=false
  };
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
@@ -3829,10 +3854,13 @@ if(bridge){
 window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
 const SILENT='Syphon stopped answering.';
 // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
+// The shapes of the creatures go to the app once, before its first map; a frame then brings only the list of what goes where.
+const sendShapes=()=>bridge.postMessage({kind:'shapes',data:base64(creatureMesh().data)});
+function base64(numbers){const b=new Uint8Array(numbers.buffer,numbers.byteOffset,numbers.byteLength);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
 function sendFrame(v,now){
  if(!syphon||sending&&now-sentAt<=250)return;
  if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
- sending=true;sentAt=now;bridge.postMessage({kind:'frame',v})
+ sending=true;sentAt=now;bridge.postMessage(creThings.length?{kind:'frame',v,plates:base64(creThings)}:{kind:'frame',v})
 }
 
 // The creature over the tree: where it is, where it looks and what it holds, in output pixels. Pure, like map-geometry.js: nothing here knows the page or the frame.
@@ -3841,8 +3869,20 @@ const CRE_STEP=1/120,CRE_TAU=Math.PI*2,CRE_HOME=[960,540],CRE_LINKS=80,CRE_LINK=
 // Limbs by kind: the angle each reaches for, how far, how many may be in the air at once, and how long a step takes. The serpent has none: its spine follows the head.
 const creLimbs={
  watcher:{at:Array.from({length:7},(_,i)=>-1.39+i*CRE_TAU/7),reach:470,lifted:2,step:.31,arc:70},
- weaver:{at:[-2.08,-2.68,2.98,2.35,-1.06,-.46,.16,.79],reach:430,lifted:3,step:.17,arc:78}
+ weaver:{at:[-2.08,-2.68,2.98,2.35,-1.06,-.46,.16,.79],reach:430,lifted:3,step:.17,arc:78},
+ mantis:{at:[2.98,2.35,.16,.79],reach:390,lifted:1,step:.17,arc:78},
+ kraken:{at:Array.from({length:7},(_,i)=>-1.39+i*CRE_TAU/7),reach:455,lifted:2,step:.31,arc:70},
+ scorpion:{at:[-2.08,-2.68,2.98,2.35,-1.06,-.46,.16,.79],reach:362,lifted:3,step:.17,arc:78},
+ wraith:{at:[-1.39+5*CRE_TAU/7,-1.39+CRE_TAU/7],reach:455,lifted:1,step:.31,arc:70}
 };
+const creSpined={serpent:true,centipede:true};
+// What letting go does, by kind. push: how much of the way of a lunge the body goes. span: how long the act takes, in seconds. peak: where in it it is strongest. wave: how long a ring runs over the wood.
+const creActsOf={
+ watcher:{push:1,span:.56,peak:.23},weaver:{push:1,span:.56,peak:.23},serpent:{push:1,span:.56,peak:.23},
+ centipede:{push:1,span:1,peak:.15},mantis:{push:.28,span:1.15,peak:.17,second:.26},kraken:{push:.07,span:1.35,peak:.29},skull:{push:0,span:1.12,peak:.3},scorpion:{push:.08,span:1.4,peak:.18,wave:1.4},
+ parasite:{push:0,span:1.65,peak:.32,wave:1.6,shrink:true},leviathan:{push:0,span:1.22,peak:.3,turn:true},wraith:{push:0,span:1.55,peak:.34},swarm:{push:0,span:1.6,peak:.24,flies:true}
+};
+const creBurst=(t,peak)=>t>=1?0:creEase(t<peak?t/peak:(1-t)/(1-peak));
 const creClamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),creEase=t=>t*t*(3-2*t),creGap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const creUnit=(x,y)=>{const l=Math.hypot(x,y);return l>1e-6?[x/l,y/l]:[0,0]},creTurn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const creInside=(p,edge=60)=>[creClamp(p[0],edge,1920-edge),creClamp(p[1],edge,1080-edge)];
@@ -3865,6 +3905,15 @@ function creatureHolds(mask,map){
  if(out.length<8)for(let y=24;y<H-24;y+=4)for(let x=24;x<W-24;x+=4)put(x,y,0,12);
  return out
 }
+/** The branches of the mask as lines in output pixels, broken where the map has no wood: the ways of the Parasite's roots and of the Swarm. */
+function creatureRoutes(mask,map){
+ const k=mask.zoom*.9375,out=[],wood=([x,y])=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>1919||y>1079)return false;const i=4*(x+y*1920);return map.buf[i]>=100&&map.buf[i+1]<=40};
+ for(const s of mask.groups)if(s.g<2&&!s.poly&&mask.on[s.g]){
+  let line=[],from=null;const end=()=>{if(line.length>2)out.push(line);line=[];from=null};
+  for(const [x,y] of sample(s.p,false)){const p=[(x-1024)*k+960+mask.dx,(y-640)*k+540+mask.dy];if(!wood(p)){end();continue}if(!from||creGap(p,from)>=34){line.push(p);from=p}}end()
+ }
+ return out
+}
 // The wide hold nearest to the middle of the picture: the first seat, and where Center goes.
 function creatureHome(holds){
  let best=null,least=Infinity;for(const h of holds){const c=creGap(h,CRE_HOME)-4*Math.min(h[2],60);if(c<least){least=c;best=h}}
@@ -3872,16 +3921,16 @@ function creatureHome(holds){
 }
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
-  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,auto:{state:'still',left:1,goal:null,want:null}}
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,waves:[],aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
 }
 // push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
 const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
 /** Another map: every limb lets go, one in the middle of a step too, and steps to a new hold from where it is. The rest of the body stays. */
 function creatureReseat(c){for(const g of c.grips){g.to=null;g.t=1}c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
 /** Another kind: another anatomy in the same place. It does not go on with the lunge of the one before. */
-function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];if(c.attack){c.attack=null;creSlack(c)}}
+function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c.shrink=c.effort=0;c.waves=[];if(c.attack){c.attack=null;creSlack(c)}}
 /** Out of sight: a lunge that was cut off does not go on when it comes back. */
-function creatureRest(c){c.attack=null;c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
+function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=0;c.waves=[];c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
 /** Ends what a hand had begun, without firing. */
 function creatureCalm(c){if(c.charging)creSlack(c);c.charging=false;c.charge=0;c.homing=false}
 function creatureCharge(c){if(c.charging)return;creSlack(c);c.charging=true;c.charge=0;c.attack=null;c.homing=false}
@@ -3889,7 +3938,7 @@ function creatureCharge(c){if(c.charging)return;creSlack(c);c.charging=true;c.ch
 function creatureFire(c){
  if(!c.charging||!c.body)return false;
  let dir=creUnit(c.target[0]-c.body[0],c.target[1]-c.body[1]);if(!dir[0]&&!dir[1])dir=[Math.cos(c.heading),Math.sin(c.heading)];
- c.attack={t:0,dir,power:.42+.58*c.charge,went:0};creSlack(c,.12);c.charging=false;c.charge=0;return true
+ c.attack={t:0,dir,power:.42+.58*c.charge,went:0,point:c.target.slice(),from:c.body.slice()};creSlack(c,.12);c.charging=false;c.charge=0;return true
 }
 /**
  * Goes on by dt seconds. how: {kind, mode, surface, size, speed, holds, dir:[x,y] of the held keys, goal: where a drag pulls to or null, gaze:[x,y] of the held keys}
@@ -3918,15 +3967,28 @@ function creStep(c,h,how){
  if(!auto&&(how.gaze[0]||how.gaze[1])){const u=creUnit(...how.gaze);c.target=[creClamp(c.target[0]+u[0]*900*h,0,1920),creClamp(c.target[1]+u[1]*900*h,0,1080)]}
  // Charging draws back; the lunge starts on the first step, is at its farthest after 0.13 s and back after another 0.43 s. The weaver stays where it lands.
  let out=0,dir=c.look;
- if(c.charging){c.charge=Math.min(1,c.charge+h/.75);out=-60*c.charge;c.effort=c.charge}
+ const act=creActsOf[kind];let hit=0,hit2=0,small=0,effort=0;
+ if(c.charging){c.charge=Math.min(1,c.charge+h/.75);out=-60*c.charge*act.push;effort=c.charge}
  else if(c.attack){
-  const A=c.attack;A.t+=h;dir=A.dir;const up=creEase(creClamp(A.t/.13,0,1)),back=creEase(creClamp((A.t-.13)/.43,0,1)),far=A.power*(kind==='serpent'?330:270);
+  const A=c.attack;A.t+=h;dir=A.dir;const up=creEase(creClamp(A.t/.13,0,1)),back=creEase(creClamp((A.t-.13)/.43,0,1)),far=A.power*act.push*(kind==='serpent'?330:270),t=Math.min(1,A.t/act.span);
   if(kind==='weaver'){
    const go=(up-A.went)*far*c.scale;A.went=up;
    const was=c.body;c.body=creInside([was[0]+dir[0]*go,was[1]+dir[1]*go]);c.center=[c.center[0]+c.body[0]-was[0],c.center[1]+c.body[1]-was[1]]
   }else out=far*up*(1-back);
-  c.effort=A.power*(1-back);if(A.t>=.56)c.attack=null
- }else c.effort*=1-near(.08);
+  hit=A.power*creBurst(t,act.peak);if(act.second)hit2=A.power*creBurst(t,act.second);if(act.shrink)small=A.power*Math.sin(Math.PI*creClamp((t-.49)/.51,0,1));
+  effort=A.power*(act.span>.56?1-t:1-back);if(act.turn)c.turn=(c.turn+h/act.span*CRE_TAU)%CRE_TAU;
+  // The Swarm gathers again where it looked.
+  if(act.flies){const go=creEase(creClamp((t-.23)/.55,0,1)),to=creInside(A.point);c.body=[A.from[0]+(to[0]-A.from[0])*go,A.from[1]+(to[1]-A.from[1])*go];c.vel=[0,0]}
+  if(act.wave&&!A.rang){A.rang=true;if(c.waves.length<8)c.waves.push({t:0,at:kind==='scorpion'?A.point:c.center.slice(),power:A.power})}
+  if(t>=1&&A.t>=.56)c.attack=null
+ }
+ // A ring runs to its end, also when the next act sends another after it.
+ for(const w of c.waves)w.t+=h;if(c.waves.length&&c.waves[0].t>=(act.wave||0))c.waves.shift();
+ // Cut off, an act runs out within a moment instead of stopping: some of them fill the picture. The two oldest kinds draw their effort at once.
+ const out1=near(.09),ease=(was,to)=>to>was?to:was+(to-was)*out1;c.hit=Math.max(hit,c.hit+(0-c.hit)*out1);c.hit2=Math.max(hit2,c.hit2*(1-out1));c.shrink=ease(c.shrink,small);
+ if(c.charging||c.attack)c.effort=kind==='watcher'?effort:c.effort+(effort-c.effort)*near(.03);else c.effort*=1-near(.08);
+ // Where a tail, an arm or the insects point: the gaze, and during the act the place it is meant for.
+ const point=c.attack?c.attack.point:c.target;c.aim??=point.slice();c.aim=[c.aim[0]+(point[0]-c.aim[0])*near(.05),c.aim[1]+(point[1]-c.aim[1])*near(.05)];c.side+=(Math.tanh(c.look[0]*4)-c.side)*near(.17);
  // On the wood alone the body sits on a branch. It changes to another only when that one is clearly nearer, so it does not flutter between two.
  let aim=c.body;
  if(how.surface==='wood'){
@@ -3940,9 +4002,11 @@ function creStep(c,h,how){
  c.slackT+=h;const rest=1-creEase(Math.min(1,c.slackT/c.slackIn));c.push=[dir[0]*out*c.scale+c.slack[0]*rest,dir[1]*out*c.scale+c.slack[1]*rest];
  const gx=c.target[0]-c.center[0]-c.push[0],gy=c.target[1]-c.center[1]-c.push[1],g=Math.hypot(gx,gy),u=creUnit(gx,gy),r=Math.min(1,g/175),e=near(.055);
  c.look=[c.look[0]+(u[0]*r-c.look[0])*e,c.look[1]+(u[1]*r-c.look[1])*e];
- if(creLimbs[kind])creFeet(c,h,kind,holds);else creSpine(c,h);
+ if(creLimbs[kind])creFeet(c,h,kind,holds);else if(creSpined[kind])creSpine(c,h);
  // The abdomen of the weaver hangs behind on a spring.
- const at=creatureAt(c);for(const k of [0,1]){c.bellyVel[k]+=((at[k]+(k?83*c.scale:0)-c.belly[k])*160-c.bellyVel[k]*17)*h;c.belly[k]+=c.bellyVel[k]*h}
+ const at=creatureAt(c);for(const k of [0,1]){c.bellyVel[k]+=((at[k]+(k?-104*c.scale:0)-c.belly[k])*160-c.bellyVel[k]*17)*h;c.belly[k]+=c.bellyVel[k]*h}
+ // A pounce does not tear it off.
+ const seat=[at[0],at[1]-104*c.scale],trail=creGap(c.belly,seat),most1=52*c.scale;if(trail>most1)c.belly=[seat[0]+(c.belly[0]-seat[0])*most1/trail,seat[1]+(c.belly[1]-seat[1])*most1/trail];
 }
 /** Where the body is drawn: with the lunge. */
 const creatureAt=c=>creInside([c.center[0]+c.push[0],c.center[1]+c.push[1]],40);
@@ -3995,15 +4059,526 @@ function creSpine(c,h){
  let a=c.heading+Math.PI;
  for(let i=1;i<S.length;i++){const p=S[i-1],q=S[i];a+=creClamp(creTurn(Math.atan2(q[1]-p[1],q[0]-p[0])-a),-.195,.195);S[i]=[p[0]+Math.cos(a)*link,p[1]+Math.sin(a)*link]}
 }
-/** Sixteen points for the shader: the ends of the limbs and the abdomen, or the spine behind the head. */
+/** Has it the limbs or the spine its kind needs? */
+const creatureSeated=(c,kind)=>!!c.body&&(creLimbs[kind]?c.grips.length>0:!creSpined[kind]||c.spine.length>0);
+/** Sixteen points for the shader of the Watcher: the ends of its limbs. The other kinds go as a list of parts. */
 function creaturePoints(c,kind){
- const out=kind==='serpent'?c.spine.filter((_,i)=>i&&i%5===0):[...c.grips.map(g=>g.p),...(kind==='weaver'?[c.belly]:[])];
+ const out=kind==='watcher'?c.grips.map(g=>g.p):[];
  while(out.length<16)out.push([0,0]);return out.slice(0,16)
 }
+// Shapes for the creatures that are made of plates. A part is drawn once with a pen, in the words of an SVG path, and becomes triangles; a frame then only says which part goes where.
+// Pure, like creature-sim.js: nothing here knows the page or the graphics card. What comes out is described at creatureParts.
+const creTimes=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+const crePut=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+/** Where the next thing goes: at() moves, turns and scales for what it runs, paired() runs it for both sides, -1 and 1. */
+function crePlace0(){
+ const o={m:[1,0,0,1,0,0],
+  at(x,y,a,sx,run,sy=sx){const was=o.m,c=Math.cos(a),s=Math.sin(a);o.m=creTimes(was,[c*sx,s*sx,-s*sy,c*sy,x,y]);run();o.m=was},
+  paired(run,acrossY=false){for(const k of [-1,1])o.at(0,0,0,acrossY?1:k,()=>run(k),acrossY?k:1)}
+ };return o
+}
+/** The outlines of a path: M, L, Q, C and Z, absolute. Curves become short straight pieces. */
+function creOutlines(path){
+ const t=path.match(/[MLQCZ]|-?\d*\.?\d+/g),out=[];let at=0,op='',p=null,line=null;const n=()=>+t[at++],pt=()=>[n(),n()];
+ while(at<t.length){
+  if(/[MLQCZ]/.test(t[at]))op=t[at++];
+  if(op==='M'){line={points:[p=pt()],closed:false};out.push(line);op='L'}
+  else if(op==='L')line.points.push(p=pt());
+  else if(op==='Z'){line.closed=true;op=''}
+  else if(op==='Q'||op==='C'){
+   const a=p,b=pt(),c=op==='C'?pt():null,e=pt(),long=creGap(a,b)+(c?creGap(b,c)+creGap(c,e):creGap(b,e)),steps=Math.max(4,Math.min(14,Math.ceil(long/14)));
+   for(let i=1;i<=steps;i++){const u=i/steps,v=1-u;line.points.push([0,1].map(k=>c?a[k]*v*v*v+3*b[k]*u*v*v+3*c[k]*u*u*v+e[k]*u*u*u:a[k]*v*v+2*b[k]*u*v+e[k]*u*u))}p=e
+  }else throw Error('creature path: '+path)
+ }
+ for(const l of out){const q=l.points;l.points=q.filter((v,i)=>!i||creGap(v,q[i-1])>1e-3);if(l.closed&&creGap(l.points[0],l.points.at(-1))<1e-3)l.points.pop()}
+ return out
+}
+/** Triangles of a closed outline without holes, as indices: corners are cut off one after the other. */
+function creTriangles(p){
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),n=p.length;let area=0;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];area+=a[0]*b[1]-b[0]*a[1]}
+ const left=[...p.keys()],out=[];if(area<0)left.reverse();
+ while(left.length>3){
+  let cut=-1,flat=-1,most=-Infinity;
+  for(let i=0;i<left.length;i++){
+   const [a,b,c]=[left[(i+left.length-1)%left.length],left[i],left[(i+1)%left.length]],k=cross(p[a],p[b],p[c]);if(Math.abs(k)<1e-6){flat=i;break}if(k<0)continue;
+   if(left.some(j=>j!==a&&j!==b&&j!==c&&cross(p[a],p[b],p[j])>=0&&cross(p[b],p[c],p[j])>=0&&cross(p[c],p[a],p[j])>=0))continue;
+   // The roundest corner first keeps slivers away.
+   const v=k/(creGap(p[a],p[b])**2+creGap(p[b],p[c])**2+creGap(p[c],p[a])**2);if(v>most){most=v;cut=i}
+  }
+  if(flat>=0){left.splice(flat,1);continue}
+  if(cut<0)throw Error('creature outline crosses itself: '+JSON.stringify(p));
+  out.push(left[(cut+left.length-1)%left.length],left[cut],left[(cut+1)%left.length]);left.splice(cut,1)
+ }
+ if(left.length===3)out.push(...left);return out
+}
+/** Colours of a gradient or a plain colour, each a row of the paint table. The same colours are the same row. */
+function crePaints(){
+ const rows=[],known=new Map,parse=h=>[1,3,5,7].map((i,k)=>i<h.length?parseInt(h.slice(i,i+2),16)/255:1);
+ return {rows,row(colors){const list=[].concat(colors),key=list.join();if(!known.has(key)){known.set(key,rows.length);rows.push(list.map(parse))}return known.get(key)}}
+}
+const CRE_PAINT=64;
+// A vertex: x, y, how far along the paint (u, and v for a round one), the row of the paint, 1 for a round one.
+function crePen(paints,emit){
+ const o=crePlace0(),flat=fill=>typeof fill==='string'?{row:paints.row(fill),at:()=>[0,0,0]}:fill.round?
+  {row:paints.row(fill.colors),at:([x,y])=>[(x-fill.round[0])/fill.round[2],(y-fill.round[1])/fill.round[2],1]}:
+  {row:paints.row(fill.colors),at:([x,y])=>{const [a,b,c,d]=fill.along,l=(c-a)**2+(d-b)**2;return [((x-a)*(c-a)+(y-b)*(d-b))/l,0,0]}};
+ const put=(paint,...points)=>{for(const p of points){const [u,v,round]=paint.at(p);emit(...crePut(o.m,...p),u,v,paint.row,round)}};
+ const stroke=(points,closed,color,w)=>{
+  const paint=flat(color),h=w/2,n=points.length,last=closed?n:n-1;
+  for(let i=0;i<last;i++){
+   const a=points[i],b=points[(i+1)%n],[x,y]=creUnit(b[0]-a[0],b[1]-a[1]),nx=-y*h,ny=x*h;put(paint,[a[0]+nx,a[1]+ny],[a[0]-nx,a[1]-ny],[b[0]+nx,b[1]+ny],[b[0]+nx,b[1]+ny],[a[0]-nx,a[1]-ny],[b[0]-nx,b[1]-ny]);
+   if(!closed&&i===last-1)continue;
+   // The corner at b: a point, or cut flat where it would run far out.
+   const c=points[(i+2)%n],[p,q]=creUnit(c[0]-b[0],c[1]-b[1]),side=x*q-y*p>0?-1:1,s=[b[0]+nx*side,b[1]+ny*side],e=[b[0]-q*h*side,b[1]+p*h*side],mid=creUnit(s[0]+e[0]-2*b[0],s[1]+e[1]-2*b[1]),cos=(mid[0]*nx+mid[1]*ny)*side/h;
+   put(paint,b,s,e);if(cos>.2){const far=h/cos;put(paint,s,[b[0]+mid[0]*far,b[1]+mid[1]*far],e)}
+  }
+ };
+ return Object.assign(o,{
+  shape(path,fill,edge,w=1.5){for(const l of creOutlines(path)){if(fill){const paint=flat(fill);for(const i of creTriangles(l.points))put(paint,l.points[i])}if(edge)stroke(l.points,l.closed,edge,w)}},
+  line:(points,color,w)=>stroke(points,false,color,w),
+  curve([a,b,c,d],color,w){const f=v=>v.map(n=>n.toFixed(3)).join(' ');o.shape(`M${f(a)} C${f(b)} ${f(c)} ${f(d)}`,null,color,w)},
+  disc(x,y,r,fill,edge,w=1){const n=r>120?72:r>30?40:20,points=Array.from({length:n},(_,i)=>[x+r*Math.cos(i*CRE_TAU/n),y+r*Math.sin(i*CRE_TAU/n)]);if(fill){const paint=flat(fill);for(let i=1;i<n-1;i++)put(paint,points[0],points[i],points[i+1])}if(edge)stroke(points,true,edge,w)},
+  /** A soft round light or shadow of radius r (and ry). */
+  glow(x,y,r,colors,ry=r){const paint={row:paints.row(colors),at:([a,b])=>[a,b,1]};o.at(x,y,0,r,()=>put(paint,[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]),ry)}
+ })
+}
+// Ribbons: a strip that the shader lays along a curve. x goes along it, y is -1 or 1 across. The number is how many pieces it has.
+const creStrips=[1,6,16,44];
+/**
+ * Every part as one block of numbers, for both renderers.
+ *   parts  name -> a function that draws it with a pen
+ *   inks   colours that only ribbons use, each a colour or a list from edge to edge
+ * Returns {index: name -> number of the part, paint(colors) -> its row, table: [start, count] by part, data: Float32Array}
+ * data: parts, vertices, rows of paint, 0; then start and count of each part; then 8 numbers a vertex (x, y, u, v, row, round, 0, 0); then CRE_PAINT colours a row, filled up with zeros to whole vec4.
+ */
+function creatureParts(parts,inks){
+ const paints=crePaints(),v=[],table=[],index={},add=(name,run)=>{const from=v.length/8;run();index[name]=table.length;table.push([from,v.length/8-from])};
+ for(const n of creStrips)add('strip'+n,()=>{for(let i=0;i<n;i++)for(const [x,y] of [[0,-1],[0,1],[1,-1],[1,-1],[0,1],[1,1]])v.push((i+x)/n,y,0,0,0,0,0,0)});
+ for(const name in parts)add(name,()=>parts[name](crePen(paints,(...n)=>v.push(...n,0,0))));
+ for(const c of inks)paints.row(c);const fixed=paints.rows.length;
+ const head=[table.length,v.length/8,fixed,0,...table.flat()];while(head.length%4)head.push(0);
+ const colours=paints.rows.flatMap(row=>Array.from({length:CRE_PAINT},(_,i)=>{const x=i/(CRE_PAINT-1)*(row.length-1),k=Math.min(row.length-1,Math.floor(x)),a=row[k],b=row[Math.min(row.length-1,k+1)];return a.map((n,j)=>n+(b[j]-n)*(x-k))}).flat());
+ return {index,table,data:new Float32Array([...head,...v,...colours]),paint(c){const r=paints.row(c);if(r>=fixed)throw Error('creature ink '+c);return r}}
+}
+// A thing in a frame: 16 numbers. A part: its number, alpha, -1, 1 for the wood only; its six numbers of place; the rest 0. A ribbon: its strip, alpha, its paint, wood only; four points; half the width at both ends, 1 for a tentacle, its phase.
+const CRE_ITEM=16,CRE_ITEMS=4096;
+/** Collects the things of a frame, in the order they are drawn. */
+function creatureList(mesh){
+ const o=crePlace0(),data=new Float32Array(CRE_ITEM*CRE_ITEMS);let n=0;
+ const item=(...v)=>{if(n<CRE_ITEMS)data.set(v,CRE_ITEM*n++)},wide=()=>Math.sqrt(Math.abs(o.m[0]*o.m[3]-o.m[1]*o.m[2]));
+ return Object.assign(o,{
+  clear(){n=0;o.m=[1,0,0,1,0,0]},
+  /** Whether that many more fit. */
+  room:many=>n+many<=CRE_ITEMS,
+  taken:()=>data.subarray(0,n*CRE_ITEM),
+  part(name,alpha=1,wood=0){const i=mesh.index[name];if(i===undefined)throw Error('creature part '+name);if(alpha>.003)item(i,alpha,-1,wood,...o.m)},
+  stamp(name,p,r,ry=r,alpha=1){o.at(p[0],p[1],0,r,()=>o.part(name,alpha),ry)},
+  ribbon([a,b,c,d],color,w0,{w1=w0,steps=16,alpha=1,wood=0,arm=0,phase=0}={}){const k=wide();if(alpha>.003)item(mesh.index['strip'+steps],alpha,mesh.paint(color),wood,...crePut(o.m,...a),...crePut(o.m,...b),...crePut(o.m,...c),...crePut(o.m,...d),w0*k/2,w1*k/2,arm,phase)},
+  line(a,b,color,w0,w1=w0){const at=u=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];o.ribbon([a,at(1/3),at(2/3),b],color,w0,{w1,steps:1})}
+ })
+}
+/** What the graphics card runs through: for each corner of each thing its number, with the number of the thing above bit 20. */
+function creatureCorners(table,list,out){
+ let n=0;for(let i=0;i<list.length/CRE_ITEM;i++){const [from,count]=table[list[i*CRE_ITEM]];if(n+count>out.length)break;for(let k=0;k<count;k++)out[n++]=((i<<20)|(from+k))>>>0}
+ return n
+}
+// The creatures that are made of plates: their parts, and for each kind the way a pose becomes a list of parts. Pure: the pose comes from creature-sim.js, the list goes to creature-parts.glsl. The Watcher has a shader of its own.
+const creatureArt=(()=>{
+ const {sin,cos,PI,min,max,abs,hypot,floor}=Math,tau=2*PI,add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+ const unit=p=>creUnit(p[0],p[1]),polar=(a,r=1)=>[cos(a)*r,sin(a)*r],normal=p=>[-p[1],p[0]],angle=p=>Math.atan2(p[1],p[0]),clamp=creClamp,smooth=creEase,dist=creGap,pow=Math.pow;
+ const cubic=([a,b,d,e],u)=>{const h=1-u;return [0,1].map(i=>a[i]*h*h*h+3*b[i]*u*h*h+3*d[i]*u*u*h+e[i]*u*u*u)};
+ const lin=(x,y,u,v,colors)=>({along:[x,y,u,v],colors}),round=(x,y,r,colors)=>({round:[x,y,r],colors});
+ // Materials, dark edge to dark edge.
+ const chitin=['#0b0719','#452148','#180f29','#111323','#384961','#90b1c6','#170e28'],shellEdge='#8593ac';
+ const jade=['#030c15','#1d4844','#638e56','#14322d','#0a171d'],gold=['#382318','#bf8f37','#ffeeae','#a5893e','#1c2422'];
+ const ivory=['#312033','#9d754f','#fff1b9','#dbc196','#503d39','#171520'],amethyst=['#100c22','#462874','#d484fb','#4b2879','#170d29','#04091a'];
+ const ice=['#0c1931','#487ca0','#defcff','#5cacdd','#204461','#070d18'],bronze=['#23111c','#ad4d16','#fff292','#e48822','#633515','#100b14'];
+ const crimson=['#27070e','#a81738','#ff9660','#c72041','#4c061d','#170611'],acid=['#1b2715','#779149','#eeffb4','#6fa04a','#19241d'];
+ const lights={shade:['#01050aff','#01050aec','#01050a00'],aura:['#4fffe45c','#2acfdc26','#1dc7f800'],ember:['#ff7031e0','#fc132670','#ee091721','#93072a00'],venom:['#faff94ef','#adff3d77','#43ed371a','#24ec4900'],violet:['#ffb5ffdf','#9b24f666','#9b24f626','#9b24f600'],blue:['#ccffffcc','#3586ff80','#3586ff26','#3586ff00']};
+ // Long bones, 100 along and 12 to each side, by what they are made of.
+ const bones={violetLeg:[amethyst,'#bf62ff'],bronzeLeg:[bronze,'#ff7433'],jadeLeg:[jade,'#9dae78'],ivoryLeg:[ivory,'#dae48b'],ivoryArm:[ivory,'#ddee90'],jadeArm:[jade,'#dcee77'],jadeNeck:[jade,'#bdeb77'],jaw:[ivory,'#efc77b'],scorpionLeg:[bronze,'#e8ad56'],scorpionFoot:[bronze,'#ad7931'],clawArm:[bronze,'#fbbc4c'],clawWrist:[bronze,'#ff9453'],iceArm:[ice,'#beefff'],iceHand:[ice,'#77b2d6'],iceFinger:[ice,'#d0faff'],iceTip:[ice,'#aac3ef']};
+ const joints={jadeJoint:jade,acidJoint:acid,bronzeJoint:bronze};
+ // The profile of ribbons, from edge to edge.
+ const arm=['#9752c4','#100c22','#462874','#b368f6','#d484fb','#4b2879','#170d29','#c88bff'],vein=['#320422','#320422','#a2113b','#ff614d','#ffdfac','#ff614d','#a2113b','#320422','#320422'],root=['#a0193b','#c23040','#ff5e50','#ff8a68','#ff5e50','#c23040','#a0193b'],veil=['#689ee408','#689ee44d','#a9cdf366','#689ee44d','#689ee408'];
+ const wave=c=>[c+'00',c+'20',c+'40',c+'70','#fff4c8d0',c+'70',c+'40',c+'20',c+'00'];
+ const orange='#ff9747',tongue='#f96430',slash='#bbff33',flash='#faffca',feeler='#9acd79',twig='#e53755',tail='#572419',talonTip='#d5feff',bronzeClaw='#ff8123',boneWave=wave('#ff6628'),bloodWave=wave('#f00630');
+ const inks=[arm,vein,root,veil,orange,tongue,slash,flash,feeler,twig,tail,talonTip,bronzeClaw,boneWave,bloodWave];
+ const swarmInks=['#e6f187','#35ffba','#bb83ff','#6effd8','#ffbe61'];
+
+ const parts={};
+ for(const k in lights)parts[k]=g=>g.glow(0,0,1,lights[k]);
+ for(const k in bones)parts[k]=g=>{const [m,edge]=bones[k];
+  g.shape('M-4 0 L3 -11 L16 -13 Q56 -5 89 -8 L101 0 L92 7 L64 4 L12 11Z',lin(0,-13,0,10,m),edge,1.1);g.shape('M2 -3 L8 -8 L68 -5 L21 -4Z','#ffffff86');g.shape('M6 0 L15 -2 L81 0 L19 4Z','#000818ae')};
+ for(const k in joints)parts[k]=g=>g.disc(0,0,1,round(-.26,-.35,1.34,joints[k]),joints[k][2],.07);
+ const def=o=>Object.assign(parts,o);
+
+ // The Weaver, a black widow: graphite plates, embers under them, an hourglass on the abdomen.
+ const scythe=spurs=>g=>{
+  g.shape('M-6 0 L3 -18 L18 -21 Q46 -13 100 -4 L101 3 Q59 2 20 13 L5 16Z',lin(0,-22,0,18,chitin),shellEdge,1);g.shape('M0 0 L11 -9 L45 -5 L85 -2 L41 -1 L9 9Z','#090919');g.shape('M2 0 L13 -6 L52 -4 L15 -2Z','#fd4e41');g.shape('M8 -16 L35 -14 L19 -10Z','#cee5fb');
+  if(spurs)for(let j=0;j<3;j++)g.at(15+j*17,-13+j*2,0,1-j*.17,()=>{g.shape('M-4 1 L-16 -30 Q-4 -13 13 3Z','#1c162c','#98a2bc',.9);g.shape('M-16 -30 L0 0 L6 2Z','#ad5368')},1-j*.25)
+ };
+ def({
+  scythe:scythe(false),scytheSpurs:scythe(true),
+  weaverKnee(g){g.shape('M-34 -8 L-7 -22 L54 -43 L17 -11 L12 6 L-9 15 L-32 12 L-14 1Z',lin(0,-30,0,20,chitin),shellEdge);g.shape('M-16 -6 L1 -12 L32 -29 L0 -4 L-9 4Z','#ff4628');g.glow(0,-8,24,lights.ember)},
+  weaverBelly(g){
+   g.shape('M0 -166 Q151 -23 38 86 L0 108 L-38 86 Q-151 -23 0 -166Z','#070715','#57334d',3);
+   g.paired(()=>{
+    g.shape('M0 -139 L26 -109 L76 -125 L68 -86 L113 -96 L91 -46 L108 -25 L72 42 L14 76 L0 61Z',lin(0,0,105,-25,chitin),shellEdge);
+    for(let j=0;j<4;j++)g.at(0,j*37-55,0,[.76,1,.91,.73][j],()=>{g.shape('M9 39 Q49 -2 70 -1 L114 -48 L91 4 L60 14 L13 45Z',lin(15,28,81,-14,chitin),'#8b4765',1.6);g.shape('M34 22 L80 -1 L98 -20 L85 1Z','#ff6146')},1)
+   })
+  },
+  weaverGlass(g){
+   g.shape('M0 -129 L12 -85 L44 -69 L10 -7 L31 40 L0 72 L-31 40 L-10 -7 L-44 -69 L-12 -85Z','#080519','#ee3043',3);
+   g.shape('M-32 -63 L0 -46 L32 -63 L4 -5 L21 36 L0 59 L-21 36 L-4 -5Z',lin(0,-64,0,59,['#ffb044','#ff1739','#7b021c','#ff4b20']));g.shape('M0 -39 L5 -26 L0 -9 L-5 -26Z M0 18 L7 36 L0 48 L-7 36Z','#fff4af')
+  },
+  weaverSkull(g){g.shape('M0 -71 L89 -28 L68 69 L0 116 L-68 69 L-89 -28Z','#070612')},
+  weaverCheek(g){for(let j=0;j<3;j++)g.at(0,34*j-32,0,1,()=>{g.shape('M4 27 L27 1 L99 -28 L76 1 L95 -3 L69 28 L35 45Z',lin(10,5,71,39,chitin),shellEdge);g.shape('M36 24 L64 9 L83 -3 L60 19Z','#b75262')})},
+  weaverFang(g){
+   g.shape('M-22 -19 Q21 -26 26 17 Q26 61 -11 106 Q5 45 -18 23Z',lin(-20,25,24,44,['#170914','#852740','#ffcb92','#713650','#120d1d']),'#d08f8d',2);g.shape('M-11 106 Q5 45 -10 20 L12 37Z','#ffe1b5');
+   g.shape('M-4 -9 L30 7 L47 45 L25 24 L12 31 L-20 12Z',lin(-11,-5,26,26,chitin),shellEdge)
+  },
+  weaverBrow(g){g.shape('M0 8 L42 -29 L82 -39 L57 2 L81 -4 L51 37 L4 66Z',lin(2,32,66,-1,chitin),shellEdge);g.shape('M0 10 L15 32 L60 9 L12 48Z','#a9c3da')},
+  weaverEyes(g){g.shape('M7 72 L58 47 L40 69 L18 76Z M48 72 L70 52 L64 70Z','#ff351c')},
+  weaverPupil(g){g.shape('M16 70 L42 59 L33 69Z','#fff4ac')},
+  weaverNose(g){g.shape('M0 -32 L17 12 L0 66 L-17 12Z',lin(-18,0,18,0,chitin),'#ad6881');g.shape('M0 -15 L5 12 L0 41 L-5 12Z','#f9352d')}
+ });
+
+ // The Serpent, a viper: rows of keeled scales, and a hood of ribs that opens.
+ for(let phase=0;phase<6;phase++)parts['scales'+phase]=g=>{
+  const colors=['#021216','#245353','#0e2926','#4b8655','#75a069','#0b3438','#06111c'];if(phase===1)colors.splice(2,3,'#a08f43','#443f1d','#e3c860');const skin=lin(0,-98,0,98,colors);
+  g.shape('M-18 -90 L58 -90 L58 90 L-18 90Z',skin);
+  for(let j=-4;j<=4;j++)g.at(-36+abs(j)*7,j*21,0,1-.08*abs(j),()=>{
+   const mark=(phase+abs(j))%6===0;
+   g.shape('M-34 0 L5 -15 L43 -10 L56 0 L43 10 L5 15Z',mark?['#f1ff90','#dbec5a','#aec844','#75914a','#194a40'][abs(j)]:(phase+abs(j))%6>3?'#051b22':skin,'#07161a',1.7);
+   g.line([[-32,0],[6,-13],[36,-10]],mark?'#ffffbf':'#94c68f',1.3);g.line([[-18,0],[12,-3],[30,0]],mark?'#5f6417':'#0c2929',2)
+  },1)
+ };
+ def({
+  serpentCore(g){g.disc(0,0,1,'#0e342e')},
+  serpentHood(g){g.shape('M-24 11 Q-82 155 -222 96 L-168 58 L-252 62 L-157 20Z',lin(-170,12,-153,107,jade),'#8bb47c',2);
+   for(let j=0;j<8;j++)g.at(-50-15*j,35-2*j,j*.106-.52,.9,()=>{g.shape('M3 -11 Q-9 63 -164 106 L-126 70 L-145 69 L-69 21Z',lin(-85,29,-49,93,jade),'#95ad67');g.shape('M-164 106 L-112 72 L-33 37 L-88 68Z',lin(-158,103,-32,35,gold));g.shape('M-79 64 L-115 79 L-65 46Z','#c9ff4d')},1-.063*j)},
+  serpentSkull(g){g.shape('M-109 0 L-84 -82 L-17 -88 L104 -44 L138 -18 L138 18 L104 44 L-17 88 L-84 82Z','#061017','#b9c07d',2)},
+  serpentJaw(g){
+   g.shape('M-32 -25 L61 -22 L102 -6 L80 11 L26 17 L-29 12Z','#431223','#ac7546');g.shape('M-65 -20 Q-17 15 82 -17 L91 0 Q46 24 -38 21Z',lin(0,-15,4,22,gold),'#392818');
+   for(let j=0;j<4;j++)g.at(j*14-14,9-j*2,0,1,()=>g.shape('M0 -5 L13 0 L3 20Z','#ead9a4'));g.shape('M43 -7 L76 1 Q102 18 118 67 Q86 29 55 26Z',lin(59,0,63,32,gold),'#ead79f')
+  },
+  serpentCheek(g){
+   g.shape('M-87 -1 L-139 101 L-47 92 L58 62 L119 24 L124 0Z',lin(-43,0,-26,98,jade),'#86b56e');
+   for(let j=0;j<4;j++)g.at(-71+20*j,41+6*j,0,1,()=>{g.shape('M66 -6 L-43 25 L-120 64 L-56 9 L-80 11 L-32 -10Z',lin(0,-18,12,33,jade),'#839a60');g.shape('M-120 64 L-44 15 L-20 10Z','#c4be70')});
+   g.shape('M-28 55 L-42 28 L61 27 L47 50 L0 65Z','#050a0d')
+  },
+  serpentEye(g){g.shape('M-26 47 Q15 16 55 39 Q25 73 -26 47Z','#d9ff41','#fcffbb',2)},
+  serpentPupil(g){g.shape('M-9 0 L0 -16 L9 0 L0 13Z','#040910')},
+  serpentBrow(g){
+   g.shape('M61 31 Q6 29 -112 99 L-56 35 L-159 48 L-56 7 L8 6Z',lin(-21,0,-10,65,gold),'#d7c880');g.shape('M50 29 L-46 23 L-105 78 L-49 37Z','#0a2425');g.shape('M0 0 L-49 13 L-8 26 L49 30 L89 20 L103 0Z',lin(15,0,11,30,jade),'#9fa453');
+   g.shape('M48 36 L78 15 L114 11 L134 26 L105 43 L56 55 L20 67Z',lin(80,17,88,55,jade),'#83ad6c');g.shape('M85 28 L114 25 L101 35 L81 36Z','#01070c','#c8b56b')
+  },
+  serpentCrest(g){
+   g.shape('M-95 0 L-43 -24 L21 0 L-43 24Z',lin(-45,-22,-45,24,jade),'#d1c779');g.shape('M-78 0 L-38 -8 L-7 0 L-38 8Z','#caff48');g.shape('M16 0 L62 -19 L113 -15 L142 0 L113 15 L62 19Z',lin(80,-20,80,20,jade),'#bcb871');g.shape('M26 0 L75 -5 L128 0 L72 2Z','#dbde86')
+  }
+ });
+
+ // The Centipede.
+ const segment=lit=>g=>{
+  g.shape('M-37 -64 L13 -51 Q55 0 13 51 L-37 64 L-15 28 L-30 0 L-15 -28Z',lin(0,-63,0,60,amethyst),'#cf8afd',1.8);g.shape('M-17 -36 Q-2 0 -17 36 L9 21 L28 0 L9 -21Z','#090719');g.shape('M-17 0 L2 -11 L18 0 L2 11Z',lit?'#fff9a4':'#ff6122');if(lit)g.glow(0,0,44,lights.ember)
+ };
+ def({
+  segment:segment(false),segmentLit:segment(true),
+  centipedeFang(g){g.shape('M-28 -6 Q84 86 143 -31 Q80 33 38 -13 L36 3 L16 -10Z',lin(0,-14,30,54,bronze),'#ffbd5e',2);g.shape('M35 11 L69 7 L53 19 L89 17 L75 32Z','#ffda77')},
+  centipedeCheek(g){g.shape('M-93 91 L-53 11 L50 0 L87 26 L32 60 L-20 76 L-3 55Z',lin(0,64,-23,-12,amethyst),'#d393ff');g.glow(40,40,65,lights.ember);g.shape('M0 57 L65 26 L31 52Z','#fff169')},
+  centipedeCrest(g){g.shape('M-58 0 L-4 -41 L53 -24 L85 0 L53 24 L-4 41Z',lin(0,-39,0,38,amethyst),'#e288ff');g.shape('M-40 0 L0 -12 L68 0 L0 12Z','#ff711f')}
+ });
+
+ // The Mantis.
+ def({
+  mantisWing(g){g.shape('M0 48 Q102 116 47 201 L0 377Z',lin(0,45,71,68,jade),'#7ab38b');g.shape('M0 49 L97 73 Q108 183 19 321Z',lin(11,100,81,167,acid),'#bbda87');for(let j=0;j<8;j++)g.line([[16,86+j*23],[92-j*8,97+j*19]],'#18342c',2)},
+  mantisBlade(g){
+   g.shape('M-15 19 Q-74 -85 -222 -165 Q-29 -134 26 -29 L14 48Z',lin(-99,-141,-132,-74,ivory),'#efffb5',2);g.shape('M-220 -165 Q-86 -135 1 -32 L-72 -92Z','#caff34');
+   for(let j=0;j<7;j++)g.at(-28-15*j,-24-j*17,0,1,()=>g.shape('M0 -12 L-30 5 L11 3Z','#defb73'))
+  },
+  mantisBody(g){
+   g.shape('M0 164 L-61 66 L-22 -56 L-49 -182 L49 -182 L22 -56 L61 66Z',lin(-48,0,51,0,jade),'#ccfc97',3);g.shape('M0 156 L-9 -68 L0 -164 L9 -68Z','#baff3c');for(let j=0;j<6;j++)g.paired(()=>g.line([[5,87-j*23],[36-j*4,54-j*21]],'#bfff78',2))
+  },
+  mantisFace(g){
+   g.shape('M0 81 L-3 -34 L109 -80 L82 -17 L40 28 L12 60Z',lin(0,-40,65,38,acid),'#c2f2b3');g.shape('M21 3 L91 -62 L76 -21 L39 17Z','#0c160a');g.glow(57,-15,69,lights.venom);g.shape('M30 2 L81 -44 L63 -9Z','#f2ff56');g.shape('M12 30 L43 30 L20 83 L22 54Z','#eee2ae')
+  }
+ });
+
+ // The Kraken.
+ def({
+  cup(g){g.disc(0,0,1,'#1a0b37','#66f9ed',.35)},
+  krakenMantle(g){
+   g.shape('M0 -269 C-211 -125 -134 20 -91 66 Q0 118 91 66 C134 20 211 -125 0 -269Z',lin(-135,0,146,0,amethyst),'#b47bf7',3);
+   g.paired(()=>{
+    g.shape('M3 -251 Q100 -185 172 -77 L95 -92 L133 -29 L75 -41 L24 34Z',lin(19,-82,110,-126,amethyst),'#8b73d4');for(let j=0;j<6;j++)g.curve([[0,-209+j*26],[45,-149+j*23],[55,-168+j*22],[103,-107+j*17]],'#d09af5',2);
+    g.shape('M15 62 L39 1 L142 -12 L125 66 L68 96Z','#130827','#9662dd',3);g.glow(85,41,98,lights.aura);g.shape('M34 26 Q80 60 127 12 Q81 101 34 26Z','#7cfff4')
+   })
+  },
+  krakenPupil(g){g.shape('M-9 -13 L10 -13 L0 19Z','#1e0c30')},
+  krakenFace(g){
+   g.paired(()=>g.shape('M2 140 L8 68 L51 82 L62 143 L26 110Z',lin(0,65,40,130,amethyst),'#bc8cff'));g.shape('M0 -147 L21 -50 L0 59 L-21 -50Z','#311963','#6fd7fb');g.glow(0,-53,73,lights.aura);g.shape('M0 -117 L7 -56 L0 1 L-7 -56Z','#8fffff')
+  }
+ });
+
+ // The Skull.
+ for(let k=0;k<3;k++)parts['vortex'+k]=g=>g.shape('M0 -99 Q73 -105 90 -32 Q68 -83 0 -80Z',amethyst[k+1]);
+ def({
+  vortexHole(g){g.disc(0,0,100,'#020107','#4b2879',3)},
+  skullHorns(g){g.paired(()=>{
+   g.shape('M84 -193 C192 -205 350 -242 298 -399 Q454 -233 267 -129 L143 -57Z',lin(130,-257,291,-110,gold),'#ffdb7c',2);for(let j=0;j<6;j++)g.line([[178+j*27,-170-j*j*2.8],[183+j*27,-124-j*j*2.85]],'#563134',3);
+   g.shape('M159 -100 L351 -184 L279 -89 L354 -99 L190 1Z',lin(168,-172,231,-72,ivory),'#c09361')
+  })},
+  skullJaw(g){g.paired(()=>{
+   g.shape('M0 158 L82 133 L143 29 L165 -70 L121 -59 L73 70 L0 94Z',lin(0,0,140,42,ivory),'#b78568',2.5);for(let i=0;i<5;i++)g.at(12+20*i,85-i*i*1.5,.07*i,1,()=>g.shape('M-9 11 L-7 -22 L7 -31 L10 7Z','#eace99','#572d35'));g.shape('M0 114 L96 83 L48 137 L0 149Z','#2b1526')
+  })},
+  skullDome(g){g.shape('M0 -277 C-229 -278 -233 -103 -168 18 L-106 46 L-89 117 L0 137 L89 117 L106 46 L168 18 C233 -103 229 -278 0 -277Z',lin(-202,-43,186,-114,ivory),'#dfb873',3)},
+  skullSocket(g){g.shape('M22 -64 Q73 -128 177 -103 L148 -8 L67 14 L33 -6Z','#100714','#83473d',4);g.shape('M7 -44 L88 -145 L211 -163 L137 -102 L33 -31Z',lin(97,-162,133,-65,gold),'#eed58c')},
+  skullEye(g){g.shape('M-48 0 Q0 -22 41 0 Q0 24 -48 0Z','#ff4618');g.shape('M-13 0 L0 -11 L14 0 L0 12Z','#fff5ac')},
+  skullCheek(g){
+   g.shape('M47 19 L139 -10 L186 -35 L161 43 L98 48 L81 87Z',lin(84,-6,110,56,ivory),'#bb815d');g.shape('M10 -20 L42 44 L5 34Z','#130b12');for(let i=0;i<5;i++)g.at(10+i*19,102-i*i*.92,i*.05,1,()=>g.shape('M-10 -18 L6 -21 L10 19 L-4 29 L-10 26Z',lin(-10,0,9,0,ivory),'#462230'));
+   g.shape('M81 82 L120 69 L102 135 L73 173Z',lin(72,106,119,114,ivory),'#62333b');g.shape('M4 -237 L64 -183 L29 -175 L46 -134 L0 -74 L13 -171Z','#632131','#e3ad58',2);g.line([[90,-236],[73,-219],[91,-198],[77,-177],[98,-155]],'#3f2530',4)
+  },
+  skullMark(g){g.shape('M0 -220 L11 -172 L0 -106 L-11 -172Z','#ffec97')}
+ });
+
+ // The Scorpion.
+ def({
+  scorpionTail(g){g.shape('M-52 -18 L-26 -42 L35 -30 L49 0 L35 30 L-26 42 L-52 18Z',lin(0,-40,0,40,bronze),'#db7c32',2);g.shape('M-42 0 L-8 -29 L22 -11 L9 0 L22 11 L-8 29Z','#150913');g.shape('M-24 0 L0 -8 L12 0 L0 8Z','#ff6c1b')},
+  scorpionSting(g){g.shape('M-51 -18 Q-6 -79 84 0 Q17 -34 -4 15 L-42 23Z',lin(0,-46,0,30,bronze),'#ffce64',3);g.shape('M-17 -19 L0 -32 L34 -21 L0 -17Z','#fff6a1')},
+  scorpionBack(g){for(let i=0;i<7;i++)g.at(0,-98+i*30,0,.54+i*.087,()=>{
+   g.shape('M-114 -54 L-73 -43 L0 -71 L73 -43 L114 -54 L81 6 L0 36 L-81 6Z',lin(-108,0,109,10,bronze),'#d78333',3);g.shape('M-89 -28 L0 7 L89 -28 L0 25Z','#230d18');g.shape('M-41 -6 L0 2 L41 -6 L0 12Z','#fe551b');g.shape('M-82 -39 L0 -56 L82 -39 L0 -13Z','#2d1010');g.shape('M-29 -40 L0 -44 L30 -40 L0 -27Z','#ff9727')
+  })},
+  scorpionHand(g){
+   g.shape('M-35 -37 Q133 -28 93 124 L-18 225 Q52 114 -43 82 L-71 27Z',lin(-57,-15,96,20,bronze),'#f8bf61',3);for(let i=0;i<4;i++)g.line([[-39+i*20,11],[-18+i*22,29],[-16+i*20,69]],'#5d270c',3);g.shape('M34 131 L16 127 L37 93 L21 84 L79 31Z','#410914')
+  },
+  scorpionThumb(g){g.shape('M-14 -9 Q-101 84 4 190 L-10 133 L9 101 L-15 87 L17 31Z',lin(-57,0,19,0,bronze),'#ffc551',2)},
+  scorpionEye(g){g.glow(42,52,48,lights.ember);g.shape('M15 59 L74 35 L58 55 L31 64Z','#ffe675')}
+ });
+
+ // The Parasite.
+ def({
+  parasiteLobe(g){
+   g.shape('M0 184 C-4 96 177 42 121 -62 Q87 -137 0 -70Z',lin(-5,10,122,-68,crimson),'#ff715f',3);g.shape('M8 -52 Q35 -167 98 -207 L118 -175 Q45 -139 55 -41Z',lin(31,-134,87,-83,crimson),'#ff7b48');
+   for(let j=0;j<5;j++){const y=-56+j*31,c=[[3,y+58],[47,y],[98-j*10,y+48],[128-j*12,y-11]];g.curve(c,'#5b0828',11);g.curve(c,'#ff9776',2.7)}
+  },
+  parasiteEye(g){g.glow(0,0,49,lights.venom);g.shape('M-32 7 L9 -9 L49 -8 L1 9Z','#deff67')},
+  parasitePupil(g){g.disc(0,0,5,'#160212')},
+  parasiteMouth(g){g.shape('M0 166 Q-46 77 0 -128 Q55 41 0 166Z','#250219','#ffce88',3);for(let i=0;i<10;i++)g.paired(()=>g.at(9+sin(i*.34)*11,-73+i*20,.5,1,()=>g.shape('M0 -7 L-20 16 L4 4Z','#fee990')))},
+  node(g){g.disc(0,0,1,'#fff386')}
+ });
+
+ // The Leviathan.
+ def({
+  leviathanSpine(g){g.shape('M206 -48 Q304 -32 357 18 L419 -17 L373 44 L290 23 L249 65Z',lin(288,-40,332,52,amethyst),'#cc86ff');g.shape('M260 -24 L358 10 L330 18Z','#fb59c1')},
+  leviathanDisc(g){g.disc(0,0,278,'#120820','#ff6cbc',5)},
+  leviathanBed(g){g.disc(0,0,238,null,'#260c29',55)},
+  leviathanPlate(g){g.shape('M220 -47 L248 -43 L278 -20 L255 42 L216 45 L194 25Z',lin(237,-38,279,28,crimson),'#a5478f',2)},
+  leviathanTooth(g){g.shape('M-7 -24 L7 -8 Q-3 25 -100 31 Q-48 11 -35 -25Z',lin(-52,-33,-9,30,ivory),'#ffacc3',1.5);g.shape('M-94 29 L-21 -20 L-38 11Z','#fff4d4')},
+  leviathanRim(g){g.disc(0,0,249,null,'#ec27a2',3)},
+  leviathanThroat(g){g.disc(0,0,45,'#000009','#ffc6fb',3)}
+ });
+
+ // The Wraith.
+ def({
+  wraithPalm(g){g.shape('M-22 -19 L21 -19 L46 39 L-17 45Z',lin(-20,0,39,32,ice),'#95cbed')},
+  wraithSpine(g){g.shape('M-25 -9 L0 -19 L25 -9 L7 17 L0 37 L-7 17Z',lin(-15,0,18,0,ice),'#bceefa')},
+  wraithRib(g){g.shape('M4 -9 C212 -101 188 54 30 84 Q207 -24 4 11Z',lin(0,21,157,16,ice),'#a9dfff',2.4)},
+  wraithHeart(g){g.shape('M0 -54 L15 13 L0 97 L-15 12Z','#c4ffff')},
+  wraithAntler(g){g.shape('M47 -4 L130 -53 L127 -158 L151 -91 L229 -155 L255 -260 L254 -185 L335 -247 L260 -128 L278 -92 L230 -112 L152 -37 L62 19Z',lin(69,-9,273,-196,ice),'#93c8ff',2);g.shape('M162 -85 L178 -150 L156 -200 L192 -166 L208 -231 L200 -132Z','#7393b5','#dbffff')},
+  wraithFace(g){g.shape('M0 147 Q-175 8 -64 -99 L0 -139 L64 -99 Q175 8 0 147Z',lin(-108,-12,105,-64,ice),'#a6dff6');g.shape('M0 128 Q-119 -23 0 -92 Q119 -23 0 128Z','#010413','#2e3e6a',4);g.glow(0,0,83,lights.blue);g.shape('M0 -69 L9 -3 L0 86 L-9 -3Z','#deffff')}
+ });
+ // The Swarm.
+ swarmInks.forEach((c,i)=>parts['insect'+i]=g=>{g.line([polar(2.41,10),[6,0],polar(-2.41,10)],c,2.1);g.disc(6,0,1.9,'#f8ffe9')});
+ def({swarmHole(g){g.disc(0,0,1,'#020412')}});
+
+ // From here on: a pose becomes a list. L is a creatureList, c the creature. Everything below is in output pixels.
+ const bone=(L,p,q,r,kind)=>{const len=dist(p,q);if(len>.5)L.at(p[0],p[1],angle(sub(q,p)),len/100,()=>L.part(kind),r/12)};
+ // Which way a point lies, fading within 175 pixels: what points there does not flip over when the point goes through it.
+ const toward=(from,to)=>{const d=sub(to,from);return add([0,0],unit(d),min(1,hypot(d[0],d[1])/175))};
+ const joint=(L,p,r,kind)=>L.stamp(kind,p,r);
+ // A ring on the wood only, of four ribbons.
+ const pulse=(L,p,radius,width,color)=>{const k=.5523*radius;for(let i=0;i<4;i++){const a=i*PI/2,x=polar(a),y=polar(a+PI/2),b=add(p,x,radius),e=add(p,y,radius);L.ribbon([b,add(b,y,k),add(e,x,k),e],color,width,{steps:16,wood:1})}};
+ const grip=(c,i,p)=>c.grips[i]||{p,lift:0};
+ const spineAngle=(S,i)=>angle(sub(S[max(0,i-1)],S[min(S.length-1,i+1)]));
+
+ function weaver(L,c,p0){
+  const s=c.scale,look=c.look,e=c.effort,torso=add(p0,[look[0]*13,look[1]*11+e*18],s);
+  const limb=(a,b,r,side,spurs)=>{const l=dist(a,b);if(l>.1)L.at(a[0],a[1],angle(sub(b,a)),l/100,()=>L.part(spurs?'scytheSpurs':'scythe'),side*r/20)};
+  c.grips.forEach((g,i)=>{
+   const side=i<4?-1:1,j=i%4,hip=add(torso,[side*48,-42+j*33],s),lift=58*g.lift+e*54;
+   const knee=add(mix(hip,g.p,.39),[side*(72+31*sin(j*1.15)),[-145,-99,95,164][j]+(j<2?-lift:lift)],s),ankle=add(mix(knee,g.p,.62),[side*(42+g.lift*30),j<2?-46:56],s),claw=add(mix(ankle,g.p,.78),[side*19,-9],s);
+   limb(claw,g.p,6*s,-side,false);limb(ankle,claw,13*s,side,false);limb(knee,ankle,20*s,side,true);limb(hip,knee,27*s,side,true);
+   L.at(knee[0],knee[1],angle(sub(knee,hip)),s,()=>L.part('weaverKnee'),s*side)
+  });
+  L.stamp('shade',c.belly,200*s);
+  L.at(c.belly[0],c.belly[1],-.00024*c.vel[0],s*(1+.012*sin(c.clock*1.7)),()=>{L.part('weaverBelly');L.stamp('ember',[0,-9],90+28*e);L.part('weaverGlass')});
+  L.at(torso[0],torso[1],-.19*look[0],s,()=>{
+   L.stamp('shade',[0,24],142);L.part('weaverSkull');
+   L.paired(side=>{
+    L.part('weaverCheek');L.at(43,78,-.42*e-.043*sin(3*c.clock+side),1,()=>L.part('weaverFang'));L.part('weaverBrow');L.stamp('ember',[32,65],54+21*e);L.part('weaverEyes');L.at(side*look[0]*6,look[1]*3,0,1,()=>L.part('weaverPupil'))
+   });L.part('weaverNose')
+  })
+ }
+ function serpent(L,c,p0){
+  const s=c.scale,S=c.spine,n=79,e=c.effort,look=c.look,radius=u=>s*(4+63*(1-u*u)*(.59+.41*min(1,u*4)));
+  for(let i=n-1;i>=1;i--)L.stamp('serpentCore',S[i],radius(i/(n-1))*.93);
+  for(let i=n-1;i>=1;i--){const r=radius(i/(n-1));L.at(S[i][0],S[i][1],spineAngle(S,i),max(38*s,r*.69)/100,()=>L.part('scales'+i%6),r/100)}
+  const spread=e+.035*sin(c.clock*2),strike=c.hit;
+  L.at(p0[0],p0[1],c.heading,s,()=>{
+   L.paired(()=>L.at(0,0,0,1,()=>L.part('serpentHood'),.81+.77*spread),true);
+   const flick=clamp((sin(c.clock*3.2)-.55)/.45,0,1)*(1-strike);
+   if(flick>.01){L.line([113,0],[135+65*flick,6*sin(c.clock*31)],tongue,3.7);for(const k of [-1,1])L.line([135+65*flick,6*sin(c.clock*31)],[135+110*flick,k*16*flick],tongue,3.7,1.5)}
+   L.stamp('shade',[0,0],153);L.part('serpentSkull');
+   L.paired(()=>{
+    L.at(32,42,.26*spread+.31*strike,1,()=>L.part('serpentJaw'));L.part('serpentCheek');L.stamp('venom',[16,45],75+30*e,46);L.part('serpentEye');
+    L.at(15+7*(look[0]*cos(c.heading)+look[1]*sin(c.heading)),45,0,1-.6*min(1,e),()=>L.part('serpentPupil'),1);L.part('serpentBrow')
+   },true);L.part('serpentCrest')
+  })
+ }
+ function centipede(L,c,p0){
+  const s=c.scale,S=c.spine,hit=c.hit,open=c.effort*(1-hit),t=c.clock;
+  for(let i=76;i>0;i-=2){
+   const u=i/78,size=s*(.46+.54*sin(PI*(.18+.82*u)))*(1-.48*u**4);
+   L.at(S[i][0],S[i][1],spineAngle(S,i),size,()=>L.paired(sign=>{
+    const w=9*t-i*.53+sign*PI*.5,swing=sin(w)*29,knee=[-18+swing,85+cos(w)*10],ankle=[-43+swing*1.4,122+12*cos(w)];
+    bone(L,[0,30],knee,8,'violetLeg');bone(L,knee,ankle,5,'bronzeLeg');L.ribbon([ankle,add(ankle,[-10,10]),add(ankle,[-20,16]),add(ankle,[-32,16])],bronzeClaw,3,{w1:1,steps:6})
+   },true))
+  }
+  for(let i=77;i>0;i-=2)L.at(S[i][0],S[i][1],spineAngle(S,i),s*(1-.64*(i/78)**4),()=>L.part(i%8===1?'segmentLit':'segment'));
+  L.at(p0[0],p0[1],c.heading,s,()=>{
+   L.paired(side=>{
+    L.ribbon([[52,25],[111,35],[139,165],[233,147+19*sin(t*4+side)]],orange,3.2,{w1:1.4});L.at(58,42,.6*open-.12*hit,1,()=>L.part('centipedeFang'));L.part('centipedeCheek')
+   },true);L.part('centipedeCrest')
+  })
+ }
+ function mantis(L,c,p0){
+  const s=c.scale,b=c.hit,look=c.look,e=c.effort;
+  c.grips.forEach((g,i)=>{const side=i<2?-1:1,p=add(p0,[side*32,90],s),k=add(mix(p,g.p,.5),[side*89,i%2===0?-147-62*g.lift:94+48*g.lift],s);bone(L,p,k,17*s,'jadeLeg');bone(L,k,g.p,10*s,'ivoryLeg')});
+  L.at(p0[0],p0[1],look[0]*.1,s,()=>{
+   L.paired(side=>{
+    L.part('mantisWing');const strike=side===1?b:c.hit2,elbow=[214-55*e+135*strike,83-32*e-74*strike],wrist=[320-93*e+100*strike,-165-51*e+221*strike];
+    bone(L,[14,-61],elbow,24,'ivoryArm');bone(L,elbow,wrist,33,'jadeArm');joint(L,elbow,17,'jadeJoint');
+    L.at(wrist[0],wrist[1],.45*e-1.43*strike,1,()=>{L.part('mantisBlade');joint(L,[0,0],17,'acidJoint')});
+    if(b>.03){const cut=[[502,-323],[293,9],[50,195],[-402,293]];L.ribbon(cut,slash,8*b,{alpha:b*.78,steps:44});L.ribbon(cut,flash,2,{alpha:b*.78,steps:44})}
+   });
+   L.part('mantisBody');const head=[look[0]*41,-195+look[1]*36+e*23];bone(L,[0,-94],head,26,'jadeNeck');for(let j=0;j<4;j++)joint(L,[look[0]*j*8,-110-17*j],13,'jadeJoint');
+   L.at(head[0],head[1],look[0]*.33,1,()=>L.paired(side=>{L.ribbon([[32,-35],[82,-66],[73,-175],[197,-220+12*sin(3*c.clock+side)]],feeler,3,{w1:1.4});L.part('mantisFace')}))
+  })
+ }
+ function kraken(L,c,p0){
+  const s=c.scale,b=c.hit,look=c.look,t=c.clock,target=c.aim;if(b>.003)L.stamp('shade',p0,s*1250*b);
+  for(let i=0;i<8;i++){
+   const a=-1.39+i*tau/7,lead=i===7,g=grip(c,i,p0),aim=lead?target:g.p,reach=lead?min(dist(p0,aim),785*s):0,v=toward(p0,aim),d=lead?add(v,polar(a),1-hypot(v[0],v[1])):polar(a),n=normal(d),wobble=sin(1.7*t+i*1.8);
+   const tip=lead?add(p0,unit(sub(aim,p0)),reach):mix(aim,add(p0,d,s*835),b),p=add(p0,polar(lead?.35:a,75*s)),q=add(add(p0,d,(194+215*b)*s),n,(190*wobble-70)*s),r=add(add(tip,n,(182+102*wobble)*s),d,(126-200*b)*s);
+   const C=[p,q,r,tip],w0=(lead?60:49)*s;L.ribbon(C,arm,2*w0,{w1:2*1.6,steps:44,arm:1,phase:(3*t-i)%tau});
+   for(let j=0;j<=44;j+=2){const u=j/44,m=cubic(C,u),k=normal(unit(sub(cubic(C,u+.002),m))),w=w0*(1-u**1.1)*(1+.1*sin(24*u-3*t+i))+1;if(w*.245>.7)L.stamp('cup',add(m,k,.43*w),w*.245)}
+   if(lead)L.stamp('aura',tip,55*s)
+  }
+  L.at(p0[0],p0[1],look[0]*.14,s*(1+.045*sin(2*t)+.18*c.effort),()=>{L.stamp('shade',[0,-24],216);L.part('krakenMantle');L.paired(()=>L.at(81+look[0]*9,44,0,1,()=>L.part('krakenPupil')));L.part('krakenFace')})
+ }
+ function vortex(L,p,r,spin,t){
+  L.at(p[0],p[1],spin,r/100,()=>{L.part('vortexHole');for(let j=0;j<8;j++){const u=(j/8+t*.66)%1;L.at(0,0,spin*.6+u*3,.12+.88*(1-u),()=>{for(let k=0;k<6;k++)L.at(0,0,(k+1)*tau/6,1,()=>L.part('vortex'+k%3,sin(PI*u)))})}})
+ }
+ function skull(L,c,p0){
+  const b=c.hit,open=c.effort*.38+b*.88,look=c.look,jaw=75+open*127;
+  L.at(p0[0],p0[1]+4*sin(c.clock*2.1),look[0]*.095,c.scale*(1+b*.14),()=>{
+   L.stamp('shade',[0,0],360);L.part('skullHorns');vortex(L,[look[0]*22,109+open*54],54+102*open,c.clock*.92,c.clock);L.paired(()=>bone(L,[132,13],[116,jaw+28],16,'jaw'));L.at(0,jaw,0,1,()=>L.part('skullJaw'));
+   L.at(look[0]*39,look[1]*24,0,1-.09*abs(look[0]),()=>{
+    L.part('skullDome');L.paired(side=>{L.part('skullSocket');L.stamp('ember',[91,-43],116);L.at(87+side*16*look[0],-43+look[1]*11,-.32,1,()=>L.part('skullEye'));L.part('skullCheek')});L.stamp('ember',[0,-172],87);L.part('skullMark')
+   },1)
+  })
+ }
+ function scorpion(L,c,p0){
+  const b=c.hit,s=c.scale,hit=c.aim,look=c.look;for(const w of c.waves)if(w.t>.28)pulse(L,w.at,(w.t/1.4-.18)*1480,128*w.power*(1-w.t/1.4),boneWave);
+  c.grips.forEach((g,i)=>{const side=i<4?-1:1,p=add(p0,[side*34,42*(i%4)-63],s),knee=add(mix(p,g.p,.46),[side*65,-87-28*g.lift],s);bone(L,p,knee,19*s,'scorpionLeg');bone(L,knee,g.p,12*s,'scorpionFoot');joint(L,knee,13*s,'bronzeJoint')});
+  const side=c.side,tip=add(p0,[(206+130*abs(look[0]))*side,-195+105*look[1]-75*c.effort],s),axis=unit(sub(hit,tip)),end=mix(tip,add(hit,axis,-82*s),b),curve=[add(p0,[0,-76],s),add(p0,[-364*side-48,-478],s),add(end,[50*side,-214],s),end];
+  L.ribbon(curve,tail,32*s,{steps:44});
+  for(let i=0;i<=14;i++){const u=i/14,p=cubic(curve,u);L.at(p[0],p[1],angle(sub(cubic(curve,u+.01),p)),s*(1.15-.48*u),()=>L.part('scorpionTail'))}
+  L.at(end[0],end[1],angle(axis),s,()=>{L.stamp('ember',[0,0],108);L.part('scorpionSting')});
+  L.at(p0[0],p0[1],look[0]*.16,s,()=>{
+   L.part('scorpionBack');
+   L.paired(k=>{const wrist=[240+67*c.effort,122+50*b];bone(L,[41,27],[203,-6],37,'clawArm');bone(L,[203,-6],wrist,29,'clawWrist');L.at(wrist[0],wrist[1],.3+k*.1*look[0],1,()=>{L.part('scorpionHand');L.at(-29,44,.33+.47*c.effort-.7*b,1,()=>L.part('scorpionThumb'))});L.part('scorpionEye')})
+  })
+ }
+ function parasite(L,c,p0,routes){
+  const s=c.scale,t=c.clock,b=c.hit,look=c.look,beats=max(0,sin(6*t))**6+.51*max(0,sin(6*t-1.8))**14,radius=(600+c.effort*220+b*1320)*(1-c.shrink)*s,aim=toward(p0,c.aim),heart=add(p0,look,62*s),many=routes.reduce((n,r)=>n+r.length,0)>700;
+  routes.forEach((route,i)=>{
+   const back=dist(heart,route[0])>=dist(heart,route.at(-1)),near=back?route.at(-1):route[0],d=unit(sub(near,heart)),a=angle(d),len=dist(near,heart),reach=radius*(.85+.32*(d[0]*aim[0]+d[1]*aim[1]))+17*sin(3*t+i);
+   if(reach<15||len>reach+260||!L.room(200))return;
+   const pt=add(heart,d,min(reach,len)),m=add(heart,polar(a+sin(i*52)*.76,min(280,len*.62)*s)),w=(.5+.5*clamp((reach-len+250)/240,0,1))*(i%3===0?19:11)*s;
+   L.ribbon([heart,m,add(pt,polar(i*7+t*.22,83*s)),pt],vein,w*1.6,{steps:44});if(len>reach)return;
+   const N=route.length,at=k=>route[clamp(back?N-1-k:k,0,N-1)],size=total=>(1+.3*sin(total*.048-t*6))*w*clamp((reach-total)/100,.12,1);let total=len;
+   for(let j=1;j<N;j++){
+    const p=at(j),prev=at(j-1),was=total;total+=dist(p,prev);if(total>=reach||!L.room(200))break;
+    // A smooth way through the points, a ribbon each.
+    L.ribbon([prev,add(prev,sub(p,at(j-2)),1/6),add(p,sub(at(j+1),prev),-1/6),p],root,1.5*size(was),{w1:1.5*size(total),steps:6});
+    // A mask with very many branches has roots without buds: the list of a frame has an end, and the body comes last.
+    if(many)continue;const bud=add(p,polar(i+j*3,32*s));L.line(p,bud,twig,2.2*s);L.line(bud,add(bud,polar(i+j*3+.66,22*s)),twig,2.2*s,.8*s);L.stamp('node',p,.4*size(total));if(j%4===0)L.stamp('ember',p,29*s)
+   }
+  });
+  L.at(heart[0],heart[1],.05*sin(t*2),s*(1+.085*beats+.12*c.effort+.36*c.shrink),()=>{
+   L.stamp('ember',[0,0],268);L.paired(side=>{L.part('parasiteLobe');L.at(85,side*13-43,-.45,1,()=>{L.part('parasiteEye');L.at(side*look[0]*8,look[1]*3,0,1,()=>L.part('parasitePupil'))})});L.part('parasiteMouth')
+  });
+  for(const w of c.waves)pulse(L,w.at,w.t/1.6*1670,200*w.power*(1-w.t/1.6),bloodWave)
+ }
+ function leviathan(L,c,p0){
+  const b=c.hit,e=c.effort,t=c.clock;
+  L.at(p0[0],p0[1],0,c.scale*(1-.18*e+b*1.85),()=>{
+   const shift=[c.look[0]*56,c.look[1]*56];L.stamp('shade',[0,0],540);L.stamp('violet',[0,0],473);
+   for(let i=0;i<32;i++)L.at(0,0,tau*i/32+t*.058,i%4===0?1:.86,()=>L.part('leviathanSpine'),1);
+   L.part('leviathanDisc');
+   for(let j=4;j>=0;j--){const u=j/5,n=19-j*2;L.at(shift[0]*u,shift[1]*u,(j%2?1:-1)*(t*.28+e*1.4+c.turn),(1-u*.91)*(1+.027*sin(4*t-1.5*j)),()=>{
+    L.part('leviathanBed');for(let i=0;i<n;i++)L.at(0,0,(i+1)*tau/n,1,()=>{L.part('leviathanPlate');L.at(230,0,.08+e*.77-b*.32,1,()=>L.part('leviathanTooth'))});L.part('leviathanRim')
+   })}
+   L.stamp('violet',shift,112);L.at(shift[0],shift[1],0,1,()=>L.part('leviathanThroat'))
+  })
+ }
+ function talon(L,wrist,side,lift,s){
+  L.at(wrist[0],wrist[1],side*.3,s*side,()=>{
+   L.part('wraithPalm');
+   for(let i=0;i<5;i++){const p=[i*14-18,31],q=add(p,polar(2.26-i*.35-.3*lift,34+sin(PI*i/4)*25)),r=add(q,[-8+(i-2)*5,26+22*lift]);bone(L,p,q,8,'iceFinger');bone(L,q,r,5,'iceTip');L.ribbon([r,add(r,[-3,8]),add(r,[-9,18]),add(r,[-19,24])],talonTip,2.7,{w1:.8,steps:6})}
+  },s)
+ }
+ function wraith(L,c,p0){
+  const b=c.hit,rise=.56*c.effort+b*.72,s=c.scale,t=c.clock,look=c.look,p=add(p0,[0,-26*rise+14*sin(t*1.9)],s);
+  for(const side of [-1,1]){
+   const shoulder=add(p,[side*103,-58],s),elbow=add(p,[side*(263+85*rise),132-136*rise],s),hand=mix(grip(c,side===1?1:0,elbow).p,add(p,[side*539,-290],s),clamp(.94*rise,0,1));
+   bone(L,shoulder,elbow,24*s,'iceArm');for(const i of [-1,1])bone(L,add(elbow,[9*i,0],s),add(hand,[0,11*i],s),9*s,'iceHand');talon(L,hand,side,rise,s);
+   for(let i=0;i<8;i++){const from=add(shoulder,[i*14*side,0],s),tip=add(p,[side*(73+22*i+49*sin(t+i*.61)),286+114*cos(i*1.1+t*.7)],s);L.ribbon([from,add(from,[side*163,83],s),add(tip,[-side*121,-149],s),tip],veil,(12-i)*s,{steps:16})}
+  }
+  L.at(p[0],p[1],-look[0]*.06,s,()=>{
+   L.stamp('blue',[0,-54],260);for(let i=0;i<14;i++)L.at(0,-112+i*30,0,1-i*.036,()=>L.part('wraithSpine'));
+   L.paired(()=>{for(let i=0;i<8;i++){const k=1-i*.063;L.at(0,-72+29*i,-.33*rise+.035*sin(t*2+i*.3),k*(1+.31*rise),()=>L.part('wraithRib'),k)}});
+   L.stamp('blue',[0,17],98);L.part('wraithHeart');L.at(look[0]*37,-173+look[1]*29,.15*look[0],1,()=>{L.paired(()=>L.at(0,0,-.24*rise,1,()=>L.part('wraithAntler')));L.part('wraithFace')})
+  })
+ }
+ // Every insect keeps its number, so the same ones move between the eye, the skull, the star and the branches. The star has seven points.
+ const insects=Array.from({length:720},(_,i)=>{
+  const a=tau*i/720,h=i*2.399963,eye=i<270?[478*cos(a*720/270),219*sin(a*720/270)**3]:polar(h,70+(i%19)*7.4);
+  const face=i<240?[cos(a*3)*268,sin(a*3)*308-36]:i<470?[(i%2?1:-1)*(114+68*cos(h)),53*sin(h)-55]:i<565?[(i%2?1:-1)*(9+i%51),9+1.5*(i%51)]:[(i%13-6)*23,114+(i%11)*11-abs(i%13-6)*6];
+  const ray=tau*(i%7)/7-PI/2,star=i<540?mix(polar(ray,325),polar(ray+3*tau/7,325),(i%89)/89):polar(h,355);return {forms:[eye,face,star],h,scatter:polar(h,340+480*((i*37)%107)/107)}
+ });
+ function swarm(L,c,p0,routes){
+  const b=c.hit,e=c.effort,t=c.clock,k=t*.24,form=floor(k)%4,next=(form+1)%4,fade=smooth(clamp((k%1-.75)*4,0,1)),s=c.scale,iris=form===0?1-fade:next===0?fade:0;
+  L.stamp('violet',p0,390*s,390*s,(1-b)*(.23+.77*iris));if(iris>0&&b<.99)L.stamp('swarmHole',p0,74*s*iris*(1-b));
+  insects.forEach((dot,i)=>{
+   const route=routes.length?routes[i%routes.length]:[p0],along=(.5+.5*sin(dot.h+t*1.8))*(route.length-1),j=floor(along),at=f=>f===3&&routes.length?mix(route[j],route[min(route.length-1,j+1)],along-j):add(p0,dot.forms[f===3?2:f],s);
+   let pos=mix(at(form),at(next),fade);const d=sub(c.aim,pos);pos=add(pos,d,.52*Math.exp(-hypot(d[0],d[1])/(192*s))*(1-min(1,e)));pos=add(pos,polar(dot.h+t*(2+i%4),s*(6+i%12)));pos=add(pos,dot.scatter,s*(b+.18*e*(1-b)));
+   const size=s*(.66+.44*(1+sin(t*27+i*2.13)));if(i%10===0)L.stamp('aura',pos,32*size);L.at(pos[0],pos[1],dot.h+t*.73,size,()=>L.part('insect'+i%5))
+  })
+ }
+ const rigs={weaver,serpent,centipede,mantis,kraken,skull,scorpion,parasite,leviathan,wraith,swarm};
+ return {parts,inks,plated:kind=>kind in rigs,
+  /** Puts a creature on the list, in the order it is drawn. routes: the branches, see creatureRoutes. */
+  draw(L,kind,c,routes){const at=creatureAt(c),s=c.scale;L.clear();L.stamp('shade',at,350*s,350*s,.85);L.stamp('aura',at,(315+min(1,c.effort)*110)*s);rigs[kind](L,c,at,routes);return L.taken()}}
+})();
 // The creature in Live: its settings (cre, saved with the show), what a hand is doing right now (creHeld, creDrag, creBy; never saved) and its pose (beastie, in creature-sim.js). One step a frame; the preview, the stills and the next look never move it.
-let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creLevel=0,creSwap=1,creShown=cre.kind;
+let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown=cre.kind;
 // creHeld: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
-const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames={watcher:'Watcher',weaver:'Weaver',serpent:'Serpent'},creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike'};
+const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames=Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike',centipede:'Bite',mantis:'Slash',kraken:'Crush',skull:'Portal',scorpion:'Sting',parasite:'Infect',leviathan:'Devour',wraith:'Unfold',swarm:'Scatter'};
+// The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty for the Watcher and while none shows.
+let creMesh=null,creList=null,creThings=new Float32Array(0);
+const creatureMesh=()=>creMesh??=creatureParts(creatureArt.parts,creatureArt.inks);
 let creWord='',creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
 const NO_WOOD='Apply a map with wood first.';
 const creInLive=()=>!editing&&!sequencing,creManual=()=>cre.mode==='manual';
@@ -4123,7 +4698,7 @@ function creBar(){
  $('creName').firstChild.data=on?name+' ▾':'Creatures ▾';$('creName').title=wood?'Creature: '+name:NO_WOOD;
  $('creMode').firstChild.data=creManual()?'Manual ':'Auto ';$('creMode').title=(creManual()?'You lead the creature':'The creature moves by itself')+' · M';
  for(const id of ['creLock','creMenuLock']){$(id).firstChild.data=creLocked?'Locked ':'Lock ';active(id,creLocked);$(id).setAttribute('aria-pressed',creLocked);$(id).title='Keep the gaze on its point · Y'}
- for(const b of document.querySelectorAll('.creAct')){b.querySelector('span').firstChild.data=act+' ';b.title='Hold to charge, let go to '+act.toLowerCase()+' · I'}
+ for(const b of document.querySelectorAll('.creAct')){b.querySelector('span').firstChild.data=act+' ';b.title='Hold to charge, let go: '+act.toLowerCase()+' · I'}
  $('creMode').hidden=!on;$('creLock').hidden=$('creActBar').hidden=!on||!creManual();
  for(const id of ['creMenuLock','creActMenu','creCenter'])$(id).disabled=!ready;
  $('creHint').textContent=!wood?NO_WOOD:!creManual()?'Drag the picture, or press H J K U, to take over.':!cre.on?'Press C to bring it in.':'Point to look, drag to move, H J K U move it, Shift with them moves the gaze.';
@@ -4173,29 +4748,29 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.prevent
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
- if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creDrop();creatureReseat(beastie)}
+ if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
  if((creHeld.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap=creLevel>0?creSwap-dt/.12:0;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.12);
  // Paused, it takes only the one step that seats it, or it would not show at all after C, another kind or another map.
- const seated=creShown==='serpent'?beastie.spine.length:beastie.grips.length;
- if((moving||!seated)&&creLevel>0&&!onDraft()){
+ if((moving||!creatureSeated(beastie,creShown))&&creLevel>0&&!onDraft()){
   const dir=[0,0],gaze=[0,0];for(const [k,look] of creHeld){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
   stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze})
  }
  creBar()
 }
-/** Its numbers for the frame: all 0 while nothing of it shows. */
+/** Its numbers for the frame: all 0 while nothing of it shows. The list of its plates goes into creThings. */
 function creatureNumbers(clean){
- const none=[0,0,0,0],out={creA:none,creB:none,creC:none,creD:none};for(let i=1;i<9;i++)out['creP'+i]=none;
+ const none=[0,0,0,0],out={creA:none,creB:none,creC:none,creD:none};for(let i=1;i<9;i++)out['creP'+i]=none;creThings=creThings.subarray(0,0);
  const level=creEase(creLevel)*creEase(creSwap),c=beastie;if(clean||level<=0||!c.body||!creHolds.length)return out;
- if(creShown==='serpent'?!c.spine.length:!c.grips.length)return out;
+ if(!creatureSeated(c,creShown))return out;
  const at=creatureAt(c),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
  // Sound lights it and stirs it. Where it goes and when it lunges is never in it.
  out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,0];
  for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
+ if(creatureArt.plated(creShown))creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);
  return out
 }
 creShow();

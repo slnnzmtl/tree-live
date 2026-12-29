@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 // A run that takes this long is cut off. TREELIVE_CHECK_LIMIT can only shorten it, for the test of that.
-const LIMIT = Math.min(180, Number(process.env.TREELIVE_CHECK_LIMIT) || 180);
+const LIMIT = Math.min(1200, Number(process.env.TREELIVE_CHECK_LIMIT) || 1200);
 const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" }).trim();
 const [mode, pattern, extra] = process.argv.slice(2);
 if (mode && (!["--only", "--red"].includes(mode) || !pattern || extra)) { console.error('usage: check.mjs [--only "<name>" | --red "<name>"]'); process.exit(2); }

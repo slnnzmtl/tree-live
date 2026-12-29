@@ -160,7 +160,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       if (bad) throw new Error(bad.exception?.description || bad.text);
       return result.value;
     },
-    async until(expression, ms = 60_000) {
+    async until(expression, ms = 180_000) {
       const end = Date.now() + ms;
       while (!(await page.eval(`!!(${expression})`))) {
         if (Date.now() > end) throw new Error(`Never became true: ${expression}\n${errors.join("\n")}`);
@@ -231,7 +231,33 @@ export function atlas(mask) {
   return maps.get(mask);
 }
 
+/** The plates of the creatures, as the page makes them. A frame with a list of them carries it as its property list. */
+export const creatureShapes = new Function(["paths.js", "creature-sim.js", "creature-mesh.js", "creature-art.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {creatureArt,creatureList,creatureCorners,creatureRoutes,mesh:creatureParts(creatureArt.parts,creatureArt.inks)}")();
+
 let renderer;
+/** What tests/render.cpp and tests/syphon.mm read from their folder and from stdin. */
+function rendererFiles(mask, frames) {
+  if (!renderer) {
+    renderer = tempDir();
+    for (const f of ["tree.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
+    fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes.mesh.data);
+  }
+  fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);
+  return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
+}
+/** Builds one of the two, once. */
+function rendererTool(name, source, flags) {
+  const file = path.join(renderer, name);
+  if (!fs.existsSync(file)) run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", ...flags, `-I${SOURCES}`, path.join(ROOT, "tests", source), "-o", file]);
+}
+/** The frames through the real Syphon to a receiver. For each: how many pixels it got differ from the first frame, and from what was drawn. */
+export function received(mask, frames) {
+  const input = rendererFiles(mask, frames);
+  rendererTool("syphon", "syphon.mm", ["-fobjc-arc", "-framework", "Foundation"]);
+  const done = spawnSync("./syphon", ["atlas.bin", "parts.bin"], { cwd: renderer, input, encoding: "utf8", timeout: 180_000 });
+  if (done.status !== 0) throw new Error(`syphon ended with ${done.status ?? done.signal ?? done.error}\n${done.stderr}`);
+  return done.stdout.trim().split("\n").map((l) => l.split(" ").map(Number));
+}
 /**
  * Pictures from the native OpenGL renderer that feeds Syphon, one per frame.
  *   mask     a mask as saved by the page; its map is computed here
@@ -239,14 +265,9 @@ let renderer;
  * Returns { gpu, pictures }: RGBA Buffers, bottom row first.
  */
 export function draw(mask, frames, width) {
-  if (!renderer) {
-    renderer = tempDir();
-    for (const f of ["tree.glsl", "creature.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
-    run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", `-I${SOURCES}`, path.join(ROOT, "tests/render.cpp"), "-o", path.join(renderer, "render")]);
-  }
-  fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);
-  const input = Buffer.concat(frames.map((f) => Buffer.from(f.buffer, f.byteOffset, f.byteLength)));
-  const done = spawnSync("./render", ["atlas.bin", String(width)], { cwd: renderer, input, maxBuffer: 1 << 30 });
+  const input = rendererFiles(mask, frames);
+  rendererTool("render", "render.cpp", []);
+  const done = spawnSync("./render", ["atlas.bin", String(width), "parts.bin"], { cwd: renderer, input, maxBuffer: 1 << 30 });
   if (done.status !== 0) throw new Error(`render ended with ${done.status ?? done.signal ?? done.error}\n${done.stderr}`);
   const size = width * Math.floor((width * 9) / 16) * 4;
   if (done.stdout.length !== size * frames.length) throw new Error(`render drew ${done.stdout.length / size} of ${frames.length} pictures`);

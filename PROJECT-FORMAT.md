@@ -125,7 +125,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | Field | |
 |---|---|
 | `on` | shown or not |
-| `kind` | `watcher`, `weaver` or `serpent`. Another name of 1 to 40 characters is taken for one of a newer version: the file opens, the creature is off, and a message says so |
+| `kind` | `watcher`, `weaver`, `serpent`, `centipede`, `mantis`, `kraken`, `skull`, `scorpion`, `parasite`, `leviathan`, `wraith` or `swarm`. Another name of 1 to 40 characters is taken for one of a newer version: the file opens, the creature is off, and a message says so |
 | `mode` | `manual` or `auto` |
 | `surface` | `stage`, over the whole picture, or `wood`, on the wood alone |
 | `size` | 50 to 165 percent |
