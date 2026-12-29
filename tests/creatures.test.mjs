@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test, { after } from "node:test";
 import { fixtures, frames, pack, unpack } from "./cases.mjs";
-import { ROOT, SOURCES, atlas, buildPage, creatureShapes as X, draw, openPage } from "./tools.mjs";
+import { ROOT, SOURCES, atlas, buildPage, creatureShapes as X, draw, openPage, received } from "./tools.mjs";
 
 const load = (files, names) => new Function(files.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return {${names}}`)();
 const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf");
@@ -292,6 +292,12 @@ test("a project keeps its creature, and a file without one or with a damaged one
 });
 
 const dir = buildPage();
+
+test("every creature reaches a receiver of the Syphon output, as it was drawn", () => {
+  const got = received(tree, [plain(), ...KINDS.map((k) => posed(k))]);
+  assert.equal(got.length, 13);
+  KINDS.forEach((k, i) => { const [there, wrong] = got[i + 1]; assert.ok(there > 20_000, `${k} is not in the picture that arrives: ${there} pixels`); assert.ok(wrong < 200, `${k}: ${wrong} pixels are not as drawn`); });
+});
 
 test("the page and the Mac app draw the same creature from the same frame", async () => {
   const W = 480, H = 270;

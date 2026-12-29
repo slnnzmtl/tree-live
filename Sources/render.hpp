@@ -88,5 +88,7 @@ struct Engine{
  glUseProgram(creature);glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(creatureLoc[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
+ // Handed on now. Without this Syphon copies the picture while the plates are not in it yet, and the output shows no creature.
+ glFlush();
  }
 };
