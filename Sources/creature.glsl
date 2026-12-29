@@ -108,7 +108,11 @@ void main(){
  vec4 c=vec4(0.);
  if(creA.x<1.5)bwatcher(c,uv0*vec2(1920.,1080.));
  else{
-  c=texelFetch(plates,ivec2(gl_FragCoord.xy),0);
+  // Mids and highs stir it: a small shiver runs through the picture. The four texels are mixed here, as the picture is not filtered.
+  vec2 at=gl_FragCoord.xy-.5+creD.z*1.8*bScale/bAA*vec2(sin(uv0.y*50.+bwave(37.,0.)*2.),sin(uv0.x*70.+bwave(31.,1.)*2.)),part=fract(at);
+  ivec2 lo=ivec2(floor(at)),end=ivec2(resolution)-1;
+  if(creD.z<=0.)c=texelFetch(plates,ivec2(gl_FragCoord.xy),0);
+  else c=mix(mix(texelFetch(plates,clamp(lo,ivec2(0),end),0),texelFetch(plates,clamp(lo+ivec2(1,0),ivec2(0),end),0),part.x),mix(texelFetch(plates,clamp(lo+ivec2(0,1),ivec2(0),end),0),texelFetch(plates,clamp(lo+1,ivec2(0),end),0),part.x),part.y);
   // Its own colours, with a little of the scene in them; sound lights it from inside.
   vec3 own=c.rgb;own=mix(own,bTint*dot(own,vec3(.3,.59,.11))*1.6,.16);c.rgb=own*(1.+.5*creD.y);
  }

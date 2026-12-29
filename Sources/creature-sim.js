@@ -56,16 +56,16 @@ function creatureHome(holds){
 }
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
-  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,wave:null,aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,waves:[],aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
 }
 // push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
 const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
 /** Another map: every limb lets go, one in the middle of a step too, and steps to a new hold from where it is. The rest of the body stays. */
 function creatureReseat(c){for(const g of c.grips){g.to=null;g.t=1}c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
 /** Another kind: another anatomy in the same place. It does not go on with the lunge of the one before. */
-function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c.shrink=c.effort=0;c.wave=null;if(c.attack){c.attack=null;creSlack(c)}}
+function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c.shrink=c.effort=0;c.waves=[];if(c.attack){c.attack=null;creSlack(c)}}
 /** Out of sight: a lunge that was cut off does not go on when it comes back. */
-function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=0;c.wave=null;c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
+function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=0;c.waves=[];c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
 /** Ends what a hand had begun, without firing. */
 function creatureCalm(c){if(c.charging)creSlack(c);c.charging=false;c.charge=0;c.homing=false}
 function creatureCharge(c){if(c.charging)return;creSlack(c);c.charging=true;c.charge=0;c.attack=null;c.homing=false}
@@ -114,10 +114,11 @@ function creStep(c,h,how){
   effort=A.power*(act.span>.56?1-t:1-back);if(act.turn)c.turn=(c.turn+h/act.span*CRE_TAU)%CRE_TAU;
   // The Swarm gathers again where it looked.
   if(act.flies){const go=creEase(creClamp((t-.23)/.55,0,1)),to=creInside(A.point);c.body=[A.from[0]+(to[0]-A.from[0])*go,A.from[1]+(to[1]-A.from[1])*go];c.vel=[0,0]}
-  if(act.wave&&!A.rang){A.rang=true;c.wave={t:0,at:kind==='scorpion'?A.point:c.center.slice(),power:A.power}}
+  if(act.wave&&!A.rang){A.rang=true;if(c.waves.length<8)c.waves.push({t:0,at:kind==='scorpion'?A.point:c.center.slice(),power:A.power})}
   if(t>=1&&A.t>=.56)c.attack=null
  }
- if(c.wave&&(c.wave.t+=h)>=(act.wave||0))c.wave=null;
+ // A ring runs to its end, also when the next act sends another after it.
+ for(const w of c.waves)w.t+=h;if(c.waves.length&&c.waves[0].t>=(act.wave||0))c.waves.shift();
  // Cut off, an act runs out within a moment instead of stopping: some of them fill the picture. The two oldest kinds draw their effort at once.
  const out1=near(.09),ease=(was,to)=>to>was?to:was+(to-was)*out1;c.hit=Math.max(hit,c.hit+(0-c.hit)*out1);c.hit2=Math.max(hit2,c.hit2*(1-out1));c.shrink=ease(c.shrink,small);
  if(c.charging||c.attack)c.effort=kind==='watcher'?effort:c.effort+(effort-c.effort)*near(.03);else c.effort*=1-near(.08);

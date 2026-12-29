@@ -209,6 +209,8 @@ const creatureArt=(()=>{
 
  // From here on: a pose becomes a list. L is a creatureList, c the creature. Everything below is in output pixels.
  const bone=(L,p,q,r,kind)=>{const len=dist(p,q);if(len>.5)L.at(p[0],p[1],angle(sub(q,p)),len/100,()=>L.part(kind),r/12)};
+ // Which way a point lies, fading within 175 pixels: what points there does not flip over when the point goes through it.
+ const toward=(from,to)=>{const d=sub(to,from);return add([0,0],unit(d),min(1,hypot(d[0],d[1])/175))};
  const joint=(L,p,r,kind)=>L.stamp(kind,p,r);
  // A ring on the wood only, of four ribbons.
  const pulse=(L,p,radius,width,color)=>{const k=.5523*radius;for(let i=0;i<4;i++){const a=i*PI/2,x=polar(a),y=polar(a+PI/2),b=add(p,x,radius),e=add(p,y,radius);L.ribbon([b,add(b,y,k),add(e,x,k),e],color,width,{steps:16,wood:1})}};
@@ -282,9 +284,9 @@ const creatureArt=(()=>{
  function kraken(L,c,p0){
   const s=c.scale,b=c.hit,look=c.look,t=c.clock,target=c.aim;if(b>.003)L.stamp('shade',p0,s*1250*b);
   for(let i=0;i<8;i++){
-   const a=-1.39+i*tau/7,lead=i===7,g=grip(c,i,p0),aim=lead?target:g.p,reach=lead?min(dist(p0,aim),785*s):0,d=lead?unit(sub(aim,p0)):polar(a),n=normal(d),wobble=sin(1.7*t+i*1.8);
-   const tip=lead?add(p0,d,reach):mix(aim,add(p0,d,s*835),b),p=add(p0,polar(lead?.35:a,75*s)),q=add(add(p0,d,(194+215*b)*s),n,(190*wobble-70)*s),r=add(add(tip,n,(182+102*wobble)*s),d,(126-200*b)*s);
-   const C=[p,q,r,tip],w0=(lead?60:49)*s;L.ribbon(C,arm,2*w0,{w1:2*1.6,steps:44,arm:1,phase:3*t-i});
+   const a=-1.39+i*tau/7,lead=i===7,g=grip(c,i,p0),aim=lead?target:g.p,reach=lead?min(dist(p0,aim),785*s):0,v=toward(p0,aim),d=lead?add(v,polar(a),1-hypot(v[0],v[1])):polar(a),n=normal(d),wobble=sin(1.7*t+i*1.8);
+   const tip=lead?add(p0,unit(sub(aim,p0)),reach):mix(aim,add(p0,d,s*835),b),p=add(p0,polar(lead?.35:a,75*s)),q=add(add(p0,d,(194+215*b)*s),n,(190*wobble-70)*s),r=add(add(tip,n,(182+102*wobble)*s),d,(126-200*b)*s);
+   const C=[p,q,r,tip],w0=(lead?60:49)*s;L.ribbon(C,arm,2*w0,{w1:2*1.6,steps:44,arm:1,phase:(3*t-i)%tau});
    for(let j=0;j<=44;j+=2){const u=j/44,m=cubic(C,u),k=normal(unit(sub(cubic(C,u+.002),m))),w=w0*(1-u**1.1)*(1+.1*sin(24*u-3*t+i))+1;if(w*.245>.7)L.stamp('cup',add(m,k,.43*w),w*.245)}
    if(lead)L.stamp('aura',tip,55*s)
   }
@@ -303,7 +305,7 @@ const creatureArt=(()=>{
   })
  }
  function scorpion(L,c,p0){
-  const b=c.hit,s=c.scale,hit=c.aim,look=c.look;if(c.wave&&c.wave.t>.28)pulse(L,c.wave.at,(c.wave.t/1.4-.18)*1480,128*c.wave.power*(1-c.wave.t/1.4),boneWave);
+  const b=c.hit,s=c.scale,hit=c.aim,look=c.look;for(const w of c.waves)if(w.t>.28)pulse(L,w.at,(w.t/1.4-.18)*1480,128*w.power*(1-w.t/1.4),boneWave);
   c.grips.forEach((g,i)=>{const side=i<4?-1:1,p=add(p0,[side*34,42*(i%4)-63],s),knee=add(mix(p,g.p,.46),[side*65,-87-28*g.lift],s);bone(L,p,knee,19*s,'scorpionLeg');bone(L,knee,g.p,12*s,'scorpionFoot');joint(L,knee,13*s,'bronzeJoint')});
   const side=c.side,tip=add(p0,[(206+130*abs(look[0]))*side,-195+105*look[1]-75*c.effort],s),axis=unit(sub(hit,tip)),end=mix(tip,add(hit,axis,-82*s),b),curve=[add(p0,[0,-76],s),add(p0,[-364*side-48,-478],s),add(end,[50*side,-214],s),end];
   L.ribbon(curve,tail,32*s,{steps:44});
@@ -315,24 +317,25 @@ const creatureArt=(()=>{
   })
  }
  function parasite(L,c,p0,routes){
-  const s=c.scale,t=c.clock,b=c.hit,look=c.look,beats=max(0,sin(6*t))**6+.51*max(0,sin(6*t-1.8))**14,radius=(600+c.effort*220+b*1320)*(1-c.shrink)*s,aim=unit(sub(c.aim,p0)),heart=add(p0,look,62*s);
+  const s=c.scale,t=c.clock,b=c.hit,look=c.look,beats=max(0,sin(6*t))**6+.51*max(0,sin(6*t-1.8))**14,radius=(600+c.effort*220+b*1320)*(1-c.shrink)*s,aim=toward(p0,c.aim),heart=add(p0,look,62*s),many=routes.reduce((n,r)=>n+r.length,0)>700;
   routes.forEach((route,i)=>{
    const back=dist(heart,route[0])>=dist(heart,route.at(-1)),near=back?route.at(-1):route[0],d=unit(sub(near,heart)),a=angle(d),len=dist(near,heart),reach=radius*(.85+.32*(d[0]*aim[0]+d[1]*aim[1]))+17*sin(3*t+i);
-   if(reach<15||len>reach+260)return;
+   if(reach<15||len>reach+260||!L.room(200))return;
    const pt=add(heart,d,min(reach,len)),m=add(heart,polar(a+sin(i*52)*.76,min(280,len*.62)*s)),w=(.5+.5*clamp((reach-len+250)/240,0,1))*(i%3===0?19:11)*s;
    L.ribbon([heart,m,add(pt,polar(i*7+t*.22,83*s)),pt],vein,w*1.6,{steps:44});if(len>reach)return;
    const N=route.length,at=k=>route[clamp(back?N-1-k:k,0,N-1)],size=total=>(1+.3*sin(total*.048-t*6))*w*clamp((reach-total)/100,.12,1);let total=len;
    for(let j=1;j<N;j++){
-    const p=at(j),prev=at(j-1),was=total;total+=dist(p,prev);if(total>=reach)break;
+    const p=at(j),prev=at(j-1),was=total;total+=dist(p,prev);if(total>=reach||!L.room(200))break;
     // A smooth way through the points, a ribbon each.
     L.ribbon([prev,add(prev,sub(p,at(j-2)),1/6),add(p,sub(at(j+1),prev),-1/6),p],root,1.5*size(was),{w1:1.5*size(total),steps:6});
-    const bud=add(p,polar(i+j*3,32*s));L.line(p,bud,twig,2.2*s);L.line(bud,add(bud,polar(i+j*3+.66,22*s)),twig,2.2*s,.8*s);L.stamp('node',p,.4*size(total));if(j%4===0)L.stamp('ember',p,29*s)
+    // A mask with very many branches has roots without buds: the list of a frame has an end, and the body comes last.
+    if(many)continue;const bud=add(p,polar(i+j*3,32*s));L.line(p,bud,twig,2.2*s);L.line(bud,add(bud,polar(i+j*3+.66,22*s)),twig,2.2*s,.8*s);L.stamp('node',p,.4*size(total));if(j%4===0)L.stamp('ember',p,29*s)
    }
   });
   L.at(heart[0],heart[1],.05*sin(t*2),s*(1+.085*beats+.12*c.effort+.36*c.shrink),()=>{
    L.stamp('ember',[0,0],268);L.paired(side=>{L.part('parasiteLobe');L.at(85,side*13-43,-.45,1,()=>{L.part('parasiteEye');L.at(side*look[0]*8,look[1]*3,0,1,()=>L.part('parasitePupil'))})});L.part('parasiteMouth')
   });
-  if(c.wave)pulse(L,c.wave.at,c.wave.t/1.6*1670,200*c.wave.power*(1-c.wave.t/1.6),bloodWave)
+  for(const w of c.waves)pulse(L,w.at,w.t/1.6*1670,200*w.power*(1-w.t/1.6),bloodWave)
  }
  function leviathan(L,c,p0){
   const b=c.hit,e=c.effort,t=c.clock;
@@ -355,7 +358,7 @@ const creatureArt=(()=>{
  function wraith(L,c,p0){
   const b=c.hit,rise=.56*c.effort+b*.72,s=c.scale,t=c.clock,look=c.look,p=add(p0,[0,-26*rise+14*sin(t*1.9)],s);
   for(const side of [-1,1]){
-   const shoulder=add(p,[side*103,-58],s),elbow=add(p,[side*(263+85*rise),132-136*rise],s),hand=mix(grip(c,side===1?1:0,elbow).p,add(p,[side*539,-290],s),clamp(.15+.79*rise,0,1));
+   const shoulder=add(p,[side*103,-58],s),elbow=add(p,[side*(263+85*rise),132-136*rise],s),hand=mix(grip(c,side===1?1:0,elbow).p,add(p,[side*539,-290],s),clamp(.94*rise,0,1));
    bone(L,shoulder,elbow,24*s,'iceArm');for(const i of [-1,1])bone(L,add(elbow,[9*i,0],s),add(hand,[0,11*i],s),9*s,'iceHand');talon(L,hand,side,rise,s);
    for(let i=0;i<8;i++){const from=add(shoulder,[i*14*side,0],s),tip=add(p,[side*(73+22*i+49*sin(t+i*.61)),286+114*cos(i*1.1+t*.7)],s);L.ribbon([from,add(from,[side*163,83],s),add(tip,[-side*121,-149],s),tip],veil,(12-i)*s,{steps:16})}
   }
@@ -375,7 +378,7 @@ const creatureArt=(()=>{
   const b=c.hit,e=c.effort,t=c.clock,k=t*.24,form=floor(k)%4,next=(form+1)%4,fade=smooth(clamp((k%1-.75)*4,0,1)),s=c.scale,iris=form===0?1-fade:next===0?fade:0;
   L.stamp('violet',p0,390*s,390*s,(1-b)*(.23+.77*iris));if(iris>0&&b<.99)L.stamp('swarmHole',p0,74*s*iris*(1-b));
   insects.forEach((dot,i)=>{
-   const route=routes.length?routes[i%routes.length]:[p0],along=(.5+.5*sin(dot.h+t*1.8))*(route.length-1),j=floor(along),at=f=>f===3?mix(route[j],route[min(route.length-1,j+1)],along-j):add(p0,dot.forms[f],s);
+   const route=routes.length?routes[i%routes.length]:[p0],along=(.5+.5*sin(dot.h+t*1.8))*(route.length-1),j=floor(along),at=f=>f===3&&routes.length?mix(route[j],route[min(route.length-1,j+1)],along-j):add(p0,dot.forms[f===3?2:f],s);
    let pos=mix(at(form),at(next),fade);const d=sub(c.aim,pos);pos=add(pos,d,.52*Math.exp(-hypot(d[0],d[1])/(192*s))*(1-min(1,e)));pos=add(pos,polar(dot.h+t*(2+i%4),s*(6+i%12)));pos=add(pos,dot.scatter,s*(b+.18*e*(1-b)));
    const size=s*(.66+.44*(1+sin(t*27+i*2.13)));if(i%10===0)L.stamp('aura',pos,32*size);L.at(pos[0],pos[1],dot.h+t*.73,size,()=>L.part('insect'+i%5))
   })

@@ -163,49 +163,49 @@
    "flutter": "small motion from mids and highs, 0 to 1",
    "spare": "unused, 0"
   }},
-  {"name": "creP1", "about": "Creature: body points 1-2, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP1", "about": "Creature: body points 1-2, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 1, x",
    "y1": "point 1, y",
    "x2": "point 2, x",
    "y2": "point 2, y"
   }},
-  {"name": "creP2", "about": "Creature: body points 3-4, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP2", "about": "Creature: body points 3-4, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 3, x",
    "y1": "point 3, y",
    "x2": "point 4, x",
    "y2": "point 4, y"
   }},
-  {"name": "creP3", "about": "Creature: body points 5-6, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP3", "about": "Creature: body points 5-6, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 5, x",
    "y1": "point 5, y",
    "x2": "point 6, x",
    "y2": "point 6, y"
   }},
-  {"name": "creP4", "about": "Creature: body points 7-8, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP4", "about": "Creature: body points 7-8, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 7, x",
    "y1": "point 7, y",
    "x2": "point 8, x",
    "y2": "point 8, y"
   }},
-  {"name": "creP5", "about": "Creature: body points 9-10, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP5", "about": "Creature: body points 9-10, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 9, x",
    "y1": "point 9, y",
    "x2": "point 10, x",
    "y2": "point 10, y"
   }},
-  {"name": "creP6", "about": "Creature: body points 11-12, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP6", "about": "Creature: body points 11-12, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 11, x",
    "y1": "point 11, y",
    "x2": "point 12, x",
    "y2": "point 12, y"
   }},
-  {"name": "creP7", "about": "Creature: body points 13-14, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP7", "about": "Creature: body points 13-14, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 13, x",
    "y1": "point 13, y",
    "x2": "point 14, x",
    "y2": "point 14, y"
   }},
-  {"name": "creP8", "about": "Creature: body points 15-16, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+  {"name": "creP8", "about": "Creature: body points 15-16, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
    "x1": "point 15, x",
    "y1": "point 15, y",
    "x2": "point 16, x",

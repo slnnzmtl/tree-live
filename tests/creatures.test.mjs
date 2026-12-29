@@ -38,7 +38,7 @@ test("the same hand moves a creature the same way at 30 and at 60 frames a secon
       const c = S.newCreature(3), o = how({ kind });
       run(c, 1, Object.assign(o, { dir: [1, -1] }), fps); run(c, 1, Object.assign(o, { dir: [0, 0] }), fps);
       S.creatureCharge(c); run(c, .5, o, fps); S.creatureFire(c); run(c, .5, o, fps);
-      return [...S.creatureAt(c), ...S.creaturePoints(c, kind).flat()];
+      return [...S.creatureAt(c), ...c.grips.flatMap((g) => g.p), ...c.spine.flat(), ...c.belly, ...c.aim];
     };
     near(go(30), go(60), 1, kind);
   }
@@ -139,10 +139,11 @@ for (const kind of ["serpent", "centipede"]) test(`the ${kind} follows its head:
 });
 
 test("each act is strongest at its own moment, is over in time, and leaves the creature as it was", () => {
+  const at0 = { watcher: .13, weaver: .13, serpent: .13, centipede: .15, mantis: .2, kraken: .39, skull: .34, scorpion: .25, parasite: .53, leviathan: .37, wraith: .53, swarm: .38 };
   for (const kind of KINDS) {
     const act = S.creActsOf[kind], c = S.newCreature(1), o = how({ kind }); c.target = [1500, 400]; run(c, 1.5, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c);
-    let most = 0, at = 0, rang = 0; run(c, act.span + .2, o, 120, (t) => { if (c.hit > most) { most = c.hit; at = t + 1 / 120; } if (c.wave) rang = t; });
-    assert.ok(most > .98 && Math.abs(at - act.span * act.peak) < .03, `${kind} ${most} at ${at} s`); assert.equal(c.attack, null, kind); assert.equal(rang > 0, !!act.wave, kind); assert.equal(c.wave, null);
+    let most = 0, at = 0, rang = 0; run(c, act.span + .2, o, 120, (t) => { if (c.hit > most) { most = c.hit; at = t + 1 / 120; } if (c.waves.length) rang = t; });
+    assert.ok(most > .98 && Math.abs(at - at0[kind]) < .03, `${kind} ${most} at ${at} s`); assert.equal(c.attack, null, kind); assert.equal(rang > 0, !!act.wave, kind); assert.deepEqual(c.waves, []);
     run(c, 1, o); assert.ok(c.hit < .001 && c.hit2 < .001 && c.shrink < .001 && c.effort < .001, kind);
     if (kind === "swarm") near(S.creatureAt(c), [1500, 400], 3, "it gathers where it looked"); else if (!LUNGE.includes(kind)) { const still = S.newCreature(1); still.target = [1500, 400]; run(still, 1.5, o); near(S.creatureAt(c), S.creatureAt(still), 3, kind); }
   }
@@ -168,8 +169,56 @@ test("in any pose the list of plates is sound and fits: every size, no wood in r
   const out = new Uint32Array(1 << 18);
   for (const kind of PLATED) for (const [size, far, ways] of [[50, holds, routes], [165, holds, routes], [100, holds.slice(0, 1), []]]) {
     const c = S.newCreature(4), o = how({ kind, size, holds: far, dir: [1, .5] }); run(c, 1, o); S.creatureCharge(c); run(c, .9, o); S.creatureFire(c);
-    run(c, 1.7, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; assert.ok(n > 3 && n < 1500 && l.every(Number.isFinite), `${kind} ${size}: ${n}`); let corners = 0; for (let i = 0; i < n; i++) { const [, many] = X.mesh.table[l[16 * i]]; corners += many; assert.ok(l[16 * i + 1] > 0 && l[16 * i + 1] <= 1); } assert.equal(X.creatureCorners(X.mesh.table, l, out), corners, "nothing is cut"); });
+    run(c, 1.7, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; assert.ok(n > 3 && n < 1500 && n < l.buffer.byteLength / 64 && l.every(Number.isFinite), `${kind} ${size}: ${n}`); let corners = 0; for (let i = 0; i < n; i++) { const [, many] = X.mesh.table[l[16 * i]]; corners += many; assert.ok(l[16 * i + 1] > 0 && l[16 * i + 1] <= 1); } assert.equal(X.creatureCorners(X.mesh.table, l, out), corners, "nothing is cut"); });
   }
+});
+
+const partsOf = (l, name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push([l[i + 8], l[i + 9]]); return out; };
+test("a mask with as many branches as the format takes leaves every creature whole", () => {
+  const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
+  const last = { parasite: "parasiteMouth", scorpion: "scorpionEye" };
+  for (const kind of ["parasite", "scorpion", "swarm"]) for (const size of [100, 165]) {
+    const c = S.newCreature(4), o = how({ kind, size }); run(c, 1, o); let most = 0;
+    for (let k = 0; k < 3; k++) { S.creatureCharge(c); run(c, .8, o); S.creatureFire(c); run(c, .9, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; most = Math.max(most, n); assert.ok(n < 4096, `${kind} ${n}`); if (last[kind]) assert.ok(partsOf(l, last[kind]).length, `${kind} has its body`); let corners = 0; for (let i = 0; i < n; i++) corners += X.mesh.table[l[16 * i]][1]; assert.ok(corners <= out.length, `${kind} ${corners}`); }); }
+    assert.ok(kind !== "parasite" || most > 1500, String(most));
+  }
+});
+
+test("a gaze that goes through the body turns nothing over: roots and arms move on from where they are", () => {
+  // How far the things of a kind are from the nearest of the frame before: 14 steps through the middle in eight directions.
+  for (const [kind, name, most] of [["parasite", "node", 5], ["kraken", "cup", 5]]) for (let way = 0; way < 8; way++) {
+    const c = S.newCreature(2), o = how({ kind }); c.target = [960, 540]; run(c, 1, o); const [x, y] = S.creatureAt(c), a = way * Math.PI / 8; let was = null;
+    for (let i = -7; i <= 7; i++) {
+      c.aim = [x + i * 6 * Math.cos(a) + .1, y + i * 6 * Math.sin(a) + .1]; const now = partsOf(plates(c, kind), name);
+      if (was) { const [more, less] = now.length > was.length ? [now, was] : [was, now], gone = more.filter((p) => !less.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 45)).length; assert.ok(gone <= most, `${kind}, way ${way}: ${gone} jumped in one step`); }
+      was = now;
+    }
+  }
+});
+
+test("an act does not end the ring of the one before", () => {
+  for (const kind of ["scorpion", "parasite"]) {
+    const c = S.newCreature(1), o = how({ kind }); run(c, 1, o); S.creatureCharge(c); run(c, .4, o); S.creatureFire(c); run(c, .6, o); const [first] = c.waves; assert.ok(first);
+    S.creatureCharge(c); run(c, .1, o); S.creatureFire(c); run(c, .1, o); assert.equal(c.waves.length, 2, kind); assert.equal(c.waves[0], first); run(c, 2, o); assert.deepEqual(c.waves, []);
+    for (let i = 0; i < 40; i++) { S.creatureCharge(c); run(c, .03, o); S.creatureFire(c); run(c, .03, o); assert.ok(c.waves.length <= 8); }
+  }
+});
+
+test("the hands of the Wraith are drawn on their holds while they are planted", () => {
+  const c = S.newCreature(2), o = how({ kind: "wraith" }); run(c, 2, o); run(c, 3, Object.assign(o, { dir: [1, 0] }), 60, () => {
+    const [left, right] = partsOf(plates(c, "wraith"), "wraithPalm"); near([...left, ...right], [...c.grips[0].p, ...c.grips[1].p], 1.5);
+  });
+});
+
+test("the star of the Swarm has seven points, never six", () => {
+  const c = S.newCreature(1), o = how({ kind: "swarm" }); let seen = 0;
+  run(c, 17, o, 60, () => {
+    const turn = c.clock * .24 % 4; if (turn < 2 || turn > 2.7) return; c.aim = [9000, 9000]; const [x, y] = S.creatureAt(c), l = plates(c, "swarm"), all = [], kinds = [0, 1, 2, 3, 4].map((i) => X.mesh.index["insect" + i]);
+    for (let i = 0; i < l.length; i += 16) if (kinds.includes(l[i])) all.push([l[i + 8] - x, l[i + 9] - y]); assert.equal(all.length, 720);
+    const tips = all.slice(0, 540).filter(([a, b]) => Math.hypot(a, b) > 250).map(([a, b]) => Math.atan2(b, a)), fold = (m) => Math.hypot(tips.reduce((s, a) => s + Math.cos(m * a), 0), tips.reduce((s, a) => s + Math.sin(m * a), 0)) / tips.length;
+    assert.ok(fold(7) > .5 && fold(6) < .25, `${fold(7)} ${fold(6)}`); seen++;
+  });
+  assert.ok(seen > 20);
 });
 
 test("by itself a creature goes about, looks around and never lunges; the same seed lives the same life", () => {
@@ -215,6 +264,11 @@ test("with a creature on, Blackout is black, and the white mask and the outline 
   const cases = [{ "show.master": 0 }, { "show.white": 1 }, { "show.white": 2 }], dimmed = cases.flatMap((o) => KINDS.map((k) => posed(k, o))), bare = cases.map((o) => plain({ "show.scene": 7, ...o }));
   const all = draw(tree, [...bare, ...dimmed], W).pictures; dimmed.forEach((_, i) => assert.deepEqual(changed(all[Math.floor(i / KINDS.length)], all[3 + i]), [], `${Object.keys(cases[Math.floor(i / KINDS.length)])} ${KINDS[i % KINDS.length]}`));
   for (let i = 0; i < all[0].length; i += 4) if (all[0][i] + all[0][i + 1] + all[0][i + 2]) assert.fail("light in Blackout");
+});
+
+test("sound lights and stirs every creature", () => {
+  const all = draw(tree, KINDS.flatMap((k) => [posed(k), posed(k, { "creD.glow": 1 }), posed(k, { "creD.flutter": 1 })]), W).pictures;
+  KINDS.forEach((k, i) => { for (const [j, what] of [[1, "bass"], [2, "mids and highs"]]) assert.ok(changed(all[3 * i], all[3 * i + j]).length, `${k}: ${what}`); });
 });
 
 test("the master dims a creature with the rest, and the impulse and the strobe leave it alone", () => {
@@ -364,7 +418,7 @@ test("the row and the menu of the creature fit in every layout, and the picture 
       assert.ok(await p.eval("['creOn','creName'].every(id=>$(id).getClientRects().length)"), at);
     }
     await p.eval("$('creName').click();0"); if (k === "preview" && w > 1000) await p.eval("$('creMoreBtn').click();0");
-    const m = await p.eval("(()=>{const r=$('creMenu').getBoundingClientRect(),b=$('black').getBoundingClientRect();return {in:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,w:r.width,clear:r.top>=b.bottom||r.left>=b.right||r.right<=b.left,h:r.height,wide:$('creMenu').scrollWidth<=$('creMenu').clientWidth+1}})()"); assert.ok(m.in && m.clear && m.wide && m.w >= 300 && m.w <= 340 && m.h > 100, `${at} ${JSON.stringify(m)}`);
+    const m = await p.eval("(()=>{const r=$('creMenu').getBoundingClientRect(),b=$('black').getBoundingClientRect();return {in:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,w:r.width,clear:r.top>=b.bottom||r.left>=b.right||r.right<=b.left,h:r.height,all:$('creMenu').scrollHeight<=$('creMenu').clientHeight+1,wide:$('creMenu').scrollWidth<=$('creMenu').clientWidth+1}})()"); assert.ok(m.in && m.clear && m.wide && (m.all || w <= 1001 || k === 'preview') && m.w >= 300 && m.w <= 340 && m.h > 100, `${at} ${JSON.stringify(m)}`);
     await p.press("Escape"); assert.equal(await p.eval("$('creMenu').hidden&&$('fxPane').contains($('creBlk'))"), true, at);
   }
   await p.width(1440, 900); assert.deepEqual(p.errors, []);

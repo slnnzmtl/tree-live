@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <stdexcept>
+#include <cmath>
 #include "frame.gen.hpp"
 struct Engine{
  // creature: the second pass, see creature.glsl. Its own uniforms are a part of the frame's; one it does not have is at -1, which GL ignores.
@@ -56,9 +57,9 @@ struct Engine{
  }
  // The shapes of the creatures, once: the block creatureParts in creature-mesh.js makes. False when it is not one.
  bool shapes(const float*block,size_t count){
- if(count<4||count%4)return false;size_t n=block[0],v=block[1],rows=block[2],head=(4+2*n+3)/4*4;
+ if(count<4||count%4)return false;for(size_t i=0;i<count;i++)if(!std::isfinite(block[i])||(i<4&&(block[i]<0||block[i]>1<<20)))return false;size_t n=block[0],v=block[1],rows=block[2],head=(4+2*n+3)/4*4;
  if(!n||n>4096||v>=1<<20||rows>4096||count!=head+v*8+rows*64*4)return false;
- std::vector<GLint> next;for(size_t i=0;i<2*n;i++)next.push_back((GLint)block[4+i]);
+ std::vector<GLint> next;for(size_t i=0;i<2*n;i++)if(block[4+i]<0||block[4+i]>1<<20)return false;else next.push_back((GLint)block[4+i]);
  for(size_t i=0;i<n;i++)if(next[2*i]<0||next[2*i+1]<0||(size_t)next[2*i]+next[2*i+1]>v)return false;
  size_t lines=(count/4+1023)/1024;std::vector<float> full(block,block+count);full.resize(lines*4096);
  glActiveTexture(GL_TEXTURE1);glBindTexture(GL_TEXTURE_2D,parts);glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA32F,1024,(GLsizei)lines,0,GL_RGBA,GL_FLOAT,full.data());glActiveTexture(GL_TEXTURE0);

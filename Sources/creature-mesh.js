@@ -100,6 +100,8 @@ function creatureList(mesh){
  const item=(...v)=>{if(n<CRE_ITEMS)data.set(v,CRE_ITEM*n++)},wide=()=>Math.sqrt(Math.abs(o.m[0]*o.m[3]-o.m[1]*o.m[2]));
  return Object.assign(o,{
   clear(){n=0;o.m=[1,0,0,1,0,0]},
+  /** Whether that many more fit. */
+  room:many=>n+many<=CRE_ITEMS,
   taken:()=>data.subarray(0,n*CRE_ITEM),
   part(name,alpha=1,wood=0){const i=mesh.index[name];if(i===undefined)throw Error('creature part '+name);if(alpha>.003)item(i,alpha,-1,wood,...o.m)},
   stamp(name,p,r,ry=r,alpha=1){o.at(p[0],p[1],0,r,()=>o.part(name,alpha),ry)},
