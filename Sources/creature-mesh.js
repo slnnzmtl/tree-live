@@ -70,6 +70,16 @@ function crePen(paints,emit){
   line:(points,color,w)=>stroke(points,false,color,w),
   curve([a,b,c,d],color,w){const f=v=>v.map(n=>n.toFixed(3)).join(' ');o.shape(`M${f(a)} C${f(b)} ${f(c)} ${f(d)}`,null,color,w)},
   disc(x,y,r,fill,edge,w=1){const n=r>120?72:r>30?40:20,points=Array.from({length:n},(_,i)=>[x+r*Math.cos(i*CRE_TAU/n),y+r*Math.sin(i*CRE_TAU/n)]);if(fill){const paint=flat(fill);for(let i=1;i<n-1;i++)put(paint,points[0],points[i],points[i+1])}if(edge)stroke(points,true,edge,w)},
+  /**
+   * A twisted piece of wood. knots: [x, y, half the width there], a smooth way goes through them; colors: from one side to the other, so the grain runs along it.
+   * twist: how far the grain is turned at each step, 0 where it lies flat. Thin pieces are made of fewer triangles.
+   */
+  bark(knots,colors,twist){
+   const paint={row:paints.row(colors),at:p=>[p[2],0,0]},wide=Math.max(...knots.map(k=>k[2])),steps=wide>20?6:wide>8?4:2,across=wide>20?[-1,-.5,0,.5,1]:wide>8?[-1,0,1]:[-1,1],n=knots.length-1,axis=[];
+   for(let j=0;j<=n*steps;j++){const i=Math.min(n-1,Math.floor(j/steps)),u=j/steps-i,a=knots[Math.max(0,i-1)],b=knots[i],d=knots[i+1],e=knots[Math.min(i+2,n)];axis.push(b.map((v,k)=>v+.5*u*(d[k]-a[k]+u*(2*a[k]-5*v+4*d[k]-e[k]+u*(3*(v-d[k])+e[k]-a[k])))))}
+   const rows=axis.map(([x,y,r],i)=>{const a=axis[Math.max(0,i-1)],b=axis[Math.min(axis.length-1,i+1)],[dx,dy]=creUnit(b[0]-a[0],b[1]-a[1]),turn=twist(i*6/steps);return across.map(k=>{const w=(k+(1-k*k)*turn)*Math.max(0,r);return [x-dy*w,y+dx*w,k*.5+.5]})});
+   for(let i=1;i<rows.length;i++)for(let k=1;k<across.length;k++){const a=rows[i-1][k-1],b=rows[i-1][k],c=rows[i][k-1],d=rows[i][k];put(paint,a,b,c,c,b,d)}
+  },
   /** A soft round light or shadow of radius r (and ry). */
   glow(x,y,r,colors,ry=r){const paint={row:paints.row(colors),at:([a,b])=>[a,b,1]};o.at(x,y,0,r,()=>put(paint,[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]),ry)}
  })

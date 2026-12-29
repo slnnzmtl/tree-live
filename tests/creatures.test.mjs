@@ -139,7 +139,7 @@ for (const kind of ["serpent", "centipede"]) test(`the ${kind} follows its head:
 });
 
 test("each act is strongest at its own moment, is over in time, and leaves the creature as it was", () => {
-  const at0 = { watcher: .13, weaver: .13, serpent: .13, centipede: .15, mantis: .2, kraken: .39, skull: .34, scorpion: .25, parasite: .53, leviathan: .37, wraith: .53, swarm: .38 };
+  const at0 = { watcher: .13, weaver: .13, serpent: .13, centipede: .15, mantis: .2, kraken: .39, skull: .34, scorpion: .25, parasite: .53, leviathan: .37, wraith: .53, swarm: .38, santa: .36, mermaid: .42, leshiy: .51 };
   for (const kind of KINDS) {
     const act = S.creActsOf[kind], c = S.newCreature(1), o = how({ kind }); c.target = [1500, 400]; run(c, 1.5, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c);
     let most = 0, at = 0, rang = 0; run(c, act.span + .2, o, 120, (t) => { if (c.hit > most) { most = c.hit; at = t + 1 / 120; } if (c.waves.length) rang = t; });
@@ -176,8 +176,8 @@ test("in any pose the list of plates is sound and fits: every size, no wood in r
 const partsOf = (l, name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push([l[i + 8], l[i + 9]]); return out; };
 test("a mask with as many branches as the format takes leaves every creature whole", () => {
   const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
-  const last = { parasite: "parasiteMouth", scorpion: "scorpionEye" };
-  for (const kind of ["parasite", "scorpion", "swarm"]) for (const size of [100, 165]) {
+  const last = { parasite: "parasiteMouth", scorpion: "scorpionEye", santa: "santaBrim", mermaid: "mermaidHead", leshiy: "leshiyNose" };
+  for (const kind of ["parasite", "scorpion", "swarm", "santa", "mermaid", "leshiy"]) for (const size of [100, 165]) {
     const c = S.newCreature(4), o = how({ kind, size }); run(c, 1, o); let most = 0;
     for (let k = 0; k < 3; k++) { S.creatureCharge(c); run(c, .8, o); S.creatureFire(c); run(c, .9, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; most = Math.max(most, n); assert.ok(n < 4096, `${kind} ${n}`); if (last[kind]) assert.ok(partsOf(l, last[kind]).length, `${kind} has its body`); let corners = 0; for (let i = 0; i < n; i++) corners += X.mesh.table[l[16 * i]][1]; assert.ok(corners <= out.length, `${kind} ${corners}`); }); }
     assert.ok(kind !== "parasite" || most > 1500, String(most));
@@ -197,10 +197,39 @@ test("a gaze that goes through the body turns nothing over: roots and arms move 
 });
 
 test("an act does not end the ring of the one before", () => {
-  for (const kind of ["scorpion", "parasite"]) {
+  for (const kind of ["scorpion", "parasite", "santa", "mermaid", "leshiy"]) {
     const c = S.newCreature(1), o = how({ kind }); run(c, 1, o); S.creatureCharge(c); run(c, .4, o); S.creatureFire(c); run(c, .6, o); const [first] = c.waves; assert.ok(first);
     S.creatureCharge(c); run(c, .1, o); S.creatureFire(c); run(c, .1, o); assert.equal(c.waves.length, 2, kind); assert.equal(c.waves[0], first); run(c, 2, o); assert.deepEqual(c.waves, []);
     for (let i = 0; i < 40; i++) { S.creatureCharge(c); run(c, .03, o); S.creatureFire(c); run(c, .03, o); assert.ok(c.waves.length <= 8); }
+  }
+});
+
+test("acts sent out one after the other never take the place of the body, on a mask with many branches either", () => {
+  const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
+  for (const [kind, name] of [["santa", "santaBrim"], ["mermaid", "bubble"], ["leshiy", "leshiySlitLids"]]) for (const branches of [routes, ways]) {
+    const c = S.newCreature(4), o = how({ kind }); run(c, 1, o); let most = 0, body;
+    for (let k = 0; k < 14; k++) {
+      S.creatureCharge(c); run(c, .1, o); S.creatureFire(c); run(c, .1, o); const l = plates(c, kind, branches), n = l.length / 16, there = partsOf(l, name).length; body ??= there; most = Math.max(most, n);
+      assert.ok(there > 0 && there >= body * .9, `${kind}: ${there} of ${body}`); assert.ok(n < 4096, `${kind} ${n}`); let corners = 0; for (let i = 0; i < n; i++) corners += X.mesh.table[l[16 * i]][1]; assert.ok(corners <= out.length, `${kind} ${corners}`);
+    }
+    assert.ok(c.waves.length > 5 && most > 1200, `${kind} ${most}`);
+  }
+});
+
+test("the light of the Leshiy runs along every branch from the end nearer to the gaze", () => {
+  const c = S.newCreature(1), o = how({ kind: "leshiy" }); c.target = [1500, 300]; run(c, 1.5, o); S.creatureCharge(c); run(c, .9, o); S.creatureFire(c); const ways = [[[1500, 300], [1500, 400], [1500, 500], [1500, 600]], [[300, 900], [300, 800], [300, 700], [300, 600]]];
+  const strip = X.mesh.index.strip6, ends = () => { const l = plates(c, "leshiy", ways), pts = []; for (let i = 0; i < l.length; i += 16) if (l[i] === strip && l[i + 1] > .3) pts.push([l[i + 10], l[i + 11]]); return pts; };
+  run(c, .5, o); const early = ends().filter((p) => p[0] === 1500 || Math.abs(p[0] - 1500) < 1), far = ends().filter((p) => Math.abs(p[0] - 300) < 1);
+  assert.ok(early.length && Math.max(...early.map((p) => p[1])) < 520 && Math.min(...early.map((p) => p[1])) < 420, "from the top of the near branch"); assert.ok(!far.length || Math.max(...far.map((p) => p[1])) < 760, "the far one lights up from the end nearer to the gaze");
+  run(c, .4, o); assert.ok(ends().some((p) => Math.abs(p[1] - 600) < 30), "to its end"); run(c, 1, o); assert.equal(ends().length, 0, "and it goes out");
+});
+
+test("the eyes of the Leshiy stay inside their lids wherever it looks", () => {
+  const { mesh } = X, head = (() => { let h = 4 + 2 * mesh.table.length; while (h % 4) h++; return h; })(), triangles = (name) => { const [from, n] = mesh.table[mesh.index[name]], v = (i) => [mesh.data[head + 8 * (from + i)], mesh.data[head + 8 * (from + i) + 1]]; return Array.from({ length: n / 3 }, (_, i) => [v(3 * i), v(3 * i + 1), v(3 * i + 2)]); };
+  const inside = (p, list) => list.some(([a, b, c]) => { const s = [[a, b], [b, c], [c, a]].map(([q, r]) => (r[0] - q[0]) * (p[1] - q[1]) - (r[1] - q[1]) * (p[0] - q[0])); return s.every((v) => v >= -1e-3) || s.every((v) => v <= 1e-3); });
+  for (const [opening, lids, r, at] of [["leshiySocket", "leshiyLids", 28.2, ([x, y]) => [25 * x, 5 * y]], ["leshiySlit", "leshiySlitLids", 61, ([x, y]) => [-15 * y, 14 * x]]]) {
+    const all = [...triangles(opening), ...triangles(lids)];
+    for (let k = 0; k <= 16; k++) { const look = k ? [Math.cos(k * Math.PI / 8), Math.sin(k * Math.PI / 8)] : [0, 0], [x, y] = at(look); for (let i = 0; i < 90; i++) for (const f of [1, .9]) { const a = i * Math.PI / 45, p = [x + f * r * Math.cos(a), y + f * r * Math.sin(a)]; assert.ok(inside(p, all), `${opening}: ${p.map(Math.round)} shows when it looks to ${look}`); } }
   }
 });
 
@@ -296,7 +325,7 @@ const dir = buildPage();
 test("every picture reaches a receiver of the Syphon output in its turn, with its creature", () => {
   const refused = posed("weaver", {}, { "show.scene": 11 }); delete refused.list;
   const got = received(tree, [plain(), ...KINDS.map((k) => posed(k)), plain({ "show.scene": 3 }), plain({ "show.scene": 9 }), refused, posed("skull"), plain({ "show.scene": 3 })]);
-  assert.equal(got.length, 18);
+  assert.equal(got.length, KINDS.length + 6);
   got.forEach(([, wrong], i) => assert.ok(wrong < 200, `picture ${i}: ${wrong} pixels are not as drawn`));
   KINDS.forEach((k, i) => assert.ok(got[i + 1][0] > 20_000, `${k} is not in the picture that arrives: ${got[i + 1][0]} pixels`));
 });
@@ -335,7 +364,7 @@ test("the keys of the creature lead it, by their place on the keyboard, and only
   await p.down("KeyK"); await p.eval("go(.5)"); await p.up("KeyK"); await p.eval("go(.5)"); const right = await p.eval(x); assert.ok(right > was + 150, `${was} ${right}`);
   await p.eval("go(1)"); assert.equal(await p.eval(x), right, "let go, it stands");
   await p.press("KeyC"); assert.equal(await p.eval("cre.on"), false); await p.press("KeyC"); assert.equal(await p.eval("cre.on"), true); await p.eval("go(1)");
-  await p.press("Period"); assert.equal(await p.eval("cre.kind"), "weaver"); await p.press("Comma"); await p.press("Comma"); assert.equal(await p.eval("cre.kind"), "swarm"); assert.equal(await p.eval(x), right);
+  await p.press("Period"); assert.equal(await p.eval("cre.kind"), "weaver"); await p.press("Comma"); await p.press("Comma"); assert.equal(await p.eval("cre.kind"), "leshiy"); assert.equal(await p.eval(x), right);
   await p.press("KeyM"); assert.equal(await p.eval("cre.mode"), "auto"); await p.eval("go(3)"); const auto = await p.eval(x); await p.press("KeyJ"); assert.equal(await p.eval("cre.mode"), "manual"); assert.ok(Math.abs(await p.eval(x) - auto) < 2, "no jump");
   await p.eval("go(.5);beastie.target=[900,500];0"); await p.down("KeyK", { shift: true }); await p.eval("go(.2)"); await p.up("KeyK"); assert.equal(await p.eval("creLocked&&beastie.target[0]>1000"), true, "Shift moves the gaze and locks it");
   await p.press("KeyR"); assert.equal(await p.eval("creLocked"), false); await p.eval("go(6)"); assert.ok(await p.eval("creGap(beastie.body,creatureHome(creHolds))<6"), "home");
