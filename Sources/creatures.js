@@ -110,7 +110,7 @@ for(const id in creSliders){
 function creShow(){
  for(const id in creSliders){const v=String(cre[creSliders[id]]);if($(id).value!==v)$(id).value=v;$(id+'O').textContent=v+'%'}
  for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':'),on=cre[key]===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
- sw('creSnd',cre.sound);creBarShown='';creBar()
+ sw('creSnd',cre.sound);creShowSet();creBarShown='';creBar()
 }
 /** Called once a frame too: the row says what is true now. */
 function creBar(){
@@ -149,10 +149,11 @@ function crePlace(){
  m.style.maxHeight=Math.max(120,down?below:above)+'px';m.style.left=Math.max(8,Math.min(b.left,innerWidth-m.offsetWidth-8))+'px';
  m.style.top=(down?b.bottom+6:Math.max(top,b.top-6-Math.min(h,above)))+'px'
 }
-// In Preview the side column is away, so the rest of the settings comes into the menu. It is moved, never copied.
+// In Preview and in Simple the side column is away, so the rest of the settings comes into the menu. It is moved, never copied.
 const creBlock=$('creBlk'),creBlockAt=document.createComment('creatures');creBlock.before(creBlockAt);
+const creBare=()=>['preview','simple'].includes(layoutNow());
 function creMoreShow(on){
- creMore=on&&creFold&&layoutNow()==='preview';const put=creMore?$('creMoreBox'):null;
+ creMore=on&&creFold&&creBare();const put=creMore?$('creMoreBox'):null;
  if(put){if(creBlock.parentNode!==put)put.append(creBlock)}else if(creBlockAt.nextSibling!==creBlock)creBlockAt.after(creBlock);
  $('creMoreBtn').setAttribute('aria-expanded',creMore);$('creMoreBtn').textContent=creMore?'Less':'More'
 }
@@ -162,7 +163,7 @@ function creMenu(on,back=false){
 }
 $('creName').onclick=e=>{creMenu(!creFold);if(e.detail)$('creName').blur();else if(creFold)$('creMenu').querySelector('button').focus()};
 $('creMoreBtn').onclick=e=>{
- if(layoutNow()==='preview'){creMoreShow(!creMore);fillBars();crePlace()}
+ if(creBare()){creMoreShow(!creMore);fillBars();crePlace()}
  else{creMenu(false);showPane('fxPane');$('creFoldBtn').setAttribute('aria-expanded',true);$('creBody').hidden=false;creBlock.scrollIntoView({block:'nearest'})}
  if(e.detail)$('creMoreBtn').blur()
 };
@@ -171,11 +172,57 @@ $('creFoldBtn').onclick=e=>{const on=$('creBody').hidden;$('creBody').hidden=!on
 addEventListener('pointerdown',e=>{if(!creFold||$('creMenu').contains(e.target)||$('creName').contains(e.target))return;creMenu(false);if(creStage.contains(e.target)&&e.target===gpu)e.stopPropagation()},true);
 addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.preventDefault();e.stopPropagation();creMenu(false,$('creMenu').contains(document.activeElement)||document.activeElement===$('creName'))}},true);
 
+// The auto show: what the creature does by itself on Auto. It runs only while the creature is on the output and moving, and every count is the beat of the show, so “Beat 1” starts it again.
+const CRE_HALF=.375,CRE_APART=8;
+// creSince: the beats since the last act.
+let creWas=null,creSince=Infinity,creLast=0,creDue=false,creBag=[];
+const creShowing=()=>cre.auto??creatureShow0(),creCastOf=()=>{const l=creShowing().kinds.filter(k=>creatureKinds.includes(k));return l.length?creatureKinds.filter(k=>l.includes(k)):creatureKinds};
+function creShowTo(o){
+ const a={...creShowing(),...o};if(JSON.stringify(a)===JSON.stringify(creatureShow0()))delete cre.auto;else cre.auto=a;
+ creBag=[];creDue=false;creShow()
+}
+/** Who comes next: down the list, or from a shuffled bag in which everyone is once. */
+function creNextKind(){
+ const list=creCastOf();if(creShowing().order==='set')return list[(list.indexOf(cre.kind)+1)%list.length];
+ creBag=creBag.filter(k=>list.includes(k)&&k!==cre.kind);
+ if(!creBag.length){creBag=list.filter(k=>k!==cre.kind);for(let i=creBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[creBag[i],creBag[j]]=[creBag[j],creBag[i]]}}
+ return creBag.pop()??cre.kind
+}
+function creatureShow(moving){
+ creSince+=Math.max(0,beat-creLast);creLast=beat;
+ const A=cre.auto,calm=()=>{if(creBy==='show'){creBy=null;creatureCalm(beastie)}};
+ if(!A||!moving||!cre.on||creManual()||!creHolds.length||black||onDraft()){calm();creWas=null;creDue=false;return}
+ const was=creWas;creWas=beat;if(was===null)return;
+ if(beat<was){creDue=false;return calm()}
+ const over=n=>n>0&&Math.floor(beat/n)>Math.floor(was/n),left=A.acts?A.acts-beat%A.acts:Infinity,act=()=>{creBy=null;if(creatureFire(beastie))creSince=0;else creatureCalm(beastie)};
+ // Half a charge, drawn up in time to be let go on the beat.
+ if(over(A.acts)&&creBy==='show')act();
+ else if(left<=CRE_HALF*num('tempo')/60){if(!creBy){creBy='show';creatureCharge(beastie)}}
+ else{
+  calm();
+  // A bass hit keeps clear of the act that is about to come.
+  if(A.bass&&bassNow()&&!creBy&&!creDue&&creSince>=CRE_APART&&left>=CRE_APART/2){creatureCharge(beastie);beastie.charge=.5;act()}
+ }
+ // The next one comes when the act of this one is over.
+ if(over(A.cast))creDue=true;
+ if(creDue&&!beastie.attack&&!beastie.charging){creDue=false;const kind=creNextKind();if(kind!==cre.kind)creSet({kind})}
+}
+for(const k of creatureKinds){const b=document.createElement('button');b.dataset.kind=k;b.textContent=creNames[k];b.title=creNames[k]+' takes part when creatures change';$('creCast').append(b);creHit(b,()=>{const l=creCastOf(),next=l.includes(k)?l.filter(x=>x!==k):creatureKinds.filter(x=>x===k||l.includes(x));if(next.length)creShowTo({kinds:next.length===creatureKinds.length?[]:next})})}
+for(const b of document.querySelectorAll('[data-show]')){const [key,v]=b.dataset.show.split(':');creHit(b,()=>creShowTo({[key]:key==='order'?v:+v}))}
+creHit($('creBass'),()=>creShowTo({bass:!creShowing().bass}));
+function creShowSet(){
+ const A=creShowing(),cast=creCastOf(),press=(b,on)=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)};
+ for(const b of document.querySelectorAll('[data-show]')){const [key,v]=b.dataset.show.split(':');press(b,String(A[key])===v)}
+ for(const b of $('creCast').children)press(b,cast.includes(b.dataset.kind));
+ sw('creBass',A.bass);$('creAutoSay').textContent=!cre.on?'the creature is off · C':creManual()?'waits for Auto · M':'on Auto'
+}
+
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
  if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
- if((creHeld.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
+ if((creHeld.size||creBy&&creBy!=='show'||creDrag||beastie.homing)&&!creCan())creDrop();
+ creatureShow(moving);
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap=creLevel>0?creSwap-dt/.12:0;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.12);

@@ -303,6 +303,8 @@ $('listen').onclick=()=>{stream||native?stopAudio():listen();$('listen').blur()}
 for(const b of document.querySelectorAll('[data-act]'))b.onclick=()=>{if(b.dataset.act==='demo'){if(!demo)$('demo').click()}else if(!(stream||native))listen();b.blur()};
 $('device').onchange=()=>{if(stream||native)listen();$('device').blur()};
 window.onpagehide=()=>{autosave();stopAudio();if(projection&&!projection.closed)projection.close()};
+// Is this a bass hit, one that stands out from the running average?
+const bassNow=()=>!!(analyser||native||demo)&&levels[0]>.55&&levels[0]-bassSlow>.3;
 function fft(dt){
  let a=[0,0,0],db=null,amp=0,issue='',label='';
  if(analyser){
@@ -335,7 +337,7 @@ function fft(dt){
  if(uiNow)bars.forEach((b,i)=>{const w=Math.round(levels[i]*100);if(w!==barShown[i]){barShown[i]=w;b.style.width=w+'%';chipBars[i].style.height=Math.round(3+levels[i]*11)+'px'}});
  // A bass hit that stands out from the running average fires the impulse wave, at most once a bar.
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
- if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
+ if(bassHit&&bassNow()&&!hitWait){drop=1;hitWait=240/num('tempo')}
 }
 /*include:cue.js*/
 /*include:auto.js*/

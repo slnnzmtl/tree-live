@@ -112,13 +112,13 @@ test("the master slider is in reach in every layout of Live, and works where Pre
   try {
     await slide(p, 50);
     for (const [w, h] of [[1280, 720], [1440, 900]])
-      for (const k of ["preview", "standard", "performance", "preview"]) {
+      for (const k of ["preview", "simple", "standard", "performance", "preview"]) {
         await p.width(w, h);
         await p.eval(`setLayout('${k}');fillBars();0`);
         const [inside, cut, fill, box] = await p.eval("(()=>{const l=$('master').closest('.sl'),r=l.getBoundingClientRect(),f=l.querySelector('.fill').getBoundingClientRect();return [r.width>60&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,[l,...l.querySelectorAll('span')].some(e=>e.scrollWidth>e.clientWidth+1&&e.getClientRects().length),Math.round(f.width/r.width*100),l.parentElement.closest('section').className]})()");
         assert.deepEqual([inside, cut], [true, false], `${k} at ${w}×${h}`);
         assert.ok(Math.abs(fill - 50) <= 1, `filled to ${fill}`);
-        assert.match(box, k === "preview" ? /hits/ : /quick/);
+        assert.match(box, k === "preview" ? /hits/ : k === "simple" ? /creAutoBox/ : /quick/);
       }
   } finally { p.close(); }
 });

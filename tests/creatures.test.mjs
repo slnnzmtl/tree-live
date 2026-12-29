@@ -514,7 +514,7 @@ test("one hold and one release is one lunge; whatever takes the hand away ends t
 test("the pointer on the output picture leads the gaze and pulls the body, at any size of the picture", async () => {
   const p = await open(); await p.eval(fresh); const box = () => p.eval("(()=>{const r=gpu.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()");
   const send = (type, x, y, o = {}) => p.eval(`$('gpu').dispatchEvent(new PointerEvent('${type}',{bubbles:true,pointerId:1,clientX:${x},clientY:${y},...${JSON.stringify(o)}}));0`);
-  for (const k of ["standard", "performance", "preview"]) {
+  for (const k of ["standard", "performance", "preview", "simple"]) {
     await p.eval(`setLayout('${k}');creFit();0`); const [l, t, w, h] = await box(); await send("pointermove", l + w * .75, t + h * .25); near(await p.eval("beastie.target"), [1440, 270], 3, k);
   }
   const [l, t, w, h] = await box(); await p.press("KeyY"); await send("pointermove", l + w * .1, t + h * .1); near(await p.eval("beastie.target"), [1440, 270], 3, "locked");
@@ -567,15 +567,15 @@ test("the app gets the shapes before its first map, and with each frame the plat
 
 test("the row and the menu of the creature fit in every layout, and the picture keeps its size", async () => {
   const p = await open(); await p.eval(fresh);
-  for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [1001, 700], [1000, 700]]) for (const k of ["standard", "performance", "preview"]) {
+  for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [1001, 700], [1000, 700]]) for (const k of ["standard", "performance", "preview", "simple"]) {
     const at = `${k} at ${w}×${h}`; await p.width(w, h); await p.until(`document.body.classList.contains('lay-'+layoutNow())&&layoutRoom.matches===${w > 1000}&&$('monBar').clientWidth>100`); await p.eval(`setLayout('${k}');applyCreatures();go(.1);0`); const size = "(()=>{const r=document.querySelector('.monitor').getBoundingClientRect();return [r.width,r.height].join()})()", before = await p.eval(size);
     for (const set of ["{on:true}", "{on:true,kind:'centipede'}", "{on:true,kind:'leviathan'}", "{on:true,mode:'auto'}"]) {
       await p.eval(`applyCreatures({...creatures0(),...${set}});go(.5);creBarShown='';creBar();0`); assert.equal(await p.eval(size), before, at);
       const bad = await p.eval("(()=>{const b=$('monBar').getBoundingClientRect(),l=[...$('creBar').children,$('outTag'),$('layoutPick')].filter(e=>e.getClientRects().length).map(e=>[e.id,e.getBoundingClientRect(),e]);return l.flatMap(([id,r,e],i)=>[...(r.left<b.left-1||r.right>b.right+1||(e.tagName==='BUTTON'&&e.scrollWidth>e.clientWidth+1)?[id+' cut']:[]),...l.slice(i+1).filter(([,q])=>r.left<q.right-.5&&q.left<r.right-.5).map(([o])=>id+' on '+o)])})()"); assert.deepEqual(bad, [], `${at} ${set}`);
       assert.ok(await p.eval("['creOn','creName'].every(id=>$(id).getClientRects().length)"), at);
     }
-    await p.eval("$('creName').click();0"); if (k === "preview" && w > 1000) await p.eval("$('creMoreBtn').click();0");
-    const m = await p.eval("(()=>{const r=$('creMenu').getBoundingClientRect(),b=$('black').getBoundingClientRect();return {in:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,w:r.width,clear:r.top>=b.bottom||r.left>=b.right||r.right<=b.left,h:r.height,all:$('creMenu').scrollHeight<=$('creMenu').clientHeight+1,wide:$('creMenu').scrollWidth<=$('creMenu').clientWidth+1}})()"); assert.ok(m.in && m.clear && m.wide && (m.all || w <= 1001 || k === 'preview') && m.w >= 300 && m.w <= 340 && m.h > 100, `${at} ${JSON.stringify(m)}`);
+    await p.eval("$('creName').click();0"); if (["preview", "simple"].includes(k) && w > 1000) await p.eval("$('creMoreBtn').click();0");
+    const m = await p.eval("(()=>{const r=$('creMenu').getBoundingClientRect(),b=$('black').getBoundingClientRect();return {in:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,w:r.width,clear:r.top>=b.bottom||r.left>=b.right||r.right<=b.left,h:r.height,all:$('creMenu').scrollHeight<=$('creMenu').clientHeight+1,wide:$('creMenu').scrollWidth<=$('creMenu').clientWidth+1}})()"); assert.ok(m.in && m.clear && m.wide && (m.all || w <= 1001 || ['preview','simple'].includes(k)) && m.w >= 300 && m.w <= 340 && m.h > 100, `${at} ${JSON.stringify(m)}`);
     await p.press("Escape"); assert.equal(await p.eval("$('creMenu').hidden&&$('fxPane').contains($('creBlk'))"), true, at);
   }
   await p.width(1440, 900); assert.deepEqual(p.errors, []);

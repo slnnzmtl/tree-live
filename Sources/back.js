@@ -35,7 +35,7 @@ function backShow(){
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
  $('backBank').classList.toggle('off',!back.on);backNone.classList.toggle('active',!back.on);backNone.setAttribute('aria-pressed',!back.on);backNone.querySelector('.cue').hidden=back.on;
- sw('backOn',back.on);sw('backFollow',back.follow);sw('backInside',!!back.inside);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
+ sw('backOn',back.on);sw('backFollow',back.follow);sw('backInside',!!back.inside);sw('backInsideBar',!!back.inside);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
  $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'LIVE · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(backSpan())+' · '+(backUsesQueue()?'Queue':'All');
@@ -178,6 +178,6 @@ $('backOn').onclick=()=>{back.on=!back.on;if(back.on)backPhrase=0;backShow();$('
 $('backPrev').onclick=()=>{stepBack(-1);$('backPrev').blur()};$('backFwd').onclick=()=>{stepBack(1);$('backFwd').blur()};
 $('backFollow').onclick=()=>{back.follow=!back.follow;backShow();$('backFollow').blur()};
 // On the wood instead of around it. A show without it has no such field.
-$('backInside').onclick=()=>{if(back.inside)delete back.inside;else back.inside=true;backShow();$('backInside').blur()};
+for(const id of ['backInside','backInsideBar'])$(id).onclick=()=>{if(back.inside)delete back.inside;else back.inside=true;backShow();$(id).blur()};
 $('backReset').onclick=()=>{back.sets[back.mode]=backDefaults[back.mode].slice();backShow();$('backReset').blur()};
 backShow();

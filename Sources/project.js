@@ -79,7 +79,11 @@ const BANKS_MAX=8,banksShape=listOf((v,at)=>{
  is('scenes, each once',l=>new Set(l).size===l.length)(b.scenes,at+'.scenes');return b
 },0,BANKS_MAX);
 // The creature over the tree. A show that leaves it as the program starts it, off, does without the field. A kind from a newer version is let through: it opens switched off, see applyCreatures.
-const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo});
+// Its show on Auto is a block of its own, left out while everything in it is off.
+const creatureKind=is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40);
+const creatureAuto=(v,at)=>{const o=fields({acts:oneOf(creatureActs),bass:yesNo,cast:oneOf(creatureCasts),order:oneOf(creatureOrders),kinds:listOf(creatureKind,0,100)})(v,at);is('kinds, each once',l=>new Set(l).size===l.length)(o.kinds,at+'.kinds');return o};
+const withShow=check=>(v,at)=>{const o=check(v,at);if(v.auto!==undefined){const a=creatureAuto(v.auto,at+'.auto');if(JSON.stringify(a)!==JSON.stringify(creatureShow0()))o.auto=a}return o};
+const creaturesShape=withShow(fields({on:yesNo,kind:creatureKind,mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo}));
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};

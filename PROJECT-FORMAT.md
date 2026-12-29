@@ -133,6 +133,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `speed` | 25 to 200 percent |
 | `gain` | brightness, 0 to 175 percent |
 | `sound` | it answers sound |
+| `auto`, optional | what it does by itself while `mode` is `auto`; left out while everything in it is off. `acts`: `0`, `16`, `32` or `64`, its act every so many beats; `bass`: `true` or `false`, its act on a bass hit; `cast`: `0`, `32`, `64` or `128`, another kind every so many beats; `order`: `set` (down the list of kinds) or `random`; `kinds`: the kinds that take part, each once, all of them when empty. An older Tree Live drops it |
 
 Where it stands, where it looks and what a hand is doing with it are never saved.
 

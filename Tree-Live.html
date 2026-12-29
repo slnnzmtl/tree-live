@@ -444,7 +444,17 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .lay-preview .decks{grid-area:2/1}.lay-preview .peek{grid-area:2/2;height:122px}.lay-preview .hits{grid-area:2/3}
  .lay-preview .deckHead button{display:none}.lay-preview .deck{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}.lay-preview .deckHead{position:static}.lay-preview .deck .prog{grid-area:1/2}
  .lay-preview #masterBar{grid-column:1/-1}
+ /* Simple: the picture, beside it the background and the auto show, under it the backgrounds. */
+ .lay-simple main{grid-template-columns:minmax(0,1fr)}.lay-simple :is(aside,#treeLayer,#treeDeck,#nextLook,#bSetup){display:none}
+ .lay-simple{--low:clamp(34px,5.4vh,58px);--mon:max(260px,calc(100vh - var(--top,95px) - 136px - 2*var(--low)))}
+ .lay-simple .stageRow{display:grid;grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;gap:10px}
+ .lay-simple .stageBox{grid-area:1/1/-1/2}.lay-simple .decks{grid-area:1/2;min-height:0}.lay-simple #backBank{grid-template-columns:repeat(9,minmax(0,1fr))}
+ .lay-simple #creAutoBox{grid-area:2/2;height:0;min-height:100%;overflow-y:auto;padding:9px 11px;border:1px solid #263034;border-radius:10px;background:#12171a}
 }
+#creAutoBox{display:flex;flex-direction:column;gap:7px}#creAutoBox>*{flex:none}#creAutoBox .opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:8px}#creAutoBox .opt .chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#creAutoBox .opt button{min-width:0;padding:2px}
+#creCast{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:4px}#creCast button{min-width:0;min-height:26px;padding:1px 3px;font-size:11.5px;color:#8b999e}#creCast button.active{background:#1c2712;border-color:#6f9a2f;color:#e9efec}
+@media(min-width:1001px) and (max-height:779px){.lay-simple #creAutoBox{gap:4px;padding:6px 10px}.lay-simple #creAutoBox :is(.opt button,#creCast button){min-height:21px;padding-block:0;line-height:17px}.lay-simple #creBass{min-height:25px;padding-block:1px}.lay-simple #creAutoBox .sl{height:24px}.lay-simple #creAutoBox .note{font-size:11.5px;line-height:15px}}
+body:not(.lay-simple) #backInsideBar{display:none}
 /* Too narrow for names and switches side by side: a deck has two lines. */
 @media(min-width:1001px) and (max-width:1260px){.lay-performance .deckRow{grid-area:1/1/2/-1;grid-template-columns:minmax(0,1fr) auto minmax(134px,1fr)!important}.lay-performance .deckHead{grid-area:2/2}.lay-performance .deck .prog{grid-area:2/1}.lay-performance .hits kbd{display:none}}
 @media(min-width:1001px) and (max-width:1180px){.lay-performance #bank b,.lay-performance #backBank b{font-size:10px;letter-spacing:-.3px;left:6px;right:2px}}
@@ -475,7 +485,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <main><article><div class="stageRow">
 <div class="stageBox"><div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="creHud" aria-hidden="true"><i id="creDot" hidden></i><span id="creCharge" hidden><i></i></span></div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
 <div id="darkCard" hidden><b class="darkHead">BLACKOUT</b><span id="darkSay"></span><div class="darkPic"><canvas id="darkStill" width="384" height="216" aria-hidden="true"></canvas><small>ONLY ON THIS SCREEN</small></div><span class="darkBring"><kbd>B</kbd> brings back <b id="darkName"></b> <span id="darkBack"></span></span><small id="darkStrobe" hidden>Blackout turned the strobe off.</small></div></div>
-<div id="monBar"><div id="creBar" role="group" aria-label="Creature"><button id="creOn" aria-pressed="false">Off <kbd>C</kbd></button><button id="creName" aria-haspopup="dialog" aria-expanded="false" aria-controls="creMenu">Creatures ▾</button><button id="creMode" hidden>Manual <kbd>M</kbd></button><button id="creLock" aria-pressed="false" hidden>Lock <kbd>Y</kbd></button><button id="creActBar" class="creAct" hidden><span>Stare <kbd>I</kbd></span></button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span><div id="layoutPick" role="group" aria-label="Layout of Live"><button id="lay-standard" aria-pressed="false" title="Everything at hand, and the banks of scenes · L">Setup</button><button id="lay-performance" aria-pressed="false" title="Larger pads, the next look beside the picture · L">Performance</button><button id="lay-preview" aria-pressed="false" title="Little but the picture · L">Preview</button><kbd>L</kbd></div></div></div>
+<div id="monBar"><div id="creBar" role="group" aria-label="Creature"><button id="creOn" aria-pressed="false">Off <kbd>C</kbd></button><button id="creName" aria-haspopup="dialog" aria-expanded="false" aria-controls="creMenu">Creatures ▾</button><button id="creMode" hidden>Manual <kbd>M</kbd></button><button id="creLock" aria-pressed="false" hidden>Lock <kbd>Y</kbd></button><button id="creActBar" class="creAct" hidden><span>Stare <kbd>I</kbd></span></button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span><div id="layoutPick" role="group" aria-label="Layout of Live"><button id="lay-standard" aria-pressed="false" title="Everything at hand, and the banks of scenes · L">Setup</button><button id="lay-performance" aria-pressed="false" title="Larger pads, the next look beside the picture · L">Performance</button><button id="lay-preview" aria-pressed="false" title="Little but the picture · L">Preview</button><button id="lay-simple" aria-pressed="false" title="The creature, its auto show and the backgrounds · L">Simple</button><kbd>L</kbd></div></div></div>
 <div class="decks">
 <section class="card deck" id="treeDeck" aria-label="Tree deck">
 <div class="deckHead"><i class="stripe" id="nowBar"></i><b class="deckName">TREE</b><button id="orbsOn" class="switch push" role="switch" aria-checked="true" title="Turn all circles on or off. The tree and background stay">Circles<i class="tgl"></i></button><button id="treeOn" class="switch" role="switch" aria-checked="true" title="Turn the trunk and branches on or off. The background and circles stay · Q" aria-label="Tree on">On <kbd>Q</kbd><i class="tgl"></i></button></div>
@@ -496,7 +506,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div id="bank" role="group" aria-label="Scenes"><p id="bankNone" hidden>No scenes in this bank yet. Press Edit to choose some.</p></div>
 </section>
 <section class="card layer" id="backLayer" aria-label="Backgrounds">
-<div class="layerHead"><h3>Backgrounds</h3><button id="backPrev" class="sq" title="[" aria-label="Previous background">[</button><button id="backFwd" class="sq" title="]" aria-label="Next background">]</button><button id="bSetup" class="push" title="Edit the background’s queue, pairs and program in Sequence">Queue ↗</button></div>
+<div class="layerHead"><h3>Backgrounds</h3><button id="backPrev" class="sq" title="[" aria-label="Previous background">[</button><button id="backFwd" class="sq" title="]" aria-label="Next background">]</button><button id="backInsideBar" class="switch" role="switch" aria-checked="false" title="The background lights the wood of the map, and nothing beside it">On the wood<i class="tgl"></i></button><button id="bSetup" class="push" title="Edit the background’s queue, pairs and program in Sequence">Queue ↗</button></div>
 <div id="backBank" role="group" aria-label="Backgrounds"></div>
 </section>
 <div id="creMenu" class="card" role="dialog" aria-label="Creature" hidden>
@@ -507,7 +517,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div class="chips" role="group" aria-label="Where it shows"><button data-cre="surface:stage" title="Over the whole picture, gaps included">Stage</button><button data-cre="surface:wood" title="On the wood of the applied map and nowhere else">Wood only</button></div>
 <p class="note" id="creHint"></p><div id="creMoreBox"></div><button id="creMoreBtn" aria-expanded="false" title="Speed, brightness and sound">More</button></div>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>C</kbd><span>creature on / off</span><kbd>M</kbd><span>creature: manual or auto</span><kbd>H J K U</kbd><span>move the creature: left, down, right, up</span><kbd>⇧ H J K U</kbd><span>move its gaze and lock it</span><kbd>Y</kbd><span>lock or free the gaze</span><kbd>I</kbd><span>hold to charge, let go: its act</span><kbd>R</kbd><span>creature back to the middle</span><kbd>, .</kbd><span>previous and next creature</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Setup, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span><kbd>Shift + drag</kbd><span>a slider: fine steps</span><kbd>Click</kbd><span>the number of a slider: type it</span></div>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>C</kbd><span>creature on / off</span><kbd>M</kbd><span>creature: manual or auto</span><kbd>H J K U</kbd><span>move the creature: left, down, right, up</span><kbd>⇧ H J K U</kbd><span>move its gaze and lock it</span><kbd>Y</kbd><span>lock or free the gaze</span><kbd>I</kbd><span>hold to charge, let go: its act</span><kbd>R</kbd><span>creature back to the middle</span><kbd>, .</kbd><span>previous and next creature</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Setup, Performance, Preview, Simple</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span><kbd>Shift + drag</kbd><span>a slider: fine steps</span><kbd>Click</kbd><span>the number of a slider: type it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>1 2 3</kbd><span>while drawing: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing: thinner or thicker</span><kbd>Shift</kbd><span>pen or trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>Cmd+A</kbd><span>select all points</span><kbd>L</kbd><span>lock or unlock</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card" id="sqAir" aria-label="On the output"><div class="airHead"><b>ON THE OUTPUT</b><span id="sqAirProg"></span></div><div id="sqAirList"></div><span class="mono count" id="sqAirRound"></span></section>
 <section class="card" id="sqDraft" aria-label="Draft queue"><div class="row"><h3>Draft queue</h3><span class="seg" role="group" aria-label="View"><button id="sqAsLine">Timeline</button><button id="sqAsList">List</button></span><button id="sqProg" aria-haspopup="true"></button><span class="mono count push" id="sqCount"></span><button id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
@@ -586,7 +596,14 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="sl"><span>Size</span><output id="creSizeO"></output><input id="creSize" type="range" min="50" max="165" value="100" aria-label="Creature size"></label>
 <label class="sl"><span>Speed</span><output id="creSpeedO"></output><input id="creSpeed" type="range" min="25" max="200" value="100" aria-label="Creature speed"></label>
 <label class="sl"><span>Brightness</span><output id="creGainO"></output><input id="creGain" type="range" min="0" max="175" value="100" aria-label="Creature brightness"></label>
-</div><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, mids and highs stir it. Its way and its act stay yours">Audio reactive<i class="tgl"></i></button></div></div>
+</div><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, mids and highs stir it. Its way and its act stay yours">Audio reactive<i class="tgl"></i></button>
+<div id="creAutoBox" role="group" aria-label="Auto show of the creature"><div class="blkHead"><h3>Auto show</h3><span class="note" id="creAutoSay"></span></div>
+<div class="opt inline"><span title="On Auto the creature does its act by itself, on the first beat of every so many. “Beat 1” starts the count again">Acts every, beats</span><div class="chips" role="group" aria-label="The creature acts every, beats"><button data-show="acts:0">Off</button><button data-show="acts:16">16</button><button data-show="acts:32">32</button><button data-show="acts:64">64</button></div></div>
+<div class="opt inline"><span title="On Auto another creature takes its place every so many beats">Changes every, beats</span><div class="chips" role="group" aria-label="The creature changes every, beats"><button data-show="cast:0">Off</button><button data-show="cast:32">32</button><button data-show="cast:64">64</button><button data-show="cast:128">128</button></div></div>
+<div class="opt inline"><span title="In which order the creatures below follow each other">Order</span><div class="chips" role="group" aria-label="Order of the creatures"><button data-show="order:set">As listed</button><button data-show="order:random">Shuffled</button></div></div>
+<div id="creCast" role="group" aria-label="Creatures that take part"></div>
+<button id="creBass" class="switch wide" role="switch" aria-checked="false" title="On Auto a bass hit sets off the act, at most once in 8 beats. It needs the sound input or “Demo”">Acts on a bass hit<i class="tgl"></i></button>
+<p class="note keep">Some acts flash over the whole picture: warn the audience, as for the strobe.</p></div></div></div>
 <div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note">a wave from the trunk to the branches · D</span></div>
 <div class="opt inline"><span title="An automatic impulse every N beats">Auto, every</span><div class="chips" data-for="punch" role="group" aria-label="Impulse every, beats"></div><select id="punch" hidden><option value="0">Off</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
 <button id="bassHit" class="switch wide" role="switch" aria-checked="false">On a bass hit<i class="tgl"></i></button>
@@ -861,6 +878,8 @@ const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap
 const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180],[-100,100],[0,200]];
 // Creatures, by name in what is saved, and the range of each of their sliders.
 const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
+// What a creature on Auto does by itself: its act every so many beats and on a bass hit, and another kind every so many beats. kinds: who takes part, everyone while it is empty.
+const creatureShow0=()=>({acts:0,bass:false,cast:0,order:'set',kinds:[]}),creatureActs=[0,16,32,64],creatureCasts=[0,32,64,128],creatureOrders=['set','random'];
 const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true});
 const backAll=backNames.map((_,i)=>i);
 // The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.
@@ -978,7 +997,11 @@ const BANKS_MAX=8,banksShape=listOf((v,at)=>{
  is('scenes, each once',l=>new Set(l).size===l.length)(b.scenes,at+'.scenes');return b
 },0,BANKS_MAX);
 // The creature over the tree. A show that leaves it as the program starts it, off, does without the field. A kind from a newer version is let through: it opens switched off, see applyCreatures.
-const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo});
+// Its show on Auto is a block of its own, left out while everything in it is off.
+const creatureKind=is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40);
+const creatureAuto=(v,at)=>{const o=fields({acts:oneOf(creatureActs),bass:yesNo,cast:oneOf(creatureCasts),order:oneOf(creatureOrders),kinds:listOf(creatureKind,0,100)})(v,at);is('kinds, each once',l=>new Set(l).size===l.length)(o.kinds,at+'.kinds');return o};
+const withShow=check=>(v,at)=>{const o=check(v,at);if(v.auto!==undefined){const a=creatureAuto(v.auto,at+'.auto');if(JSON.stringify(a)!==JSON.stringify(creatureShow0()))o.auto=a}return o};
+const creaturesShape=withShow(fields({on:yesNo,kind:creatureKind,mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo}));
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
@@ -2600,6 +2623,8 @@ $('listen').onclick=()=>{stream||native?stopAudio():listen();$('listen').blur()}
 for(const b of document.querySelectorAll('[data-act]'))b.onclick=()=>{if(b.dataset.act==='demo'){if(!demo)$('demo').click()}else if(!(stream||native))listen();b.blur()};
 $('device').onchange=()=>{if(stream||native)listen();$('device').blur()};
 window.onpagehide=()=>{autosave();stopAudio();if(projection&&!projection.closed)projection.close()};
+// Is this a bass hit, one that stands out from the running average?
+const bassNow=()=>!!(analyser||native||demo)&&levels[0]>.55&&levels[0]-bassSlow>.3;
 function fft(dt){
  let a=[0,0,0],db=null,amp=0,issue='',label='';
  if(analyser){
@@ -2632,7 +2657,7 @@ function fft(dt){
  if(uiNow)bars.forEach((b,i)=>{const w=Math.round(levels[i]*100);if(w!==barShown[i]){barShown[i]=w;b.style.width=w+'%';chipBars[i].style.height=Math.round(3+levels[i]*11)+'px'}});
  // A bass hit that stands out from the running average fires the impulse wave, at most once a bar.
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
- if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
+ if(bassHit&&bassNow()&&!hitWait){drop=1;hitWait=240/num('tempo')}
 }
 // The next change, whoever makes it: the count, or “Go”. A cue is a scene or a background chosen to be the next one; hold keeps what was chosen by hand until “Go”. Neither is saved.
 const cue={tree:-1,back:-1},onHold={tree:false,back:false};
@@ -2985,7 +3010,7 @@ function backShow(){
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
  $('backBank').classList.toggle('off',!back.on);backNone.classList.toggle('active',!back.on);backNone.setAttribute('aria-pressed',!back.on);backNone.querySelector('.cue').hidden=back.on;
- sw('backOn',back.on);sw('backFollow',back.follow);sw('backInside',!!back.inside);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
+ sw('backOn',back.on);sw('backFollow',back.follow);sw('backInside',!!back.inside);sw('backInsideBar',!!back.inside);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
  $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'LIVE · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(backSpan())+' · '+(backUsesQueue()?'Queue':'All');
@@ -3128,7 +3153,7 @@ $('backOn').onclick=()=>{back.on=!back.on;if(back.on)backPhrase=0;backShow();$('
 $('backPrev').onclick=()=>{stepBack(-1);$('backPrev').blur()};$('backFwd').onclick=()=>{stepBack(1);$('backFwd').blur()};
 $('backFollow').onclick=()=>{back.follow=!back.follow;backShow();$('backFollow').blur()};
 // On the wood instead of around it. A show without it has no such field.
-$('backInside').onclick=()=>{if(back.inside)delete back.inside;else back.inside=true;backShow();$('backInside').blur()};
+for(const id of ['backInside','backInsideBar'])$(id).onclick=()=>{if(back.inside)delete back.inside;else back.inside=true;backShow();$(id).blur()};
 $('backReset').onclick=()=>{back.sets[back.mode]=backDefaults[back.mode].slice();backShow();$('backReset').blur()};
 backShow();
 
@@ -5278,7 +5303,7 @@ for(const id in creSliders){
 function creShow(){
  for(const id in creSliders){const v=String(cre[creSliders[id]]);if($(id).value!==v)$(id).value=v;$(id+'O').textContent=v+'%'}
  for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':'),on=cre[key]===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
- sw('creSnd',cre.sound);creBarShown='';creBar()
+ sw('creSnd',cre.sound);creShowSet();creBarShown='';creBar()
 }
 /** Called once a frame too: the row says what is true now. */
 function creBar(){
@@ -5317,10 +5342,11 @@ function crePlace(){
  m.style.maxHeight=Math.max(120,down?below:above)+'px';m.style.left=Math.max(8,Math.min(b.left,innerWidth-m.offsetWidth-8))+'px';
  m.style.top=(down?b.bottom+6:Math.max(top,b.top-6-Math.min(h,above)))+'px'
 }
-// In Preview the side column is away, so the rest of the settings comes into the menu. It is moved, never copied.
+// In Preview and in Simple the side column is away, so the rest of the settings comes into the menu. It is moved, never copied.
 const creBlock=$('creBlk'),creBlockAt=document.createComment('creatures');creBlock.before(creBlockAt);
+const creBare=()=>['preview','simple'].includes(layoutNow());
 function creMoreShow(on){
- creMore=on&&creFold&&layoutNow()==='preview';const put=creMore?$('creMoreBox'):null;
+ creMore=on&&creFold&&creBare();const put=creMore?$('creMoreBox'):null;
  if(put){if(creBlock.parentNode!==put)put.append(creBlock)}else if(creBlockAt.nextSibling!==creBlock)creBlockAt.after(creBlock);
  $('creMoreBtn').setAttribute('aria-expanded',creMore);$('creMoreBtn').textContent=creMore?'Less':'More'
 }
@@ -5330,7 +5356,7 @@ function creMenu(on,back=false){
 }
 $('creName').onclick=e=>{creMenu(!creFold);if(e.detail)$('creName').blur();else if(creFold)$('creMenu').querySelector('button').focus()};
 $('creMoreBtn').onclick=e=>{
- if(layoutNow()==='preview'){creMoreShow(!creMore);fillBars();crePlace()}
+ if(creBare()){creMoreShow(!creMore);fillBars();crePlace()}
  else{creMenu(false);showPane('fxPane');$('creFoldBtn').setAttribute('aria-expanded',true);$('creBody').hidden=false;creBlock.scrollIntoView({block:'nearest'})}
  if(e.detail)$('creMoreBtn').blur()
 };
@@ -5339,11 +5365,57 @@ $('creFoldBtn').onclick=e=>{const on=$('creBody').hidden;$('creBody').hidden=!on
 addEventListener('pointerdown',e=>{if(!creFold||$('creMenu').contains(e.target)||$('creName').contains(e.target))return;creMenu(false);if(creStage.contains(e.target)&&e.target===gpu)e.stopPropagation()},true);
 addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.preventDefault();e.stopPropagation();creMenu(false,$('creMenu').contains(document.activeElement)||document.activeElement===$('creName'))}},true);
 
+// The auto show: what the creature does by itself on Auto. It runs only while the creature is on the output and moving, and every count is the beat of the show, so “Beat 1” starts it again.
+const CRE_HALF=.375,CRE_APART=8;
+// creSince: the beats since the last act.
+let creWas=null,creSince=Infinity,creLast=0,creDue=false,creBag=[];
+const creShowing=()=>cre.auto??creatureShow0(),creCastOf=()=>{const l=creShowing().kinds.filter(k=>creatureKinds.includes(k));return l.length?creatureKinds.filter(k=>l.includes(k)):creatureKinds};
+function creShowTo(o){
+ const a={...creShowing(),...o};if(JSON.stringify(a)===JSON.stringify(creatureShow0()))delete cre.auto;else cre.auto=a;
+ creBag=[];creDue=false;creShow()
+}
+/** Who comes next: down the list, or from a shuffled bag in which everyone is once. */
+function creNextKind(){
+ const list=creCastOf();if(creShowing().order==='set')return list[(list.indexOf(cre.kind)+1)%list.length];
+ creBag=creBag.filter(k=>list.includes(k)&&k!==cre.kind);
+ if(!creBag.length){creBag=list.filter(k=>k!==cre.kind);for(let i=creBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[creBag[i],creBag[j]]=[creBag[j],creBag[i]]}}
+ return creBag.pop()??cre.kind
+}
+function creatureShow(moving){
+ creSince+=Math.max(0,beat-creLast);creLast=beat;
+ const A=cre.auto,calm=()=>{if(creBy==='show'){creBy=null;creatureCalm(beastie)}};
+ if(!A||!moving||!cre.on||creManual()||!creHolds.length||black||onDraft()){calm();creWas=null;creDue=false;return}
+ const was=creWas;creWas=beat;if(was===null)return;
+ if(beat<was){creDue=false;return calm()}
+ const over=n=>n>0&&Math.floor(beat/n)>Math.floor(was/n),left=A.acts?A.acts-beat%A.acts:Infinity,act=()=>{creBy=null;if(creatureFire(beastie))creSince=0;else creatureCalm(beastie)};
+ // Half a charge, drawn up in time to be let go on the beat.
+ if(over(A.acts)&&creBy==='show')act();
+ else if(left<=CRE_HALF*num('tempo')/60){if(!creBy){creBy='show';creatureCharge(beastie)}}
+ else{
+  calm();
+  // A bass hit keeps clear of the act that is about to come.
+  if(A.bass&&bassNow()&&!creBy&&!creDue&&creSince>=CRE_APART&&left>=CRE_APART/2){creatureCharge(beastie);beastie.charge=.5;act()}
+ }
+ // The next one comes when the act of this one is over.
+ if(over(A.cast))creDue=true;
+ if(creDue&&!beastie.attack&&!beastie.charging){creDue=false;const kind=creNextKind();if(kind!==cre.kind)creSet({kind})}
+}
+for(const k of creatureKinds){const b=document.createElement('button');b.dataset.kind=k;b.textContent=creNames[k];b.title=creNames[k]+' takes part when creatures change';$('creCast').append(b);creHit(b,()=>{const l=creCastOf(),next=l.includes(k)?l.filter(x=>x!==k):creatureKinds.filter(x=>x===k||l.includes(x));if(next.length)creShowTo({kinds:next.length===creatureKinds.length?[]:next})})}
+for(const b of document.querySelectorAll('[data-show]')){const [key,v]=b.dataset.show.split(':');creHit(b,()=>creShowTo({[key]:key==='order'?v:+v}))}
+creHit($('creBass'),()=>creShowTo({bass:!creShowing().bass}));
+function creShowSet(){
+ const A=creShowing(),cast=creCastOf(),press=(b,on)=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)};
+ for(const b of document.querySelectorAll('[data-show]')){const [key,v]=b.dataset.show.split(':');press(b,String(A[key])===v)}
+ for(const b of $('creCast').children)press(b,cast.includes(b.dataset.kind));
+ sw('creBass',A.bass);$('creAutoSay').textContent=!cre.on?'the creature is off · C':creManual()?'waits for Auto · M':'on Auto'
+}
+
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
  if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
- if((creHeld.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
+ if((creHeld.size||creBy&&creBy!=='show'||creDrag||beastie.homing)&&!creCan())creDrop();
+ creatureShow(moving);
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap=creLevel>0?creSwap-dt/.12:0;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.12);
@@ -5505,27 +5577,28 @@ $('bankDel').onclick=()=>{
  $('bankDel').blur();if(!bankSure){bankSure=1;showBanks();return}
  const i=bankAt;pickBank(-1);setBanks(banksNow().filter((_,j)=>j!==i))
 };
-// Three layouts of Live on the same parts: Setup, called “standard” here and in what is saved, with everything at hand; Performance, with larger pads, the next look beside the picture and one line for each layer; Preview, with the picture over one strip of controls. They need a window over 1000 px wide: a narrower one is always Setup. The canvas of the output never moves in the page.
-const LAYOUTS=['standard','performance','preview'],layoutRoom=matchMedia('(min-width:1001px)');
+// Four layouts of Live on the same parts: Setup, called “standard” here and in what is saved, with everything at hand; Performance, with larger pads, the next look beside the picture and one line for each layer; Preview, with the picture over one strip of controls; Simple, with the creature, its auto show and the backgrounds and nothing else. They need a window over 1000 px wide: a narrower one is always Setup. The canvas of the output never moves in the page.
+const LAYOUTS=['standard','performance','preview','simple'],layoutRoom=matchMedia('(min-width:1001px)');
 let layoutKept='standard';
 try{const k=localStorage.getItem('treelive2.layout');if(LAYOUTS.includes(k))layoutKept=k}catch{}
 const layoutNow=()=>layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
 function showLayout(){
- const now=layoutNow(),plain=now==='standard',hits=document.querySelector('.hits'),row=document.querySelector('.stageRow'),decks=row.querySelector('.decks'),mix=document.querySelector('.quick .look');
+ const now=layoutNow(),simple=now==='simple',plain=now==='standard'||simple,hits=document.querySelector('.hits'),row=document.querySelector('.stageRow'),decks=row.querySelector('.decks'),mix=document.querySelector('.quick .look');
  // Only what is somewhere else is moved, so that nothing loses the focus for no reason.
  const put=(el,box,before)=>{if(el.parentNode!==box||el.nextElementSibling!==before)box.insertBefore(el,before)};
  if(plain)put(hits,$('mixer'),document.querySelector('.quick'));else put(hits,row,null);
  if(plain)put($('nextLook'),document.querySelector('.monitor'),$('darkCard'));else put($('nextLook'),row,decks);
- if(now==='preview')put($('masterBar'),hits,$('hit'));else put($('masterBar'),mix,[...mix.children].find(e=>e!==$('masterBar'))??null);
+ put($('creAutoBox'),simple?row:$('creBody'),null);
+ if(now==='preview')put($('masterBar'),hits,$('hit'));else if(simple)put($('masterBar'),$('creAutoBox'),$('creAutoBox').firstElementChild===$('masterBar')?$('masterBar').nextElementSibling:$('creAutoBox').firstElementChild);else put($('masterBar'),mix,[...mix.children].find(e=>e!==$('masterBar'))??null);
  // Messages have a place of their own under the picture. Map has its line, and a narrow window, where the picture can be out of sight, its corner.
  if(layoutRoom.matches&&!editing&&!sequencing)put($('msg'),$('monBar'),null);else put($('msg'),document.querySelector('article'),null);
  for(const k of LAYOUTS){document.body.classList.toggle('lay-'+k,k===now);const b=$('lay-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
  // Without the pads nothing would say that the number keys fill a bank.
- if(bankEdit&&(now==='preview'||editing||sequencing))pickBank(bankAt);
+ if(bankEdit&&(now==='preview'||simple||editing||sequencing))pickBank(bankAt);
  lookShown='';if(uniforms)showLook()
 }
 function setLayout(k){if(!layoutRoom.matches)return;slideEnd();creDrop();creMenu(false);layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
-const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%3]);
+const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%LAYOUTS.length]);
 for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();setLayout(k)};
 layoutRoom.addEventListener('change',()=>{creDrop();creMenu(false);showLayout()});
 showLayout();
@@ -5562,7 +5635,7 @@ function snapshot(){
  p.show.tree.bassImpulse=bassHit;putCreatures(p.show,creSaved());return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
-const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
+const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,...(p.show.creatures?.auto?.cast?{creatures:{...p.show.creatures,kind:''}}:{}),scene:0,background:{...p.show.background,mode:0}}});
 const unsaved=e=>'Part of the project cannot be saved: '+e.message.replace(/^This settings file is damaged: |\.$/g,'')+'.';
 function autosave(){
  let p,dirty=true;fault=blocked='';
