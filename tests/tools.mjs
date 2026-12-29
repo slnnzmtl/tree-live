@@ -231,6 +231,9 @@ export function atlas(mask) {
   return maps.get(mask);
 }
 
+/** The plates of the creatures, as the page makes them. A frame with a list of them carries it as its property list. */
+export const creatureShapes = new Function(["paths.js", "creature-sim.js", "creature-mesh.js", "creature-art.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {creatureArt,creatureList,creatureCorners,creatureRoutes,mesh:creatureParts(creatureArt.parts,creatureArt.inks)}")();
+
 let renderer;
 /**
  * Pictures from the native OpenGL renderer that feeds Syphon, one per frame.
@@ -241,12 +244,13 @@ let renderer;
 export function draw(mask, frames, width) {
   if (!renderer) {
     renderer = tempDir();
-    for (const f of ["tree.glsl", "creature.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
+    for (const f of ["tree.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
     run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", `-I${SOURCES}`, path.join(ROOT, "tests/render.cpp"), "-o", path.join(renderer, "render")]);
+    fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes.mesh.data);
   }
   fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);
-  const input = Buffer.concat(frames.map((f) => Buffer.from(f.buffer, f.byteOffset, f.byteLength)));
-  const done = spawnSync("./render", ["atlas.bin", String(width)], { cwd: renderer, input, maxBuffer: 1 << 30 });
+  const input = Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
+  const done = spawnSync("./render", ["atlas.bin", String(width), "parts.bin"], { cwd: renderer, input, maxBuffer: 1 << 30 });
   if (done.status !== 0) throw new Error(`render ended with ${done.status ?? done.signal ?? done.error}\n${done.stderr}`);
   const size = width * Math.floor((width * 9) / 16) * 4;
   if (done.stdout.length !== size * frames.length) throw new Error(`render drew ${done.stdout.length / size} of ${frames.length} pictures`);

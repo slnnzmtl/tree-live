@@ -140,7 +140,7 @@
    "spare2": "unused, 0"
   }},
   {"name": "creA", "about": "Creature: what and where", "fields": {
-   "kind": "0 none, 1 watcher, 2 weaver, 3 serpent",
+   "kind": "0 none, 1 watcher, 2 and up the other kinds in the order of creatureKinds in lists.js, drawn from a list of plates",
    "level": "how much of it shows, 0 to 1",
    "x": "centre x, output pixels",
    "y": "centre y, output pixels"

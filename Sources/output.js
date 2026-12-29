@@ -61,7 +61,7 @@ if(bridge){
  $('syphon').onclick=()=>{stopping=syphon&&!lost;$('syphon').disabled=true;bridge.postMessage({kind:stopping?'stop':'start'})};
  window.syphonState=(on,msg)=>{
   const was=syphon||!!lost;syphon=on;sending=false;unanswered=0;$('syphon').disabled=false;
-  if(on){lost='';sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
+  if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
   stopping=false
  };
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
@@ -77,8 +77,11 @@ if(bridge){
 window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
 const SILENT='Syphon stopped answering.';
 // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
+// The shapes of the creatures go to the app once, before its first map; a frame then brings only the list of what goes where.
+const sendShapes=()=>bridge.postMessage({kind:'shapes',data:base64(creatureMesh().data)});
+function base64(numbers){const b=new Uint8Array(numbers.buffer,numbers.byteOffset,numbers.byteLength);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
 function sendFrame(v,now){
  if(!syphon||sending&&now-sentAt<=250)return;
  if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
- sending=true;sentAt=now;bridge.postMessage({kind:'frame',v})
+ sending=true;sentAt=now;bridge.postMessage(creThings.length?{kind:'frame',v,plates:base64(creThings)}:{kind:'frame',v})
 }

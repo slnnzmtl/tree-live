@@ -69,7 +69,7 @@ test("the Mac app builds, is signed, and finds Syphon", () => {
   const out = tempDir();
   const log = run("bash", ["package.sh", out], { cwd: copySources(), env: { ...process.env, SKIP_CHECK: "1" } });
   assert.match(log, /OK: SyphonOpenGLServer|OK: Syphon/);
-  for (const f of ["tree.glsl", "creature.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
+  for (const f of ["tree.glsl", "creature.glsl", "creature-parts.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, "Tripfoundation.treelive"), "utf8")).format, "treelive");
 });
 
