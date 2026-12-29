@@ -118,7 +118,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 
 `parts`: `tree` and `circles`, each shown or not.
 
-Not in the file, because they belong to the computer: the sound input, open panel sections, Syphon and the projector window.
+Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
 
 ## Files of 2.0 and older
 
