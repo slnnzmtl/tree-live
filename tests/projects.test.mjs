@@ -14,7 +14,7 @@ let page;
 const DIALOG = "window.files=[];window.showSaveFilePicker=async()=>{const n=files.push('')-1;return {name:'test.treelive',createWritable:async()=>({write:async b=>{files[n]=await b.text()},close:async()=>{}})}};0";
 const open = async () => {
   if (page) return;
-  page = await openPage({ still: true, dir });
+  page = await openPage({ still: true, keepMaps: true, dir });
   await page.eval(DIALOG);
 };
 after(() => page?.close());
@@ -367,7 +367,7 @@ test("the header stays on one line with everything in reach, whatever the status
   const look = `(()=>{const h=document.querySelector('header'),s=document.querySelector('header .status').getBoundingClientRect(),x=e=>e.getBoundingClientRect();
     return [h.offsetHeight,Math.round(x($('black')).x),document.documentElement.scrollWidth<=innerWidth,x($('black')).right<=innerWidth,x($('mapStatus')).left>=s.left-1]})()`;
   for (const native of [false, true]) {
-    const p = await openPage({ still: true, dir, native });
+    const p = await openPage({ still: true, keepMaps: true, dir, native });
     try {
       for (const width of [1181, 1240, 1280, 1360]) {
         await p.width(width);
@@ -403,7 +403,7 @@ test("an error in a frame is told where it can be read", async () => {
 });
 
 test("in the Mac app a project counts as saved only when the app says the file was written", async () => {
-  const app = await openPage({ still: true, dir, native: true });
+  const app = await openPage({ still: true, keepMaps: true, dir, native: true });
   try {
     await app.eval("saveProject()");
     await app.until("sent.some(m=>m.kind==='save')");
@@ -424,7 +424,7 @@ test("in the Mac app a project counts as saved only when the app says the file w
 });
 
 test("the Mac app is told what is open, whether its file is up to date, and which file it came from", async () => {
-  const app = await openPage({ still: true, dir, native: true });
+  const app = await openPage({ still: true, keepMaps: true, dir, native: true });
   const last = (kind) => app.eval(`sent.filter(m=>m.kind==='${kind}').at(-1)`);
   try {
     await app.until("sent.some(m=>m.kind==='ready')");
@@ -466,7 +466,7 @@ test("the Mac app is told what is open, whether its file is up to date, and whic
 });
 
 test("what an older version kept on this Mac opens, is saved, and goes into its file before quitting", async () => {
-  const app = await openPage({ still: true, dir, native: true });
+  const app = await openPage({ still: true, keepMaps: true, dir, native: true });
   const full = JSON.parse(fs.readFileSync(new URL("./fixtures/projects/full.treelive", import.meta.url), "utf8"));
   assert.equal(full.version, 1);
   const kept = (id) => app.eval(`JSON.parse(localStorage.getItem('treelive.project.${id}'))`);
@@ -497,7 +497,7 @@ test("what an older version kept on this Mac opens, is saved, and goes into its 
 });
 
 test("opening a project's file keeps a save of it that cannot be read", async () => {
-  const app = await openPage({ still: true, dir, native: true });
+  const app = await openPage({ still: true, keepMaps: true, dir, native: true });
   const full = JSON.parse(fs.readFileSync(new URL("./fixtures/projects/full.treelive", import.meta.url), "utf8"));
   const file = JSON.stringify({ ...full, id: "show-one", name: "Show", photo: null });
   const copies = "Object.keys(localStorage).filter(k=>k.startsWith('treelive.unread.show-one.')).map(k=>localStorage.getItem(k))";
@@ -528,7 +528,7 @@ test("opening a project's file keeps a save of it that cannot be read", async ()
 });
 
 test("a file the Mac app cannot use changes nothing, and a save that cannot begin lets the app stay open", async () => {
-  const app = await openPage({ still: true, dir, native: true });
+  const app = await openPage({ still: true, keepMaps: true, dir, native: true });
   try {
     const id = await app.eval("proj.id");
     for (const text of ["null", "'{'", "'{}'"]) {

@@ -279,7 +279,8 @@ test("a map with a cutout is applied whole, and leaves no draft behind", async (
 });
 
 test("the picture stays where it is while a map is edited, computed, applied and dropped, at any width", async () => {
-  await fresh();
+  // The same two maps at every width: each is computed once.
+  const page = await openPage({ still: true, keepMaps: true, dir: buildPage(), native: true });
   try {
     for (const w of [760, 900, 960, 1000, 1040, 1100, 1180, 1181, 1200, 1360]) {
       await page.width(w);
@@ -289,8 +290,8 @@ test("the picture stays where it is while a map is edited, computed, applied and
       await page.until(IDLE);
       await page.eval("setEditing(true);setStep(3);0");
       tops["nothing changed"] = await top();
-      await page.eval(BRANCH);
-      tops["being computed"] = await top();
+      // In one go, so that the map cannot be there already.
+      tops["being computed"] = await page.eval(`${BRANCH};showDraft();Math.round(stage.getBoundingClientRect().y)`);
       await page.until(IDLE);
       tops.edited = await top();
       await page.eval("$('outDraft').click()");
@@ -306,9 +307,7 @@ test("the picture stays where it is while a map is edited, computed, applied and
       const was = tops["nothing changed"];
       assert.deepEqual(tops, Object.fromEntries(Object.keys(tops).map((k) => [k, was])), `at ${w}`);
     }
-  } finally {
-    await page.width(1360);
-  }
+  } finally { page.close(); }
 });
 
 test("the bar of a waiting queue keeps its one line in Map, where the bar of the map has two", async () => {

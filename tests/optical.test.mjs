@@ -9,7 +9,7 @@ import { SOURCES, buildPage, draw, openPage } from "./tools.mjs";
 const NAMES = ["Petal Vault", "Nautilus", "Spore Tide", "Solar Fold", "Quill", "Twin Eclipse"];
 const dir = buildPage(), tree = fixtures["built-in"].map;
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir }));
 after(() => page?.close());
 
 const one = unpack(Object.values(frames("built-in", [["one", {}]]))[0]);
@@ -20,8 +20,9 @@ const apart = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += 
 const mean = (a) => apart(a, Buffer.alloc(a.length));
 
 test("the page and the Mac app draw the same optical background from the same frame", async () => {
-  const W = 480, H = 270, p = await openPage({ still: true, dir });
+  const W = 480, H = 270;
   const shown = [...NAMES.map((_, i) => optical(i)), optical(3, { "backA.id": 2, "backD.previous": 15, "backD.mix": 0.5 })], native = draw(tree, shown, W).pictures;
+  const p = await openPage({ still: true, keepMaps: true, shaders: true, dir });
   try {
     // As in creatures.test.mjs: only these frames are drawn, through the instanced call.
     await p.eval(`requestAnimationFrame=()=>0;WebGL2RenderingContext.prototype.drawArrays=function(mode,from,n){this.drawArraysInstanced(mode,from,n,1)};gpu.width=${W};gpu.height=${H};gl.viewport(0,0,${W},${H});

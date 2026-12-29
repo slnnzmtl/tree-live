@@ -5,7 +5,7 @@ import { buildPage, openPage } from "./tools.mjs";
 
 const dir = buildPage();
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir }));
 after(() => page?.close());
 
 test("a tempo that is half typed never reaches the show, the file or the project", async () => {
@@ -112,7 +112,7 @@ test("each deck says what plays, what comes next and when, and what its two lane
 const settle = (p) => p.until("getComputedStyle(document.documentElement).getPropertyValue('--top')===$('top').offsetHeight+'px'");
 
 test("all pads and the controls for an emergency fit the window; the small one keeps the cue, time and Blackout in view", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     const low = (ids) => p.eval(`Math.max(...${JSON.stringify(ids)}.map(id=>$(id).getBoundingClientRect().bottom))`);
     const settled = () => settle(p);
@@ -284,7 +284,7 @@ test("the dots on a bar are where Motion takes the value, and the white dot is w
 });
 
 test("Details are tabs in one place: opening one moves nothing, and a long one scrolls inside", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     for (const [w, h] of [[1360, 855], [1280, 800]]) {
       await p.width(w, h);
@@ -369,7 +369,7 @@ test("the next look names the scene and the background that come next and the be
 });
 
 test("the next look folds with N, goes round the corners, and is found again as it was left", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     await p.eval("$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);showLook();0");
     const inside = () => p.eval("(()=>{showLook();$('outTag').textContent='DRAFT · NOT THE OUTPUT';const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.bottom<=t.top||r.left>=t.right)})()");
@@ -450,7 +450,7 @@ test("during Blackout the console says so and shows what Restore brings back, wh
 });
 
 test("NEXT and the next look go by a queue that waits for this change, and it is what then plays", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     const run = (tree, ground) => p.eval(`(()=>{frame=()=>{};seqForget();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});vals.order='all';setControl('auto',8);setLanes(false,false);setLanes(true,false);select(4);backFollowScene(4);phrase=2;
       ${tree ? `seqEdit(d=>{Object.assign(d,${tree})},'tree');applyNext('tree');` : ""}${ground ? `seqEdit(d=>{Object.assign(d,${ground})},'back');applyNext('back');` : ""}
@@ -480,7 +480,7 @@ test("NEXT and the next look go by a queue that waits for this change, and it is
 });
 
 test("each layout of Live fits the window from 1280 × 720 on, with nothing cut or covered", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     await p.eval("back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});select(7);setLanes(true,true);displayAuto();backShow();0");
     const picture = {};
@@ -531,7 +531,7 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
 });
 
 test("a strobe held with the mouse ends with the release, also when the layout changes meanwhile", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     for (const [from, to] of [["standard", "performance"], ["performance", "preview"], ["preview", "standard"]]) {
       await p.eval(`setLayout('${from}');strobeHold=false`);
@@ -547,7 +547,7 @@ test("a strobe held with the mouse ends with the release, also when the layout c
 });
 
 test("L goes through the layouts, the choice is remembered, and Details stay open beside the pads in Performance", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     const now = () => p.eval("[layoutNow(),...LAYOUTS.filter(k=>$('lay-'+k).getAttribute('aria-pressed')==='true')]");
     const pane = () => p.eval("[...document.querySelectorAll('.pane')].filter(x=>x.getClientRects().length).map(x=>x.id)");
@@ -630,7 +630,7 @@ test("Manual, Motion and Auto set the lanes of both layers, and any other mix is
 });
 
 test("after a click the count starts again, or is kept for both layers, and the choice is remembered", async () => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try {
     const count = (act) => p.eval(`(()=>{if(!paused)$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'queue',span:32});setLanes(true,true);select(3);phrase=40;backPhrase=20;${act};return [phrase,backPhrase]})()`);
     const tree = ["buttons[7].click()", "$('next').click()", "shortcut({code:'Digit6',key:'6',preventDefault(){}})"], back = ["backPads[4].click()", "$('backFwd').click()", "shortcut({code:'BracketLeft',key:'[',preventDefault(){}})"];

@@ -6,7 +6,7 @@ import { buildPage, openPage } from "./tools.mjs";
 const dir = buildPage();
 const pages = {};
 const open = async (native) => {
-  const page = pages[native] ??= await openPage({ still: true, dir, native });
+  const page = pages[native] ??= await openPage({ still: true, keepMaps: true, dir, native });
   // The show stands still unless a test moves it on.
   await page.eval("if(black)$('black').click();if(paused)$('pause').click();setEditing(false);stopAudio();0");
   return page;
@@ -134,7 +134,7 @@ test("Syphon that stops by itself is a lost output; the one that is switched off
 });
 
 test("Blackout survives a page that is loaded again, as after a crash", async () => {
-  const page = await openPage({ still: true, dir, native: true });
+  const page = await openPage({ still: true, keepMaps: true, dir, native: true });
   try {
     await page.eval("$('black').click()");
     await page.reload();

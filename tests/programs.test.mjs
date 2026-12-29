@@ -4,7 +4,7 @@ import test, { after } from "node:test";
 import { buildPage, openPage } from "./tools.mjs";
 
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir: buildPage() }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir: buildPage() }));
 after(() => page?.close());
 async function fresh(more = "0") {
   await open();
@@ -81,7 +81,8 @@ test("the pairs of the scenes stay when the background takes a program", async (
 
 test("what the browser promises is what applying does, whatever is on air and in the draft", async () => {
   await fresh();
-  const bad = await page.eval(`(()=>{let n=5;const r=k=>(n=n*16807%2147483647)%k,bad=[],lanes=l=>l==='tree'?[tSeq,tMod]:[back.auto.seq,back.auto.mod];back.on=true;
+  // The small pictures on the cards say nothing here, and 800 rounds make thousands of them.
+  const bad = await page.eval(`(()=>{const pictures=stillOn;stillOn=(c,i)=>{c.dataset.still=i};let n=5;const r=k=>(n=n*16807%2147483647)%k,bad=[],lanes=l=>l==='tree'?[tSeq,tMod]:[back.auto.seq,back.auto.mod];back.on=true;
     for(let t=0;t<800;t++){
       const l=r(2)?'tree':'back',L=seqLayers[l];seqForget();openSequence(l);
       // The show: a program or none, perhaps changed by hand, lanes on or off.
@@ -96,7 +97,7 @@ test("what the browser promises is what applying does, whatever is on air and in
       if(off){if(!sameQueue(seqNow(l),q)||seqNow(l).profile!==i)bad.push([t,l,i,'off, but the draft is another',seqNow(l)]);continue}
       $('sqUse').click();const has=seqDrafts().includes(l);if(has)applyNow(l);const now=lanes(l),want=['Change','Motion'].map((x,k)=>was[k]||said.includes('“'+x+'”'));
       if(!sameSeq(airMotion(l),m)||!sameQueue(L.live(),{...q,...(l==='back'&&!back.auto.seq?{link:'manual'}:{})})||!sameSeq(now,want))bad.push([t,l,i,said,was,now,airMotion(l),m,L.live(),q]);if(bad.length>3)break
-    }return bad})()`);
+    }stillOn=pictures;return bad})()`);
   assert.deepEqual(bad, []);
   // A queue waits, “Change” goes off, and the program on air is looked at.
   await fresh("setLanes(true,true);useProgram('tree',7);applyNext('tree');setLanes(false,true);openPrograms();$('sqPrograms').children[2].click()");

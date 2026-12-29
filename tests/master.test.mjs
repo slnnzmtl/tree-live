@@ -6,7 +6,7 @@ import { buildPage, draw, openPage } from "./tools.mjs";
 
 const dir = buildPage();
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir }));
 after(() => page?.close());
 
 const frame = "(()=>{let v;const real=sendFrame;sendFrame=x=>{v=x};frame(performance.now());sendFrame=real;return v})()";
@@ -108,7 +108,7 @@ test("the next look and the stills stay bright when the master is down", async (
 });
 
 test("the master slider is in reach in every layout of Live, and works where Preview puts it", async () => {
-  const p = await openPage({ still: true, dir, storage: { "treelive2.layout": "preview" }, width: 1360 });
+  const p = await openPage({ still: true, keepMaps: true, dir, storage: { "treelive2.layout": "preview" }, width: 1360 });
   try {
     await slide(p, 50);
     for (const [w, h] of [[1280, 720], [1440, 900]])
@@ -124,7 +124,7 @@ test("the master slider is in reach in every layout of Live, and works where Pre
 });
 
 test("the master level stays on this computer: it survives a reload, and no file holds it or changes it", async () => {
-  const p = await openPage({ still: true, dir, storage: { "treelive2.master": "35" } });
+  const p = await openPage({ still: true, keepMaps: true, dir, storage: { "treelive2.master": "35" } });
   try {
     close(await sent(p), 0.35);
     assert.equal(await p.eval("$('master').value"), "35");
@@ -143,7 +143,7 @@ test("the master level stays on this computer: it survives a reload, and no file
 });
 
 test("the Mac app is sent the same master level", async () => {
-  const p = await openPage({ still: true, native: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, native: true, dir });
   try {
     await slide(p, 25);
     close(await sent(p), 0.25);

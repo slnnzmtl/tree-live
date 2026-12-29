@@ -6,7 +6,7 @@ import { openPage } from "./tools.mjs";
 
 let page;
 const open = async () => {
-  page ??= await openPage({ still: true });
+  page ??= await openPage({ still: true, keepMaps: true });
   await page.eval("document.activeElement?.blur();setEditing(false);if(black)$('black').click();strobeHold=false;select(0)");
 };
 after(() => page?.close());
