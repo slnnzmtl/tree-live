@@ -39,8 +39,8 @@ function newCreature(seed=1){
 }
 // push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
 const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
-/** Another map: every limb lets go and steps to a new hold from where it is. The rest of the body stays. */
-function creatureReseat(c){for(const g of c.grips)g.to=null;c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
+/** Another map: every limb lets go, one in the middle of a step too, and steps to a new hold from where it is. The rest of the body stays. */
+function creatureReseat(c){for(const g of c.grips){g.to=null;g.t=1}c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
 /** Another kind: another anatomy in the same place. It does not go on with the lunge of the one before. */
 function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];if(c.attack){c.attack=null;creSlack(c)}}
 /** Out of sight: a lunge that was cut off does not go on when it comes back. */

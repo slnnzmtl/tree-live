@@ -92,6 +92,23 @@ test("a planted limb keeps its place, and no more than a few step at once", () =
   }
 });
 
+test("a limb that is in the air when another map comes takes hold on it like the rest", () => {
+  const moved = holds.map(([x, y, w]) => [x + 7, y, w]);
+  for (const kind of ["watcher", "weaver"]) {
+    let caught = 0;
+    for (let k = 0; k < 20; k++) {
+      const c = S.newCreature(2); run(c, .7 + k / 30, how({ kind, dir: [1, 0] }));
+      if (c.grips.some((g) => g.to && g.t < 1)) caught++;
+      S.creatureReseat(c); run(c, 4, how({ kind, holds: moved }));
+      // As one that has always been there: none is left in the air, and as many hold on.
+      const fresh = S.newCreature(2); run(fresh, .1, how({ kind })); fresh.body = [...c.body]; fresh.center = [...c.center]; S.creatureLetGo(fresh); run(fresh, 4, how({ kind, holds: moved }));
+      assert.ok(c.grips.every((g) => g.t === 1), `${kind} ${k}: a limb stays in the air`);
+      assert.equal(c.grips.filter((g) => g.to).length, fresh.grips.filter((g) => g.to).length, `${kind} ${k}`);
+    }
+    assert.ok(caught > 10, `${kind}: ${caught} of 20 had a limb in the air`);
+  }
+});
+
 test("whatever cuts a charge or a lunge off, the creature does not jump, and another kind does not go on with it", () => {
   // The farthest a lunge itself goes in one frame of 1/60 s is about 55 px; a cut-off one has to stay well under it.
   const kinds = KINDS.flatMap((a) => KINDS.filter((b) => b !== a).map((b) => [a, b]));
@@ -198,11 +215,13 @@ test("the page and the Mac app draw the same creature from the same frame", asyn
 });
 
 let page;
-const open = async () => { page ??= await openPage({ still: true, dir }); await page.width(1440, 900); await page.until("creHolds.length>0"); return page; };
+// Both maps are computed, the one on the output and the draft, and the creature has the holds of the first.
+const SETTLED = "!working&&!jobs.air&&!jobs.draft&&draftMap&&air.map&&creMap===air.map&&creHolds.length>0";
+const open = async () => { page ??= await openPage({ still: true, dir }); await page.width(1440, 900); await page.until(SETTLED); return page; };
 after(() => page?.close());
-/** The show without its own clock, so that a test says when time passes: go(seconds). */
-const fresh = `requestAnimationFrame=()=>0;window.go=(s)=>{for(let i=0;i<Math.round(s*60);i++)creatureFrame(1/60,!paused)};window.shots=0;if(!window.fire0){window.fire0=creatureFire;creatureFire=c=>{const r=fire0(c);if(r)shots++;return r}}
- creMenu(false);if(black)$('black').click();if(paused)$('pause').click();setEditing(false);setLayout('standard');applyCreatures({...creatures0(),on:true});go(1);0`;
+/** The show without its own clock, so that a test says when time passes: go(seconds). It waits for the one frame that was still on its way. */
+const fresh = `window.nextFrame??=requestAnimationFrame.bind(window);requestAnimationFrame=()=>0;window.go=(s)=>{for(let i=0;i<Math.round(s*60);i++)creatureFrame(1/60,!paused)};window.shots=0;if(!window.fire0){window.fire0=creatureFire;creatureFire=c=>{const r=fire0(c);if(r)shots++;return r}}
+ creMenu(false);if(black)$('black').click();if(paused)$('pause').click();setEditing(false);setLayout('standard');applyCreatures({...creatures0(),on:true});go(1);new Promise(r=>nextFrame(()=>r(0)))`;
 
 test("the keys of the creature lead it, by their place on the keyboard, and only where they should", async () => {
   const p = await open(); await p.eval(fresh);
@@ -265,7 +284,7 @@ test("nothing of the hand is saved: only the settings change the project", async
   assert.match(await p.eval(`(()=>{const o=newProject('Odd');o.show.creatures=${odd};return openText(JSON.stringify(o),'a.treelive').then(()=>$('msg').textContent)})()`), /^Opened “Odd”.*kraken/);
   assert.equal(await p.eval("cre.on"), false);
   // Back to the tree of the other tests.
-  await p.eval("showProject(sampleProject(),'sample',true);0"); await p.until("!working&&!jobs.air&&!jobs.draft&&air.map&&creMap===air.map&&creHolds.length>0");
+  await p.eval("showProject(sampleProject(),'sample',true);0"); await p.until(SETTLED);
 });
 
 test("the numbers of the creature are 0 while none shows, and its pose survives a scene, a pause and a draft on the output", async () => {
