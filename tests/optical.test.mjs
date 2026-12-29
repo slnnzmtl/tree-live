@@ -41,7 +41,7 @@ test("the page and the Mac app draw the same optical background from the same fr
 test("each optical background moves by its clock and its flight, and answers bass, mids, hue, scale, angle and the scene's colour", () => {
   const ways = {
     clock: { "backA.time": 18.1 }, flight: { "fly.current": 15.5 }, hue: { "backA.hue": 0.3 }, scale: { "backB.scale": 1.5 }, angle: { "backD.angle": 0.1 },
-    bass: { "backB.react": 1, "audio.bass": 0.9, "audio.mid": 0 }, mids: { "backB.react": 1, "audio.mid": 1 }, follow: { "backB.follow": 1, "backC.r": 0.1, "backC.g": 0.9, "backC.b": 0.2 },
+    bass: { "backB.react": 1, "audio.bass": 0.9, "audio.mid": 0 }, mids: { "backB.react": 1, "audio.mid": 1 }, highs: { "backB.react": 1, "audio.high": 1 }, follow: { "backB.follow": 1, "backC.r": 0.1, "backC.g": 0.9, "backC.b": 0.2 },
   };
   // The beat at its end and no sound, so that only the thing in question differs.
   const quiet = { "clockData.beat": 0.999, "audio.bass": 0, "audio.mid": 0, "audio.high": 0 };
@@ -50,7 +50,9 @@ test("each optical background moves by its clock and its flight, and answers bas
   NAMES.forEach((name, i) => keys.forEach((k, n) => {
     // Quill is black and white: there is no colour to turn.
     if (name === "Quill" && k === "hue") return;
-    const from = pictures[i * step + (k === "bass" || k === "mids" ? 1 : 0)], d = apart(from, pictures[i * step + 2 + n]);
+    // The two of plain lines have nothing for the highs.
+    if (i > 3 && k === "highs") return;
+    const from = pictures[i * step + (["bass", "mids", "highs"].includes(k) ? 1 : 0)], d = apart(from, pictures[i * step + 2 + n]);
     assert.ok(d > 0.8, `${name}, ${k}: ${d.toFixed(2)}`);
   }));
 });
