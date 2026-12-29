@@ -119,7 +119,7 @@ function syncChips(){for(const {list,keys} of chipSets)keys.forEach((b,i)=>{b.cl
 function padInside(name,color,key){return '<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+color+'"></i><span class="marks"><em class="cue" hidden></em><i class="q" hidden></i>'+(key?'<kbd>'+key+'</kbd>':'')+'</span><b>'+name+'</b>'}
 const buttons=names.map((s,i)=>{
  let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
- b.onclick=e=>{if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
+ b.onclick=e=>{if(bankEdit)bankFlip(i);else if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
 });
 // id: which item of the queue it is, when the queue itself goes on to it.
 function select(i,id){
@@ -132,11 +132,12 @@ function select(i,id){
  }
  if(cue.tree===scene)cue.tree=-1;
  seqSum();backFollowScene();
- buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
+ buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);if(!bankEdit)b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
-$('hit').onclick=()=>drop=1;
+let hitLit=0;
+$('hit').onclick=()=>{drop=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
 // A field left empty or out of range goes back to the tempo that plays.
@@ -193,7 +194,7 @@ function shortcut(e){
  if(id){e.preventDefault();$(id).click();return}
  if(e.code==='KeyL'){e.preventDefault();nextLayout();return}
  let i='1234567890-='.indexOf(e.key);
- if(i>=0)cueTree(i)
+ if(i>=0)bankEdit?bankFlip(i):cueTree(i)
 }
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
 const bars=['Bass','Mid','High'].map(n=>{let l=document.createElement('label'),d=document.createElement('div'),i=document.createElement('i');d.append(i);l.append(n,d);$('meters').append(l);return i});
@@ -304,6 +305,8 @@ function fft(dt){
 /*include:documents.js*/
 
 /*include:bars.js*/
+/*include:quickmix.js*/
+/*include:banks.js*/
 
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}

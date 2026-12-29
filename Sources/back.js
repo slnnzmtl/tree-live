@@ -18,6 +18,9 @@ const backPads=backNames.map((n,i)=>{
  b.innerHTML=padInside(n,backColors[i],i<10?'⇧'+(i+1)%10:'');
  b.onclick=e=>{if(e.altKey)setCue('back',i);else padBack(i);b.blur()};$('backBank').append(b);return b
 });
+// The twelfth pad: no background. It only turns the layer off, so what it plays next stays.
+const backNone=document.createElement('button');backNone.id='backNone';backNone.title='No background · G';backNone.innerHTML='<span class="marks"><em class="cue">OFF</em></span><b>None</b>';
+backNone.onclick=()=>{if(back.on)$('backOn').click();backNone.blur()};$('backBank').append(backNone);
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
 function cueBack(i){byHand('back',()=>{back.on=true;backSelect(i)})}
@@ -31,9 +34,9 @@ function backShow(){
  const a=back.auto,any=a.seq||a.mod,own=a.link==='queue';
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
- $('backBank').classList.toggle('off',!back.on);
+ $('backBank').classList.toggle('off',!back.on);backNone.classList.toggle('active',!back.on);backNone.setAttribute('aria-pressed',!back.on);backNone.querySelector('.cue').hidden=back.on;
  sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
- $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'NOW · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
+ $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'LIVE · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(backSpan())+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);

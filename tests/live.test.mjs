@@ -42,9 +42,9 @@ test("the pads say what plays now and what comes next; Queue view shows the plac
   await open();
   await page.eval("vals.order='all';setControl('auto',64);setLanes(true,false);select(4);phrase=50.5;if(!paused)$('pause').click();showNext()");
   const cues = (pads = "buttons") => page.eval(`${pads}.map(b=>b.querySelector('.cue')).flatMap((c,i)=>c.hidden?[]:[[i,c.textContent]])`);
-  assert.deepEqual(await cues(), [[4, "NOW"], [5, "NEXT"]]);
+  assert.deepEqual(await cues(), [[4, "LIVE"], [5, "NEXT"]]);
   await page.eval("setLanes(false,false);showNext()");
-  assert.deepEqual(await cues(), [[4, "NOW"], [5, "NEXT"]], "by hand: what Go plays");
+  assert.deepEqual(await cues(), [[4, "LIVE"], [5, "NEXT"]], "by hand: what Go plays");
   assert.deepEqual(await page.eval("[buttons,backPads].map(l=>l.map(b=>b.querySelector('kbd')?.textContent??'').join(' ').trim())"), ["1 2 3 4 5 6 7 8 9 0 − =", "⇧1 ⇧2 ⇧3 ⇧4 ⇧5 ⇧6 ⇧7 ⇧8 ⇧9 ⇧0"]);
   // The number of the scene is gone from the pad.
   assert.equal(await page.eval("buttons[12].innerText.trim()"), await page.eval("names[12]"));
@@ -67,11 +67,11 @@ test("each deck says what plays, what comes next and when, and what its two lane
   const ground = () => page.eval("backShow(),backShowNext(),showFills(),['backNum','backNowName','backNext','backNextName','bSeqSum','bModSay'].map(id=>$(id).textContent)");
   const [abyss, serpent] = await page.eval("[names[4],names[12]]");
   const [b2, b3, b5] = await page.eval("[backNames[2],backNames[3],backNames[5]]");
-  assert.deepEqual(await tree(), ["NOW · 05", abyss, "NEXT · 16 BEATS", serpent, "64 beats · Queue", "Tide · 16"]);
-  assert.deepEqual(await ground(), ["NOW · 03", b2, "NEXT · 24 BEATS", b3, "32 beats · All", "Off"]);
+  assert.deepEqual(await tree(), ["LIVE · 05", abyss, "NEXT · 16 BEATS", serpent, "64 beats · Queue", "Tide · 16"]);
+  assert.deepEqual(await ground(), ["LIVE · 03", b2, "NEXT · 24 BEATS", b3, "32 beats · All", "Off"]);
   assert.deepEqual(await page.eval("['tNextFill','bNextFill'].map(id=>$(id).style.width)"), ["75%", "25%"]);
   await page.eval("back.auto.link='scene';back.auto.pairs[12]=5;0");
-  assert.deepEqual(await ground(), ["NOW · 03", b2, "NEXT · WITH THE TREE", b5, "With the tree", "Off"]);
+  assert.deepEqual(await ground(), ["LIVE · 03", b2, "NEXT · WITH THE TREE", b5, "With the tree", "Off"]);
   assert.equal(await page.eval("$('bNextFill').style.width"), "75%");
   await page.eval("paused=true");
   assert.equal((await tree())[2], "PAUSED · 16 BEATS");
@@ -396,7 +396,7 @@ test("the next look folds with N, goes round the corners, and is found again as 
   const p = await openPage({ still: true, dir });
   try {
     await p.eval("$('pause').click();back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});setLanes(true,false);showLook();0");
-    const inside = () => p.eval("(()=>{showLook();$('outTag').textContent='DRAFT · NOT THE OUTPUT';const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.left>=t.right)})()");
+    const inside = () => p.eval("(()=>{showLook();$('outTag').textContent='DRAFT · NOT THE OUTPUT';const m=document.querySelector('.monitor').getBoundingClientRect(),r=$('nextLook').getBoundingClientRect(),t=$('outTag').getBoundingClientRect(),b=$('lookMove').getBoundingClientRect();return r.width>0&&b.right<=r.right&&b.left>=r.left&&r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=t.bottom||r.bottom<=t.top||r.left>=t.right)})()");
     for (const w of [1360, 1280, 1181, 1110, 1050, 1000, 960, 930, 920, 850, 821, 820, 760]) {
       await p.width(w, 855);
       if (w <= 920) assert.ok(await p.eval("document.querySelector('.monitor').offsetWidth") > (w > 820 ? 400 : w - 60), `the picture at ${w}`);
@@ -562,15 +562,15 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
         // The words of the decks at their longest: each in its own place, none cut.
         assert.deepEqual(await p.eval("(()=>{const say={nowNum:'OFF · 24',nextWhen:'PAUSED · 128 BEATS',backNum:'OFF · 11',backNext:'NEXT · WITH THE TREE'},was={},out=[];for(const k in say){was[k]=$(k).textContent;$(k).textContent=say[k]}for(const k in say)if($(k).scrollWidth>$(k).clientWidth)out.push(k);for(const d of document.querySelectorAll('.deck')){const r=[...d.querySelectorAll('.deckRow>div,.deckHead button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());r.forEach((a,i)=>r.forEach((b,j)=>{if(i<j&&a.left<b.right-.5&&b.left<a.right-.5&&a.top<b.bottom&&b.top<a.bottom)out.push(d.id+i+j)}))}for(const k in was)$(k).textContent=was[k];return out})()"), [], "deck words, " + at);
         // On the picture: the tag with its longest text, the layouts and the next look in each corner, open and folded.
-        const clash = await p.eval("(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.width&&b.width&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,out=[],was={...lookKept};$('outTag').textContent='DRAFT · NOT THE OUTPUT';if(hit(box($('outTag')),box($('layoutPick'))))out.push('tag');for(const at of CORNERS)for(const fold of [false,true]){keepLook({at,[foldOf()]:fold});for(const id of ['outTag','layoutPick','hit'])if(hit(box($('nextLook')),box($(id))))out.push(at+fold+id);const m=box($('nextLook').parentNode),r=box($('nextLook'));if(r.left<m.left||r.right>m.right+1||r.top<m.top||r.bottom>m.bottom)out.push('out '+at+fold)}keepLook(was);return out})()");
+        const clash = await p.eval("(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.width&&b.width&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,out=[],was={...lookKept};$('outTag').textContent='DRAFT · NOT THE OUTPUT';if(hit(box($('outTag')),box($('layoutPick'))))out.push('tag');for(const at of CORNERS)for(const fold of [false,true]){keepLook({at,['fold']:fold});for(const id of ['outTag','layoutPick','hit'])if(hit(box($('nextLook')),box($(id))))out.push(at+fold+id);const m=box($('nextLook').parentNode),r=box($('nextLook'));if(r.left<m.left||r.right>m.right+1||r.top<m.top||r.bottom>m.bottom)out.push('out '+at+fold)}keepLook(was);return out})()");
         assert.deepEqual(clash, [], at);
         // During Blackout the card is clear of the layouts too.
         await p.eval("if(!fxs.strobe)$('strobe').click();$('black').click();showLook()");
-        assert.ok(await p.eval("(()=>{const m=document.querySelector('.monitor').getBoundingClientRect(),l=$('layoutPick').getBoundingClientRect();return [...$('darkCard').children].filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=l.bottom||r.right<=l.left)})})()"), "Blackout, " + at);
+        assert.ok(await p.eval("(()=>{const m=document.querySelector('.monitor').getBoundingClientRect(),l=$('layoutPick').getBoundingClientRect();return [...$('darkCard').children].filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.top>=m.top&&r.bottom<=m.bottom&&(r.top>=l.bottom||r.bottom<=l.top||r.right<=l.left)})})()"), "Blackout, " + at);
         await p.eval("$('black').click()");
         picture[at] = await p.eval("document.querySelector('.monitor').offsetWidth");
       }
-    for (const size of ["1280×720", "1360×855", "1920×1080"]) assert.ok(picture["performance at " + size] > picture["standard at " + size] * 1.3 && picture["preview at " + size] > picture["performance at " + size] * 1.3, size);
+    for (const size of ["1280×720", "1360×855", "1920×1080"]) assert.ok(picture["performance at " + size] > picture["standard at " + size] * .9 && picture["preview at " + size] > picture["performance at " + size] * 1.3, size);
     // Lower than that the page scrolls, and no part is squashed.
     for (const k of ["performance", "preview"]) {
       await p.width(1280, 560);
@@ -605,7 +605,7 @@ test("a strobe held with the mouse ends with the release, also when the layout c
   } finally { p.close(); }
 });
 
-test("L goes through the layouts, the choice is remembered, and Details open over the column in Performance", async () => {
+test("L goes through the layouts, the choice is remembered, and Details stay open beside the pads in Performance", async () => {
   const p = await openPage({ still: true, dir });
   try {
     const now = () => p.eval("[layoutNow(),...LAYOUTS.filter(k=>$('lay-'+k).getAttribute('aria-pressed')==='true')]");
@@ -615,18 +615,17 @@ test("L goes through the layouts, the choice is remembered, and Details open ove
     const before = await p.eval("[[...$('mixer').children].map(e=>e.className+e.id),[...document.querySelector('article').children].map(e=>e.id),[...document.querySelector('.stageRow').children].map(e=>e.className)]");
     await p.press("KeyL");
     assert.deepEqual(await now(), ["performance", "performance"]);
-    // Details are closed, open over the column by a tab, and close with Esc or their button.
-    assert.deepEqual(await pane(), []);
+    // Details are open in their own place, and Esc leaves them there.
     await p.eval("$('backPaneTab').click()");
     assert.deepEqual(await pane(), ["backPane"]);
     await p.press("Escape");
-    assert.deepEqual(await pane(), []);
-    await p.eval("$('fxPaneTab').click();$('detClose').click()");
-    assert.deepEqual(await pane(), []);
-    // The next look is folded here and open in the others; N counts for this layout alone.
-    assert.deepEqual(await p.eval("[lookKept.fold,folded()]"), [false, true]);
+    assert.deepEqual(await pane(), ["backPane"]);
+    // The next look has a place of its own here: it is open also when it is folded in Setup, and N has nothing to fold.
+    await p.eval("keepLook({fold:true});0");
+    assert.equal(await p.eval("folded()"), false);
     await p.press("KeyN");
-    assert.deepEqual(await p.eval("[lookKept.fold,folded()]"), [false, false]);
+    assert.equal(await p.eval("lookKept.fold"), true);
+    await p.eval("keepLook({fold:false});0");
     await p.press("KeyL");
     assert.deepEqual(await now(), ["preview", "preview"]);
     // Every key works on what is not shown.
@@ -649,7 +648,7 @@ test("L goes through the layouts, the choice is remembered, and Details open ove
     assert.ok(await p.eval("$('seqTools').getClientRects().length>0"));
     await p.eval("$('tabLive').click()");
     assert.equal((await now())[0], "preview");
-    await p.width(1100, 855);
+    await p.width(1000, 855);
     await p.until("layoutNow()==='standard'");
     await p.press("KeyL");
     await p.width(1360, 855);
@@ -668,10 +667,10 @@ test("Manual, Motion and Auto set the lanes of both layers, and any other mix is
   await page.eval("setEditing(false);if(!paused)$('pause').click();back.on=true;back.auto.link='queue';setLanes(false,false);backLanes(false,false);0");
   const lanes = () => page.eval("[tSeq,tMod,back.auto.seq,back.auto.mod]");
   const shown = () => page.eval("(()=>{frame(performance.now());return [$('runSay').textContent,[...document.querySelectorAll('#runMode [aria-pressed=true]')].map(b=>b.textContent).join()]})()");
-  assert.deepEqual(await shown(), ["AUTO", "Manual"]);
+  assert.deepEqual(await shown(), ["RUN", "Manual"]);
   for (const [k, say, want] of [["motion", "Motion", [false, true, false, true]], ["auto", "Auto", [true, true, true, true]], ["manual", "Manual", [false, false, false, false]]]) {
     await page.eval(`$('run-${k}').click()`);
-    assert.deepEqual([await lanes(), await shown()], [want, ["AUTO", say]]);
+    assert.deepEqual([await lanes(), await shown()], [want, ["RUN", say]]);
   }
   // One lane apart from the rest, with its own switch.
   await page.eval("$('run-auto').click();$('bModPill').click()");
@@ -681,9 +680,9 @@ test("Manual, Motion and Auto set the lanes of both layers, and any other mix is
   assert.deepEqual(await lanes(), [true, true, true, false]);
   // The switch leaves the background layer off, and a layer that is off has no say.
   await page.eval("$('backOn').click()");
-  assert.deepEqual(await shown(), ["AUTO", "Auto"]);
+  assert.deepEqual(await shown(), ["RUN", "Auto"]);
   await page.eval("$('run-motion').click()");
-  assert.deepEqual([await page.eval("back.on"), await shown()], [false, ["AUTO", "Motion"]]);
+  assert.deepEqual([await page.eval("back.on"), await shown()], [false, ["RUN", "Motion"]]);
   // Choosing what already runs does not touch the count.
   assert.equal(await page.eval("$('run-auto').click();phrase=20;$('run-auto').click();phrase"), 20);
   await page.eval("$('run-manual').click();$('pause').click()");

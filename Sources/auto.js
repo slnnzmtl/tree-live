@@ -68,9 +68,9 @@ function padQueue(pads,queue){
  pads.forEach((b,i)=>{const q=b.querySelector('.q'),n=queue?queue.findIndex(x=>x%100===i):-1;q.hidden=!queueView||n<0;q.textContent=n+1;b.classList.toggle('outside',queueView&&!!queue&&n<0)})
 }
 $('queueView').onclick=()=>{queueView=!queueView;sw('queueView',queueView);document.body.classList.toggle('queueView',queueView);displayAuto();backShow();$('queueView').blur()};
-// NOW on the pad that plays, NEXT on the one that comes by itself.
+// LIVE on the pad that plays, NEXT on the one that comes by itself.
 // A cue is amber, also while something keeps it waiting.
-function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),q=i===cued,up=i===next&&i!==now;b.classList.toggle('next',up&&!q);b.classList.toggle('cued',q);c.hidden=i!==now&&!up&&!q;c.textContent=q?'CUED':i===now?'NOW':up?'NEXT':''})}
+function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),q=i===cued,up=i===next&&i!==now;b.classList.toggle('next',up&&!q);b.classList.toggle('cued',q);c.hidden=i!==now&&!up&&!q;c.textContent=q?'CUED':i===now?'LIVE':up?'NEXT':''})}
 function seqSum(){$('tSeqSum').textContent=tSeq?dol(treeSpan())+' · '+(usesQueue()?'Queue':'All'):'Off: you change it'}
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
@@ -114,7 +114,7 @@ function showRun(){
  const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
  if(now===runShown)return;runShown=now;
  for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
- $('runSay').textContent=now==='custom'?'CUSTOM':'AUTO';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
+ $('runSay').textContent=now==='custom'?'CUSTOM':'RUN';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
 }
 for(const k in runModes)$('run-'+k).onclick=()=>{$('run-'+k).blur();setRun(k)};
 // “After a click”: what the counts do when a scene or a background is chosen by hand. Remembered on this computer, not in the project.
@@ -183,7 +183,7 @@ function showNext(){
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
- $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
+ $('nowNum').textContent=(parts.tree?'LIVE · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
  $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
  $('treeDeck').classList.toggle('cued',c);$('uncueTree').hidden=!c;$('goTree').disabled=go===-2;
  $('nextName').textContent=empty?'Queue is empty':go===-2?'Waits for Program':go<0?'Random':names[go];

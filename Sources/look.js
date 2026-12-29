@@ -2,10 +2,10 @@
 const LOOK_W=384,LOOK_H=216,CORNERS=['br','bl','tl','tr'];
 // key: the numbers of the frame that was drawn; pair: what it shows.
 const looks={};for(const [k,id] of [['next','nextStill'],['dark','darkStill']])looks[k]={ctx:$(id).getContext('2d'),key:'',map:null,pair:''};
-// Each layout remembers for itself whether the look is folded.
-const foldOf=()=>({performance:'foldWide',preview:'foldView'}[layoutNow()]||'fold'),folded=()=>lookKept[foldOf()];
-let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'br'};
-try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
+// Only on the picture can the look be folded: the other layouts have a place for it.
+const folded=()=>layoutNow()==='standard'&&lookKept.fold;
+let lookAt=0,lookShown='',lookKept={fold:false,at:'br'};
+try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
 // What the next change shows, whether it comes by itself or waits for “Go”: a scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
  const id=goItem('tree'),scene=sceneOf(id);if(id<0)return null;
@@ -47,5 +47,5 @@ function showLook(){
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
-$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({[foldOf()]:!folded()})};
+$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!folded()})};
 $('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};

@@ -70,7 +70,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  historyStack=[];future=[];pickNone();zoom(.01);
  applyConfig({...projectSettings(p),orbs:null});loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
- setPhoto(at==='sample'?samplePhoto:p.photo);sync();
+ setPhoto(at==='sample'?samplePhoto:p.photo);sync();pickBank(-1);
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
   if(proj.id!==p.id)return;
   if(b64)setPhoto(b64);else say('The photo of this project was not found on this Mac. Open the project’s file to bring it back.')

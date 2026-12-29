@@ -18,6 +18,7 @@ button:hover,select:hover,.btn:hover{background:#222b2f}
 button:active{transform:translateY(1px)}
 /* Lime means "running / switched on"; a white chip means "this option is chosen". */
 button.active{background:#bdff57;color:#101a06;border-color:#bdff57;font-weight:650}
+button.accent:hover{background:#d2ff8c;color:#101a06}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .mono,.eyebrow{font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#a9b5b9}
 .note{font-size:13px;margin:0}.top{margin-top:8px}.grow{flex:1;min-width:0}
@@ -53,7 +54,7 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 #mixer{display:flex;flex-direction:column;gap:8px}
 #details{gap:0;padding:8px 0 0;overflow:hidden}
 .dtabs{display:flex;gap:2px;margin:0 8px 8px;padding:2px;border:1px solid #2a3438;border-radius:8px}
-.dtabs button{position:relative;flex:1 1 auto;min-width:0;min-height:28px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;font-size:12.5px;font-weight:500}
+.dtabs button,#layoutPick button{transition:none}.dtabs button{position:relative;flex:1 1 auto;min-width:0;min-height:28px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:4px;border:0;background:none;font-size:12.5px;font-weight:500}
 .dtabs button:hover{background:#222b2f}.dtabs [aria-selected=true],.dtabs [aria-selected=true]:hover{background:#e9efec;color:#0b0e0f}
 .dtabs .live{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#bdff57;display:none}.dtabs .lit .live{display:block}.dtabs [aria-selected=true] .live{background:#4a7a10}
 .pane{display:flex;flex-direction:column;border-top:1px solid #263034}
@@ -61,7 +62,9 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 @media(max-width:920px){aside{align-self:stretch}}
 @media(min-width:821px){#mixer{height:calc(100vh - var(--top,95px) - 28px)}#mixer>*{flex:none}#mixer>#details{flex:1 0 260px;height:0}.pane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}}
 /* In a low window Details give way, so that the column stays inside it. */
-@media(min-width:821px) and (max-height:799px){#mixer>#details{flex-basis:220px}}
+@media(min-width:821px) and (max-height:799px){#mixer>#details{flex-basis:230px}}
+/* Lower still the column scrolls, and the open tab stays usable. */
+@media(min-width:821px) and (max-height:700px){#mixer>#details{flex-basis:240px}}
 .blk{display:flex;flex-direction:column;gap:8px;padding:11px 12px}
 .blk+.blk{border-top:1px solid #263034}
 .blkHead{display:flex;align-items:center;gap:8px;min-height:22px}
@@ -74,15 +77,21 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 .sl{position:relative;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid #2a3438;border-radius:6px;background:#161c1f;overflow:hidden;font-size:13px;white-space:nowrap}
 .sl:hover{border-color:#4a595e}.sl:focus-within:has(:focus-visible){outline:2px solid #fff;outline-offset:1px}
 .sl>*{position:relative;pointer-events:none}.sl>:is(span,em,output){z-index:1}.sl>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.sl .fill{position:absolute;top:0;bottom:0;background:#2c3d18}
+.sl .fill{position:absolute;top:0;bottom:0;background:#2c373b}
+.sl .mid{position:absolute;top:0;bottom:0;width:1px;background:#5a676b}.sl .def{position:absolute;top:0;width:1px;height:5px;background:#a9b5b9}
+.sl .typed{position:absolute;z-index:3;right:6px;top:2px;bottom:2px;width:64px;min-height:0;height:auto;padding:0 4px;pointer-events:auto;text-align:right;font:12px ui-monospace,Menlo,monospace;-moz-appearance:textfield}.typed::-webkit-inner-spin-button{-webkit-appearance:none}
+/* Quick Mix while its sliders are chosen: the keys take the place of the number. */
+.sl .mixKeys{display:none;margin-left:auto;gap:3px;z-index:2}.mixing #mixer .mixKeys{display:flex;pointer-events:auto}.mixing #mixer .sl:has(.mixKeys) :is(output,.autoTag){display:none}
+.mixKeys button{min-height:20px;height:20px;min-width:22px;padding:0 6px;font-size:11.5px;line-height:1}.quick .row button{min-height:22px;padding:0 8px;font-size:12px}#mixEdit{margin-left:auto}#mixReset:not([hidden])+#mixEdit{margin-left:0}#mixSay{color:#a9b5b9;font-size:12px}
+@media(min-width:821px){.quick .look{max-height:max(180px,calc(100vh - 500px));overflow-y:auto;scrollbar-width:thin}.quick .sl{flex:none}}
 .sl input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:auto;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize;outline:0}
 .sl input::-webkit-slider-runnable-track{height:100%;background:none}
-.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:100%;border:0;border-radius:0;background:#bdff57}
-.sl input::-moz-range-track{background:none}.sl input::-moz-range-thumb{width:2px;height:100%;border:0;border-radius:0;background:#bdff57}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:100%;border:0;border-radius:0;background:#e9efec}
+.sl input::-moz-range-track{background:none}.sl input::-moz-range-thumb{width:2px;height:100%;border:0;border-radius:0;background:#e9efec}
 /* Where Motion takes the value, and where it is now. */
 .sl .band{position:absolute;bottom:0;height:4px;background:repeating-linear-gradient(90deg,#bdff57 0 3px,transparent 3px 5px)}
 .sl .nowDot{position:absolute;bottom:0;width:0;height:0}.sl .nowDot::after{content:'';position:absolute;left:-4px;bottom:0;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #161c1f}
-output{color:#bdff57}
+output{color:#e9efec}
 .autoTag{font:10px ui-monospace,Menlo,monospace;font-style:normal;color:#101a06;background:#bdff57;border-radius:3px;padding:0 4px}
 .opt{display:flex;flex-direction:column;gap:5px}
 .opt>span{font-size:12px;color:#a9b5b9}
@@ -99,7 +108,7 @@ output{color:#bdff57}
 #treePane .opt.inline{grid-template-columns:84px minmax(0,1fr)}
 #fxPane .opt.inline{grid-template-columns:92px minmax(0,1fr)}
 button.mini{min-height:26px;padding:1px 10px;font-size:12px}
-.warnRow{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 9px;border:1px solid #6b5327;border-radius:7px;color:#ffd9a0;font-size:12px;line-height:1.35}
+.warnRow{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 9px;border:1px solid #3a474b;border-radius:7px;color:#e9efec;font-size:12px;line-height:1.35}
 .warnRow span{flex:1;min-width:0}
 .warnRow button{min-height:26px;padding:1px 8px;font-size:12px}
 #meters label{font:11px ui-monospace,Menlo,monospace;color:#b3c2c6;margin:5px 0;display:grid;grid-template-columns:70px 1fr;align-items:center}
@@ -111,7 +120,7 @@ button.mini{min-height:26px;padding:1px 10px;font-size:12px}
 #listeners{display:flex;flex-direction:column;gap:4px}
 #listeners button{display:flex;justify-content:space-between;gap:8px;min-height:30px;padding:3px 10px;font-size:13px}
 #listeners span+span{font:12px ui-monospace,Menlo,monospace;color:#a9b5b9}
-#listeners .on{color:#bdff57}#listeners .wait{color:#ffb454}
+#listeners .on{color:#bdff57}#listeners .wait{color:#e9efec}
 #sqPairRows{display:grid;gap:5px;margin:9px 0;max-height:216px;overflow:auto}
 #sqPairRows div{display:flex;align-items:center;font-size:12px;gap:6px;min-width:0}
 #sqPairRows span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -171,7 +180,7 @@ body:not(.editing) .steps{display:none}
 /* Step 4 of the mask: the output picture takes the place of the mask canvas, so circles are placed on what the projector shows. */
 .editing.orbstep .stageRow{height:auto;margin-bottom:0;grid-template-columns:minmax(0,1fr);order:2}
 .editing.orbstep .monitor{position:relative;left:0;width:auto;pointer-events:auto;opacity:1}
-.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 100px - var(--top,62px)))}
+.editing.orbstep .monitor canvas{max-height:max(200px,calc(100vh - 134px - var(--top,62px)))}
 .editing.orbstep #orbRings{display:block}.editing.orbstep #orbBar:not([hidden]){display:flex}
 .editing.orbstep #editBox{order:1}.editing.orbstep #msg{order:3}
 .editing.orbstep #editBox .bar>:not(#panelBtn),.editing.orbstep #stage,.editing.orbstep #loc{display:none}
@@ -189,7 +198,7 @@ body:not(.editing) .steps{display:none}
 .proj input[type=text]:focus{background:#0b0e0f;border-color:#bdff57;outline:0}
 #projName{width:150px;text-overflow:ellipsis}
 #projState{font:12px ui-monospace,Menlo,monospace;color:#a9b5b9;margin-right:6px;min-width:66px}
-#projState.bad{color:#ffb454;font-weight:700}
+#projState.bad{color:#ff9d92;font-weight:700}
 .projPanel{position:absolute;top:calc(100% + 10px);left:0;z-index:30;width:340px;max-height:calc(100vh - 90px);overflow-y:auto;box-shadow:0 14px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px}
 .projPanel>button,.projPanel>.btn,#projList button:first-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:48px;text-align:left;cursor:pointer}
 .projPanel small{color:#a9b5b9;white-space:normal}
@@ -203,7 +212,7 @@ body:not(.editing) .steps{display:none}
 .air{display:grid;gap:1px;padding:4px 10px;border:1px solid #2b363a;border-radius:7px;font-size:12px;line-height:1.35;white-space:nowrap}
 .air b{font-weight:600}#airLevel{margin-left:.4em}.air small{color:#a9b5b9;font:11px ui-monospace,Menlo,monospace;min-width:16ch}
 .air i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#5a676b}
-.air.on{border-color:#5b7a2a}.air.on i{background:#b8f34a}.air.hold{border-color:#8a6a2f}.air.hold i{background:#ffb454}.air.bad{border-color:#c8372c;background:#2a1513}.air.bad i{background:#ff5a4c}
+.air.on{border-color:#5b7a2a}.air.on i{background:#b8f34a}.air.hold{border-color:#5a676b}.air.hold i{background:#e9efec}.dark .air{border-color:#c8372c}.dark .air i{background:#ff5a4c}.air.bad{border-color:#c8372c;background:#2a1513}.air.bad i{background:#ff5a4c}
 button.lost{color:#ff9d92;border-color:#c8372c}
 /* A fault gets a line of its own under the header, so that it can be read whole at any width. What it lies over still takes the pointer. */
 #nativeStatus:not(:empty){position:absolute;top:100%;right:0;max-width:100%;padding:5px 12px;background:#2a1513;color:#ff9d92;border:1px solid #c8372c;white-space:normal;pointer-events:none}
@@ -280,8 +289,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #phraseBars i{flex:1;height:10px;border-radius:2px;background:linear-gradient(90deg,#bdff57 var(--f,0%),#232d31 var(--f,0%))}
 #phraseBars i:nth-child(4n+1){background:linear-gradient(90deg,#bdff57 var(--f,0%),transparent var(--f,0%)),linear-gradient(90deg,#4a595e 2px,#232d31 2px)}
 #phraseBars::after{content:'';position:absolute;right:0;top:-4px;bottom:-1px;width:3px;border-radius:2px;background:#3a474b}.planned #phraseBars::after{background:var(--c)}
-#runMode{display:flex;align-items:center;gap:4px}#runSay{font:11px ui-monospace,Menlo,monospace;letter-spacing:.4px;color:#a9b5b9;width:7ch}#runSay.custom{color:#ffb454}#runMode button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
-#soundChip{color:#a9b5b9}#soundChip[aria-checked=true],#soundChip.fed{color:#e9efec}#soundChip.warn{border-color:#ffb454}
+#runMode{display:flex;align-items:center;gap:4px}#runSay{font:11px ui-monospace,Menlo,monospace;letter-spacing:.4px;color:#a9b5b9;width:7ch}#runSay.custom{color:#e9efec}#runMode button.active{background:#e9efec;border-color:#e9efec;color:#0d1012}
+#soundChip{color:#a9b5b9}#soundChip[aria-checked=true],#soundChip.fed{color:#e9efec}#soundChip.warn{border:1px dashed #e9efec}
 #soundState{font:11px ui-monospace,Menlo,monospace;letter-spacing:.5px;min-width:5ch}
 .lv{display:flex;align-items:flex-end;gap:2px;height:14px}.lv i{width:3px;height:3px;border-radius:1px;background:#3a474b}
 #soundChip[aria-checked=true] .lv i,#soundChip.fed .lv i{background:#bdff57}
@@ -290,25 +299,30 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 @media(max-width:1359px){#timeBar kbd,#soundState{display:none}#pause{min-width:78px}.phraseBox{padding:0 8px}}
 @media(max-width:1279px){#timeBar{column-gap:7px}#tempo{width:78px}}
 @media(min-width:821px) and (max-width:1180px){.phraseBox{flex-basis:400px}}
-/* Accents: the strobe is amber while it is on, here and in the header. */
+/* Accents. A strobe that is on is lime like any switch, with a ring that is seen from afar; amber is only for what was cued by hand. */
 .hits{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
 .hits button{min-height:52px;padding:2px 4px;font-size:15px;line-height:1.25}.hits #strobe,.hits #strobeF{font-size:14px}.hits small{display:block;font:11px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
-#hit kbd{color:#131c08;border-color:#6c8f2c}
-#strobe.active,#strobeF.active,#strobeChip{background:#ffb454;border-color:#ffb454;color:#1e1a10}:is(#strobe,#strobeF).active :is(small,kbd),#strobeChip kbd{color:#1e1a10;border-color:#8a5f24}
+#hit.fired,#hit.fired:hover{transition:none;background:#bdff57;border-color:#bdff57;color:#101a06}#hit.fired kbd{color:#101a06;border-color:#6c8f2c}
+:is(#strobe,#strobeF).active,:is(#strobe,#strobeF).active:hover,#strobeChip{background:#1c2712;border-color:#bdff57;color:#e9efec;box-shadow:inset 0 0 0 1px #bdff57}
 #strobeF{touch-action:none;user-select:none;-webkit-user-select:none}
-#strobeChip{display:flex;align-items:center;gap:6px;font-size:13px}#strobeChip i{width:8px;height:8px;border-radius:50%;background:#1e1a10}#strobeChip:not([hidden])+.air{margin-left:0}
+#strobeChip{display:flex;align-items:center;gap:6px;font-size:13px}#strobeChip i{width:8px;height:8px;border-radius:50%;background:#bdff57}#strobeChip:not([hidden])+.air{margin-left:0}
 .editing #strobeChip kbd{display:none}
 @media(min-width:1181px) and (max-width:1460px){header:has(#strobeChip:not([hidden])) :is(#fps,#mapStatus,#keysBtn){display:none}header:has(#strobeChip:not([hidden])) .status{width:0}}
 /* The picture and a deck for each layer: what plays, what comes next and when, and the switches of the layer. */
-:root{--pad:clamp(46px,calc((100vh - var(--top,95px) - 481px)/4),max(68px,8vh));--mon:max(296px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
+:root{--pad:clamp(46px,calc((100vh - var(--top,95px) - 515px)/4),max(68px,8vh));--mon:max(262px,calc(100vh - var(--top,95px) - 219px - 4*var(--pad)))}
 .stageRow{display:flex;gap:10px;align-items:flex-start}
-.monitor{position:relative;flex:0 1 calc(var(--mon)*16/9);min-width:0;aspect-ratio:16/9;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.stageBox{flex:0 1 calc(var(--mon)*16/9);min-width:0;display:flex;flex-direction:column;gap:6px}
+/* Under the picture: what it shows, the layouts, and for as long as it stands, a message. */
+#monBar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;height:28px}#monBar .tag{position:static;padding:0 2px;background:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#monBar #msg{position:absolute;inset:0;max-width:none;margin:0;padding:0 9px;display:flex;align-items:center;font-size:12px;line-height:13px;color:#e9efec;background:#1c2427;overflow:hidden}#monBar #msg:empty{display:none}
+.editing.orbstep .stageBox{flex:1 1 100%}.editing:not(.orbstep) #monBar,.sequencing #monBar{display:none}
+.monitor{position:relative;flex:none;width:100%;min-width:0;aspect-ratio:16/9;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .monitor #gpu{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 /* The next look in a corner of the console's picture, and what Blackout hides, in its middle. */
 #nextStill,#darkStill{width:100%;height:auto;aspect-ratio:16/9;border-radius:4px;transition:none}.late{opacity:.25}
 .peek canvas,.darkPic canvas{display:block}
 .peek{position:absolute;width:172px;padding:4px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
-.peek.br{right:8px;bottom:8px}.peek.bl{left:8px;bottom:8px}.peek.tl{left:8px;top:34px}.peek.tr{right:8px;top:8px}
+.peek.br{right:8px;bottom:8px}.peek.bl{left:8px;bottom:8px}.peek.tl{left:8px;top:8px}.peek.tr{right:8px;top:8px}
 .lookText{padding:3px 3px 1px;line-height:15px;white-space:nowrap}.lookText small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px}
 .lookNames{display:block;font-size:11px;color:#cfd8d6;overflow:hidden;text-overflow:ellipsis}.lookNames b{color:#fff}
 .lookKeys{position:absolute;right:6px;top:6px;display:flex;gap:3px}.lookKeys button{width:24px;min-height:22px;padding:0;font-size:13px;line-height:1;background:#0b0e0fd9}
@@ -321,21 +335,17 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 .monitor{container-type:inline-size}
 /* Such a container gives the column no width, so in a stacked window the column takes the window's. */
 @media(max-width:920px){article{align-self:stretch}}
-/* The three layouts, chosen on the picture. */
-#layoutPick{position:absolute;right:8px;top:7px;display:flex;align-items:center;gap:1px;padding:2px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
+/* The three layouts, chosen under the picture. */
+#layoutPick{flex:none;display:flex;align-items:center;gap:1px;padding:2px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
 #layoutPick button{min-height:22px;padding:0 6px;border:0;background:none;font-size:11.5px}#layoutPick button:hover{background:#222b2f}#layoutPick button.active{background:#e9efec;color:#0b0e0f}#layoutPick kbd{margin:0 3px}
-.editing #layoutPick{display:none}@media(max-width:1180px){#layoutPick{display:none}}
-@media(min-width:1181px){.peek.tr{top:42px}#darkCard{padding-top:36px}}
-@container (max-width:500px){.tag{font-size:10px;letter-spacing:0}#layoutPick button{padding:0 5px;font-size:11px}}
+.editing #layoutPick{display:none}@media(max-width:1000px){#layoutPick{display:none}}
 @container (max-width:430px){#darkSay{display:none}}
-@container (max-width:360px){.peek.tr{top:34px}}
 @container (max-width:340px){
- .tag{font-size:10px;letter-spacing:0;white-space:nowrap}
  .darkPic,.peek canvas,#lookFold{display:none}#darkCard{font-size:12px}
  .peek{display:flex;align-items:center;gap:6px;width:auto;max-width:calc(100% - 16px);padding:3px 4px 3px 8px}.lookText{min-width:0;padding:0}.lookKeys{position:static}
 }
 body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c}.editing :is(#nextLook,#darkCard){display:none}
-.decks{flex:1 0 372px;min-width:0;min-height:var(--mon);display:flex;flex-direction:column;gap:10px}
+.decks{flex:1 0 372px;min-width:0;min-height:calc(var(--mon) + 34px);display:flex;flex-direction:column;gap:10px}
 .deck{flex:1;justify-content:space-between;gap:5px;padding:7px 12px 9px}
 .deckHead{display:flex;align-items:center;gap:6px}.deckHead .push{margin-left:auto}
 .deckHead button{min-height:26px;padding:0 6px 0 8px;font-size:12px;gap:6px}
@@ -358,7 +368,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .layerHead{display:flex;align-items:center;gap:6px}.layerHead h3{font-size:15px;margin-right:4px}
 #afterBox{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:#a9b5b9;white-space:nowrap}#afterBox .chips{flex-wrap:nowrap}#afterBox .chips button{min-height:28px;padding:0 8px;font-size:12px}
 .layerHead button{min-height:28px;padding:0 10px;font-size:12.5px}.layerHead .sq{width:30px;padding:0;font-size:14px}.layerHead .push{margin-left:auto}
-#bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#backBank{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+#bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#backBank{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
 #bank button,#backBank button{position:relative;height:var(--pad);min-height:0;padding:0;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,#12171a);border:2px solid #232d31;overflow:hidden;isolation:isolate}
 .still{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 #bank button::before,#backBank button::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b0e0f1a 30%,#0b0e0fe6)}
@@ -368,54 +378,62 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .marks{position:absolute;left:7px;right:4px;top:4px;display:flex;align-items:center;gap:3px}.marks kbd{margin-left:auto;font-size:10px;line-height:13px;padding:0 3px;background:#0b0e0fb3}
 .cue,.q{padding:0 5px;border-radius:3px;font:700 9.5px/15px ui-monospace,Menlo,monospace;letter-spacing:.4px;background:#e9efec;color:#0b0e0f}.cue[hidden],.q[hidden]{display:none}
 .active .cue{background:#bdff57;color:#101a06}.marks .q{background:#101a06;color:#bdff57;box-shadow:inset 0 0 0 1px #bdff57}
-#bank button.active,#backBank button.active{border:2px solid #bdff57}#bank button.next,#backBank button.next{border:2px dashed #e9efec}#bank button.cued,#backBank button.cued{border:2px dashed #ffb454}.cued .cue{background:#ffb454;color:#1e1a10}
-#backBank.off button,.treeOff #bank button{opacity:.6}#backBank.off button.active{border-color:#a9b5b9}
+#bank button.active,#backBank button.active{border:2px solid #bdff57}#bank button.next,#backBank button.next{border:2px dashed #45dacc}.next .cue{background:#45dacc}#bank button.cued,#backBank button.cued{border:2px dashed #ffb454}.cued .cue{background:#ffb454;color:#1e1a10}
+/* Banks of scenes. */
+#bankPick{display:flex;gap:2px;min-width:90px;overflow-x:auto;scrollbar-width:none;padding:2px;border-radius:8px;background:#0b0e0f}#bankPick button{flex:none;min-height:24px;padding:0 8px;border:0;background:none;font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bankPick button.active{background:#e9efec;color:#0b0e0f}#bankPick small{color:inherit;font:11px ui-monospace,Menlo,monospace;opacity:.75}
+.layerHead :is(#bankNew,#bankEdit,#bankDel){flex:none;padding:0 8px;font-size:12px}#bankEdit.active,#mixEdit.active{background:#e9efec;color:#0b0e0f;border-color:#e9efec}
+#bankTools{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}#bankTools[hidden]{display:none}#bankName{background:#0b0e0f;border:1px solid #3a474b;border-radius:6px;color:#e9efec;width:130px;min-height:28px;padding:0 8px;font-size:12.5px}#bankTools span{color:#a9b5b9;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banking :is(#prev,#next,#afterBox,#queueView,#tSetup){display:none}
+#bank.some{grid-template-columns:repeat(var(--cols),minmax(0,1fr));height:calc(3*var(--pad) + 12px);grid-auto-rows:minmax(0,1fr)}#bank.some button{height:auto}#bank button[hidden]{display:none}#bankNone{grid-column:1/-1;margin:auto;color:#a9b5b9}
+#bank button.inBank{border:2px solid #fff}#bank button.noBank{opacity:.35;border:2px solid #232d31}
+#backBank.off button,.treeOff #bank button{opacity:.6}#backBank.off button.active{border-color:#a9b5b9}#backBank #backNone{--c:#5a676b;background:#0b0e0f;opacity:1}#backBank #backNone.active{border-color:#e9efec}#backNone .cue{background:#e9efec;color:#0b0e0f}
 /* Queue view: the place takes the room of the key; what is outside the queue steps back but stays readable. */
 .queueView .marks kbd{display:none}.outside .still{opacity:.4}
 @media(max-width:1279px){#bank b{font-size:10.5px;letter-spacing:-.2px}}
-@media(max-width:1180px){:root{--pad:60px;--mon:296px}#timeBar{flex-wrap:wrap}#bank,#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* No room for three words on buttons beside the banks: the choice is a menu. */
+@media(max-width:1500px){#afterBox .chips{display:none}#afterClick[hidden]{display:block!important;min-height:28px;padding:0 4px;font-size:12px}}
+@media(max-width:1180px){.layerHead{flex-wrap:wrap}:root{--pad:60px;--mon:296px}#timeBar{flex-wrap:wrap}#bank,#backBank{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* A narrow window: time, accents and what plays now come first, then the picture and the pads. */
 @media(max-width:820px){body:not(.editing):not(.sequencing) :is(aside,#mixer){display:contents}body:not(.editing):not(.sequencing) main{gap:10px;padding:10px 16px}body:not(.editing):not(.sequencing) article{padding:0}
  #bank,#backBank{grid-template-columns:repeat(3,minmax(0,1fr))}
  /* Only the header with Blackout stays while the page scrolls: there is no room for more. */
  body:not(.editing):not(.sequencing) #top{display:contents}header{position:sticky;top:0;z-index:6;background:#0d1012}
- .hits{order:-1}main>aside>#mixer>*{align-self:stretch}.stageRow{flex-direction:column;align-items:stretch}.monitor{order:1;flex:none}.decks{flex:none;min-height:0}#timeBar{gap:6px 8px}.phraseBox{order:1;flex-basis:100%;border:0;padding:0}}
+ .hits{order:-1}main>aside>#mixer>*{align-self:stretch}.stageRow{flex-direction:column;align-items:stretch}.stageBox{order:1;flex:none}.decks{flex:none;min-height:0}#timeBar{gap:6px 8px}.phraseBox{order:1;flex-basis:100%;border:0;padding:0}}
 .editing.orbstep .monitor{flex:1;aspect-ratio:auto}.editing.orbstep .monitor canvas{height:auto}
 /* A low window: the decks take less, so that Live fits 720 px without scrolling. */
 @media(min-width:1181px) and (max-height:759px){
- :root{--pad:clamp(42px,calc((100vh - var(--top,95px) - 425px)/4),68px);--mon:max(236px,calc(100vh - var(--top,95px) - 185px - 4*var(--pad)))}
+ :root{--pad:clamp(42px,calc((100vh - var(--top,95px) - 459px)/4),68px);--mon:max(204px,calc(100vh - var(--top,95px) - 219px - 4*var(--pad)))}
  #mixer .sl{height:26px}.look{gap:5px 10px}.blk{padding:8px 12px;gap:7px}
  .chips:is([data-for=motion],[data-for=backMotion]){display:none!important}#motion,#backMotion{display:block!important;width:100%;min-height:30px;padding:3px 10px}
  .pane .note:not([id],.blkHead .note,.keep){display:none}
 }
 @media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
-#detClose{display:none}
-@media(min-width:1181px){
- /* A deck as one line of names with the switches of the layer beside it. */
- :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}
- :is(.lay-performance,.lay-preview) .deckName{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:11px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}:is(.lay-performance,.lay-preview) #treeOn{font-size:0;gap:4px}:is(.lay-performance,.lay-preview) .now{font-size:17px}:is(.lay-performance,.lay-preview) :is(.prog,.laneRow){grid-column:1/-1}
- .lay-performance main{grid-template-columns:minmax(0,1fr) 316px}.lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
- :is(.lay-performance,.lay-preview) .stageRow{display:grid;grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(var(--side),1fr);align-items:stretch;align-content:start}
- :is(.lay-performance,.lay-preview) .monitor{align-self:start}
- :is(.lay-performance,.lay-preview) .decks{grid-column:1/-1;min-height:0;flex-direction:row}
- /* Impulse is the largest target; the strobe that stays on stands apart. */
- :is(.lay-performance,.lay-preview) .hits{display:flex;flex-direction:column;min-height:0}
- :is(.lay-performance,.lay-preview) #hit{flex:1;font-size:19px}:is(.lay-performance,.lay-preview) #strobeF{order:1}
- :is(.lay-performance,.lay-preview) #strobe{order:2;margin-top:13px;overflow:visible;position:relative}:is(.lay-performance,.lay-preview) #strobe::before{content:'';position:absolute;left:0;right:0;top:-12px;border-top:1px solid #3a474b}
- .lay-performance{--side:190px;--pad:clamp(38px,5.4vh,64px);--mon:max(220px,calc(100vh - var(--top,95px) - 187px - 3*var(--pad)))}
- .lay-performance #treeLayer .layerHead{display:none}
- .lay-performance #backLayer{flex:1 1 0!important;min-height:210px;max-height:calc(4*84px + 70px)}.lay-performance #backBank{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}.lay-performance #backBank button{height:auto}
- .lay-performance #mixer>#details{flex:none;height:auto;padding-bottom:0}
- .lay-performance:not(.detOpen) .pane{display:none}.lay-performance:not(.detOpen) .dtabs [aria-selected=true]{background:none;color:inherit}
- .lay-performance.detOpen #details{position:absolute;z-index:4;inset:14px 16px 14px 0;box-shadow:0 0 0 1px #4a595e}
- .lay-performance .dtabs{display:grid;grid-template-columns:repeat(3,1fr)}.detOpen #detClose{display:flex}
- .lay-preview{--side:150px;--mon:max(400px,calc(100vh - var(--top,95px) - 98px))}
- .lay-preview .laneRow,.lay-preview .deckHead button{display:none}
- .lay-preview .deck{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.lay-preview .deckHead{position:static}.lay-preview .deck .prog{grid-area:1/2}
- .lay-preview .hits{padding:8px}.lay-preview #masterBar .long{display:none}.lay-preview #masterBar{flex:none}.lay-preview #hit{flex:0 1 180px;margin-top:auto}
- .lay-preview .peek{position:relative;inset:auto;width:auto;max-width:none;flex-wrap:wrap}.lay-preview #lookMove{display:none}.lay-preview .lookNames{white-space:normal}.lay-preview .peek canvas{max-width:200px}
+@media(min-width:1001px){
+ /* A deck as one line of names with the switches of the layer beside it; its lanes are in Setup, and on A and ⇧A. */
+ :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:5px 8px;padding:5px 10px 6px 13px;position:relative;flex:1}
+ :is(.lay-performance,.lay-preview) .deckName,:is(.lay-performance,.lay-preview) .laneRow{display:none}:is(.lay-performance,.lay-preview) .stripe{position:absolute;left:3px;top:9px;height:30px}:is(.lay-performance,.lay-preview) .deckHead{grid-area:1/2}:is(.lay-performance,.lay-preview) .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto minmax(118px,.9fr);gap:6px}:is(.lay-performance,.lay-preview) #treeOn{font-size:0;gap:4px}:is(.lay-performance,.lay-preview) .now{font-size:16px;line-height:21px}:is(.lay-performance,.lay-preview) .nextName{line-height:21px}:is(.lay-performance,.lay-preview) .prog{grid-column:1/-1}
+ :is(.lay-performance,.lay-preview) .stageRow{display:grid;align-items:stretch}:is(.lay-performance,.lay-preview) .decks{min-height:0;gap:8px}
+ :is(.lay-performance,.lay-preview) .hits{padding:8px;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}:is(.lay-performance,.lay-preview) .hits button{min-height:44px}
+ /* The next look has a place of its own here: a picture with its words beside it. */
+ :is(.lay-performance,.lay-preview) .peek{position:static;width:auto;max-width:none;min-width:0;min-height:58px;display:flex;align-items:center;gap:12px;padding:8px;background:#12171a;border-color:#263034;overflow:hidden}
+ :is(.lay-performance,.lay-preview) .peek canvas{flex:0 1 auto;width:auto;min-width:0;max-width:56%;height:100%;object-fit:contain}:is(.lay-performance,.lay-preview) .lookKeys{display:none}:is(.lay-performance,.lay-preview) .lookText{flex:1;min-width:0;padding:0;line-height:20px}:is(.lay-performance,.lay-preview) .lookNames{font-size:13px;white-space:normal}:is(.lay-performance,.lay-preview) .lookNames b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lay-performance main{grid-template-columns:minmax(0,1fr) 316px}
+ .lay-performance{--pad:clamp(40px,calc((100vh - var(--top,95px) - 204px)*.114),120px);--mon:max(220px,calc(100vh - var(--top,95px) - 210px - 3.8*var(--pad)))}
+ .lay-performance .stageRow{grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(300px,1fr);grid-template-rows:minmax(58px,1fr) auto auto}
+ .lay-performance .stageBox{grid-area:1/1/-1/2}.lay-performance .stageRow>:not(.stageBox){grid-column:2}.lay-performance .peek{height:0;min-height:100%}
+ .lay-performance #bank{grid-template-columns:repeat(var(--cols,8),minmax(0,1fr))}.lay-performance #backBank{grid-template-columns:repeat(12,minmax(0,1fr))}.lay-performance #backBank button{height:calc(var(--pad)*.8)}
+ .lay-preview main{grid-template-columns:minmax(0,1fr)}.lay-preview :is(aside,.layer){display:none}
+ .lay-preview{--mon:max(300px,calc(100vh - var(--top,95px) - 28px - 34px - 10px - 122px))}
+ .lay-preview .stageRow{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.6fr);grid-template-rows:auto 122px}
+ .lay-preview .stageBox{grid-area:1/1/2/-1;justify-self:center;width:min(100%,calc(var(--mon)*16/9))}
+ .lay-preview .decks{grid-area:2/1}.lay-preview .peek{grid-area:2/2;height:122px}.lay-preview .hits{grid-area:2/3}
+ .lay-preview .deckHead button{display:none}.lay-preview .deck{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}.lay-preview .deckHead{position:static}.lay-preview .deck .prog{grid-area:1/2}
+ .lay-preview #masterBar{grid-column:1/-1}
 }
-@media(min-width:1181px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}
+/* Too narrow for names and switches side by side: a deck has two lines. */
+@media(min-width:1001px) and (max-width:1260px){.lay-performance .deckRow{grid-area:1/1/2/-1;grid-template-columns:minmax(0,1fr) auto minmax(134px,1fr)!important}.lay-performance .deckHead{grid-area:2/2}.lay-performance .deck .prog{grid-area:2/1}.lay-performance .hits kbd{display:none}}
+@media(min-width:1001px) and (max-width:1180px){.lay-performance #bank b,.lay-performance #backBank b{font-size:10px;letter-spacing:-.3px;left:6px;right:2px}.lay-performance #backBank{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1001px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}
 </style><div id="top"><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projBtn" aria-expanded="false">Project ▾</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button>
@@ -433,17 +451,16 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="bpm"><input type="number" min="40" max="260" value="150" step=".1" id="tempo" aria-label="BPM"><small>BPM</small></label>
 <div class="tempoKeys"><button id="bpmDown" aria-label="Slower">−</button><button id="bpmUp" aria-label="Faster">+</button><button id="tap" title="T">Tap <kbd>T</kbd></button><button id="resetBeat" title="Start the phrase and the cycle again">Beat 1</button></div>
 <div class="phraseBox"><div class="phraseHead"><span id="beatNo">BEAT 1 / 64</span><span id="flag"><i id="flagDot"></i><span id="routeInfo"></span></span></div><div id="phraseBars" aria-hidden="true"></div></div>
-<div id="runMode" role="group" aria-label="What runs by itself"><small id="runSay">AUTO</small><button id="run-manual" aria-pressed="false" title="Nothing changes or moves by itself">Manual</button><button id="run-motion" aria-pressed="false" title="Motion runs, you change the scenes">Motion</button><button id="run-auto" aria-pressed="false" title="Scenes change and Motion runs">Auto</button></div>
+<div id="runMode" role="group" aria-label="What runs by itself"><small id="runSay">RUN</small><button id="run-manual" aria-pressed="false" title="Nothing changes or moves by itself">Manual</button><button id="run-motion" aria-pressed="false" title="Motion runs, you change the scenes">Motion</button><button id="run-auto" aria-pressed="false" title="Scenes change and Motion runs">Auto</button></div>
 <button id="soundChip" class="switch" role="switch" aria-checked="false" title="Turn the sound input on or off">Sound<span class="lv" aria-hidden="true"><i></i><i></i><i></i></span><span id="soundState">off</span><i class="tgl"></i></button>
 <button id="pause" title="Space">Pause <kbd>Space</kbd></button>
 </div>
 <div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqClose" hidden>Close</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
 <div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
 <main><article><div class="stageRow">
-<div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span>
-<div id="layoutPick" role="group" aria-label="Layout of Live"><button id="lay-standard" aria-pressed="false" title="Everything at hand · L">Standard</button><button id="lay-performance" aria-pressed="false" title="A larger picture, Impulse beside it · L">Performance</button><button id="lay-preview" aria-pressed="false" title="Little but the picture · L">Preview</button><kbd>L</kbd></div>
-<div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
+<div class="stageBox"><div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
 <div id="darkCard" hidden><b class="darkHead">BLACKOUT</b><span id="darkSay"></span><div class="darkPic"><canvas id="darkStill" width="384" height="216" aria-hidden="true"></canvas><small>ONLY ON THIS SCREEN</small></div><span class="darkBring"><kbd>B</kbd> brings back <b id="darkName"></b> <span id="darkBack"></span></span><small id="darkStrobe" hidden>Blackout turned the strobe off.</small></div></div>
+<div id="monBar"><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span><div id="layoutPick" role="group" aria-label="Layout of Live"><button id="lay-standard" aria-pressed="false" title="Everything at hand, and the banks of scenes · L">Setup</button><button id="lay-performance" aria-pressed="false" title="Larger pads, the next look beside the picture · L">Performance</button><button id="lay-preview" aria-pressed="false" title="Little but the picture · L">Preview</button><kbd>L</kbd></div></div></div>
 <div class="decks">
 <section class="card deck" id="treeDeck" aria-label="Tree deck">
 <div class="deckHead"><i class="stripe" id="nowBar"></i><b class="deckName">TREE</b><button id="orbsOn" class="switch push" role="switch" aria-checked="true" title="Turn all circles on or off. The tree and background stay">Circles<i class="tgl"></i></button><button id="treeOn" class="switch" role="switch" aria-checked="true" title="Turn the trunk and branches on or off. The background and circles stay · Q" aria-label="Tree on">On <kbd>Q</kbd><i class="tgl"></i></button></div>
@@ -460,15 +477,15 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 </div>
 </div>
 <section class="card layer" id="treeLayer" aria-label="Scenes">
-<div class="layerHead"><h3>Scenes</h3><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><div id="afterBox" role="group" aria-label="After a click" title="What the count to the next change does when you choose a scene or a background by hand"><span>After a click</span><div class="chips" data-for="afterClick"></div><select id="afterClick" hidden><option value="again">Start again</option><option value="keep">Keep the count</option><option value="hold">Hold</option></select></div><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
-<div id="bank" role="group" aria-label="Scenes"></div>
+<div class="layerHead"><h3>Scenes</h3><div id="bankPick" role="group" aria-label="Banks of scenes"></div><button id="bankNew" title="A new bank of scenes">+ Bank</button><div id="bankTools" hidden><input id="bankName" type="text" maxlength="40" aria-label="Name of the bank" autocomplete="off" spellcheck="false"><span>Clicks add or remove. Nothing goes live.</span><button id="bankDel" title="Remove this bank. Its scenes stay">Remove</button></div><button id="bankEdit" aria-pressed="false" title="Choose the scenes of this bank" hidden>Edit</button><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><div id="afterBox" role="group" aria-label="After a click" title="What the count to the next change does when you choose a scene or a background by hand"><span>After a click</span><div class="chips" data-for="afterClick"></div><select id="afterClick" hidden><option value="again">Start again</option><option value="keep">Keep the count</option><option value="hold">Hold</option></select></div><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
+<div id="bank" role="group" aria-label="Scenes"><p id="bankNone" hidden>No scenes in this bank yet. Press Edit to choose some.</p></div>
 </section>
 <section class="card layer" id="backLayer" aria-label="Backgrounds">
 <div class="layerHead"><h3>Backgrounds</h3><button id="backPrev" class="sq" title="[" aria-label="Previous background">[</button><button id="backFwd" class="sq" title="]" aria-label="Next background">]</button><button id="bSetup" class="push" title="Edit the background’s queue, pairs and program in Sequence">Queue ↗</button></div>
 <div id="backBank" role="group" aria-label="Backgrounds"></div>
 </section>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Standard, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span></div>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Setup, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span><kbd>Shift + drag</kbd><span>a slider: fine steps</span><kbd>Click</kbd><span>the number of a slider: type it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>1 2 3</kbd><span>while drawing: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing: thinner or thicker</span><kbd>Shift</kbd><span>pen or trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>Cmd+A</kbd><span>select all points</span><kbd>L</kbd><span>lock or unlock</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card" id="sqAir" aria-label="On the output"><div class="airHead"><b>ON THE OUTPUT</b><span id="sqAirProg"></span></div><div id="sqAirList"></div><span class="mono count" id="sqAirRound"></span></section>
 <section class="card" id="sqDraft" aria-label="Draft queue"><div class="row"><h3>Draft queue</h3><span class="seg" role="group" aria-label="View"><button id="sqAsLine">Timeline</button><button id="sqAsList">List</button></span><button id="sqProg" aria-haspopup="true"></button><span class="mono count push" id="sqCount"></span><button id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
@@ -485,8 +502,8 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <canvas width="1920" height="1080" id="stage" tabindex="0"></canvas>
 <div class="row hint"><span id="loc" class="keys">X —   Y —</span><span class="push note" id="stepHint"></span></div>
 </div><div id="msg" role="status"></div></article><aside><div id="mixer">
-<section class="card hits" aria-label="Accents"><button id="hit" class="accent" title="A wave from the trunk to the branches">Impulse <kbd>D</kbd></button><button id="strobe" title="The strobe stays on until you press again"><span id="strobeTxt">Strobe</span><small>toggle <kbd>S</kbd></small></button><button id="strobeF" title="The strobe works only while the button or the key is held">Strobe<small>hold <kbd>F</kbd></small></button></section>
-<section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3></div><div class="look">
+<section class="card hits" aria-label="Accents"><button id="hit" title="A wave from the trunk to the branches">Impulse <kbd>D</kbd></button><button id="strobe" title="The strobe stays on until you press again"><span id="strobeTxt">Strobe</span><small>toggle <kbd>S</kbd></small></button><button id="strobeF" title="The strobe works only while the button or the key is held">Strobe<small>hold <kbd>F</kbd></small></button></section>
+<section class="card quick" aria-label="Quick Mix"><div class="row"><h3>Quick Mix</h3><button id="mixReset" class="push" title="The sliders Quick Mix starts with" hidden>Default</button><button id="mixEdit" aria-pressed="false" title="Pin sliders from Details and change their order">Edit</button></div><small id="mixSay" hidden>Pin sliders from the tabs below.</small><div class="look">
 <label class="sl" id="masterBar" title="The whole output at once. The layers keep their balance"><span>Master<span class="long"> brightness</span></span><output id="masterO"></output><input id="master" type="range" min="0" max="100" value="100" aria-label="Master brightness"></label>
 <label class="sl"><span>Tree brightness</span><em class="autoTag" id="gainTag" hidden>auto</em><output id="gainO"></output><input id="gain" type="range" min="0" max="175" value="175" aria-label="Tree brightness"></label>
 <label class="sl"><span>Background brightness</span><em class="autoTag" id="backGainTag" hidden>auto</em><output id="backGainO"></output><input id="backGain" type="range" min="0" max="150" value="45" aria-label="Background brightness"></label>
@@ -495,7 +512,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="sl"><span>Transition</span><output id="fadeO"></output><input id="fade" type="range" min="0" max="8" step=".5" value="2" aria-label="Transition"></label>
 <label class="sl"><span>Tree to sound</span><output id="pulseO"></output><input id="pulse" type="range" min="0" max="180" value="72" aria-label="Tree to sound"></label>
 </div></section>
-<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button><button id="detClose">Close · Esc</button></div>
+<section id="details" class="card" aria-label="Details"><div class="dtabs" role="tablist" aria-label="Details"><button id="treePaneTab" role="tab" data-pane="treePane" aria-controls="treePane" aria-selected="false">Tree<i class="live"></i></button><button id="backPaneTab" role="tab" data-pane="backPane" aria-controls="backPane" aria-selected="false">Background<i class="live"></i></button><button id="fxPaneTab" role="tab" data-pane="fxPane" aria-controls="fxPane" aria-selected="false">Accents<i class="live"></i></button><button id="soundPaneTab" role="tab" data-pane="soundPane" aria-controls="soundPane" aria-selected="false">Sound<i class="live"></i></button><button id="outPaneTab" role="tab" data-pane="outPane" aria-controls="outPane" aria-selected="false">Output<i class="live"></i></button></div>
 <div id="treePane" class="pane" role="tabpanel" aria-labelledby="treePaneTab" hidden>
 <div class="blk"><div class="opt inline"><span>Scenes enter</span><div class="chips" data-for="fxEntry" role="group" aria-label="How a new scene enters"></div><select id="fxEntry" hidden><option value="fade">Fade</option><option value="fill">Fill</option><option value="grow">Grow</option><option value="flash">Flash</option></select></div>
 <p id="entryNote" class="note" hidden></p>
@@ -920,6 +937,11 @@ const laneShape=count=>({seq:yesNo,mod:yesNo,profile:whole(-1,count-1),dirty:yes
 // The sliders of a background by name, in the order of backIds.
 const backSliders=['gain','speed','hue','scale','react','gap','rot','spin','fly'];
 const sliderIds=['tempo','speed','gain','hue','pulse','sense'];
+// Banks of scenes for the pads of Live. They change nothing on the output, and a show without any does without the field.
+const BANKS_MAX=8,banksShape=listOf((v,at)=>{
+ const b=fields({name:label(1),scenes:listOf(whole(0,names.length-1),0,names.length)})(v,at);
+ is('scenes, each once',l=>new Set(l).size===l.length)(b.scenes,at+'.scenes');return b
+},0,BANKS_MAX);
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
@@ -931,7 +953,7 @@ const showShape={
 };
 const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:fields(showShape)
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}return s}
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
@@ -2243,7 +2265,7 @@ function syncChips(){for(const {list,keys} of chipSets)keys.forEach((b,i)=>{b.cl
 function padInside(name,color,key){return '<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+color+'"></i><span class="marks"><em class="cue" hidden></em><i class="q" hidden></i>'+(key?'<kbd>'+key+'</kbd>':'')+'</span><b>'+name+'</b>'}
 const buttons=names.map((s,i)=>{
  let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
- b.onclick=e=>{if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
+ b.onclick=e=>{if(bankEdit)bankFlip(i);else if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
 });
 // id: which item of the queue it is, when the queue itself goes on to it.
 function select(i,id){
@@ -2256,11 +2278,12 @@ function select(i,id){
  }
  if(cue.tree===scene)cue.tree=-1;
  seqSum();backFollowScene();
- buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
+ buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);if(!bankEdit)b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
-$('hit').onclick=()=>drop=1;
+let hitLit=0;
+$('hit').onclick=()=>{drop=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
 // A field left empty or out of range goes back to the tempo that plays.
@@ -2317,7 +2340,7 @@ function shortcut(e){
  if(id){e.preventDefault();$(id).click();return}
  if(e.code==='KeyL'){e.preventDefault();nextLayout();return}
  let i='1234567890-='.indexOf(e.key);
- if(i>=0)cueTree(i)
+ if(i>=0)bankEdit?bankFlip(i):cueTree(i)
 }
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
 const bars=['Bass','Mid','High'].map(n=>{let l=document.createElement('label'),d=document.createElement('div'),i=document.createElement('i');d.append(i);l.append(n,d);$('meters').append(l);return i});
@@ -2534,9 +2557,9 @@ function padQueue(pads,queue){
  pads.forEach((b,i)=>{const q=b.querySelector('.q'),n=queue?queue.findIndex(x=>x%100===i):-1;q.hidden=!queueView||n<0;q.textContent=n+1;b.classList.toggle('outside',queueView&&!!queue&&n<0)})
 }
 $('queueView').onclick=()=>{queueView=!queueView;sw('queueView',queueView);document.body.classList.toggle('queueView',queueView);displayAuto();backShow();$('queueView').blur()};
-// NOW on the pad that plays, NEXT on the one that comes by itself.
+// LIVE on the pad that plays, NEXT on the one that comes by itself.
 // A cue is amber, also while something keeps it waiting.
-function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),q=i===cued,up=i===next&&i!==now;b.classList.toggle('next',up&&!q);b.classList.toggle('cued',q);c.hidden=i!==now&&!up&&!q;c.textContent=q?'CUED':i===now?'NOW':up?'NEXT':''})}
+function padCue(pads,now,next,cued){pads.forEach((b,i)=>{const c=b.querySelector('.cue'),q=i===cued,up=i===next&&i!==now;b.classList.toggle('next',up&&!q);b.classList.toggle('cued',q);c.hidden=i!==now&&!up&&!q;c.textContent=q?'CUED':i===now?'LIVE':up?'NEXT':''})}
 function seqSum(){$('tSeqSum').textContent=tSeq?dol(treeSpan())+' · '+(usesQueue()?'Queue':'All'):'Off: you change it'}
 function displayAuto(){
  const any=tSeq||tMod,span=num('auto');
@@ -2580,7 +2603,7 @@ function showRun(){
  const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
  if(now===runShown)return;runShown=now;
  for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
- $('runSay').textContent=now==='custom'?'CUSTOM':'AUTO';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
+ $('runSay').textContent=now==='custom'?'CUSTOM':'RUN';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
 }
 for(const k in runModes)$('run-'+k).onclick=()=>{$('run-'+k).blur();setRun(k)};
 // “After a click”: what the counts do when a scene or a background is chosen by hand. Remembered on this computer, not in the project.
@@ -2649,7 +2672,7 @@ function showNext(){
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
  const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
- $('nowNum').textContent=(parts.tree?'NOW · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
+ $('nowNum').textContent=(parts.tree?'LIVE · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
  $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
  $('treeDeck').classList.toggle('cued',c);$('uncueTree').hidden=!c;$('goTree').disabled=go===-2;
  $('nextName').textContent=empty?'Queue is empty':go===-2?'Waits for Program':go<0?'Random':names[go];
@@ -2740,6 +2763,9 @@ const backPads=backNames.map((n,i)=>{
  b.innerHTML=padInside(n,backColors[i],i<10?'⇧'+(i+1)%10:'');
  b.onclick=e=>{if(e.altKey)setCue('back',i);else padBack(i);b.blur()};$('backBank').append(b);return b
 });
+// The twelfth pad: no background. It only turns the layer off, so what it plays next stays.
+const backNone=document.createElement('button');backNone.id='backNone';backNone.title='No background · G';backNone.innerHTML='<span class="marks"><em class="cue">OFF</em></span><b>None</b>';
+backNone.onclick=()=>{if(back.on)$('backOn').click();backNone.blur()};$('backBank').append(backNone);
 function padBack(i){cueBack(i);swapPane('treePane','backPane')}
 // A background chosen by hand; the layer comes on with it.
 function cueBack(i){byHand('back',()=>{back.on=true;backSelect(i)})}
@@ -2753,9 +2779,9 @@ function backShow(){
  const a=back.auto,any=a.seq||a.mod,own=a.link==='queue';
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
- $('backBank').classList.toggle('off',!back.on);
+ $('backBank').classList.toggle('off',!back.on);backNone.classList.toggle('active',!back.on);backNone.setAttribute('aria-pressed',!back.on);backNone.querySelector('.cue').hidden=back.on;
  sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
- $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'NOW · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
+ $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'LIVE · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(backSpan())+' · '+(backUsesQueue()?'Queue':'All');
  for(const [id,key] of [['backMotion','motion'],['backPeriod','period'],['backFade','fade']])$(id).value=String(a[key]);
@@ -3716,10 +3742,10 @@ function layerWords(){
 const LOOK_W=384,LOOK_H=216,CORNERS=['br','bl','tl','tr'];
 // key: the numbers of the frame that was drawn; pair: what it shows.
 const looks={};for(const [k,id] of [['next','nextStill'],['dark','darkStill']])looks[k]={ctx:$(id).getContext('2d'),key:'',map:null,pair:''};
-// Each layout remembers for itself whether the look is folded.
-const foldOf=()=>({performance:'foldWide',preview:'foldView'}[layoutNow()]||'fold'),folded=()=>lookKept[foldOf()];
-let lookAt=0,lookShown='',lookKept={fold:false,foldWide:true,foldView:false,at:'br'};
-try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,foldWide:k.foldWide!==false,foldView:k.foldView===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
+// Only on the picture can the look be folded: the other layouts have a place for it.
+const folded=()=>layoutNow()==='standard'&&lookKept.fold;
+let lookAt=0,lookShown='',lookKept={fold:false,at:'br'};
+try{const k=JSON.parse(localStorage.getItem('treelive2.look'));if(k&&typeof k==='object')lookKept={fold:k.fold===true,at:CORNERS.includes(k.at)?k.at:'br'}}catch{}
 // What the next change shows, whether it comes by itself or waits for “Go”: a scene and a background, -1 while that layer is off and -2 for a random one, with the turn of its colour that the pair brings.
 function nextPair(){
  const id=goItem('tree'),scene=sceneOf(id);if(id<0)return null;
@@ -3761,34 +3787,29 @@ function showLook(){
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
-$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({[foldOf()]:!folded()})};
+$('lookFold').onclick=()=>{$('lookFold').blur();if($('lookFold').getClientRects().length)keepLook({fold:!folded()})};
 $('lookMove').onclick=()=>{$('lookMove').blur();keepLook({at:CORNERS[(CORNERS.indexOf(lookKept.at)+1)%4]})};
-// Three layouts of Live on the same parts: Standard; Performance, with a larger picture and Impulse beside it; Preview, with little but the picture. They need a window over 1180 px wide: a narrower one is always Standard. The canvas of the output never moves in the page.
-const LAYOUTS=['standard','performance','preview'],layoutRoom=matchMedia('(min-width:1181px)');
-let layoutKept='standard',detailsOpen=false;
+// Three layouts of Live on the same parts: Setup, called “standard” here and in what is saved, with everything at hand; Performance, with larger pads, the next look beside the picture and one line for each layer; Preview, with the picture over one strip of controls. They need a window over 1000 px wide: a narrower one is always Setup. The canvas of the output never moves in the page.
+const LAYOUTS=['standard','performance','preview'],layoutRoom=matchMedia('(min-width:1001px)');
+let layoutKept='standard';
 try{const k=localStorage.getItem('treelive2.layout');if(LAYOUTS.includes(k))layoutKept=k}catch{}
 const layoutNow=()=>layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
 function showLayout(){
- const now=layoutNow(),plain=now==='standard',hits=document.querySelector('.hits'),grounds=$('backLayer'),row=document.querySelector('.stageRow');
+ const now=layoutNow(),plain=now==='standard',hits=document.querySelector('.hits'),row=document.querySelector('.stageRow'),decks=row.querySelector('.decks'),mix=document.querySelector('.quick .look');
  // Only what is somewhere else is moved, so that nothing loses the focus for no reason.
  const put=(el,box,before)=>{if(el.parentNode!==box||el.nextElementSibling!==before)box.insertBefore(el,before)};
- if(plain)put(hits,$('mixer'),document.querySelector('.quick'));else put(hits,row,row.querySelector('.decks'));
- if(now==='performance')put(grounds,$('mixer'),$('details'));else put(grounds,$('treeLayer').parentNode,$('keysCard'));
- if(now==='preview')put($('nextLook'),hits,$('hit'));else put($('nextLook'),document.querySelector('.monitor'),$('darkCard'));
- if(now==='preview')put($('masterBar'),hits,$('nextLook'));else{const mix=document.querySelector('.quick .look');put($('masterBar'),mix,[...mix.children].find(e=>e!==$('masterBar')))}
- if(now!=='performance')detailsOpen=false;
+ if(plain)put(hits,$('mixer'),document.querySelector('.quick'));else put(hits,row,null);
+ if(plain)put($('nextLook'),document.querySelector('.monitor'),$('darkCard'));else put($('nextLook'),row,decks);
+ if(now==='preview')put($('masterBar'),hits,$('hit'));else put($('masterBar'),mix,[...mix.children].find(e=>e!==$('masterBar'))??null);
+ // Messages have a place of their own under the picture. Map has its line, and a narrow window, where the picture can be out of sight, its corner.
+ if(layoutRoom.matches&&!editing&&!sequencing)put($('msg'),$('monBar'),null);else put($('msg'),document.querySelector('article'),null);
  for(const k of LAYOUTS){document.body.classList.toggle('lay-'+k,k===now);const b=$('lay-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
- document.body.classList.toggle('detOpen',detailsOpen);lookShown='';if(uniforms)showLook()
+ lookShown='';if(uniforms)showLook()
 }
 function setLayout(k){if(!layoutRoom.matches)return;layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
 const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%3]);
 for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();setLayout(k)};
 layoutRoom.addEventListener('change',showLayout);
-// In Performance the tabs of Details open over the column.
-function openDetails(on){detailsOpen=on&&layoutNow()==='performance';document.body.classList.toggle('detOpen',detailsOpen)}
-heads.forEach(b=>b.addEventListener('click',()=>openDetails(true)));
-$('detClose').onclick=()=>{$('detClose').blur();openDetails(false)};
-addEventListener('keydown',e=>{if(e.code==='Escape'&&detailsOpen&&!document.querySelector('dialog[open]')){document.activeElement?.blur();openDetails(false)}});
 showLayout();
 
 // The open project, its autosave on this Mac, and its file.
@@ -3863,7 +3884,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  historyStack=[];future=[];pickNone();zoom(.01);
  applyConfig({...projectSettings(p),orbs:null});loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
- setPhoto(at==='sample'?samplePhoto:p.photo);sync();
+ setPhoto(at==='sample'?samplePhoto:p.photo);sync();pickBank(-1);
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
   if(proj.id!==p.id)return;
   if(b64)setPhoto(b64);else say('The photo of this project was not found on this Mac. Open the project’s file to bring it back.')
@@ -4045,13 +4066,16 @@ if(bridge)$('openFile').onclick=e=>{e.preventDefault();closePanels();bridge.post
 // The sliders of the right column are bars: the whole bar takes the pointer, with the name and the value inside, filled from zero to the value. Where Motion moves a value, dots mark how far it goes and a white dot where it is now.
 const sliderBars=[...document.querySelectorAll('#mixer .sl,.hits .sl')].map(el=>{
  const s=el.querySelector('input'),fill=document.createElement('i');fill.className='fill';el.prepend(fill);
+ // A small tick marks the value a double-click brings back, and a line the zero of a slider with two sides.
+ const def=document.createElement('i');def.className='def';fill.after(def);if(s.min<0){const mid=document.createElement('i');mid.className='mid';mid.style.left=-s.min/(s.max-s.min)*100+'%';fill.after(mid)}
  // The control lies over its label, so it says what the label would.
  if(el.title)s.title=el.title+'. '+s.title;
- return {s,fill,at:null}
+ return {s,fill,def,at:null,was:null}
 });
 const percent=(s,v)=>Math.max(0,Math.min(100,(v-s.min)/(s.max-s.min)*100));
 function fillBars(){
  for(const b of sliderBars){
+  const d=b.s.dataset.def??b.s.defaultValue;if(d!==b.was){b.was=d;b.def.style.left=percent(b.s,+d)+'%'}
   const v=b.s.value;if(v===b.at)continue;b.at=v;
   const p=percent(b.s,+v),z=percent(b.s,0);b.fill.style.left=Math.min(p,z)+'%';b.fill.style.width=Math.abs(p-z)+'%'
  }
@@ -4101,6 +4125,121 @@ function showNowDots(){
   w.dot.hidden=!at;if(at)w.dot.style.left='clamp(5px,'+at+'%,calc(100% - 5px))'
  }
 }
+// Quick Mix as this computer wants it: any slider of Details can be pinned to it, in any order. A slider is moved, never copied, so there is one of each. The master brightness is always the first.
+const MIX=['gain','backGain','speed','hue','fade','pulse'],mixBars=new Map(sliderBars.filter(b=>b.s.id!=='master').map(b=>[b.s.id,b.s.closest('.sl')]));
+// Where a slider goes when it is not pinned: its own place in Details, or, for those that start in Quick Mix, a block at the top of the tab they belong to.
+const mixTab={gain:'treePane',speed:'treePane',hue:'treePane',fade:'treePane',backGain:'backPane',pulse:'soundPane'},mixHome={},mixBox=document.querySelector('.quick .look');
+for(const pane of new Set(Object.values(mixTab))){const b=document.createElement('div');b.className='blk';b.hidden=true;$(pane).prepend(b);mixHome[pane]=b}
+const mixTidy=l=>Array.isArray(l)?[...new Set(l)].filter(id=>mixBars.has(id)):MIX.slice();
+let mix=MIX.slice();try{mix=mixTidy(JSON.parse(localStorage.getItem('treelive2.mix')))}catch{}
+const mixParts=new Map([...mixBars].map(([id,el])=>{
+ const s=$(id),name=el.querySelector('span'),keys=document.createElement('b'),place=mixTab[id]?null:document.createComment(id);keys.className='mixKeys';
+ if(place)el.before(place);
+ const key=(text,say,go)=>{const b=document.createElement('button');b.textContent=text;b.title=b.ariaLabel=say+' '+s.getAttribute('aria-label');b.onclick=e=>{e.preventDefault();go();if(b.getClientRects().length&&!b.disabled)b.focus()};keys.append(b);return b};
+ const step=d=>()=>{const l=mix.slice(),i=l.indexOf(id),j=i+d;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];setMix(l)};
+ const up=key('↑','Move up:',step(-1)),down=key('↓','Move down:',step(1)),pin=key('','',()=>setMix(mix.includes(id)?mix.filter(x=>x!==id):[...mix,id]));
+ el.append(keys);return [id,{el,place,name,short:name.textContent,full:s.getAttribute('aria-label'),up,down,pin}]
+}));
+function showMix(){
+ for(const [id,p] of mixParts){
+  const at=mix.indexOf(id),on=at>=0;
+  if(!on){const box=p.place?null:mixHome[mixTab[id]];if(box?p.el.parentNode!==box:p.place.nextSibling!==p.el)box?box.append(p.el):p.place.after(p.el)}
+  // Away from its tab a slider says which layer it belongs to.
+  p.name.textContent=on?p.full:p.short;p.up.hidden=p.down.hidden=!on;p.up.disabled=at===0;p.down.disabled=at===mix.length-1;
+  p.pin.textContent=on?'Unpin':'Pin';p.pin.title=p.pin.ariaLabel=(on?'Take out of Quick Mix: ':'Pin to Quick Mix: ')+p.full
+ }
+ // Only what is out of place is moved, so that a slider under the hand stays there.
+ mix.forEach((id,i)=>{const el=mixParts.get(id).el,before=i?mixParts.get(mix[i-1]).el:$('masterBar').parentNode===mixBox?$('masterBar'):null;if(before?before.nextElementSibling!==el:mixBox.firstElementChild!==el)before?before.after(el):mixBox.prepend(el)});
+ for(const b of Object.values(mixHome))b.hidden=!b.childElementCount;
+ $('mixReset').disabled=mix.join()===MIX.join()
+}
+function setMix(l){mix=mixTidy(l);try{localStorage.setItem('treelive2.mix',JSON.stringify(mix))}catch{}showMix()}
+function editMix(on){document.body.classList.toggle('mixing',on);$('mixEdit').textContent=on?'Done':'Edit';active('mixEdit',on);$('mixEdit').setAttribute('aria-pressed',on);$('mixReset').hidden=$('mixSay').hidden=!on}
+$('mixEdit').onclick=()=>{editMix(!document.body.classList.contains('mixing'));$('mixEdit').blur()};
+$('mixReset').onclick=()=>{setMix(MIX);$('mixReset').blur()};
+editMix(false);showMix();
+
+// The hand on a bar. A press sets the value under the pointer in the slider's own steps. With Shift the value moves a tenth as far as the pointer, in steps of 0.1. A click on the number opens it for typing.
+let slide=null,typing=null;
+const tenth=v=>Math.round(v*10)/10;
+function slideTo(s,v,fine){
+ const lo=+s.min,step=+s.dataset.notch;v=Math.max(lo,Math.min(+s.max,tenth(fine?v:lo+Math.round((v-lo)/step)*step)));
+ if(v===+s.value)return;s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}))
+}
+const slideDone=s=>s.dispatchEvent(new Event('change',{bubbles:true}));
+// Only a number that was changed is set: the show may have moved the value while the field was open.
+function typeIn(s){
+ if(typing)typing.end(true);
+ const f=document.createElement('input'),out=$(s.id+'O');f.type='number';f.className='typed';f.step='any';f.value=s.value;f.setAttribute('aria-label',s.getAttribute('aria-label')+', '+s.min+' to '+s.max);
+ const end=keep=>{if(typing?.f!==f)return;typing=null;const v=f.value;f.remove();out.style.visibility='';if(keep&&v!==''&&v!==first){slideTo(s,+v,true);slideDone(s)}};
+ const first=f.value;typing={f,end};out.style.visibility='hidden';out.after(f);
+ f.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();end(e.key==='Enter')}};
+ f.onblur=()=>end(true);f.ondblclick=e=>{e.stopPropagation();end(false);s.ondblclick?.(e)};f.focus();f.select()
+}
+for(const {s} of sliderBars){
+ // notch: the slider's own step. A value between two of them has to stay in it, also when a file brings it.
+ s.dataset.notch=s.step||1;s.step=.1;
+ const range=s.max-s.min,under=x=>{const r=s.getBoundingClientRect();return +s.min+(x-r.left-1)/(r.width-2)*range};
+ s.onmousedown=e=>{if(!e.button&&!e.ctrlKey)e.preventDefault()};
+ s.onpointerdown=e=>{
+  if(e.button||e.ctrlKey||slide)return;
+  s.focus({preventScroll:true});try{s.setPointerCapture(e.pointerId)}catch{}
+  const o=$(s.id+'O').getBoundingClientRect(),number=e.clientX>=o.left-4;
+  slide={s,id:e.pointerId,was:s.value,x:e.clientX,v:+s.value,fine:e.shiftKey,number};
+  if(!number&&!e.shiftKey){slide.v=under(e.clientX);slideTo(s,slide.v)}
+ };
+ s.onpointermove=e=>{
+  const d=slide;if(d?.s!==s||d.id!==e.pointerId)return;
+  if(d.number){if(Math.abs(e.clientX-d.x)<4)return;d.number=false;if(!e.shiftKey){d.x=e.clientX;d.v=under(d.x)}}
+  if(d.fine!==e.shiftKey){d.x=e.clientX;d.v=+s.value;d.fine=e.shiftKey}
+  slideTo(s,d.v+(e.clientX-d.x)/(s.getBoundingClientRect().width-2)*range*(d.fine?.1:1),d.fine)
+ };
+ s.onpointerup=s.onpointercancel=e=>{
+  const d=slide;if(d?.s!==s||d.id!==e.pointerId)return;slide=null;
+  if(s.value!==d.was)slideDone(s);else s.blur();
+  if(d.number&&e.type==='pointerup')typeIn(s)
+ };
+ s.addEventListener('keydown',e=>{
+  const d={ArrowUp:1,ArrowDown:-1}[e.key];if(!d||e.metaKey||e.ctrlKey||e.altKey)return;
+  e.preventDefault();const was=s.value;slideTo(s,+was+d*(e.shiftKey?.1:+s.dataset.notch),e.shiftKey);if(s.value!==was)slideDone(s)
+ })
+}
+// Banks: named sets of scenes, kept in the project. Choosing one leaves only its pads; the queue, the keys and what plays do not change. While one is edited, a click on a pad puts the scene in or takes it out, and nothing is launched.
+let bankAt=-1,bankEdit=false,bankSure=0;
+const banksNow=()=>proj.show.banks||[];
+function setBanks(l){const {banks,...show}=proj.show;proj={...proj,show:l.length?{...show,banks:l}:show};showBanks()}
+function pickBank(i,edit=false){bankAt=banksNow()[i]?i:-1;bankEdit=edit&&bankAt>=0;bankSure=0;showBanks()}
+const changeBank=o=>setBanks(banksNow().map((b,i)=>i===bankAt?{...b,...o}:b));
+function bankFlip(i){const {scenes:l}=banksNow()[bankAt];changeBank({scenes:l.includes(i)?l.filter(x=>x!==i):[...l,i].sort((a,b)=>a-b)})}
+function showBanks(){
+ const l=banksNow();if(!l[bankAt]){bankAt=-1;bankEdit=false}
+ const b=l[bankAt],only=b&&!bankEdit?b.scenes:null;
+ $('bankPick').replaceChildren(...[{name:'All',scenes:names},...l].map((x,i)=>{
+  const k=document.createElement('button'),on=i-1===bankAt;k.textContent=x.name+' ';k.title=x.name;const n=document.createElement('small');n.textContent=x.scenes.length;k.append(n);
+  k.classList.toggle('active',on);k.setAttribute('aria-pressed',on);k.onclick=()=>pickBank(i-1,bankEdit);return k
+ }));
+ $('bankPick').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
+ document.body.classList.toggle('banking',bankEdit);
+ $('bankNew').disabled=l.length>=BANKS_MAX;$('bankEdit').hidden=!b;$('bankEdit').textContent=bankEdit?'Done':'Edit';active('bankEdit',bankEdit);$('bankEdit').setAttribute('aria-pressed',bankEdit);
+ $('bankTools').hidden=!bankEdit;$('bankDel').textContent=bankSure?'Really remove':'Remove';
+ if(b&&document.activeElement!==$('bankName'))$('bankName').value=b.name;
+ // As few columns as three rows need: the pads of a bank are larger and the console does not move.
+ $('bank').classList.toggle('some',!!only);$('bank').style.setProperty('--cols',!only?8:only.length<=12?4:only.length<=18?6:8);
+ $('bankNone').hidden=!only||only.length>0;
+ buttons.forEach((p,i)=>{const has=!!b?.scenes.includes(i);p.hidden=!!only&&!has;p.classList.toggle('inBank',bankEdit&&has);p.classList.toggle('noBank',bankEdit&&!has);p.setAttribute('aria-pressed',bankEdit?has:i===scene);p.title=names[i]+(bankEdit?has?': take out of '+b.name:': put in '+b.name:'')})
+}
+$('bankNew').onclick=()=>{
+ const l=banksNow();if(l.length>=BANKS_MAX)return;let n=l.length+1;while(l.some(b=>b.name==='Bank '+n))n++;
+ bankAt=l.length;bankEdit=true;bankSure=0;setBanks([...l,{name:'Bank '+n,scenes:[]}]);$('bankName').focus();$('bankName').select()
+};
+$('bankEdit').onclick=()=>{$('bankEdit').blur();pickBank(bankAt,!bankEdit)};
+$('bankName').oninput=()=>{const name=$('bankName').value.trim();if(name)changeBank({name})};
+$('bankName').onblur=()=>showBanks();
+$('bankName').onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();$('bankName').blur()}};
+$('bankDel').onclick=()=>{
+ $('bankDel').blur();if(!bankSure){bankSure=1;showBanks();return}
+ const i=bankAt;pickBank(-1);setBanks(banksNow().filter((_,j)=>j!==i))
+};
 
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
