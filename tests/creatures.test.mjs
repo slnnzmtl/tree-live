@@ -139,7 +139,7 @@ for (const kind of ["serpent", "centipede"]) test(`the ${kind} follows its head:
 });
 
 test("each act is strongest at its own moment, is over in time, and leaves the creature as it was", () => {
-  const at0 = { watcher: .13, weaver: .13, serpent: .13, centipede: .15, mantis: .2, kraken: .39, skull: .34, scorpion: .25, parasite: .53, leviathan: .37, wraith: .53, swarm: .38, santa: .36, mermaid: .42, leshiy: .51 };
+  const at0 = { watcher: .13, weaver: .13, serpent: .13, centipede: .15, mantis: .2, kraken: .39, skull: .34, scorpion: .25, parasite: .53, leviathan: .37, wraith: .53, swarm: .38, santa: .58, mermaid: .61, leshiy: .76 };
   for (const kind of KINDS) {
     const act = S.creActsOf[kind], c = S.newCreature(1), o = how({ kind }); c.target = [1500, 400]; run(c, 1.5, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c);
     let most = 0, at = 0, rang = 0; run(c, act.span + .2, o, 120, (t) => { if (c.hit > most) { most = c.hit; at = t + 1 / 120; } if (c.waves.length) rang = t; });
@@ -212,16 +212,16 @@ test("acts sent out one after the other never take the place of the body, on a m
       S.creatureCharge(c); run(c, wait, o); S.creatureFire(c); run(c, wait, o); const l = plates(c, kind, branches), n = l.length / 16, there = partsOf(l, name).length; body ??= there; most = Math.max(most, n);
       assert.ok(there > 0 && there >= body * .9, `${kind}: ${there} of ${body}`); assert.ok(n < 4096, `${kind} ${n}`); let corners = 0; for (let i = 0; i < n; i++) corners += X.mesh.table[l[16 * i]][1]; assert.ok(corners <= out.length, `${kind} ${corners}`);
     }
-    assert.ok(c.waves.length > 5 && most > 1200, `${kind} ${most}`);
+    assert.ok(c.waves.length && most > body + 100, `${kind} ${most}`);
   }
 });
 
 test("the light of the Leshiy runs along every branch from the end nearer to the gaze", () => {
   const c = S.newCreature(1), o = how({ kind: "leshiy" }); c.target = [1500, 300]; run(c, 1.5, o); S.creatureCharge(c); run(c, .9, o); S.creatureFire(c); const ways = [[[1500, 300], [1500, 400], [1500, 500], [1500, 600]], [[300, 900], [300, 800], [300, 700], [300, 600]]];
   const strip = X.mesh.index.strip6, ends = () => { const l = plates(c, "leshiy", ways), pts = []; for (let i = 0; i < l.length; i += 16) if (l[i] === strip && l[i + 1] > .3) pts.push([l[i + 10], l[i + 11]]); return pts; };
-  run(c, .5, o); const early = ends().filter((p) => p[0] === 1500 || Math.abs(p[0] - 1500) < 1), far = ends().filter((p) => Math.abs(p[0] - 300) < 1);
+  run(c, .74, o); const early = ends().filter((p) => p[0] === 1500 || Math.abs(p[0] - 1500) < 1), far = ends().filter((p) => Math.abs(p[0] - 300) < 1);
   assert.ok(early.length && Math.max(...early.map((p) => p[1])) < 520 && Math.min(...early.map((p) => p[1])) < 420, "from the top of the near branch"); assert.ok(!far.length || Math.max(...far.map((p) => p[1])) < 760, "the far one lights up from the end nearer to the gaze");
-  run(c, .4, o); assert.ok(ends().some((p) => Math.abs(p[1] - 600) < 30), "to its end"); run(c, 1, o); assert.equal(ends().length, 0, "and it goes out");
+  run(c, .6, o); assert.ok(ends().some((p) => Math.abs(p[1] - 600) < 30), "to its end"); run(c, 1.3, o); assert.equal(ends().length, 0, "and it goes out");
 });
 
 test("the eyes of the Leshiy stay inside their lids wherever it looks", () => {
@@ -233,10 +233,10 @@ test("the eyes of the Leshiy stay inside their lids wherever it looks", () => {
   }
 });
 
-test("fireworks and tide go off where it looked when let go, not where it is", () => {
-  for (const [kind, name, wait] of [["santa", "spark0", .45], ["mermaid", "foam", .25]]) {
+test("the fireworks go off and the waves lean where it looked when let go, not where it is", () => {
+  for (const [kind, name, wait, many, x, y] of [["santa", "spark0", .8, 50, 1300, 500], ["mermaid", "breaker", 1, 2, 1004.6, 1120]]) {
     const c = S.newCreature(1), o = how({ kind }); c.target = [1300, 500]; run(c, 1.5, o); S.creatureCharge(c); run(c, .9, o); S.creatureFire(c); c.target = [300, 900]; run(c, wait, o);
-    const at = partsOf(plates(c, kind), name); assert.ok(at.length > 30, `${kind} ${at.length}`); near([0, 1].map((k) => at.reduce((s, p) => s + p[k], 0) / at.length), [1300, 500], 25, kind);
+    const at = partsOf(plates(c, kind), name); assert.ok(at.length >= many, `${kind} ${at.length}`); near([0, 1].map((k) => at.reduce((s, p) => s + p[k], 0) / at.length), [x, y], 25, kind);
   }
 });
 
@@ -247,6 +247,44 @@ test("the Leshiy wakes: the eye on the forehead opens with the charge, its lids 
   const order = seen().map((t) => t.name).filter((n) => /Iris|Lids/.test(n)); assert.deepEqual(order, ["leshiyIris", "leshiyLids", "leshiyIris", "leshiyLids", "leshiyIris", "leshiySlitLids"]);
   const mask = () => seen().find((t) => t.name === "leshiyFace").x - S.creatureAt(c)[0], right = mask(); c.target = [200, 540]; run(c, .1, o); const soon = mask(); run(c, 2, o); const left = mask();
   assert.ok(right > 25 && left < -25 && soon > 5 && soon < right, `${right} ${soon} ${left}`);
+});
+
+const BIG = { santa: "year2", mermaid: "breaker", leshiy: "leaf" };
+const loudest = (l, name) => { const k = X.mesh.index[name]; let most = 0; for (let i = 0; i < l.length; i += 16) if (l[i] === k) most = Math.max(most, l[i + 1]); return most; };
+
+test("the big acts last longer the more they were charged, run on under the next charge, and give way to the next act without a jump", () => {
+  for (const kind in BIG) {
+    const name = BIG[kind], span = S.creActsOf[kind].span, o = how({ kind }), sent = (charge) => { const c = S.newCreature(1); run(c, 1, o); S.creatureCharge(c); run(c, charge, o); S.creatureFire(c); return c; };
+    const lasts = (c) => { let t = 0; run(c, 4, o, 120, (at) => { if (c.waves.length) t = at; }); return t; };
+    assert.ok(Math.abs(lasts(sent(1)) - span) < .05, kind); assert.ok(Math.abs(lasts(sent(.05)) - span * .6) < .08, kind);
+    const c = sent(1); run(c, span * .5, o); const mid = loudest(plates(c, kind), name); assert.ok(mid > .7, `${kind} ${mid}`);
+    S.creatureCharge(c); run(c, .15, o); assert.ok(loudest(plates(c, kind), name) > .7, `${kind} goes on under the charge`); assert.equal(c.waves.length, 1);
+    S.creatureFire(c); let was = loudest(plates(c, kind), name); run(c, .5, o, 60, () => { const now = loudest(plates(c, kind), name); assert.ok(Math.abs(now - was) < .2, `${kind} jumps from ${was} to ${now}`); was = now; }); assert.equal(c.waves.length, 1, kind);
+  }
+});
+
+test("a charge draws light in from the branches and marks where it will go; let go or taken back, it fades", () => {
+  for (const kind in BIG) for (const end of ["creatureFire", "creatureCalm"]) {
+    const c = S.newCreature(1), o = how({ kind }), light = () => { const l = plates(c, kind), k = X.mesh.index[kind + "Light"]; let first = null, n = 0; for (let i = 0; i < l.length; i += 16) if (l[i] === k) { first ??= [l[i + 8], l[i + 9]]; n++; } return { first, n }; };
+    c.target = [1300, 400]; run(c, 1.5, o); assert.equal(light().n, 0, "none at rest"); S.creatureCharge(c); run(c, .8, o); const on = light(); near(on.first, [1300, 400], 3, kind); assert.ok(on.n > 10, kind);
+    S[end](c); run(c, 1 / 60, o); assert.ok(c.cue > .6, "not cut off"); run(c, .6, o); assert.equal(c.cue < .01, true); if (end === "creatureCalm") assert.equal(light().n, 0);
+    // A map without branches: the mark alone.
+    S.creatureCharge(c); run(c, .5, o); assert.ok(plates(c, kind, []).every(Number.isFinite)); S.creatureFire(c); run(c, 1, o); assert.ok(plates(c, kind, []).every(Number.isFinite));
+  }
+});
+
+test("Santa makes way for the year and comes back, and stays in the picture wherever he stood", () => {
+  for (const y of [200, 540, 960]) {
+    const c = S.newCreature(1), o = how({ kind: "santa" }); run(c, .1, o); c.body = [960, y]; run(c, 1.5, o); const face = () => { const l = plates(c, "santa"), k = X.mesh.index.santaFace; for (let i = 0; i < l.length; i += 16) if (l[i] === k) return { y: l[i + 9], s: Math.hypot(l[i + 4], l[i + 5]) }; };
+    const rest = face(); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, 1.4, o); const small = face(); assert.ok(Math.abs(small.s / rest.s - .61) < .03, `${small.s} of ${rest.s}`); assert.ok(small.y < 1000 && small.y > rest.y - 20, `${y}: ${small.y}`);
+    let was = small; run(c, 2, o, 60, () => { const now = face(); assert.ok(Math.abs(now.s - was.s) < .06 && Math.abs(now.y - was.y) < 30, "no jump"); was = now; }); assert.ok(Math.abs(was.s - rest.s) < .02);
+  }
+});
+
+test("a list keeps places for what comes later, and never holds more corners than the renderers take", () => {
+  const l = X.creatureList(X.mesh); l.keep(100, 9000); assert.equal(l.room(3996), true); assert.equal(l.room(3997), false); assert.equal(l.room(1, (1 << 18) - 9000), true); assert.equal(l.room(1, (1 << 18) - 8999), false);
+  l.keep(0, 0); for (let i = 0; i < 200; i++) l.part("leshiyIris"); const t = l.taken(); let corners = 0; for (let i = 0; i < t.length; i += 16) corners += X.mesh.table[t[i]][1]; assert.ok(corners <= 1 << 18 && corners > 250000); l.fade(.5, () => l.part("flake")); assert.equal(l.taken().at(-15), .5);
+  l.clear(); assert.equal(l.room(4096, 1 << 18), true);
 });
 
 test("the hands of the Wraith are drawn on their holds while they are planted", () => {

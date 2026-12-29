@@ -18,7 +18,7 @@ function creOutlines(path){
   else if(op==='L')line.points.push(p=pt());
   else if(op==='Z'){line.closed=true;op=''}
   else if(op==='Q'||op==='C'){
-   const a=p,b=pt(),c=op==='C'?pt():null,e=pt(),long=creGap(a,b)+(c?creGap(b,c)+creGap(c,e):creGap(b,e)),steps=Math.max(4,Math.min(14,Math.ceil(long/14)));
+   const a=p,b=pt(),c=op==='C'?pt():null,e=pt(),long=creGap(a,b)+(c?creGap(b,c)+creGap(c,e):creGap(b,e)),steps=Math.max(4,Math.min(long>900?44:14,Math.ceil(long/14)));
    for(let i=1;i<=steps;i++){const u=i/steps,v=1-u;line.points.push([0,1].map(k=>c?a[k]*v*v*v+3*b[k]*u*v*v+3*c[k]*u*u*v+e[k]*u*u*u:a[k]*v*v+2*b[k]*u*v+e[k]*u*u))}p=e
   }else throw Error('creature path: '+path)
  }
@@ -103,15 +103,19 @@ function creatureParts(parts,inks){
  return {index,table,data:new Float32Array([...head,...v,...colours]),paint(c){const r=paints.row(c);if(r>=fixed)throw Error('creature ink '+c);return r}}
 }
 // A thing in a frame: 16 numbers. A part: its number, alpha, -1, 1 for the wood only; its six numbers of place; the rest 0. A ribbon: its strip, alpha, its paint, wood only; four points; half the width at both ends, 1 for a tentacle, its phase.
-const CRE_ITEM=16,CRE_ITEMS=4096;
+const CRE_ITEM=16,CRE_ITEMS=4096,CRE_CORNERS=1<<18;
 /** Collects the things of a frame, in the order they are drawn. */
 function creatureList(mesh){
- const o=crePlace0(),data=new Float32Array(CRE_ITEM*CRE_ITEMS);let n=0;
- const item=(...v)=>{if(n<CRE_ITEMS)data.set(v,CRE_ITEM*n++)},wide=()=>Math.sqrt(Math.abs(o.m[0]*o.m[3]-o.m[1]*o.m[2]));
+ const o=crePlace0(),data=new Float32Array(CRE_ITEM*CRE_ITEMS);let n=0,corners=0,kept=[0,0],dim=1;
+ const item=(...v)=>{const k=corners+mesh.table[v[0]][1];if(n<CRE_ITEMS&&k<=CRE_CORNERS){v[1]*=dim;data.set(v,CRE_ITEM*n++);corners=k}},wide=()=>Math.sqrt(Math.abs(o.m[0]*o.m[3]-o.m[1]*o.m[2]));
  return Object.assign(o,{
-  clear(){n=0;o.m=[1,0,0,1,0,0]},
-  /** Whether that many more fit. */
-  room:many=>n+many<=CRE_ITEMS,
+  clear(){n=corners=0;kept=[0,0];dim=1;o.m=[1,0,0,1,0,0]},
+  /** Keeps places for things, and for their corners, that are drawn later: room() leaves them free. */
+  keep(things,points){kept=[things,points]},
+  /** Whether that many more things, with that many corners, fit. */
+  room:(many,points=0)=>n+many+kept[0]<=CRE_ITEMS&&corners+points+kept[1]<=CRE_CORNERS,
+  /** Everything it runs is that much fainter. */
+  fade(alpha,run){if(alpha<=.003)return;const was=dim;dim*=Math.min(1,alpha);run();dim=was},
   taken:()=>data.subarray(0,n*CRE_ITEM),
   part(name,alpha=1,wood=0){const i=mesh.index[name];if(i===undefined)throw Error('creature part '+name);if(alpha>.003)item(i,alpha,-1,wood,...o.m)},
   stamp(name,p,r,ry=r,alpha=1){o.at(p[0],p[1],0,r,()=>o.part(name,alpha),ry)},
