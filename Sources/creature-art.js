@@ -77,12 +77,14 @@ const creatureArt=(()=>{
  });
 
  // The Serpent, a viper: rows of keeled scales, and a hood of ribs that opens.
- for(let phase=0;phase<6;phase++)parts['scales'+phase]=g=>{
+ // Those of its ghosts have facets for outlines: a third of the triangles, so that two acts can overlap.
+ for(let phase=0;phase<6;phase++)for(const ghost of [0,1])parts[(ghost?'ghostScales':'scales')+phase]=g=>{
   const colors=['#021216','#245353','#0e2926','#4b8655','#75a069','#0b3438','#06111c'];if(phase===1)colors.splice(2,3,'#a08f43','#443f1d','#e3c860');const skin=lin(0,-98,0,98,colors);
   g.shape('M-18 -90 L58 -90 L58 90 L-18 90Z',skin);
   for(let j=-4;j<=4;j++)g.at(-36+abs(j)*7,j*21,0,1-.08*abs(j),()=>{
-   const mark=(phase+abs(j))%6===0;
-   g.shape('M-34 0 L5 -15 L43 -10 L56 0 L43 10 L5 15Z',mark?['#f1ff90','#dbec5a','#aec844','#75914a','#194a40'][abs(j)]:(phase+abs(j))%6>3?'#051b22':skin,'#07161a',1.7);
+   const mark=(phase+abs(j))%6===0,fill=mark?['#f1ff90','#dbec5a','#aec844','#75914a','#194a40'][abs(j)]:(phase+abs(j))%6>3?'#051b22':skin;
+   if(ghost){g.shape('M-37 0 L5 -16 L43 -11 L58 0 L43 11 L5 16Z','#07161a');g.shape('M-32 0 L5 -14 L42 -9 L54 0 L42 9 L5 14Z',fill);g.shape('M-32 0 L6 -14 L36 -10.6 L6 -12.4Z',mark?'#ffffbf':'#94c68f');return}
+   g.shape('M-34 0 L5 -15 L43 -10 L56 0 L43 10 L5 15Z',fill,'#07161a',1.7);
    g.line([[-32,0],[6,-13],[36,-10]],mark?'#ffffbf':'#94c68f',1.3);g.line([[-18,0],[12,-3],[30,0]],mark?'#5f6417':'#0c2929',2)
   },1)
  };
@@ -746,12 +748,11 @@ const creatureArt=(()=>{
     if(L.room(110,4000))for(let j=0;j<54;j++){const u=(j*.382+t*1.48)%1,a=add(mix(at,p,u),n,(j%2?1:-1)*(33+76*sin(u*PI))*cos(12*u-6*t)),ends=min(1,8*min(u,1-u));L.fade(ends,()=>{L.stamp('lichen',a,(9+27*noise(j))*z);L.stamp('pip',a,5*z)})}
     return
    }
-   if(z<.004||S.length<63||!L.room(400,w.over?4000:140000))return;
+   if(z<.004||S.length<63||!L.room(330,50000))return;
    for(const side of [-1,1]){
     const path=Array.from({length:63},(_,i)=>{const u=i/62,a=PI*.45-u*(4.4+2*t),r=1-.3*u;return mix(S[62-i],add(mid,[side*721*r*cos(a),438*r*sin(a)],.5+.5*w.power),b)}),head=path[62],turn=angle(sub(head,path[61]));
     thread(L,path,coilLines[0],35*z+.2);thread(L,path,coilLines[1],31*z+.2);
-    // Scales are many triangles: one that is fading goes without.
-    if(!w.over)for(let i=0;i<62;i++)L.at(path[i][0],path[i][1],angle(sub(path[i+1],path[i])),(dist(path[i],path[i+1])*1.68+6)*z/100,()=>L.part('scales'+i%6),(11+51*i/62)*z/100);
+    for(let i=0;i<62;i++)L.at(path[i][0],path[i][1],angle(sub(path[i+1],path[i])),(dist(path[i],path[i+1])*1.68+6)*z/100,()=>L.part('ghostScales'+i%6),(11+51*i/62)*z/100);
     L.at(head[0],head[1],turn,z,()=>{L.stamp('lichen',[38,0],168);L.paired(()=>L.part('coilJaw'),true);L.line([121,0],[163,0],coilLines[2],4);L.line([163,0],[195,19],coilLines[2],4)})
    }
   },
@@ -912,8 +913,9 @@ const creatureArt=(()=>{
   extra(kind,c,wood,listed){
    if(kind==='watcher')return {creP8:[c.waves.reduce((most,w)=>max(most,gate(w.t/w.span,0,.16,.57,.97)*w.power*shows(w)),0),0,+listed,0]};
    if(kind!=='mantis'||wood)return {};
-   let best=null,most=0;for(const w of c.waves){const b=gate(w.t/w.span,.11,.3,.62,.96)*w.power*shows(w);if(b>most){most=b;best=w}}
-   return best?{creP1:[...cross(best),most,smooth(min(1,most*16))]}:{}
+   // While one act gives way to the next the cut slides over, by how far each of the two gapes.
+   let at=[0,0],sum=0,most=0;for(const w of c.waves){const b=gate(w.t/w.span,.11,.3,.62,.96)*w.power*shows(w);at=add(at,cross(w),b);sum+=b;most=max(most,b)}
+   return most?{creP1:[at[0]/sum,at[1]/sum,most,smooth(min(1,most*16))]}:{}
   },
   /** Puts a creature on the list, in the order it is drawn. routes: the branches, see creatureRoutes. */
   draw(L,kind,c,routes){const at=creatureAt(c),s=c.scale;L.clear();L.keep(...bodies[kind]);cue(L,c,kind,routes);spectacle(L,c,kind,routes,false);

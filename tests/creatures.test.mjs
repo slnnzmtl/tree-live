@@ -422,6 +422,16 @@ test("the Mantis cuts the finished picture into four pieces and moves them apart
   // It opens and closes without a jump, also when the next act comes.
   const c = S.newCreature(1), o = how({ kind: "mantis" }); run(c, 1, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); let was = 0; const follow = (s) => run(c, s, o, 60, () => { const now = X.creatureArt.extra("mantis", c, false, true).creP1?.[2] ?? 0; assert.ok(Math.abs(now - was) < .12, `${was} to ${now}`); was = now; });
   follow(.7); assert.ok(was > .9); assert.deepEqual(X.creatureArt.extra("mantis", c, true, true), {}, "not on the wood alone"); S.creatureCharge(c); follow(.05); S.creatureFire(c); follow(3); assert.equal(was, 0); assert.deepEqual(X.creatureArt.extra("mantis", c, false, true), {});
+  // The next act looks elsewhere: the cut slides there, its pieces never snap over.
+  for (const wait of [.5, .75, .95]) {
+    c.target = [1700, 250]; run(c, 1.5, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, wait, o); S.creatureCharge(c); c.target = [250, 850]; run(c, .1, o); S.creatureFire(c); let from = X.creatureArt.extra("mantis", c, false, true).creP1, moved = 0; assert.ok(from);
+    run(c, 1, o, 60, () => { const now = X.creatureArt.extra("mantis", c, false, true).creP1; if (now && from) { const by = Math.hypot(now[0] - from[0], now[1] - from[1]); moved += by; assert.ok(by * Math.min(now[2], from[2]) < 60, `${wait}: ${from} to ${now}`); } from = now; }); assert.ok(moved > 500 || !from, String(moved)); run(c, 2, o);
+  }
+});
+
+test("the ghosts of the Serpent keep their scales while the next act takes over", () => {
+  const c = S.newCreature(1), o = how({ kind: "serpent", size: 165 }), scales = () => { const l = plates(c, "serpent"); let n = 0; for (let k = 0; k < 6; k++) n += partsOf(l, "ghostScales" + k).length; return n; };
+  run(c, 1, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, .8, o); assert.equal(scales(), 124); S.creatureCharge(c); run(c, .1, o); S.creatureFire(c); run(c, 1 / 60, o); assert.ok(scales() >= 124); run(c, .1, o); assert.equal(scales(), 248);
 });
 
 test("the eye of the Watcher grows with its act and lies over the light, and at rest it has no list", () => {
@@ -546,7 +556,9 @@ test("the app gets the shapes before its first map, and with each frame the plat
     assert.equal(await p.eval("sent.findIndex(m=>m.kind==='shapes')<sent.findIndex(m=>m.kind==='atlas')"), true);
     const got = Buffer.from(await p.eval("sent.find(m=>m.kind==='shapes').data"), "base64"), own = X.mesh.data, there = new Float32Array(got.buffer.slice(got.byteOffset, got.byteOffset + got.length)); assert.equal(there.length, own.length); assert.ok(own.every((v, i) => Math.abs(v - there[i]) < .001), "the shapes of the page are those of the tests");
     const last = async (o) => { await p.eval(`applyCreatures({...creatures0(),${o}});sent.length=0;0`); await p.until(o.includes("on:true") ? "creLevel===1" : "!creLevel"); await p.eval("sent.length=0;0"); await p.until("sent.some(m=>m.kind==='frame')"); return p.eval("(()=>{const m=sent.findLast(m=>m.kind==='frame');return [m.v.length,m.v[FRAME['creA.kind']],m.plates?atob(m.plates).length%64===0&&atob(m.plates).length>640:null]})()"); };
-    assert.deepEqual(await last("on:true,kind:'skull'"), [140, 7, true]); assert.deepEqual(await last("on:true,kind:'watcher'"), [140, 1, null]); assert.deepEqual(await last("on:false,kind:'skull'"), [140, 0, null]); assert.deepEqual(p.errors, []);
+    assert.deepEqual(await last("on:true,kind:'skull'"), [140, 7, true]); assert.deepEqual(await last("on:true,kind:'watcher'"), [140, 1, null]); // The act of the Watcher is on a list, and the frame says so.
+    await p.eval("creWind('key');0"); await p.until("beastie.charge>.5"); await p.eval("sent.length=0;creLoose('key');0"); await p.until("sent.some(m=>m.kind==='frame'&&m.plates&&m.v[FRAME['creP8.x2']]===1)"); assert.equal(await p.eval("sent.every(m=>m.kind!=='frame'||!!m.plates===(m.v[FRAME['creP8.x2']]===1))"), true);
+    assert.deepEqual(await last("on:false,kind:'skull'"), [140, 0, null]); assert.deepEqual(p.errors, []);
   } finally { p.close(); }
 });
 

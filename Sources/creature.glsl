@@ -118,7 +118,7 @@ vec3 bcut(vec2 p,float light){
  vec3 col=mix(vec3(.024,.075,.012),mix(vec3(.98,1.,.72),vec3(.72,1.,.2),sat(g*3.)),glow)*light;
  for(int i=0;i<4;i++){
   bool tall=(i&1)==1;vec2 way=i==0?vec2(1.,0.):i==1?vec2(0.,1.):i==2?vec2(-1.,0.):vec2(0.,-1.),from=p-way*(tall?120.:213.)*b,v=from-q;
-  float off=(tall?PI*.5-.56:.56)-abs(atan(dot(v,vec2(-way.y,way.x)),dot(v,way))),edge=length(v)*sin(clamp(off,-PI*.5,PI*.5));
+  float off=(tall?PI*.5-.56:.56)-abs(atan(dot(v,vec2(-way.y,way.x)),dot(v,way)+1e-4)),edge=length(v)*sin(clamp(off,-PI*.5,PI*.5));
   if(from.x<0.||from.y<0.||from.x>1920.||from.y>1080.)continue;
   col=mix(col,texture(below,vec2(from.x/1920.,1.-from.y/1080.)).rgb,smoothstep(-bAA,bAA,edge));
  }
