@@ -52,7 +52,7 @@ test("the pads say what plays now and what comes next; Queue view shows the plac
   await page.eval("vals.order='set';route=[3,12];Object.assign(back.auto,{link:'queue',order:'set',route:[7]});displayAuto();backShow()");
   assert.deepEqual(await places(), [[[], 0], [[], 0]]);
   await page.eval("$('queueView').click()");
-  assert.deepEqual(await places(), [[[[3, "1"], [12, "2"]], 22], [[[7, "1"]], 10]]);
+  assert.deepEqual(await places(), [[[[3, "1"], [12, "2"]], 22], [[[7, "1"]], 16]]);
   // A layer that goes by no queue has nothing outside of it.
   await page.eval("vals.order='all';back.auto.link='scene';displayAuto();backShow()");
   assert.deepEqual(await places(), [[[], 0], [[], 0]]);
@@ -484,7 +484,7 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
   try {
     await p.eval("back.on=true;Object.assign(back.auto,{seq:true,link:'scene'});select(7);setLanes(true,true);displayAuto();backShow();0");
     const picture = {};
-    for (const [w, h] of [[1280, 720], [1360, 759], [1360, 760], [1360, 855], [1440, 900], [1920, 1080], [1181, 800]])
+    for (const [w, h] of [[1280, 720], [1360, 759], [1360, 779], [1360, 780], [1360, 855], [1440, 900], [1920, 1080], [1181, 800]])
       for (const k of ["standard", "performance", "preview"]) {
         const at = `${k} at ${w}×${h}`;
         await p.width(w, h);
@@ -501,7 +501,7 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
         assert.ok(await p.eval("[...document.querySelectorAll('.hits button,.deck button,.laneSw span,#layoutPick,#layoutPick button,.quick label,.deck,.hits,#backBank,#bank')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)"), "cut, " + at);
         assert.ok(await p.eval("[...document.querySelectorAll('#bank button,#backBank button')].every(b=>!b.getClientRects().length||b.offsetHeight>=34)"), "pads, " + at);
         // The words of the decks at their longest: each in its own place, none cut.
-        assert.deepEqual(await p.eval("(()=>{const say={nowNum:'OFF · 24',nextWhen:'PAUSED · 128 BEATS',backNum:'OFF · 11',backNext:'NEXT · WITH THE TREE'},was={},out=[];for(const k in say){was[k]=$(k).textContent;$(k).textContent=say[k]}for(const k in say)if($(k).scrollWidth>$(k).clientWidth)out.push(k);for(const d of document.querySelectorAll('.deck')){const r=[...d.querySelectorAll('.deckRow>div,.deckHead button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());r.forEach((a,i)=>r.forEach((b,j)=>{if(i<j&&a.left<b.right-.5&&b.left<a.right-.5&&a.top<b.bottom&&b.top<a.bottom)out.push(d.id+i+j)}))}for(const k in was)$(k).textContent=was[k];return out})()"), [], "deck words, " + at);
+        assert.deepEqual(await p.eval("(()=>{const say={nowNum:'OFF · 24',nextWhen:'PAUSED · 128 BEATS',backNum:'OFF · 17',backNext:'NEXT · WITH THE TREE'},was={},out=[];for(const k in say){was[k]=$(k).textContent;$(k).textContent=say[k]}for(const k in say)if($(k).scrollWidth>$(k).clientWidth)out.push(k);for(const d of document.querySelectorAll('.deck')){const r=[...d.querySelectorAll('.deckRow>div,.deckHead button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());r.forEach((a,i)=>r.forEach((b,j)=>{if(i<j&&a.left<b.right-.5&&b.left<a.right-.5&&a.top<b.bottom&&b.top<a.bottom)out.push(d.id+i+j)}))}for(const k in was)$(k).textContent=was[k];return out})()"), [], "deck words, " + at);
         // On the picture: the tag with its longest text, the layouts and the next look in each corner, open and folded.
         const clash = await p.eval("(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.width&&b.width&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom,out=[],was={...lookKept};$('outTag').textContent='DRAFT · NOT THE OUTPUT';if(hit(box($('outTag')),box($('layoutPick'))))out.push('tag');for(const at of CORNERS)for(const fold of [false,true]){keepLook({at,['fold']:fold});for(const id of ['outTag','layoutPick','hit'])if(hit(box($('nextLook')),box($(id))))out.push(at+fold+id);const m=box($('nextLook').parentNode),r=box($('nextLook'));if(r.left<m.left||r.right>m.right+1||r.top<m.top||r.bottom>m.bottom)out.push('out '+at+fold)}keepLook(was);return out})()");
         assert.deepEqual(clash, [], at);

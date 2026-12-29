@@ -170,7 +170,7 @@ test("a project keeps its blocks, and one of version 1 plays as it did", async (
   await fresh();
   const shape = "(p=>[p.version,p.show.tree.route,p.show.tree.items,p.show.background.items])(snapshot())";
   const was = await page.eval(shape);
-  assert.deepEqual(was, [2, [0, 1, 0, 2], [{ at: 1, span: 16, background: 6, shift: 20 }, { at: 2, span: 128, background: null, shift: null }], [{ at: 1, span: 128 }]]);
+  assert.deepEqual(was, [3, [0, 1, 0, 2], [{ at: 1, span: 16, background: 6, shift: 20 }, { at: 2, span: 128, background: null, shift: null }], [{ at: 1, span: 128 }]]);
   await page.eval("applyConfig(projectSettings(upgradeProject(JSON.parse(JSON.stringify(snapshot())))));0");
   assert.deepEqual(await page.eval(shape), was);
   const old = fs.readFileSync(path.join(ROOT, "tests/fixtures/projects/full.treelive"), "utf8");

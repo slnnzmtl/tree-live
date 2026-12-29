@@ -258,7 +258,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #sqWheel{position:relative;height:9px;margin:2px 34px 12px 108px;border-radius:5px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}#sqWheel[hidden]{display:none}#sqWheel i{position:absolute;top:-3px;min-width:15px;height:15px;transform:translateX(-50%);border-radius:4px;background:#0b0e0f;color:#fff;font:700 10px/15px ui-monospace,Menlo,monospace;text-align:center}
 #sqHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-height:780px){#seqBox{gap:7px}#seqBox .card{padding-top:8px;padding-bottom:8px}}
 #sqDraft .row button,#seqBox .seg button{min-height:28px;padding:0 10px;font-size:12.5px}#sqSel{min-width:96px;font-size:13px}
-#sqBank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#sqBank.back{grid-template-columns:repeat(11,minmax(0,1fr))}#sqBank button{height:clamp(40px,calc((100vh - 635px)/3),84px)}#sqBank.back b{font-size:11.5px}
+#sqBank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#sqBank.back{grid-template-columns:repeat(9,minmax(0,1fr))}#sqBank button{height:clamp(40px,calc((100vh - 635px)/3),84px)}#sqBank.back b{font-size:11.5px}
 #sqItemCard{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}#sqPic{width:112px;border-radius:6px;background:#000}#sqItemCard.none #sqPic{opacity:.3}#sqItemPair,#sqItemLen{grid-column:1/-1;display:grid;grid-template-columns:78px minmax(0,1fr) 28px;align-items:center;gap:6px 8px;font-size:12.5px;color:#a9b5b9}#sqItemPair[hidden],#sqItemLen[hidden]{display:none}#sqItemCard .mini{min-height:26px;padding:0;color:#ffb454}#sqLens{display:flex;flex-wrap:nowrap;gap:4px}#sqLens button{flex:1;min-width:0;min-height:26px;padding:0;font-size:12px}.shift{display:flex;gap:6px;align-items:center}.shift input{min-width:0;flex:1}#sqItemShiftO{width:40px}.len{margin-left:auto;font:10px ui-monospace,Menlo,monospace;color:#ffb454;text-shadow:0 0 3px #000}.sqItem.tiny :is(b,small,.len,.fresh){display:none}.sqItem.tiny.bare b{display:block;left:5px;right:0;font-size:10.5px;text-overflow:clip}.narrow .fresh{width:7px;height:7px;padding:0;border-radius:50%;font-size:0}#sqBackList .narrow small{display:none}#sqBackList .narrow.pairOf b{right:4px}.lane[data-lane=tree] .laneName{justify-content:flex-start;padding-top:16px}#sqItemShiftO{font:12px ui-monospace,Menlo,monospace;color:#bdff57;text-align:right}
 #sqChange .opt{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px;color:#a9b5b9}#sqChange .opt[hidden]{display:none}#sqChange .chips{display:flex;flex-wrap:nowrap;gap:4px}#sqChange .chips.two{display:grid;grid-template-columns:1fr 1fr}#sqChange .chips button{flex:1 1 auto;min-width:0;min-height:26px;padding:0 3px;font-size:12px}#sqPairs summary{cursor:pointer;font-size:12.5px}
 :is(#sqDiff,#sqLookDiff){list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px}:is(#sqDiff,#sqLookDiff) li{padding-left:20px;position:relative}:is(#sqDiff,#sqLookDiff) li::before{content:attr(data-k);position:absolute;left:2px;font:700 13px ui-monospace,Menlo,monospace;color:#ffb454}:is(#sqDiff,#sqLookDiff) li[data-k='+']::before{color:#bdff57}:is(#sqDiff,#sqLookDiff):empty{display:none}
@@ -306,7 +306,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 .editing #strobeChip kbd{display:none}
 @media(min-width:1181px) and (max-width:1700px){header:has(#strobeChip:not([hidden])) :is(#fps,#mapStatus,#keysBtn){display:none}header:has(#strobeChip:not([hidden])) .status{width:0}}
 /* The picture and a deck for each layer: what plays, what comes next and when, and the switches of the layer. */
-:root{--pad:clamp(39px,calc((100vh - var(--top,95px) - 521px)/4.6),max(68px,8vh));--mon:max(262px,calc(100vh - var(--top,95px) - 225px - 4.6*var(--pad)))}
+/* Three rows of scenes and two of backgrounds, which are a little lower. */
+:root{--low:max(34px,calc(var(--pad)*.8));--pad:clamp(42px,calc((100vh - var(--top,95px) - 521px)/4.6),max(68px,8vh));--mon:max(262px,calc(100vh - var(--top,95px) - 225px - 3*var(--pad) - 2*var(--low)))}
 .stageRow{display:flex;gap:10px;align-items:flex-start}
 .stageBox{flex:0 1 calc(var(--mon)*16/9);min-width:0;display:flex;flex-direction:column;gap:6px}
 /* Under the picture: what it shows, the layouts, and for as long as it stands, a message. */
@@ -330,8 +331,8 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 .peek canvas,.darkPic canvas{display:block}
 .peek{position:absolute;width:172px;padding:4px;background:#0b0e0fe6;border:1px solid #3a474b;border-radius:7px}
 .peek.br{right:8px;bottom:8px}.peek.bl{left:8px;bottom:8px}.peek.tl{left:8px;top:8px}.peek.tr{right:8px;top:8px}
-.lookText{padding:3px 3px 1px;line-height:15px;white-space:nowrap}.lookText small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px}
-.lookNames{display:block;font-size:11px;color:#cfd8d6;overflow:hidden;text-overflow:ellipsis}.lookNames b{color:#fff}
+.lookText{padding:3px 1px 1px;line-height:15px;white-space:nowrap}.lookText small{display:block;font:10px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px}
+.lookNames{display:block;font-size:10.5px;letter-spacing:-.3px;color:#cfd8d6;overflow:hidden;text-overflow:ellipsis}.lookNames b{color:#fff}
 .lookKeys{position:absolute;right:6px;top:6px;display:flex;gap:3px}.lookKeys button{width:24px;min-height:22px;padding:0;font-size:13px;line-height:1;background:#0b0e0fd9}
 .peek:is(.fold,.none){display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100% - 16px);padding:3px 4px 3px 8px}.peek:is(.fold,.none) canvas,.peek.none #lookFold{display:none}
 .peek:is(.fold,.none) .lookText{display:flex;align-items:center;gap:8px;min-width:0;padding:0}.peek:is(.fold,.none) .lookKeys{position:static}
@@ -375,8 +376,9 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 .layerHead{display:flex;align-items:center;gap:6px}.layerHead h3{font-size:15px;margin-right:4px}
 #afterBox{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:12.5px;color:#a9b5b9;white-space:nowrap}#afterBox .chips{flex-wrap:nowrap}#afterBox .chips button{min-height:28px;padding:0 8px;font-size:12px}
 .layerHead button{min-height:28px;padding:0 10px;font-size:12.5px}.layerHead .sq{width:30px;padding:0;font-size:14px}.layerHead .push{margin-left:auto}
-#bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#backBank{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}#backBank button{--high:.8}
-#bank button,#backBank button{position:relative;height:calc(var(--pad)*var(--high,1));min-height:0;padding:0;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,#12171a);border:2px solid #232d31;overflow:hidden;isolation:isolate}
+#bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#backBank{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+#bank button{height:var(--pad)}#backBank button{height:var(--low)}
+#bank button,#backBank button{position:relative;min-height:0;padding:0;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,#12171a);border:2px solid #232d31;overflow:hidden;isolation:isolate}
 .still{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 #bank button::before,#backBank button::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b0e0f1a 30%,#0b0e0fe6)}
 #bank button:hover::before,#backBank button:hover::before{background:linear-gradient(#0b0e0f00 30%,#0b0e0fbf)}
@@ -410,13 +412,13 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  .hits{order:-1}main>aside>#mixer>*{align-self:stretch}.stageRow{flex-direction:column;align-items:stretch}.stageBox{order:1;flex:none}.decks{flex:none;min-height:0}#timeBar{gap:6px 8px}.phraseBox{order:1;flex-basis:100%;border:0;padding:0}}
 .editing.orbstep .monitor{flex:1;aspect-ratio:auto}.editing.orbstep .monitor canvas{height:auto}
 /* A low window: the decks take less, so that Live fits 720 px without scrolling. */
-@media(min-width:1181px) and (max-height:759px){
- :root{--pad:clamp(39px,calc((100vh - var(--top,95px) - 465px)/4.6),68px);--mon:max(204px,calc(100vh - var(--top,95px) - 225px - 4.6*var(--pad)))}
+@media(min-width:1181px) and (max-height:779px){
+ :root{--pad:clamp(42px,calc((100vh - var(--top,95px) - 465px)/4.6),68px);--mon:max(204px,calc(100vh - var(--top,95px) - 225px - 3*var(--pad) - 2*var(--low)))}
  #mixer .sl{height:26px}.look{gap:5px 10px}.blk{padding:8px 12px;gap:7px}
  .chips:is([data-for=motion],[data-for=backMotion]){display:none!important}#motion,#backMotion{display:block!important;width:100%;min-height:30px;padding:3px 10px}
  .pane .note:not([id],.blkHead .note,.keep){display:none}
 }
-@media(min-width:1181px) and (max-height:759px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
+@media(min-width:1181px) and (max-height:779px){.lay-standard .deckName{display:none}.lay-standard .stripe{position:absolute;left:3px;top:11px;height:30px}.lay-standard .deckHead{grid-area:1/2}.lay-standard .deckRow{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto fit-content(58%);gap:6px}.lay-standard #treeOn{font-size:0;gap:4px}.lay-standard .now{font-size:17px}.lay-standard :is(.prog,.laneRow){grid-column:1/-1}.lay-standard .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 8px;padding:7px 10px 7px 13px;position:relative}}
 @media(min-width:1001px){
  /* A deck as one line of names with the switches of the layer beside it; its lanes are in Setup, and on A and ⇧A. */
  :is(.lay-performance,.lay-preview) .deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:5px 8px;padding:5px 10px 6px 13px;position:relative;flex:1}
@@ -425,9 +427,9 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
  :is(.lay-performance,.lay-preview) .hits{padding:8px;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}:is(.lay-performance,.lay-preview) .hits button{min-height:44px}
  /* The next look has a place of its own here: a picture with its words beside it. */
  :is(.lay-performance,.lay-preview) .peek{position:static;width:auto;max-width:none;min-width:0;min-height:58px;display:flex;align-items:center;gap:12px;padding:8px;background:#12171a;border-color:#263034;overflow:hidden}
- :is(.lay-performance,.lay-preview) .peek canvas{flex:0 1 auto;width:auto;min-width:0;max-width:56%;height:100%;object-fit:contain}:is(.lay-performance,.lay-preview) .lookKeys{display:none}:is(.lay-performance,.lay-preview) .lookText{flex:1;min-width:0;padding:0;line-height:20px}:is(.lay-performance,.lay-preview) .lookNames{font-size:13px;white-space:normal}:is(.lay-performance,.lay-preview) .lookNames b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :is(.lay-performance,.lay-preview) .peek canvas{flex:0 1 auto;width:auto;min-width:0;max-width:56%;height:100%;object-fit:contain}:is(.lay-performance,.lay-preview) .lookKeys{display:none}:is(.lay-performance,.lay-preview) .lookText{flex:1;min-width:0;padding:0;line-height:20px}:is(.lay-performance,.lay-preview) .lookNames{font-size:13px;letter-spacing:normal;white-space:normal}:is(.lay-performance,.lay-preview) .lookNames b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .lay-performance main{grid-template-columns:minmax(0,1fr) 316px}
- .lay-performance{--pad:clamp(40px,calc((100vh - var(--top,95px) - 204px)*.095),120px);--mon:max(220px,calc(100vh - var(--top,95px) - 216px - 4.6*var(--pad)))}
+ .lay-performance{--pad:clamp(37px,calc((100vh - var(--top,95px) - 250px)*.101),120px);--low:max(34px,calc(var(--pad)*.8));--mon:max(220px,calc(100vh - var(--top,95px) - 216px - 3*var(--pad) - 2*var(--low)))}
  .lay-performance .stageRow{grid-template-columns:minmax(0,calc(var(--mon)*16/9)) minmax(300px,1fr);grid-template-rows:minmax(58px,1fr) auto auto}
  .lay-performance .stageBox{grid-area:1/1/-1/2}.lay-performance .stageRow>:not(.stageBox){grid-column:2}.lay-performance .peek{height:0;min-height:100%}
  .lay-performance #bank{grid-template-columns:repeat(var(--cols,8),minmax(0,1fr))}.lay-performance #backBank{grid-template-columns:repeat(9,minmax(0,1fr))}
