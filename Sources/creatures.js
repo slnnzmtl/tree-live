@@ -2,7 +2,7 @@
 let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creLevel=0,creSwap=1,creShown=cre.kind;
 // creHeld: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
 const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames={watcher:'Watcher',weaver:'Weaver',serpent:'Serpent'},creActs={watcher:'Lunge',weaver:'Pounce',serpent:'Strike'};
-let creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
+let creWord='',creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
 const NO_WOOD='Apply a map with wood first.';
 const creInLive=()=>!editing&&!sequencing,creManual=()=>cre.mode==='manual';
 // A hand reaches the creature only while it is on the output and moving.
@@ -13,10 +13,12 @@ function creDefault(){return JSON.stringify(cre)===JSON.stringify(creatures0())}
 const creSaved=()=>creDefault()?undefined:{...cre};
 /** Takes a checked block. Without one the layer is off and as new, so nothing of the last project stays. A kind this version does not know leaves it off, and says so. */
 function applyCreatures(o){
- creDrop();const known=!o||creatureKinds.includes(o.kind);cre={...creatures0(),...o};
- if(!known){cre.kind=creatures0().kind;cre.on=false;say('The creature “'+o.kind+'” needs a newer Tree Live. The layer is off.')}
+ creDrop();creWord='';const known=!o||creatureKinds.includes(o.kind);cre={...creatures0(),...o};
+ if(!known){cre.kind=creatures0().kind;cre.on=false;creWord='The creature “'+o.kind+'” needs a newer Tree Live. The layer is off.';say(creWord)}
  creLocked=false;creLevel=0;creShown=cre.kind;creSwap=1;beastie=newCreature(7);creShow();return known
 }
+/** That warning once more, for the message that says what was opened: it would hide it otherwise. */
+function creNews(){const w=creWord;creWord='';return w&&' '+w}
 // Ends everything a hand has begun, without a lunge. Its place and its gaze stay.
 function creDrop(){creHeld.clear();creBy=creDrag=null;creatureCalm(beastie)}
 function creSet(o){
@@ -77,8 +79,8 @@ creStage.addEventListener('pointermove',e=>{
 });
 addEventListener('pointerup',e=>{if(creDrag?.id!==e.pointerId)return;const act=creDrag.act;creDrag=null;if(act)creLoose('pointer')},true);
 for(const k of ['pointercancel','lostpointercapture'])addEventListener(k,e=>{if(creDrag?.id===e.pointerId)creDrop();else if(creBy===e.pointerId)creDrop()},true);
-// Only the press that charged keeps the menu of the browser away.
-addEventListener('contextmenu',e=>{if(creSwallow===null)return;creSwallow=null;if(e.target===gpu)e.preventDefault()});
+// Only the press that charged keeps the menu of the browser away. The picture's frame holds the pointer by then, so the event comes to it and not to the picture.
+addEventListener('contextmenu',e=>{if(creSwallow===null)return;creSwallow=null;if(creStage.contains(e.target))e.preventDefault()});
 creStage.addEventListener('wheel',e=>{if(!e.shiftKey||e.target!==gpu||!creCan())return;e.preventDefault();creSize(cre.size-Math.sign(e.deltaY||e.deltaX)*5)},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)creDrop()});
 
@@ -169,9 +171,9 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.prevent
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
- if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creDrop();creatureLetGo(beastie)}
+ if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creDrop();creatureReseat(beastie)}
  if((creHeld.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
- const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);
+ const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap=creLevel>0?creSwap-dt/.12:0;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.12);
  // Paused, it takes only the one step that seats it, or it would not show at all after C, another kind or another map.

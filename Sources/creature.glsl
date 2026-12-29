@@ -98,7 +98,7 @@ void bwatcher(inout vec4 c,vec2 p){
   vec3 base=mix(j==1?vec3(.36,.18,.07):vec3(.05,.2,.23),bTint*.4,.35)*(.75+.5*hash(vec2(id,float(j))));
   vec2 dir=v/max(far,1.);
   vec3 col=bshell(base,bnormal(vec2(.35*sin((far-outer)/(23.*s)),f*1.7),dir),26.);
-  col*=smoothstep(.5,.34,abs(f))*.75+.25;col+=vec3(.35,1.,.88)*.42*exp(-sq((far-tip+5.*s)/(3.2*s)));
+  col*=(1.-smoothstep(.34,.5,abs(f)))*.75+.25;col+=vec3(.35,1.,.88)*.42*exp(-sq((far-tip+5.*s)/(3.2*s)));
   bput(c,col,bmask(dist));
  }
  beye(c,v/(104.*s*(1.+.02*bwave(7.,0.)+.09*creC.x)),104.*s,creB.zw,creC.y,0.);

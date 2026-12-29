@@ -128,7 +128,7 @@ async function createProject(kind,file){
 async function openText(text,file){
  let o;try{o=JSON.parse(text)}catch{throw Error('“'+file+'” is not a Tree Live file.')}
  if(o?.format==='treelive'){await openFile(upgradeProject(o));return 'project'}
- if(o?.version==='TreeLive-2'){applyConfig(o);say('Settings loaded into “'+proj.name+'”');return}
+ if(o?.version==='TreeLive-2'){creNews();applyConfig(o);const news=creNews();say('Settings loaded into “'+proj.name+'”'+(news&&'.'+news));return}
  if(o?.version===1&&Array.isArray(o.groups)){
   const p=importLegacyMask(o,{...proj,circles:orbConfig()});penStop();saveState(true);m=pageMask(p.mask);pickNone();Object.assign(orbs,circlesOf(p.circles));placeOrbs();orbShow();sync();
   say('Mask loaded into “'+proj.name+'” as a draft. Apply it in Map. Undo in Map brings the earlier one back.');return
@@ -153,7 +153,7 @@ async function openFile(p){
  }catch{throw Error('Not opened: this Mac has a save of this project that cannot be read, and there is no room to keep both.')}
  const sample=p.photo===samplePhoto;
  showProject(p,sample?'sample':p.photo?'file':null,false);if(p.photo&&!sample)storePhoto();
- closePanels();say('Opened “'+p.name+'”.'+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
+ closePanels();say('Opened “'+p.name+'”.'+creNews()+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
 }
 async function openInput(input){
  const f=input.files[0];if(!f)return;

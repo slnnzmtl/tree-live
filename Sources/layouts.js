@@ -20,5 +20,5 @@ function showLayout(){
 function setLayout(k){if(!layoutRoom.matches)return;slideEnd();creDrop();creMenu(false);layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
 const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%3]);
 for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();setLayout(k)};
-layoutRoom.addEventListener('change',showLayout);
+layoutRoom.addEventListener('change',()=>{creDrop();creMenu(false);showLayout()});
 showLayout();

@@ -8,7 +8,7 @@ import { fixtures, frames, pack, unpack } from "./cases.mjs";
 import { ROOT, SOURCES, atlas, buildPage, draw, openPage } from "./tools.mjs";
 
 const load = (files, names) => new Function(files.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return {${names}}`)();
-const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureLetGo,creaturePoints,creatureAt");
+const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureLetGo,creatureReseat,creaturePoints,creatureAt");
 const P = load(["paths.js", "lists.js", "project.js"], "newProject,projectProblem,projectSettings,importLegacySettings,upgradeProject,creatures0");
 const KINDS = ["watcher", "weaver", "serpent"];
 const tree = fixtures["built-in"].map, holds = S.creatureHolds(tree, atlas(tree));
@@ -86,9 +86,23 @@ test("a planted limb keeps its place, and no more than a few step at once", () =
     });
     assert.ok(steps > 5, `${kind} walked: ${steps}`);
     // Another map: nothing of the old holds is left after one step.
-    const moved = holds.map(([x, y, w]) => [x + 7, y, w]); S.creatureLetGo(c); S.stepCreature(c, 1 / 60, how({ kind, holds: moved }));
-    for (const g of c.grips) if (g.to) assert.ok(moved.includes(g.to));
+    const moved = holds.map(([x, y, w]) => [x + 7, y, w]); const pose = c.grips.map((g) => [...g.p]); S.creatureReseat(c);
+    for (let i = 0; i < 240; i++) { S.stepCreature(c, 1 / 60, how({ kind, holds: moved })); for (const [k, g] of c.grips.entries()) { if (g.to) assert.ok(moved.includes(g.to)); assert.ok(Math.hypot(g.p[0] - pose[k][0], g.p[1] - pose[k][1]) < 90, `${kind} steps to its new hold`); pose[k] = [...g.p]; } }
+    assert.ok(c.grips.some((g) => g.to));
   }
+});
+
+test("whatever cuts a charge or a lunge off, the creature does not jump, and another kind does not go on with it", () => {
+  // The farthest a lunge itself goes in one frame of 1/60 s is about 55 px; a cut-off one has to stay well under it.
+  const kinds = KINDS.flatMap((a) => KINDS.filter((b) => b !== a).map((b) => [a, b]));
+  const cut = (kind, wait, end, next = kind) => {
+    const c = S.newCreature(1); c.target = [1800, 540]; run(c, 1, how({ kind })); const start = S.creatureAt(c);
+    S.creatureCharge(c); run(c, 1, how({ kind })); if (wait !== null) { S.creatureFire(c); run(c, wait, how({ kind })); }
+    let was = S.creatureAt(c); const from = was, say = `${kind} ${wait} ${next}`; end(c);
+    run(c, 1.5, how({ kind: next }), 60, () => { const at = S.creatureAt(c); assert.ok(Math.hypot(at[0] - was[0], at[1] - was[1]) < 36, `${say}: ${was} to ${at}`); assert.ok(at[0] < Math.max(from[0], start[0]) + 62, `${say} goes no farther than out of what was left of the charge`); was = at; });
+  };
+  for (const kind of KINDS) { cut(kind, null, S.creatureCalm); if (kind !== "weaver") for (const wait of [.05, .13, .3]) cut(kind, wait, (c) => { S.creatureCharge(c); S.creatureCalm(c); }); }
+  for (const [a, b] of kinds) for (const wait of [null, .05, .13, .3]) cut(a, wait, (c) => { S.creatureCalm(c); S.creatureLetGo(c); }, b);
 });
 
 test("the serpent follows its head: links keep their length and its bends their limit", () => {
@@ -148,9 +162,9 @@ test("with a creature on, Blackout is black, and the white mask and the outline 
 test("the master dims a creature with the rest, and the impulse and the strobe leave it alone", () => {
   // Wood, circles and background off: what is left is the creature.
   const dark = { "show.scene": 7, "parts.tree": 0, "parts.circles": 0 }, light = (img) => { let n = 0; for (let i = 0; i < img.length; i += 4) n += img[i] + img[i + 1] + img[i + 2]; return n; };
-  const [whole, half, struck] = draw(tree, [posed("watcher", {}, dark), posed("watcher", { "show.master": .5 }, dark), posed("watcher", { "clockData.drop": .5 }, dark)], W).pictures;
+  const [whole, half, struck, flashed] = draw(tree, [posed("watcher", {}, dark), posed("watcher", { "show.master": .5 }, dark), posed("watcher", { "clockData.drop": .5 }, dark), posed("watcher", { "audio.strobe": 7, "fx.floor": 0 }, dark)], W).pictures;
   assert.ok(light(whole) > 1e6); assert.ok(Math.abs(light(half) / light(whole) - .5) < .03, String(light(half) / light(whole)));
-  assert.deepEqual(changed(whole, struck), []);
+  assert.deepEqual(changed(whole, struck), []); assert.deepEqual(changed(whole, flashed), []);
 });
 
 test("a project keeps its creature, and a file without one or with a damaged one is told apart", () => {
@@ -217,8 +231,12 @@ test("one hold and one release is one lunge; whatever takes the hand away ends t
   // The button and the right button of the mouse; one never lets go what the other holds.
   await p.eval(fresh); const send = (type, on, o) => `$('${on}').dispatchEvent(new PointerEvent('${type}',{bubbles:true,cancelable:true,pointerId:7,...${JSON.stringify(o ?? {})}}))`;
   await p.eval(`${send("pointerdown", "creActMenu", { button: 0 })};go(.3);0`); await p.press("KeyI"); assert.equal(await p.eval("shots"), 0); await p.eval(`${send("pointerup", "creActMenu")};0`); assert.equal(await p.eval("shots"), 1);
-  await p.eval(`${send("pointerdown", "gpu", { button: 2, clientX: 300, clientY: 300 })};go(.3);0`); assert.equal(await p.eval("dispatchEvent(new Event('x')),$('gpu').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"), false, "no menu of the browser"); await p.eval(`${send("pointerup", "gpu", { button: 2 })};0`); assert.equal(await p.eval("shots"), 2);
-  assert.equal(await p.eval("$('gpu').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"), true, "the next one is the browser's");
+  // A real press, as the browser sends its own menu to whatever holds the pointer.
+  const [x, y] = await p.eval("(()=>{window.menus=[];addEventListener('contextmenu',e=>menus.push(e.defaultPrevented));const r=gpu.getBoundingClientRect();return [r.left+60,r.top+60]})()");
+  await p.right("mousePressed", x, y); await p.eval("go(.3)"); assert.ok(await p.eval("beastie.charge>.2")); await p.right("mouseReleased", x, y); assert.deepEqual(await p.eval("[shots,menus]"), [2, [true]]);
+  await p.eval("creMode();0"); await p.right("mousePressed", x, y); await p.right("mouseReleased", x, y); assert.deepEqual(await p.eval("[shots,menus]"), [2, [true, false]], "without a charge the menu is the browser's");
+  // Letting go of a letter while Cmd is down goes unheard.
+  await p.eval(fresh); await p.down("KeyK"); await p.eval("dispatchEvent(new KeyboardEvent('keydown',{code:'MetaLeft',key:'Meta',metaKey:true}));0"); assert.equal(await p.eval("creHeld.size"), 0);
 });
 
 test("the pointer on the output picture leads the gaze and pulls the body, at any size of the picture", async () => {
@@ -241,6 +259,13 @@ test("nothing of the hand is saved: only the settings change the project", async
   const back = await p.eval("applyCreatures({...creatures0(),on:true,kind:'weaver',size:140}),(()=>{const o=config();applyCreatures();applyConfig(o);return cre})()"); assert.deepEqual([back.on, back.kind, back.size], [true, "weaver", 140]);
   assert.deepEqual(await p.eval("applyConfig({...config(),creatures:{...cre,size:999}}),[cre.kind,cre.size]"), ["weaver", 140], "a damaged block leaves it");
   assert.deepEqual(await p.eval("applyCreatures({...creatures0(),on:true,kind:'kraken'}),[cre.on,cre.kind,$('msg').textContent.includes('kraken')]"), [false, "watcher", true]);
+  // The message about the file does not hide the one about the creature.
+  const odd = "{...creatures0(),on:true,kind:'kraken'}";
+  assert.match(await p.eval(`openText(JSON.stringify({...config(),creatures:${odd}}),'a.json').then(()=>$('msg').textContent)`), /^Settings loaded into .*kraken/);
+  assert.match(await p.eval(`(()=>{const o=newProject('Odd');o.show.creatures=${odd};return openText(JSON.stringify(o),'a.treelive').then(()=>$('msg').textContent)})()`), /^Opened “Odd”.*kraken/);
+  assert.equal(await p.eval("cre.on"), false);
+  // Back to the tree of the other tests.
+  await p.eval("showProject(sampleProject(),'sample',true);0"); await p.until("!working&&!jobs.air&&!jobs.draft&&air.map&&creMap===air.map&&creHolds.length>0");
 });
 
 test("the numbers of the creature are 0 while none shows, and its pose survives a scene, a pause and a draft on the output", async () => {
@@ -249,6 +274,8 @@ test("the numbers of the creature are 0 while none shows, and its pose survives 
   const was = await p.eval(pose); await p.eval("$('pause').click();go(5);select(5);0"); assert.equal(await p.eval(pose), was); await p.eval("$('pause').click();outMode='white';go(5);0"); assert.equal(await p.eval(pose), was); await p.eval("outMode='program';0");
   await p.eval("creSwitch();go(.1)"); const fading = await p.eval("creatureNumbers(false).creA[1]"); assert.ok(fading > 0 && fading < 1); await p.eval("go(.3)"); assert.equal(await p.eval(sum), 0);
   await p.eval("creHolds=[];creSwitch();go(1)"); assert.equal(await p.eval("cre.on"), false); assert.match(await p.eval("$('msg').textContent"), /Apply a map with wood first/); await p.eval("creMap=null;go(.1)");
+  // Taken away in the middle of a lunge, it comes back at rest.
+  await p.eval("applyCreatures({...creatures0(),on:true});go(1);beastie.target=[1900,540];creWind('key');go(1);creLoose('key');go(.1);creSwitch();go(1);creSwitch();go(.1)"); assert.deepEqual(await p.eval("[beastie.attack,Math.hypot(...beastie.push)<1]"), [null, true]);
   // Sound changes its light and never its way.
   assert.deepEqual(await p.eval("(()=>{const at=(s,l)=>{applyCreatures({...creatures0(),on:true,sound:s});demo=true;levels=l;go(1);const n=creatureNumbers(false);return [n.creA.join(),n.creD.slice(1,3)]},a=at(true,[.9,.8,.7]),b=at(true,[0,0,0]),c=at(false,[.9,.8,.7]);demo=false;return [a[0]===b[0]&&b[0]===c[0],a[1][0]>.5&&a[1][1]>.5,c[1]]})()"), [true, true, [0, 0]]);
 });

@@ -35,18 +35,24 @@ function creatureHome(holds){
 }
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
-  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],effort:0,auto:{state:'still',left:1,goal:null,want:null}}
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,auto:{state:'still',left:1,goal:null,want:null}}
 }
-/** Lets go of the anatomy and keeps the pose: for another kind and for another map. */
-function creatureLetGo(c){c.grips=[];c.spine=[];c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
+// push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
+const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
+/** Another map: every limb lets go and steps to a new hold from where it is. The rest of the body stays. */
+function creatureReseat(c){for(const g of c.grips)g.to=null;c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
+/** Another kind: another anatomy in the same place. It does not go on with the lunge of the one before. */
+function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];if(c.attack){c.attack=null;creSlack(c)}}
+/** Out of sight: a lunge that was cut off does not go on when it comes back. */
+function creatureRest(c){c.attack=null;c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
 /** Ends what a hand had begun, without firing. */
-function creatureCalm(c){c.charging=false;c.charge=0;c.homing=false}
-function creatureCharge(c){if(c.charging)return;c.charging=true;c.charge=0;c.attack=null;c.homing=false}
+function creatureCalm(c){if(c.charging)creSlack(c);c.charging=false;c.charge=0;c.homing=false}
+function creatureCharge(c){if(c.charging)return;creSlack(c);c.charging=true;c.charge=0;c.attack=null;c.homing=false}
 /** Lets the charge go: one lunge towards where it looks at this moment. */
 function creatureFire(c){
  if(!c.charging||!c.body)return false;
  let dir=creUnit(c.target[0]-c.body[0],c.target[1]-c.body[1]);if(!dir[0]&&!dir[1])dir=[Math.cos(c.heading),Math.sin(c.heading)];
- c.attack={t:0,dir,power:.42+.58*c.charge,from:c.charge,went:0};c.charging=false;c.charge=0;return true
+ c.attack={t:0,dir,power:.42+.58*c.charge,went:0};creSlack(c,.12);c.charging=false;c.charge=0;return true
 }
 /**
  * Goes on by dt seconds. how: {kind, mode, surface, size, speed, holds, dir:[x,y] of the held keys, goal: where a drag pulls to or null, gaze:[x,y] of the held keys}
@@ -74,14 +80,14 @@ function creStep(c,h,how){
  c.vel=[c.vel[0]+ax,c.vel[1]+ay];c.body=creInside([c.body[0]+c.vel[0]*h,c.body[1]+c.vel[1]*h]);
  if(!auto&&(how.gaze[0]||how.gaze[1])){const u=creUnit(...how.gaze);c.target=[creClamp(c.target[0]+u[0]*900*h,0,1920),creClamp(c.target[1]+u[1]*900*h,0,1080)]}
  // Charging draws back; the lunge starts on the first step, is at its farthest after 0.13 s and back after another 0.43 s. The weaver stays where it lands.
- let out=0,dir=creUnit(c.target[0]-c.body[0],c.target[1]-c.body[1]);
+ let out=0,dir=c.look;
  if(c.charging){c.charge=Math.min(1,c.charge+h/.75);out=-60*c.charge;c.effort=c.charge}
  else if(c.attack){
   const A=c.attack;A.t+=h;dir=A.dir;const up=creEase(creClamp(A.t/.13,0,1)),back=creEase(creClamp((A.t-.13)/.43,0,1)),far=A.power*(kind==='serpent'?330:270);
   if(kind==='weaver'){
-   const go=(up-A.went)*far*c.scale;A.went=up;out=-60*A.from*(1-up);
+   const go=(up-A.went)*far*c.scale;A.went=up;
    const was=c.body;c.body=creInside([was[0]+dir[0]*go,was[1]+dir[1]*go]);c.center=[c.center[0]+c.body[0]-was[0],c.center[1]+c.body[1]-was[1]]
-  }else out=(-60*A.from+(far+60*A.from)*up)*(1-back);
+  }else out=far*up*(1-back);
   c.effort=A.power*(1-back);if(A.t>=.56)c.attack=null
  }else c.effort*=1-near(.08);
  // On the wood alone the body sits on a branch. It changes to another only when that one is clearly nearer, so it does not flutter between two.
@@ -94,7 +100,7 @@ function creStep(c,h,how){
  }else c.seat=null;
  // The eye is quicker than the body it sits in.
  const m=near(.12);c.center=[c.center[0]+(aim[0]-c.center[0])*m,c.center[1]+(aim[1]-c.center[1])*m];
- c.push=[dir[0]*out*c.scale,dir[1]*out*c.scale];
+ c.slackT+=h;const rest=1-creEase(Math.min(1,c.slackT/c.slackIn));c.push=[dir[0]*out*c.scale+c.slack[0]*rest,dir[1]*out*c.scale+c.slack[1]*rest];
  const gx=c.target[0]-c.center[0]-c.push[0],gy=c.target[1]-c.center[1]-c.push[1],g=Math.hypot(gx,gy),u=creUnit(gx,gy),r=Math.min(1,g/175),e=near(.055);
  c.look=[c.look[0]+(u[0]*r-c.look[0])*e,c.look[1]+(u[1]*r-c.look[1])*e];
  if(creLimbs[kind])creFeet(c,h,kind,holds);else creSpine(c,h);

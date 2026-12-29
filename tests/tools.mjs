@@ -193,6 +193,8 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       page.letGo = () => mouse("mouseReleased", at.at(-1), 0);
       if (up) await page.letGo();
     },
+    /** The right button at a place of the window, down or up. */
+    right: (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "right", buttons: type === "mousePressed" ? 2 : 0, clickCount: 1 }),
     /** Give the window another size, in CSS pixels. */
     width: (width, height = 855) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }),
     /** Load the page again, as after a crash or a new start. */
