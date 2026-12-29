@@ -206,10 +206,10 @@ test("an act does not end the ring of the one before", () => {
 
 test("acts sent out one after the other never take the place of the body, on a mask with many branches either", () => {
   const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
-  for (const [kind, name] of [["santa", "santaBrim"], ["mermaid", "bubble"], ["leshiy", "leshiySlitLids"]]) for (const branches of [routes, ways]) {
+  for (const [kind, name] of [["santa", "santaBrim"], ["mermaid", "bubble"], ["leshiy", "leshiySlitLids"]]) for (const branches of [routes, ways]) for (const wait of [.1, .02]) {
     const c = S.newCreature(4), o = how({ kind }); run(c, 1, o); let most = 0, body;
-    for (let k = 0; k < 14; k++) {
-      S.creatureCharge(c); run(c, .1, o); S.creatureFire(c); run(c, .1, o); const l = plates(c, kind, branches), n = l.length / 16, there = partsOf(l, name).length; body ??= there; most = Math.max(most, n);
+    for (let k = 0; k < 24; k++) {
+      S.creatureCharge(c); run(c, wait, o); S.creatureFire(c); run(c, wait, o); const l = plates(c, kind, branches), n = l.length / 16, there = partsOf(l, name).length; body ??= there; most = Math.max(most, n);
       assert.ok(there > 0 && there >= body * .9, `${kind}: ${there} of ${body}`); assert.ok(n < 4096, `${kind} ${n}`); let corners = 0; for (let i = 0; i < n; i++) corners += X.mesh.table[l[16 * i]][1]; assert.ok(corners <= out.length, `${kind} ${corners}`);
     }
     assert.ok(c.waves.length > 5 && most > 1200, `${kind} ${most}`);
@@ -231,6 +231,22 @@ test("the eyes of the Leshiy stay inside their lids wherever it looks", () => {
     const all = [...triangles(opening), ...triangles(lids)];
     for (let k = 0; k <= 16; k++) { const look = k ? [Math.cos(k * Math.PI / 8), Math.sin(k * Math.PI / 8)] : [0, 0], [x, y] = at(look); for (let i = 0; i < 90; i++) for (const f of [1, .9]) { const a = i * Math.PI / 45, p = [x + f * r * Math.cos(a), y + f * r * Math.sin(a)]; assert.ok(inside(p, all), `${opening}: ${p.map(Math.round)} shows when it looks to ${look}`); } }
   }
+});
+
+test("fireworks and tide go off where it looked when let go, not where it is", () => {
+  for (const [kind, name, wait] of [["santa", "spark0", .45], ["mermaid", "foam", .25]]) {
+    const c = S.newCreature(1), o = how({ kind }); c.target = [1300, 500]; run(c, 1.5, o); S.creatureCharge(c); run(c, .9, o); S.creatureFire(c); c.target = [300, 900]; run(c, wait, o);
+    const at = partsOf(plates(c, kind), name); assert.ok(at.length > 30, `${kind} ${at.length}`); near([0, 1].map((k) => at.reduce((s, p) => s + p[k], 0) / at.length), [1300, 500], 25, kind);
+  }
+});
+
+test("the Leshiy wakes: the eye on the forehead opens with the charge, its lids lie over every iris, and the mask comes after the gaze", () => {
+  const c = S.newCreature(1), o = how({ kind: "leshiy" }), names = Object.fromEntries(Object.entries(X.mesh.index).map(([k, v]) => [v, k])); c.target = [1700, 540]; run(c, 2, o);
+  const seen = () => { const l = plates(c, "leshiy"), out = []; for (let i = 0; i < l.length; i += 16) out.push({ name: names[l[i]], x: l[i + 8], open: Math.hypot(l[i + 6], l[i + 7]) / Math.hypot(l[i + 4], l[i + 5]) }); return out; };
+  const slit = () => seen().find((t) => t.name === "leshiySlit").open; assert.ok(slit() < .05, "shut"); S.creatureCharge(c); run(c, 1, o); assert.ok(slit() > .9, "open"); S.creatureCalm(c); run(c, 1, o); assert.ok(slit() < .05, "shut again");
+  const order = seen().map((t) => t.name).filter((n) => /Iris|Lids/.test(n)); assert.deepEqual(order, ["leshiyIris", "leshiyLids", "leshiyIris", "leshiyLids", "leshiyIris", "leshiySlitLids"]);
+  const mask = () => seen().find((t) => t.name === "leshiyFace").x - S.creatureAt(c)[0], right = mask(); c.target = [200, 540]; run(c, .1, o); const soon = mask(); run(c, 2, o); const left = mask();
+  assert.ok(right > 25 && left < -25 && soon > 5 && soon < right, `${right} ${soon} ${left}`);
 });
 
 test("the hands of the Wraith are drawn on their holds while they are planted", () => {
