@@ -37,7 +37,7 @@ function runTests(root, name) {
   const bad = tests.filter((t) => !t.ok), ran = tests.filter((t) => !t.file).length;
   const cut = done.error?.code === "ETIMEDOUT";
   // First, as what is red below it may only be a test that was stopped halfway.
-  if (cut) bad.unshift({ cut, name: "the run was cut off", file: true, error: `CUT OFF after ${LIMIT} s, with ${ran} tests finished. The others did not run, so this says nothing about them. Either a test hangs or this Mac is too busy: look at what else runs (uptime), then run again.${slowed ? " TreeLive or Resolume is open, so the run gave way to it and had only the slow cores." : ""}` });
+  if (cut) bad.unshift({ cut, name: "the run was cut off", file: true, error: `CUT OFF after ${LIMIT} s, with ${ran} tests reported. The rest did not run or were not reported yet, so this says nothing about them. Either a test hangs or this Mac is too busy: look at what else runs (uptime), then run again.${slowed ? " TreeLive or Resolume is open, so the run gave way to it and had only the slow cores." : ""}` });
   // Node exits non-zero for things that are no test's failure, such as a hook.
   if (done.status !== 0 && !bad.length) bad.push({ name: "test run", file: true, error: done.error?.message || done.stderr || `exit ${done.status}` });
   return { ran, cut, bad, skipped: tests.filter((t) => t.skipped) };
@@ -57,7 +57,7 @@ function full() {
     `- Tests: ${r.ran} ran, ${r.ran - r.bad.filter((t) => !t.file).length} passed`,
   ];
   console.log(`\n${lines.join("\n")}\n`);
-  if (r.cut) { console.log(`CUT OFF after ${LIMIT} s: not a result. Not every test ran.`); return 1; }
+  if (r.cut) { console.log(`CUT OFF after ${LIMIT} s: not a result. Not every test was reported.`); return 1; }
   if (r.bad.length || r.skipped.length || !r.ran) { console.log("FAIL"); return 1; }
   // Read again after the run: an edit made during it must not count as tested.
   if (before.endsWith("dirty") || state() !== before) { console.log("PASS, not recorded: there were uncommitted changes. Commit and run again."); return 0; }
@@ -85,8 +85,8 @@ function red() {
     fs.cpSync(path.join(ROOT, "tests"), path.join(base, "tests"), { recursive: true });
     old = runTests(base, pattern);
   } finally { git("worktree", "remove", "--force", base); fs.rmSync(temp, { recursive: true, force: true }); }
-  console.log(`On origin/main ${git("rev-parse", "--short", "origin/main")}, with this checkout's tests: ${old.ran} ran, ${old.bad.length} red`);
-  for (const t of old.bad) {
+  console.log(`On origin/main ${git("rev-parse", "--short", "origin/main")}, with this checkout's tests: ${old.ran} ran, ${old.bad.filter((t) => !t.cut).length} red`);
+  for (const t of old.bad.filter((t) => !t.cut)) {
     console.log(`- ${t.name}: ${reason(t)}`);
     if (!/AssertionError/.test(t.error)) console.log("  (an error, not a failed assertion: is this the fault, or only a missing name?)");
   }
