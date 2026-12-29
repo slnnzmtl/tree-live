@@ -57,6 +57,8 @@ button.alarm.active{background:#c8372c;color:#fff;border-color:#c8372c}
 /* Under the pads the column is as wide as the window, whichever tab is open. */
 @media(max-width:920px){aside{align-self:stretch}}
 @media(min-width:821px){#mixer{height:calc(100vh - var(--top,95px) - 28px)}#mixer>*{flex:none}#mixer>#details{flex:1 0 260px;height:0}.pane{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}}
+/* In a low window Details give way, so that the column stays inside it. */
+@media(min-width:821px) and (max-height:799px){#mixer>#details{flex-basis:220px}}
 .blk{display:flex;flex-direction:column;gap:8px;padding:11px 12px}
 .blk+.blk{border-top:1px solid #263034}
 .blkHead{display:flex;align-items:center;gap:8px;min-height:22px}
