@@ -6,7 +6,7 @@ import test, { after } from "node:test";
 import { ROOT, buildPage, openPage } from "./tools.mjs";
 
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir: buildPage() }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir: buildPage() }));
 after(() => page?.close());
 // Scene 1, then 2 for 16 beats over Dots at +20°, then 1 again for 128 beats, then 3; the queue's length is 64.
 async function fresh(more = "0") {

@@ -58,17 +58,45 @@ export function chromium() {
 // Nothing of the show is drawn, nor copied into the small "Output now" picture. The stills on the pads stay empty then,
 // so copying them into the cards of Sequence is left out too: a redraw makes dozens of copies. Photos are still drawn.
 const STILL = `WebGL2RenderingContext.prototype.drawArrays=()=>{};{const real=CanvasRenderingContext2D.prototype.drawImage;
-CanvasRenderingContext2D.prototype.drawImage=function(from,...a){if(!(from instanceof HTMLCanvasElement&&(from.matches(".still")||from.getContext("webgl2"))))real.call(this,from,...a)}}`;
+CanvasRenderingContext2D.prototype.drawImage=function(from,...a){if(!(from instanceof HTMLCanvasElement&&(from.matches(".still")||from.getContext("webgl2"))))real.call(this,from,...a)}}
+// Nor are the soft edges of the mask blurred, which takes a fifth of a second for every change of it.
+Object.defineProperty(CanvasRenderingContext2D.prototype,"filter",{get:()=>"none",set(){}});`;
 
-// A mask whose map this page has computed before gets the same answer again, a moment later as from the worker. The
-// first one is always computed. It keeps the last four: a map is 12 MB.
-const KEEP_MAPS = `{const Real=Worker;window.Worker=class extends Real{
+// Nothing is drawn, so nothing needs the real shaders either: compiling them in software takes most of a second of CPU per page.
+const NO_SHADERS = `{const real=WebGL2RenderingContext.prototype.shaderSource;WebGL2RenderingContext.prototype.shaderSource=function(s){
+real.call(this,s,"#version 300 es\\nprecision highp float;"+(this.getShaderParameter(s,this.SHADER_TYPE)===this.VERTEX_SHADER?"void main(){gl_Position=vec4(0);}":"out vec4 o;void main(){o=vec4(0);}"))}}`;
+
+// A mask whose map a page of this test file has computed before gets the same answer again, also after a reload and in
+// another page. The first one is always computed by a page. A page keeps the last four, a map is 12 MB; the first three
+// it computes are kept by the test file as well, as every start asks for the same ones.
+const KEEP_MAPS = `{const Real=Worker;let starting=3;window.Worker=class extends Real{
   #kept=new Map();#asked=null;
   constructor(...a){super(...a);this.addEventListener("message",({data})=>{if(!data?.buf||!this.#asked)return;
-    this.#kept.set(this.#asked,structuredClone(data));this.#asked=null;if(this.#kept.size>4)this.#kept.delete(this.#kept.keys().next().value)})}
-  postMessage(ask,...a){const key=JSON.stringify(ask),was=this.#kept.get(key);if(!was){this.#asked=key;return super.postMessage(ask,...a)}
-    this.#kept.delete(key);this.#kept.set(key,was);const data=structuredClone(was);setTimeout(()=>this.onmessage?.({data}),0)}
+    const key=this.#asked,{buf,...rest}=data;this.#asked=null;this.#keep(key,structuredClone(data));
+    if(starting-->0&&!data.png)fetch("/map",{method:"PUT",headers:{"x-map":JSON.stringify(rest)},body:new Blob([key,"\\n",buf])})})}
+  #keep(key,data){this.#kept.delete(key);this.#kept.set(key,data);if(this.#kept.size>4)this.#kept.delete(this.#kept.keys().next().value)}
+  #answer(key,data){this.#keep(key,data);this.onmessage?.({data:structuredClone(data)})}
+  postMessage(ask,...a){const key=JSON.stringify(ask),was=this.#kept.get(key),compute=()=>{this.#asked=key;super.postMessage(ask,...a)};
+    if(was)return void setTimeout(()=>this.#answer(key,was),0);
+    if(starting<=0||ask.png)return compute();
+    fetch("/map",{method:"POST",body:key}).then(async r=>{if(r.status!==200)return compute();
+      this.#answer(key,{...JSON.parse(r.headers.get("x-map")),buf:new Uint8Array(await r.arrayBuffer())})})}
 }}`;
+const startMaps = new Map();
+/** The other end of KEEP_MAPS: PUT keeps a map, POST asks for one. */
+async function mapRequest(q, r) {
+  const parts = [];
+  for await (const part of q) parts.push(part);
+  const body = Buffer.concat(parts);
+  if (q.method === "PUT") {
+    const end = body.indexOf("\n");
+    startMaps.set(body.toString("utf8", 0, end), { rest: q.headers["x-map"], buf: body.subarray(end + 1) });
+    return r.writeHead(204).end();
+  }
+  const was = startMaps.get(body.toString());
+  if (!was) return r.writeHead(204).end();
+  r.writeHead(200, { "x-map": was.rest }).end(was.buf);
+}
 
 // What the Mac app answers, for tests of the code path that feeds Syphon.
 // Messages are kept in window.sent.
@@ -86,6 +114,7 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *   native: true       pretend to be the Mac app
  *   still: true        does not draw the show. This browser draws in software, which takes several cores
  *                      and holds up everything else; for tests that do not look at the picture
+ *   shaders: true      with still: compiles the real shaders all the same, for a test that draws with them itself
  *   small: true        draws the show, but at 160 x 90 from the first frame on. In software a frame of 1920 x 1080 takes
  *                      all cores for a good part of a second; for tests that look at the picture and not at its size
  *   keepMaps: true     computes the map of a mask once. It takes half a second of CPU, and a test file that starts every test
@@ -93,7 +122,8 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, still = false, small = false, keepMaps = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, shaders = false, small = false, keepMaps = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+  const browser = chromium();
   let html = fs.readFileSync(path.join(dir, "Tree-Live.html"), "utf8");
   if (small) {
     const full = '<canvas width="1920" height="1080" id="gpu">';
@@ -101,12 +131,13 @@ export async function openPage({ native = false, still = false, small = false, k
     html = html.replace(full, '<canvas width="160" height="90" id="gpu">');
   }
   const server = http.createServer((q, r) => {
+    if (q.url === "/map") return void mapRequest(q, r);
     if (q.url !== "/") return r.writeHead(204).end();
     r.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
 
-  const child = spawn(chromium(), [
+  const child = spawn(browser, [
     // Without a graphics card, 2D canvases and the page itself are drawn many times faster directly than through the
     // emulated one, and putting the page together there 60 times a second takes over half a core for as long as it is open.
     // Not with the show at full size: copying that into a 2D canvas then stalls the page.
@@ -125,7 +156,7 @@ export async function openPage({ native = false, still = false, small = false, k
       const m = /DevTools listening on ws:\/\/[^:]+:(\d+)/.exec(log);
       if (m) resolve(m[1]);
     });
-  });
+  }).catch((e) => { server.close(); throw e; });
   const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r, x) => { ws.onopen = r; ws.onerror = x; });
@@ -133,6 +164,7 @@ export async function openPage({ native = false, still = false, small = false, k
   let id = 0;
   const waiting = new Map();
   const errors = [];
+  let loaded = () => {};
   ws.onmessage = ({ data }) => {
     const msg = JSON.parse(data);
     if (msg.id) {
@@ -140,6 +172,7 @@ export async function openPage({ native = false, still = false, small = false, k
       waiting.delete(msg.id);
       return msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
     }
+    if (msg.method === "Page.loadEventFired") loaded();
     if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
     if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") errors.push(msg.params.args.map((a) => a.description ?? a.value).join(" "));
   };
@@ -164,7 +197,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       const end = Date.now() + ms;
       while (!(await page.eval(`!!(${expression})`))) {
         if (Date.now() > end) throw new Error(`Never became true: ${expression}\n${errors.join("\n")}`);
-        await new Promise((r) => setTimeout(r, 100));
+        await new Promise((r) => setTimeout(r, 20));
       }
     },
     /** Press a key by its event.code, e.g. press("KeyG") or press("Digit3", { shift: true }). down() holds it, up() lets go. */
@@ -199,8 +232,9 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     width: (width, height = 855) => send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }),
     /** Load the page again, as after a crash or a new start. */
     async reload() {
+      const again = new Promise((r) => { loaded = r; });
       await send("Page.reload");
-      await new Promise((r) => setTimeout(r, 300));
+      await again;
       await page.until(READY);
     },
     async shot(file) {
@@ -216,7 +250,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     await send("Runtime.enable");
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") + (keepMaps ? KEEP_MAPS : "") });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") + (still && !shaders ? NO_SHADERS : "") + (keepMaps ? KEEP_MAPS : "") });
     await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
     await page.until(READY);
   } catch (e) { page.close(); throw e; }
@@ -231,8 +265,9 @@ export function atlas(mask) {
   return maps.get(mask);
 }
 
+let shapes;
 /** The plates of the creatures, as the page makes them. A frame with a list of them carries it as its property list. */
-export const creatureShapes = new Function(["paths.js", "creature-sim.js", "creature-mesh.js", "creature-art.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {creatureArt,creatureList,creatureCorners,creatureRoutes,mesh:creatureParts(creatureArt.parts,creatureArt.inks)}")();
+export const creatureShapes = () => (shapes ??= new Function(["paths.js", "creature-sim.js", "creature-mesh.js", "creature-art.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {creatureArt,creatureList,creatureCorners,creatureRoutes,mesh:creatureParts(creatureArt.parts,creatureArt.inks)}")());
 
 let renderer;
 /** What tests/render.cpp and tests/syphon.mm read from their folder and from stdin. */
@@ -240,7 +275,7 @@ function rendererFiles(mask, frames) {
   if (!renderer) {
     renderer = tempDir();
     for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
-    fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes.mesh.data);
+    fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes().mesh.data);
   }
   fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);
   return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));

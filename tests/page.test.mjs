@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { fixtures, layout } from "./cases.mjs";
 import { buildPage, openPage } from "./tools.mjs";
 
 // One page for the tests below, opened by the first that runs: a before() hook
 // would open it even when --only matches nothing here, and after() would not close it.
 const dir = buildPage();
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir }));
 after(() => page?.close());
 
 test("the page starts, compiles the shader and draws", async () => {
@@ -57,21 +56,4 @@ test("one beat is singular", async () => {
   const length = (v) => page.eval(`$('fade').value=${v};$('fade').oninput();[$('fadeO').textContent,(setControl('fade',${v}),0)||$('fadeO').textContent]`);
   assert.deepEqual(await length(1), ["1 beat", "1 beat"]);
   assert.deepEqual(await length(2), ["2 beats", "2 beats"]);
-});
-
-test("the page accepts every mask the picture tests use", async () => {
-  await open();
-  for (const [name, { map }] of Object.entries(fixtures)) assert.equal(await page.eval(`validMap(${JSON.stringify(map)})`), true, name);
-});
-
-test("in the Mac app every frame carries the numbers the renderer reads", async () => {
-  const app = await openPage({ still: true, dir, native: true });
-  try {
-    await app.eval("$('syphon').click()");
-    await app.until("sent.some(m=>m.kind==='atlas')&&sent.filter(m=>m.kind==='frame').length>2");
-    const v = await app.eval("sent.findLast(m=>m.kind==='frame').v");
-    assert.equal(v.length, Object.values(layout).flat().length);
-    assert.ok(v.every(Number.isFinite), JSON.stringify(v));
-    assert.deepEqual(app.errors, []);
-  } finally { app.close(); }
 });

@@ -6,7 +6,7 @@ import { buildPage, openPage } from "./tools.mjs";
 
 const dir = buildPage();
 const run = async (work) => {
-  const p = await openPage({ still: true, dir });
+  const p = await openPage({ still: true, keepMaps: true, dir });
   try { await work(p); assert.deepEqual(p.errors, []); } finally { p.close(); }
 };
 const nap = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -238,7 +238,7 @@ test("a fault on the picture is red, and the focused name of the project white",
 
 test("Blackout stays whole in the header with the strobe on, the room dimmed and the output lost", async () => {
   for (const native of [false, true]) {
-    const p = await openPage({ still: true, dir, native });
+    const p = await openPage({ still: true, keepMaps: true, dir, native });
     try {
       await p.eval("$('strobe').click();setMaster2=v=>{$('master').value=v;$('master').oninput();showOutput()};0".replace("setMaster2=", "window.setMaster2="));
       const cut = [];

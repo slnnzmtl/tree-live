@@ -7,7 +7,7 @@ let page;
 after(() => page?.close());
 // Stopped, both lanes of the tree on, scene 3 of a queue 3 → 7 → 9, 10 of 64 beats in. The background: a queue 1 → 2, 5 of 32 beats in.
 async function fresh(more = "") {
-  page ??= await openPage({ still: true, dir: buildPage() });
+  page ??= await openPage({ still: true, keepMaps: true, dir: buildPage() });
   await page.eval(`frame=()=>{};paused=true;outMode='program';afterClick='again';seqForget();vals.order='set';route=[3,7,9];setControl('auto',64);setLanes(false,false);backLanes(false,false);
     back.on=true;Object.assign(back.auto,{link:'queue',order:'set',route:[1,2],span:32});select(3);backSelect(1);setLanes(true,true);backLanes(true,true);phrase=10;backPhrase=5;${more};0`);
 }

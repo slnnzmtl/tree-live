@@ -39,7 +39,7 @@ const paths = (o, at = "") => Object.entries(o ?? {}).flatMap(([k, v]) => {
 
 const dir = buildPage();
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir }));
 after(() => page?.close());
 
 test("a project of version 3 reads back exactly as it was written, one of version 1 with every block as long as its queue", () => {
@@ -283,7 +283,7 @@ test("every control of the page has the range and the choices a project is check
 });
 
 test("a new project holds the show the page starts with", async () => {
-  const fresh = await openPage({ still: true, dir });
+  const fresh = await openPage({ still: true, keepMaps: true, dir });
   try {
     const start = await fresh.eval("config()");
     const mine = P.newProject();
@@ -303,7 +303,7 @@ test("the page shows a project's settings exactly as the project has them", asyn
 test("what the 2.0 page saved opens as the project Tripfoundation, looking as it did in 2.0", async () => {
   // Written by the released 2.0 page: its storage, and what it showed at the next start.
   for (const { name, storage, config, mask: shown, bassHit } of read("saved-by-2.0.json")) {
-    const now = await openPage({ still: true, dir, storage });
+    const now = await openPage({ still: true, keepMaps: true, dir, storage });
     try {
       const got = await now.eval("({config:config(),mask:projectMask(m),bassHit,name:proj.name,photo:photoAt,left:Object.fromEntries(Object.entries(localStorage))})");
       // The names of the sample's own contours are English since 2.1.

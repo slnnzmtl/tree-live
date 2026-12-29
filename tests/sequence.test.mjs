@@ -4,7 +4,7 @@ import test, { after } from "node:test";
 import { buildPage, openPage } from "./tools.mjs";
 
 let page;
-const open = async () => (page ??= await openPage({ still: true, dir: buildPage() }));
+const open = async () => (page ??= await openPage({ still: true, keepMaps: true, dir: buildPage() }));
 after(() => page?.close());
 
 // Paused, on scene 1, with a queue 1 → 2 → 3 every 64 beats, 10.5 beats in. The background counts for itself.

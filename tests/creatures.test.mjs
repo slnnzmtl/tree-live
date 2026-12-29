@@ -5,7 +5,9 @@ import fs from "node:fs";
 import path from "node:path";
 import test, { after } from "node:test";
 import { fixtures, frames, pack, unpack } from "./cases.mjs";
-import { ROOT, SOURCES, atlas, buildPage, creatureShapes as X, draw, openPage, received } from "./tools.mjs";
+import { ROOT, SOURCES, atlas, buildPage, creatureShapes, draw, openPage, received } from "./tools.mjs";
+
+const X = creatureShapes();
 
 const load = (files, names) => new Function(files.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return {${names}}`)();
 const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf");
@@ -443,7 +445,8 @@ test("the eye of the Watcher grows with its act and lies over the light, and at 
 test("the page and the Mac app draw the same creature from the same frame", async () => {
   const W = 480, H = 270;
   // This browser draws in software and slowly: the show itself stays undrawn, and only these frames are, through the instanced call that still leaves alone.
-  const p = await openPage({ still: true, dir }), shown = [...KINDS.map((k) => posed(k)), ...KINDS.map((k) => posed(k, {}, undefined, .4))], native = draw(tree, shown, W).pictures;
+  const shown = [...KINDS.map((k) => posed(k)), ...KINDS.map((k) => posed(k, {}, undefined, .4))], native = draw(tree, shown, W).pictures;
+  const p = await openPage({ still: true, keepMaps: true, shaders: true, dir });
   try {
     await p.eval(`requestAnimationFrame=()=>0;WebGL2RenderingContext.prototype.drawArrays=function(mode,from,n){this.drawArraysInstanced(mode,from,n,1)};gpu.width=${W};gpu.height=${H};gl.viewport(0,0,${W},${H});gl.useProgram(creatureProgram);gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),${W},${H});
       gl.useProgram(program);gl.uniform2f(sizeAt,${W},${H});gl.bindTexture(gl.TEXTURE_2D,texture);fillTexture(field(${JSON.stringify(tree)}));0`);
@@ -467,7 +470,7 @@ test("the page and the Mac app draw the same creature from the same frame", asyn
 let page;
 // Both maps are computed, the one on the output and the draft, and the creature has the holds of the first.
 const SETTLED = "!working&&!jobs.air&&!jobs.draft&&draftMap&&air.map&&creMap===air.map&&creHolds.length>0";
-const open = async () => { page ??= await openPage({ still: true, dir }); await page.width(1440, 900); await page.until(SETTLED); return page; };
+const open = async () => { page ??= await openPage({ still: true, keepMaps: true, dir }); await page.width(1440, 900); await page.until(SETTLED); return page; };
 after(() => page?.close());
 /** The show without its own clock, so that a test says when time passes: go(seconds). It waits for the one frame that was still on its way, and keeps the timer for hidden windows from taking over. */
 const fresh = `window.nextFrame??=requestAnimationFrame.bind(window);requestAnimationFrame=()=>0;window.go=(s)=>{for(let i=0;i<Math.round(s*60);i++)creatureFrame(1/60,!paused)};window.shots=0;if(!window.fire0){window.fire0=creatureFire;creatureFire=c=>{const r=fire0(c);if(r)shots++;return r}}
@@ -550,7 +553,7 @@ test("the numbers of the creature are 0 while none shows, and its pose survives 
 });
 
 test("the app gets the shapes before its first map, and with each frame the plates of the creature, or none", async () => {
-  const p = await openPage({ still: true, dir, native: true });
+  const p = await openPage({ still: true, keepMaps: true, dir, native: true });
   try {
     await p.until("creHolds.length>0"); await p.eval("$('syphon').click();0"); await p.until("sent.some(m=>m.kind==='atlas')&&sent.some(m=>m.kind==='frame')");
     assert.equal(await p.eval("sent.findIndex(m=>m.kind==='shapes')<sent.findIndex(m=>m.kind==='atlas')"), true);
