@@ -11,8 +11,8 @@ const load = (files, names) => new Function(files.map((f) => fs.readFileSync(pat
 const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf");
 const P = load(["paths.js", "lists.js", "project.js"], "newProject,projectProblem,projectSettings,importLegacySettings,upgradeProject,creatures0,creatureKinds");
 const KINDS = P.creatureKinds, PLATED = KINDS.filter((k) => k !== "watcher");
-// Those that throw themselves forward; the others act where they are.
-const LUNGE = KINDS.filter((k) => S.creActsOf[k].push === 1);
+// Those that go forward with their act, some way or all of it; the others act where they are.
+const LUNGE = KINDS.filter((k) => S.creActsOf[k].push > .15);
 const tree = fixtures["built-in"].map, holds = S.creatureHolds(tree, atlas(tree)), routes = X.creatureRoutes(tree, atlas(tree)), list = X.creatureList(X.mesh);
 const plates = (c, kind, ways = routes) => X.creatureArt.draw(list, kind, c, ways);
 const how = (o = {}) => ({ kind: "watcher", mode: "manual", surface: "stage", size: 100, speed: 100, holds, dir: [0, 0], goal: null, gaze: [0, 0], ...o });
@@ -63,20 +63,20 @@ test("a locked gaze stays on its point while the body goes through it", () => {
   }
 });
 
-test("a lunge starts at once, peaks within 160 ms and comes back within 700 ms; the Weaver stays where it lands", () => {
-  assert.deepEqual(LUNGE, ["watcher", "weaver", "serpent", "centipede"]);
+test("a body that goes forward starts at once, is farthest within 160 ms and back within 700 ms; the Weaver stays where it lands", () => {
+  assert.deepEqual(LUNGE, ["watcher", "weaver", "serpent", "centipede", "mantis", "mermaid"]);
   for (const kind of LUNGE) {
-    const c = S.newCreature(1), o = how({ kind }); c.target = [1800, 540]; run(c, 1.5, o);
+    const c = S.newCreature(1), o = how({ kind }), part = S.creActsOf[kind].push; c.target = [1800, 540]; run(c, 1.5, o);
     const start = S.creatureAt(c)[0]; S.creatureCharge(c); run(c, 1, o); assert.equal(c.charge, 1);
-    const drawn = S.creatureAt(c)[0]; assert.ok(drawn < start - 40, "draws back");
+    const drawn = S.creatureAt(c)[0]; assert.ok(drawn < start - 40 * part, "draws back");
     assert.equal(S.creatureFire(c), true); assert.equal(S.creatureFire(c), false, "one charge, one lunge");
     c.target = [100, 540];
-    let most = -Infinity, at = 0; const xs = []; run(c, .75, o, 60, (t) => { const x = S.creatureAt(c)[0]; xs.push(x); if (x > most + 1) { most = x; at = t + 1 / 60; } });
-    assert.ok(xs[0] > drawn, "the first frame moves"); assert.ok(at >= .09 && at <= .17, `${kind} peak at ${at}`); assert.ok(most > start + 200, "towards where it looked when let go");
-    if (kind === "weaver") assert.ok(xs.at(-1) > start + 200); else near([xs.at(-1)], [start], 12, kind);
+    let most = -Infinity, at = 0; const xs = []; run(c, .75, o, 60, (t) => { const x = S.creatureAt(c)[0]; xs.push(x); if (x > most + part) { most = x; at = t + 1 / 60; } });
+    assert.ok(xs[0] > drawn, "the first frame moves"); assert.ok(at >= .09 && at <= .17, `${kind} peak at ${at}`); assert.ok(most > start + 200 * part, "towards where it looked when let go");
+    if (kind === "weaver") assert.ok(xs.at(-1) > start + 200 * part); else near([xs.at(-1)], [start], 12, kind);
   }
   const c = S.newCreature(1), o = how(); run(c, 1, o); S.creatureCharge(c); run(c, .03, o); S.creatureFire(c); let far = 0; run(c, .2, o, 60, () => { far = Math.max(far, Math.hypot(...c.push)); });
-  assert.ok(far > 90, "a short press shows too");
+  assert.ok(far > 90 * S.creActsOf.watcher.push, "a short press shows too");
 });
 
 test("a planted limb keeps its place, and no more than a few step at once", () => {
@@ -115,7 +115,7 @@ test("a limb that is in the air when another map comes takes hold on it like the
 
 test("whatever cuts a charge or a lunge off, the creature does not jump, and another kind does not go on with it", () => {
   // The farthest a lunge itself goes in one frame of 1/60 s is about 55 px; a cut-off one has to stay well under it.
-  const kinds = LUNGE.slice(0, 3).flatMap((a) => LUNGE.slice(0, 3).filter((b) => b !== a).map((b) => [a, b]));
+  const first = ["serpent", "centipede", "weaver"], kinds = first.flatMap((a) => first.filter((b) => b !== a).map((b) => [a, b]));
   const cut = (kind, wait, end, next = kind) => {
     const c = S.newCreature(1); c.target = [1800, 540]; run(c, 1, how({ kind })); const start = S.creatureAt(c);
     S.creatureCharge(c); run(c, 1, how({ kind })); if (wait !== null) { S.creatureFire(c); run(c, wait, how({ kind })); }
@@ -139,13 +139,13 @@ for (const kind of ["serpent", "centipede"]) test(`the ${kind} follows its head:
 });
 
 test("each act is strongest at its own moment, is over in time, and leaves the creature as it was", () => {
-  const at0 = { watcher: .13, weaver: .13, serpent: .13, centipede: .15, mantis: .2, kraken: .39, skull: .34, scorpion: .25, parasite: .53, leviathan: .37, wraith: .53, swarm: .38, santa: .58, mermaid: .61, leshiy: .76 };
+  const at0 = { watcher: .28, weaver: .3, serpent: .28, centipede: .26, mantis: .28, kraken: .63, skull: .65, scorpion: .33, parasite: .7, leviathan: .64, wraith: .77, swarm: .53, santa: .58, mermaid: .61, leshiy: .76 };
   for (const kind of KINDS) {
     const act = S.creActsOf[kind], c = S.newCreature(1), o = how({ kind }); c.target = [1500, 400]; run(c, 1.5, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c);
     let most = 0, at = 0, rang = 0; run(c, act.span + .2, o, 120, (t) => { if (c.hit > most) { most = c.hit; at = t + 1 / 120; } if (c.waves.length) rang = t; });
-    assert.ok(most > .98 && Math.abs(at - at0[kind]) < .03, `${kind} ${most} at ${at} s`); assert.equal(c.attack, null, kind); assert.equal(rang > 0, !!act.wave, kind); assert.deepEqual(c.waves, []);
+    assert.ok(most > .98 && Math.abs(at - at0[kind]) < .03, `${kind} ${most} at ${at} s`); assert.equal(c.attack, null, kind); assert.ok(rang > act.span - .05, kind); assert.deepEqual(c.waves, []);
     run(c, 1, o); assert.ok(c.hit < .001 && c.hit2 < .001 && c.shrink < .001 && c.effort < .001, kind);
-    if (kind === "swarm") near(S.creatureAt(c), [1500, 400], 3, "it gathers where it looked"); else if (!LUNGE.includes(kind)) { const still = S.newCreature(1); still.target = [1500, 400]; run(still, 1.5, o); near(S.creatureAt(c), S.creatureAt(still), 3, kind); }
+    if (kind === "swarm") near(S.creatureAt(c), [1500, 400], 3, "it gathers where it looked"); else if (kind !== "weaver") { const still = S.newCreature(1); still.target = [1500, 400]; run(still, 1.5, o); near(S.creatureAt(c), S.creatureAt(still), 3, kind); }
   }
 });
 
@@ -167,17 +167,17 @@ test("the plates are whole triangles: they cover what their outline covers, and 
 
 test("in any pose the list of plates is sound and fits: every size, no wood in reach, an empty mask, the peak of an act", () => {
   const out = new Uint32Array(1 << 18);
-  for (const kind of PLATED) for (const [size, far, ways] of [[50, holds, routes], [165, holds, routes], [100, holds.slice(0, 1), []]]) {
+  for (const kind of KINDS) for (const [size, far, ways] of [[50, holds, routes], [165, holds, routes], [100, holds.slice(0, 1), []]]) {
     const c = S.newCreature(4), o = how({ kind, size, holds: far, dir: [1, .5] }); run(c, 1, o); S.creatureCharge(c); run(c, .9, o); S.creatureFire(c);
-    run(c, 1.7, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; assert.ok(n > 3 && n < 1500 && n < l.buffer.byteLength / 64 && l.every(Number.isFinite), `${kind} ${size}: ${n}`); let corners = 0; for (let i = 0; i < n; i++) { const [, many] = X.mesh.table[l[16 * i]]; corners += many; assert.ok(l[16 * i + 1] > 0 && l[16 * i + 1] <= 1); } assert.equal(X.creatureCorners(X.mesh.table, l, out), corners, "nothing is cut"); });
+    run(c, 1.6, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; assert.ok(n > (kind === "watcher" ? 0 : 3) && n < 1500 && n < l.buffer.byteLength / 64 && l.every(Number.isFinite), `${kind} ${size}: ${n}`); let corners = 0; for (let i = 0; i < n; i++) { const [, many] = X.mesh.table[l[16 * i]]; corners += many; assert.ok(l[16 * i + 1] > 0 && l[16 * i + 1] <= 1); } assert.equal(X.creatureCorners(X.mesh.table, l, out), corners, "nothing is cut"); });
   }
 });
 
 const partsOf = (l, name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push([l[i + 8], l[i + 9]]); return out; };
 test("a mask with as many branches as the format takes leaves every creature whole", () => {
   const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
-  const last = { parasite: "parasiteMouth", scorpion: "scorpionEye", santa: "santaBrim", mermaid: "mermaidHead", leshiy: "leshiyNose" };
-  for (const kind of ["parasite", "scorpion", "swarm", "santa", "mermaid", "leshiy"]) for (const size of [100, 165]) {
+  const last = { weaver: "weaverBrow", serpent: "serpentEye", centipede: "centipedeCrest", mantis: "mantisFace", kraken: "krakenFace", skull: "skullMark", leviathan: "leviathanThroat", wraith: "wraithFace", parasite: "parasiteMouth", scorpion: "scorpionEye", santa: "santaBrim", mermaid: "mermaidHead", leshiy: "leshiyNose" };
+  for (const kind of KINDS) for (const size of [100, 165]) {
     const c = S.newCreature(4), o = how({ kind, size }); run(c, 1, o); let most = 0;
     for (let k = 0; k < 3; k++) { S.creatureCharge(c); run(c, .8, o); S.creatureFire(c); run(c, .9, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; most = Math.max(most, n); assert.ok(n < 4096, `${kind} ${n}`); if (last[kind]) assert.ok(partsOf(l, last[kind]).length, `${kind} has its body`); let corners = 0; for (let i = 0; i < n; i++) corners += X.mesh.table[l[16 * i]][1]; assert.ok(corners <= out.length, `${kind} ${corners}`); }); }
     assert.ok(kind !== "parasite" || most > 1500, String(most));
@@ -197,7 +197,7 @@ test("a gaze that goes through the body turns nothing over: roots and arms move 
 });
 
 test("an act does not end the ring of the one before", () => {
-  for (const kind of ["scorpion", "parasite", "santa", "mermaid", "leshiy"]) {
+  for (const kind of KINDS) {
     const c = S.newCreature(1), o = how({ kind }); run(c, 1, o); S.creatureCharge(c); run(c, .4, o); S.creatureFire(c); run(c, .6, o); const [first] = c.waves; assert.ok(first);
     S.creatureCharge(c); run(c, .1, o); S.creatureFire(c); run(c, .1, o); assert.equal(c.waves.length, 2, kind); assert.equal(c.waves[0], first); run(c, 2, o); assert.deepEqual(c.waves, []);
     for (let i = 0; i < 40; i++) { S.creatureCharge(c); run(c, .03, o); S.creatureFire(c); run(c, .03, o); assert.ok(c.waves.length <= 8); }
@@ -206,7 +206,7 @@ test("an act does not end the ring of the one before", () => {
 
 test("acts sent out one after the other never take the place of the body, on a mask with many branches either", () => {
   const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
-  for (const [kind, name] of [["santa", "santaBrim"], ["mermaid", "bubble"], ["leshiy", "leshiySlitLids"]]) for (const branches of [routes, ways]) for (const wait of [.1, .02]) {
+  for (const [kind, name] of [["weaver", "weaverBrow"], ["serpent", "serpentEye"], ["centipede", "centipedeCrest"], ["mantis", "mantisFace"], ["kraken", "krakenFace"], ["skull", "skullMark"], ["scorpion", "scorpionEye"], ["parasite", "parasiteMouth"], ["leviathan", "leviathanThroat"], ["wraith", "wraithFace"], ["santa", "santaBrim"], ["mermaid", "bubble"], ["leshiy", "leshiySlitLids"]]) for (const branches of [routes, ways]) for (const wait of [.1, .02]) {
     const c = S.newCreature(4), o = how({ kind }); run(c, 1, o); let most = 0, body;
     for (let k = 0; k < 24; k++) {
       S.creatureCharge(c); run(c, wait, o); S.creatureFire(c); run(c, wait, o); const l = plates(c, kind, branches), n = l.length / 16, there = partsOf(l, name).length; body ??= there; most = Math.max(most, n);
@@ -249,17 +249,19 @@ test("the Leshiy wakes: the eye on the forehead opens with the charge, its lids 
   assert.ok(right > 25 && left < -25 && soon > 5 && soon < right, `${right} ${soon} ${left}`);
 });
 
-const BIG = { santa: "year2", mermaid: "breaker", leshiy: "leaf" };
+// Something of each act that shows through the middle of it.
+const BIG = { watcher: "watcherSheet", weaver: "weaverSheet", serpent: "serpentSheet", centipede: "centipedeSheet", mantis: "shardcdff30", kraken: "krakenSheet", skull: "gate", scorpion: "scorpionSheet", parasite: "bloodFlower", leviathan: "leviathanSheet", wraith: "wraithSheet", swarm: "swarmSheet", santa: "year2", mermaid: "breaker", leshiy: "leaf" };
 const loudest = (l, name) => { const k = X.mesh.index[name]; let most = 0; for (let i = 0; i < l.length; i += 16) if (l[i] === k) most = Math.max(most, l[i + 1]); return most; };
 
 test("the big acts last longer the more they were charged, run on under the next charge, and give way to the next act without a jump", () => {
   for (const kind in BIG) {
-    const name = BIG[kind], span = S.creActsOf[kind].span, o = how({ kind }), sent = (charge) => { const c = S.newCreature(1); run(c, 1, o); S.creatureCharge(c); run(c, charge, o); S.creatureFire(c); return c; };
+    // The blades of the Mantis come in a flash and are the first to go.
+    const name = BIG[kind], shows = kind === "mantis" ? .25 : .7, span = S.creActsOf[kind].span, o = how({ kind }), sent = (charge) => { const c = S.newCreature(1); run(c, 1, o); S.creatureCharge(c); run(c, charge, o); S.creatureFire(c); return c; };
     const lasts = (c) => { let t = 0; run(c, 4, o, 120, (at) => { if (c.waves.length) t = at; }); return t; };
     assert.ok(Math.abs(lasts(sent(1)) - span) < .05, kind); assert.ok(Math.abs(lasts(sent(.05)) - span * .6) < .08, kind);
-    const c = sent(1); run(c, span * .5, o); const mid = loudest(plates(c, kind), name); assert.ok(mid > .7, `${kind} ${mid}`);
-    S.creatureCharge(c); run(c, .15, o); assert.ok(loudest(plates(c, kind), name) > .7, `${kind} goes on under the charge`); assert.equal(c.waves.length, 1);
-    S.creatureFire(c); let was = loudest(plates(c, kind), name); run(c, .5, o, 60, () => { const now = loudest(plates(c, kind), name); assert.ok(Math.abs(now - was) < .2, `${kind} jumps from ${was} to ${now}`); was = now; }); assert.equal(c.waves.length, 1, kind);
+    const c = sent(1); run(c, span * .5, o); const mid = loudest(plates(c, kind), name); assert.ok(mid > shows, `${kind} ${mid}`);
+    S.creatureCharge(c); run(c, .15, o); assert.ok(loudest(plates(c, kind), name) > shows, `${kind} goes on under the charge`); assert.equal(c.waves.length, 1);
+    S.creatureFire(c); let was = loudest(plates(c, kind), name); run(c, .5, o, 60, () => { const now = loudest(plates(c, kind), name); assert.ok(was - now < .2 && (kind === "mantis" || now - was < .2), `${kind} jumps from ${was} to ${now}`); was = now; }); assert.equal(c.waves.length, 1, kind);
   }
 });
 
@@ -288,7 +290,7 @@ test("a list keeps places for what comes later, and never holds more corners tha
 });
 
 test("each big act has its light on the wood behind the creature and its rain, drops or sparks before it", () => {
-  for (const [kind, body, front] of [["santa", "santaFace", "crystal"], ["mermaid", "mermaidBody", "drop"], ["leshiy", "leshiyFace", "glint"]]) {
+  for (const [kind, body, front] of [["serpent", "serpentEye", "pip"], ["kraken", "krakenFace", "spray"], ["skull", "skullMark", "soul"], ["wraith", "wraithFace", "shard98efff"], ["santa", "santaFace", "crystal"], ["mermaid", "mermaidBody", "drop"], ["leshiy", "leshiyFace", "glint"]]) {
     const c = S.newCreature(1), o = how({ kind }), order = () => { const l = plates(c, kind), at = (name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push(i / 16); return out; }; return { body: at(body)[0], front: at(front), sheet: kind === "leshiy" ? null : at(kind + "Sheet"), l }; };
     run(c, 1, o); const rest = order(), before = rest.front.filter((i) => i > rest.body).length; S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, S.creActsOf[kind].span * .5, o);
     const now = order(); assert.ok(now.front.filter((i) => i > now.body).length > before + 10, `${kind} before it`);
@@ -342,11 +344,13 @@ test("on the wood alone the body sits on a hold and does not flutter between two
 });
 
 // A frame with a creature in a pose of its own.
-const posed = (kind, over = {}, scene = { "show.scene": 7 }) => {
-  const c = S.newCreature(1); c.target = [1500, 300]; run(c, 1.5, how({ kind })); const [x, y] = S.creatureAt(c), v = unpack(frames("built-in", [["x", scene]]).x);
+/** act: how far its act has gone, 0 to 1; without it the creature is at rest. */
+const posed = (kind, over = {}, scene = { "show.scene": 7 }, act = null) => {
+  const c = S.newCreature(1); c.target = [1500, 300]; run(c, 1.5, how({ kind })); if (act !== null) { S.creatureCharge(c); run(c, 1, how({ kind })); S.creatureFire(c); run(c, act * S.creActsOf[kind].span, how({ kind })); } const [x, y] = S.creatureAt(c), v = unpack(frames("built-in", [["x", scene]]).x);
   Object.assign(v, { "creA.kind": KINDS.indexOf(kind) + 1, "creA.level": 1, "creA.x": x, "creA.y": y, "creB.scale": 1, "creB.heading": c.heading, "creB.gazeX": c.look[0], "creB.gazeY": c.look[1], "creC.lid": 1, "creC.phase": c.phase, "creD.gain": 1 });
   S.creaturePoints(c, kind).forEach(([a, b], i) => { v[`creP${(i >> 1) + 1}.x${i % 2 + 1}`] = a; v[`creP${(i >> 1) + 1}.y${i % 2 + 1}`] = b; });
-  const frame = pack({ ...v, ...over }); if (kind !== "watcher") frame.list = plates(c, kind).slice();
+  const l = plates(c, kind).slice(); for (const [name, a] of Object.entries(X.creatureArt.extra(kind, c, !!over["creC.wood"], l.length > 0))) ["x1", "y1", "x2", "y2"].forEach((f, i) => { v[`${name}.${f}`] = a[i]; });
+  const frame = pack({ ...v, ...over }); if (l.length) frame.list = l;
   return frame;
 };
 const plain = (scene = { "show.scene": 7 }) => frames("built-in", [["x", scene]]).x;
@@ -406,10 +410,40 @@ test("every picture reaches a receiver of the Syphon output in its turn, with it
   KINDS.forEach((k, i) => assert.ok(got[i + 1][0] > 20_000, `${k} is not in the picture that arrives: ${got[i + 1][0]} pixels`));
 });
 
+test("the Mantis cuts the finished picture into four pieces and moves them apart, on the stage only", () => {
+  const cut = posed("mantis", {}, undefined, .45), v = unpack(cut), at = [v["creP1.x1"], v["creP1.y1"]], gape = v["creP1.x2"]; assert.ok(gape > .9 && v["creP1.y2"] === 1);
+  const bare = (over) => { const f = pack({ ...v, ...over }); f.list = cut.list.slice(0, 16); f.list[1] = 0; return f; };
+  const [off, on, wood, black] = draw(tree, [plain(), bare({}), posed("mantis", { "creC.wood": 1 }, undefined, .45), bare({ "creD.gain": 0 })], W).pictures, px = (p, x, y) => { const n = 4 * ((H - 1 - Math.round(y / 2)) * W + Math.round(x / 2)); return [p[n], p[n + 1], p[n + 2]]; };
+  // In the gap it is the green of the blade; each piece is the picture from before, moved out along its own way.
+  const gap = px(on, at[0] + 300, at[1] + 300 * Math.tan(.56)); assert.ok(gap[1] > gap[0] && gap[1] > gap[2] + 20, String(gap)); assert.deepEqual(px(black, at[0] + 300, at[1] + 300 * Math.tan(.56)), [0, 0, 0]);
+  let same = 0, all = 0; for (const [way, step] of [[[1, 0], 213], [[-1, 0], 213], [[0, 1], 120], [[0, -1], 120]]) for (let i = 1; i < 400; i++) { const far = i * 2, x = at[0] + way[0] * far, y = at[1] + way[1] * far, to = [x + way[0] * step * gape, y + way[1] * step * gape]; if (to[0] < 2 || to[0] > 1916 || to[1] < 2 || to[1] > 1076 || far < 12) continue; all++; const a = px(off, x, y), c = px(on, ...to); if (a.every((n, k) => Math.abs(n - c[k]) < 26)) same++; }
+  assert.ok(all > 600 && same / all > .93, `${same} of ${all}`);
+  assert.deepEqual(changed(off, wood).filter((n) => !woody(n)), [], "on the wood alone the picture stays whole");
+  // It opens and closes without a jump, also when the next act comes.
+  const c = S.newCreature(1), o = how({ kind: "mantis" }); run(c, 1, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); let was = 0; const follow = (s) => run(c, s, o, 60, () => { const now = X.creatureArt.extra("mantis", c, false, true).creP1?.[2] ?? 0; assert.ok(Math.abs(now - was) < .12, `${was} to ${now}`); was = now; });
+  follow(.7); assert.ok(was > .9); assert.deepEqual(X.creatureArt.extra("mantis", c, true, true), {}, "not on the wood alone"); S.creatureCharge(c); follow(.05); S.creatureFire(c); follow(3); assert.equal(was, 0); assert.deepEqual(X.creatureArt.extra("mantis", c, false, true), {});
+  // The next act looks elsewhere: the cut slides there, its pieces never snap over.
+  for (const wait of [.5, .75, .95]) {
+    c.target = [1700, 250]; run(c, 1.5, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, wait, o); S.creatureCharge(c); c.target = [250, 850]; run(c, .1, o); S.creatureFire(c); let from = X.creatureArt.extra("mantis", c, false, true).creP1, moved = 0; assert.ok(from);
+    run(c, 1, o, 60, () => { const now = X.creatureArt.extra("mantis", c, false, true).creP1; if (now && from) { const by = Math.hypot(now[0] - from[0], now[1] - from[1]); moved += by; assert.ok(by * Math.min(now[2], from[2]) < 60, `${wait}: ${from} to ${now}`); } from = now; }); assert.ok(moved > 500 || !from, String(moved)); run(c, 2, o);
+  }
+});
+
+test("the ghosts of the Serpent keep their scales while the next act takes over", () => {
+  const c = S.newCreature(1), o = how({ kind: "serpent", size: 165 }), scales = () => { const l = plates(c, "serpent"); let n = 0; for (let k = 0; k < 6; k++) n += partsOf(l, "ghostScales" + k).length; return n; };
+  run(c, 1, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, .8, o); assert.equal(scales(), 124); S.creatureCharge(c); run(c, .1, o); S.creatureFire(c); run(c, 1 / 60, o); assert.ok(scales() >= 124); run(c, .1, o); assert.equal(scales(), 248);
+});
+
+test("the eye of the Watcher grows with its act and lies over the light, and at rest it has no list", () => {
+  const rest = posed("watcher"), act = posed("watcher", {}, undefined, .4), v = unpack(act); assert.equal(rest.list, undefined); assert.ok(act.list.length > 16 * 100); assert.ok(v["creP8.x1"] > .95 && v["creP8.x2"] === 1); assert.equal(unpack(rest)["creP8.x2"], 0);
+  const bare = pack({ ...v, "creP8.x2": 0 }), pics = draw(tree, [act, bare], W).pictures, far = (n) => Math.hypot((n % W) * 2 - v["creA.x"], (H - 1 - Math.floor(n / W)) * 2 - v["creA.y"]), other = changed(...pics);
+  assert.ok(other.length > 20000); assert.deepEqual(other.filter((n) => far(n) < 165), [], "nothing lies over the eye");
+});
+
 test("the page and the Mac app draw the same creature from the same frame", async () => {
   const W = 480, H = 270;
   // This browser draws in software and slowly: the show itself stays undrawn, and only these frames are, through the instanced call that still leaves alone.
-  const p = await openPage({ still: true, dir }), shown = KINDS.map((k) => posed(k)), native = draw(tree, shown, W).pictures;
+  const p = await openPage({ still: true, dir }), shown = [...KINDS.map((k) => posed(k)), ...KINDS.map((k) => posed(k, {}, undefined, .4))], native = draw(tree, shown, W).pictures;
   try {
     await p.eval(`requestAnimationFrame=()=>0;WebGL2RenderingContext.prototype.drawArrays=function(mode,from,n){this.drawArraysInstanced(mode,from,n,1)};gpu.width=${W};gpu.height=${H};gl.viewport(0,0,${W},${H});gl.useProgram(creatureProgram);gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),${W},${H});
       gl.useProgram(program);gl.uniform2f(sizeAt,${W},${H});gl.bindTexture(gl.TEXTURE_2D,texture);fillTexture(field(${JSON.stringify(tree)}));0`);
@@ -417,6 +451,11 @@ test("the page and the Mac app draw the same creature from the same frame", asyn
       const web = Buffer.from(await p.eval(`(()=>{vf.set(${JSON.stringify([...frame])});uniforms.forEach((u,i)=>gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);drawCreature(new Float32Array(${JSON.stringify([...(frame.list ?? [])])}));
         const b=new Uint8Array(${W * H * 4});gl.readPixels(0,0,${W},${H},gl.RGBA,gl.UNSIGNED_BYTE,b);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)})()`), "base64");
       assert.ok(web.some((v, n) => n % 4 < 3 && v > 60), "something was drawn");
+      // An act has hundreds of fine edges, which the two smooth in their own way: there the means of blocks of 4 x 4 pixels are compared.
+      if (i >= KINDS.length) {
+        let most = 0, sum = 0; for (let y = 0; y + 4 <= H; y += 4) for (let x = 0; x < W; x += 4) for (let k = 0; k < 3; k++) { let d = 0; for (let n = 0; n < 16; n++) { const at = 4 * ((y + (n >> 2)) * W + x + n % 4) + k; d += web[at] - native[i][at]; } d = Math.abs(d / 16); sum += d; most = Math.max(most, d); }
+        sum /= W * H / 16 * 3; assert.ok(most < 24 && sum < .6, `the act of the ${KINDS[i - KINDS.length]}: a block is off by ${most.toFixed(1)}, ${sum.toFixed(2)} on average`); continue;
+      }
       let far = 0, sum = 0;
       for (let n = 0; n < web.length; n += 4) { const d = Math.max(...[0, 1, 2].map((c) => Math.abs(web[n + c] - native[i][n + c]))); sum += d; if (d > 24) far++; }
       assert.ok(far / (W * H) < .01 && sum / (W * H) < 1, `${KINDS[i]}: ${(100 * far / (W * H)).toFixed(2)}% of pixels differ by more than 24, ${(sum / (W * H)).toFixed(2)} on average`);
@@ -517,7 +556,9 @@ test("the app gets the shapes before its first map, and with each frame the plat
     assert.equal(await p.eval("sent.findIndex(m=>m.kind==='shapes')<sent.findIndex(m=>m.kind==='atlas')"), true);
     const got = Buffer.from(await p.eval("sent.find(m=>m.kind==='shapes').data"), "base64"), own = X.mesh.data, there = new Float32Array(got.buffer.slice(got.byteOffset, got.byteOffset + got.length)); assert.equal(there.length, own.length); assert.ok(own.every((v, i) => Math.abs(v - there[i]) < .001), "the shapes of the page are those of the tests");
     const last = async (o) => { await p.eval(`applyCreatures({...creatures0(),${o}});sent.length=0;0`); await p.until(o.includes("on:true") ? "creLevel===1" : "!creLevel"); await p.eval("sent.length=0;0"); await p.until("sent.some(m=>m.kind==='frame')"); return p.eval("(()=>{const m=sent.findLast(m=>m.kind==='frame');return [m.v.length,m.v[FRAME['creA.kind']],m.plates?atob(m.plates).length%64===0&&atob(m.plates).length>640:null]})()"); };
-    assert.deepEqual(await last("on:true,kind:'skull'"), [140, 7, true]); assert.deepEqual(await last("on:true,kind:'watcher'"), [140, 1, null]); assert.deepEqual(await last("on:false,kind:'skull'"), [140, 0, null]); assert.deepEqual(p.errors, []);
+    assert.deepEqual(await last("on:true,kind:'skull'"), [140, 7, true]); assert.deepEqual(await last("on:true,kind:'watcher'"), [140, 1, null]); // The act of the Watcher is on a list, and the frame says so.
+    await p.eval("creWind('key');0"); await p.until("beastie.charge>.5"); await p.eval("sent.length=0;creLoose('key');0"); await p.until("sent.some(m=>m.kind==='frame'&&m.plates&&m.v[FRAME['creP8.x2']]===1)"); assert.equal(await p.eval("sent.every(m=>m.kind!=='frame'||!!m.plates===(m.v[FRAME['creP8.x2']]===1))"), true);
+    assert.deepEqual(await last("on:false,kind:'skull'"), [140, 0, null]); assert.deepEqual(p.errors, []);
   } finally { p.close(); }
 });
 

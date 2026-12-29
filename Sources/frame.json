@@ -163,7 +163,7 @@
    "flutter": "small motion from mids and highs, 0 to 1",
    "spare": "unused, 0"
   }},
-  {"name": "creP1", "about": "Creature: body points 1-2, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
+  {"name": "creP1", "about": "Creature: body points 1-2, output pixels. the 7 grips of the Watcher; for the Mantis the point where its cuts cross, how far they gape and how much of them shows; 0 for the other kinds", "fields": {
    "x1": "point 1, x",
    "y1": "point 1, y",
    "x2": "point 2, x",
@@ -205,7 +205,7 @@
    "x2": "point 14, x",
    "y2": "point 14, y"
   }},
-  {"name": "creP8", "about": "Creature: body points 15-16, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
+  {"name": "creP8", "about": "Creature: for the Watcher x1 is how far its eye has grown and x2 is 1 while plates lie over it; 0 for the other kinds", "fields": {
    "x1": "point 15, x",
    "y1": "point 15, y",
    "x2": "point 16, x",
