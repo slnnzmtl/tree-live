@@ -538,11 +538,11 @@ void main(){
   vec2 px=uv0*vec2(1920.,1080.);vec3 scene2=backdrop(px,int(backA.x+.5));
   if(backD.w>.001&&backD.z>.5)scene2=mix(scene2,backdrop(px,int(backD.z+.5)),backD.w);
   // mask.g: the “Cutout” zones of the mask, where the background is not drawn.
-  bg=max(scene2,vec3(0.))*(1.-wood)*(1.-mask.g)*(1.-sm(0.,.4,near))*backA.y*show.w;
+  bg=max(scene2,vec3(0.))*(1.-wood)*(1.-mask.g)*(1.-sm(0.,.4,near))*backA.y;
   // A filled flash of the background stops at the circles, so they flash only when “Circles” is chosen.
-  if((strobe&2)!=0){if(fx.z>.5)bg=mix(bg,flashC*(1.-wood)*(1.-crown)*(1.-mask.g)*show.w,fx.y);bg*=gate;}
+  if((strobe&2)!=0){if(fx.z>.5)bg=mix(bg,flashC*(1.-wood)*(1.-crown)*(1.-mask.g),fx.y);bg*=gate;}
  }
- if(coverage<.002||show.w<.001){frag=vec4(min(bg,vec3(1.))*vig,1);return;}
+ if(coverage<.002||show.w<.001){frag=vec4(min(bg,vec3(1.))*vig*show.w,1);return;}
  if(show.z>.5){frag=vec4(vec3(coverage*show.w),1);return;}
  P=uv0*vec2(1920,1080);
  vec4 zone=orbZone;sideId=float(orbId);
@@ -582,18 +582,19 @@ void main(){
  col+=ice*impulse(along)*max(wood,crown);
  vec3 axisC=vec3(.577350269);
  col=col*cs(knobs.y)+cross(axisC,col)*sn(knobs.y)+axisC*dot(axisC,col)*(1.-cs(knobs.y));
- col=max(col,vec3(0.))*(knobs.x*max(.2,1.+knobs.z*(1.1*kick+.76*mid+.6*hi-.25)))*show.w;
+ col=max(col,vec3(0.))*(knobs.x*max(.2,1.+knobs.z*(1.1*kick+.76*mid+.6*hi-.25)));
  // A strike lights the tree, brightest near the point it hit.
- col=col*(1.+strike)+vec3(.62,.72,1.)*strike*cov*.2*show.w;
+ col=col*(1.+strike)+vec3(.62,.72,1.)*strike*cov*.2;
  // The strobe takes the wood (1) and the circles (4) separately: each pixel flashes by the share of it that belongs to a chosen part.
  if((strobe&5)!=0){
   float cr=crown*(1.-wood),part=sat((((strobe&1)!=0?wood:0.)+((strobe&4)!=0?cr:0.))/(wood+cr+.0001));
-  vec3 fl=col;if(fx.z>.5)fl=mix(fl,flashC*cov*show.w,fx.y);col=mix(col,fl*gate,part);
+  vec3 fl=col;if(fx.z>.5)fl=mix(fl,flashC*cov,fx.y);col=mix(col,fl*gate,part);
  }
  // parts: the level of the wood (x) and of the circles (y), so either can be switched off while the background stays. The tree keeps its dark outline in the background.
  {float cr=crown*(1.-wood);col*=mix(parts.y,parts.x,wood/(wood+cr+.0001));}
  // The crown circles are soft shapes of their own, so the vignette leaves them alone.
  // Inside a circle the background is hidden only where the picture is bright, so no black disc is left around it. backD.y brings the disc back: 1 hides the background under the whole circle, as before.
  bg*=1.-crown*(1.-wood)*mix(sat(max(col.r,max(col.g,col.b))*2.5),1.,backD.y);
- frag=vec4(min(col+bg,vec3(1.))*mix(vig,1.,crown),1.);
+ // show.w is the master level. It comes last, after the light is cut at white, so that everything dims alike and the layers keep their balance.
+ frag=vec4(min(col+bg,vec3(1.))*mix(vig,1.,crown)*show.w,1.);
 }

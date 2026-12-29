@@ -7,7 +7,7 @@ const active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padSt
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
-function fail(s){warn.hidden=false;warn.textContent=s;$('nativeStatus').textContent=s}
+function fail(s){warn.hidden=false;warn.classList.add('fault');warn.textContent=s;$('nativeStatus').textContent=s}
 function setup(){
  if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
@@ -119,7 +119,7 @@ function syncChips(){for(const {list,keys} of chipSets)keys.forEach((b,i)=>{b.cl
 function padInside(name,color,key){return '<canvas class="still" width="192" height="108" aria-hidden="true"></canvas><i class="bar" style="background:#'+color+'"></i><span class="marks"><em class="cue" hidden></em><i class="q" hidden></i>'+(key?'<kbd>'+key+'</kbd>':'')+'</span><b>'+name+'</b>'}
 const buttons=names.map((s,i)=>{
  let b=document.createElement('button');b.title=s;b.style.setProperty('--c','#'+palette[i]);b.innerHTML=padInside(s,palette[i],'1234567890−='[i]);
- b.onclick=e=>{if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
+ b.onclick=e=>{if(bankEdit)bankFlip(i);else if(e.altKey)setCue('tree',i);else padTree(i);b.blur()};$('bank').append(b);return b
 });
 // id: which item of the queue it is, when the queue itself goes on to it.
 function select(i,id){
@@ -132,11 +132,12 @@ function select(i,id){
  }
  if(cue.tree===scene)cue.tree=-1;
  seqSum();backFollowScene();
- buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
+ buttons.forEach((b,j)=>{b.classList.toggle('active',j===scene);if(!bankEdit)b.setAttribute('aria-pressed',j===scene)});$('current').textContent=names[scene];phrase=0
 }
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
-$('hit').onclick=()=>drop=1;
+let hitLit=0;
+$('hit').onclick=()=>{drop=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
 // A field left empty or out of range goes back to the tempo that plays.
@@ -193,7 +194,7 @@ function shortcut(e){
  if(id){e.preventDefault();$(id).click();return}
  if(e.code==='KeyL'){e.preventDefault();nextLayout();return}
  let i='1234567890-='.indexOf(e.key);
- if(i>=0)cueTree(i)
+ if(i>=0)bankEdit?bankFlip(i):cueTree(i)
 }
 const phraseBars=Array.from({length:16},()=>{let i=document.createElement('i');$('phraseBars').append(i);return i});
 const bars=['Bass','Mid','High'].map(n=>{let l=document.createElement('label'),d=document.createElement('div'),i=document.createElement('i');d.append(i);l.append(n,d);$('meters').append(l);return i});
@@ -298,12 +299,14 @@ function fft(dt){
 
 /*include:stills.js*/
 /*include:look.js*/
+/*include:banks.js*/
 /*include:layouts.js*/
 
 /*include:projects.js*/
 /*include:documents.js*/
 
 /*include:bars.js*/
+/*include:quickmix.js*/
 
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
@@ -324,7 +327,7 @@ function summaries(){
  set('outPane',false,kinds(orbs.count)+' · vignette '+num('vignette')+'%');
  active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
- // The sound switch in the time strip turns amber when something waits for bass and no input is on.
+ // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.
  $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
  [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  showBands()
@@ -362,12 +365,13 @@ function frame(now){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
  const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
   knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
   audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
-  show:{scene,mix,white:onDraft()?+(outMode==='white')+2*(outMode==='outline'):0,master:black?0:1},
+  show:{scene,mix,white,master:outLevel(white)},
   backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
   backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
   backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},

@@ -282,3 +282,12 @@ test("what the 2.0 page saved opens as the project Tripfoundation, looking as it
     } finally { now.close(); }
   }
 });
+
+test("banks of scenes are kept, a show without them has no field, and a damaged one is named", () => {
+  const banks = [{ name: "Warm-up", scenes: [0, 7] }, { name: "Peak", scenes: [] }];
+  assert.deepEqual(P.upgradeProject(change(full, "show.banks", banks)).show.banks, banks);
+  assert.equal("banks" in P.upgradeProject(change(full, "show.banks", [])).show, false);
+  assert.equal("banks" in P.upgradeProject(full).show, false);
+  for (const [bad, where] of [[7, "show.banks"], [[{ name: "", scenes: [] }], "show.banks[0].name"], [[{ name: "A", scenes: [24] }], "show.banks[0].scenes[0]"], [[{ name: "A", scenes: [1, 1] }], "show.banks[0].scenes"], [Array(9).fill(banks[0]), "show.banks"]])
+    assert.ok(P.projectProblem(change(full, "show.banks", bad)).includes(where), where);
+});

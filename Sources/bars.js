@@ -1,13 +1,18 @@
 // The sliders of the right column are bars: the whole bar takes the pointer, with the name and the value inside, filled from zero to the value. Where Motion moves a value, dots mark how far it goes and a white dot where it is now.
-const sliderBars=[...document.querySelectorAll('#mixer .sl')].map(el=>{
+const sliderBars=[...document.querySelectorAll('#mixer .sl,.hits .sl')].map(el=>{
  const s=el.querySelector('input'),fill=document.createElement('i');fill.className='fill';el.prepend(fill);
+ // A small tick marks the value a double-click brings back, and a line the zero of a slider with two sides.
+ const def=document.createElement('i');def.className='def';fill.after(def);if(s.min<0){const mid=document.createElement('i');mid.className='mid';mid.style.left=-s.min/(s.max-s.min)*100+'%';fill.after(mid)}
  // The control lies over its label, so it says what the label would.
  if(el.title)s.title=el.title+'. '+s.title;
- return {s,fill,at:null}
+ return {s,fill,def,at:null,was:null}
 });
 const percent=(s,v)=>Math.max(0,Math.min(100,(v-s.min)/(s.max-s.min)*100));
 function fillBars(){
+ if(typing?.gone())typing.end(false);
+ if(slide&&elsewhere(slide.s,slide.mode))slideEnd();
  for(const b of sliderBars){
+  const d=b.s.dataset.def??b.s.defaultValue;if(d!==b.was){b.was=d;b.def.style.left=percent(b.s,+d)+'%'}
   const v=b.s.value;if(v===b.at)continue;b.at=v;
   const p=percent(b.s,+v),z=percent(b.s,0);b.fill.style.left=Math.min(p,z)+'%';b.fill.style.width=Math.abs(p-z)+'%'
  }

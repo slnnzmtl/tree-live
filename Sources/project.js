@@ -73,6 +73,11 @@ const laneShape=count=>({seq:yesNo,mod:yesNo,profile:whole(-1,count-1),dirty:yes
 // The sliders of a background by name, in the order of backIds.
 const backSliders=['gain','speed','hue','scale','react','gap','rot','spin','fly'];
 const sliderIds=['tempo','speed','gain','hue','pulse','sense'];
+// Banks of scenes for the pads of Live. They change nothing on the output, and a show without any does without the field.
+const BANKS_MAX=8,banksShape=listOf((v,at)=>{
+ const b=fields({name:label(1),scenes:listOf(whole(0,names.length-1),0,names.length)})(v,at);
+ is('scenes, each once',l=>new Set(l).size===l.length)(b.scenes,at+'.scenes');return b
+},0,BANKS_MAX);
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
@@ -84,7 +89,7 @@ const showShape={
 };
 const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:fields(showShape)
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}return s}
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}

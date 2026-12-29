@@ -25,7 +25,7 @@
  * @property {number} "show.scene" current scene, 0-23
  * @property {number} "show.mix" share of the scene being left, 1 to 0
  * @property {number} "show.white" 1 shows the white mask, 2 its outline
- * @property {number} "show.master" 0 is blackout
+ * @property {number} "show.master" level of the whole picture, 0 to 1; 0 is blackout
  * @property {number} "backA.id" current background, 1-11, 0 for none
  * @property {number} "backA.gain" brightness, including the layer's fade
  * @property {number} "backA.time" background clock

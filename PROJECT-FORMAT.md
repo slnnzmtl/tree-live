@@ -75,6 +75,8 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 
 `scene` is the scene on screen, 0 to 23.
 
+`banks`, optional: up to 8 sets of scenes for the pads, each with `name` (1 to 200 characters) and `scenes`, a list of scenes 0 to 23, each once. A show without banks has no such field. They change nothing on the output, so the version stays: an older Tree Live opens the file without its banks, and drops them when it saves.
+
 `sliders`: `tempo` 40–260 BPM, `speed` 0–200, `gain` 0–175, `hue` −180–180, `pulse` (strength of the sound reaction) 0–180, `sense` (input sensitivity) 10–300, `vignette` 0–100.
 
 `tree`, the automation of the tree:
@@ -118,7 +120,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 
 `parts`: `tree` and `circles`, each shown or not.
 
-Not in the file, because they belong to the computer: the sound input, open panel sections, Syphon and the projector window.
+Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
 
 ## Files of 2.0 and older
 
