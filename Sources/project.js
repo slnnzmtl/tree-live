@@ -81,12 +81,14 @@ const BANKS_MAX=8,banksShape=listOf((v,at)=>{
 // The creature over the tree. A show that leaves it as the program starts it, off, does without the field. A kind from a newer version is let through: it opens switched off, see applyCreatures.
 const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo});
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
+// Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
+const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
  tree:queued(fields({sound:yesNo,bassImpulse:yesNo,...laneShape(programs.length),...treeHand,manual:queued(fields(treeHand))})),
- background:queued(fields({on:yesNo,mode:whole(0,backNames.length-1),follow:yesNo,sound:yesNo,sets:listOf(fields(Object.fromEntries(backSliders.map((k,i)=>[k,inRange(...backRanges[i])]))),backNames.length),
-  ...laneShape(backPrograms.length),memo:listOf(yesNo,2),...backHand,pairs:listOf(whole(0,backNames.length-1),names.length),shifts:listOf(inRange(-180,180),names.length),manual:queued(fields(backHand))})),
+ background:insideToo(queued(fields({on:yesNo,mode:whole(0,backNames.length-1),follow:yesNo,sound:yesNo,sets:listOf(fields(Object.fromEntries(backSliders.map((k,i)=>[k,inRange(...backRanges[i])]))),backNames.length),
+  ...laneShape(backPrograms.length),memo:listOf(yesNo,2),...backHand,pairs:listOf(whole(0,backNames.length-1),names.length),shifts:listOf(inRange(-180,180),names.length),manual:queued(fields(backHand))}))),
  accents:fields({entry:oneOf(fxChoices.entry),rate:oneOf(fxChoices.rate),duty:inRange(5,90),dark:inRange(0,100),color:oneOf(fxChoices.color),layer:oneOf(fxChoices.layer)}),
  parts:fields({tree:yesNo,circles:yesNo})
 };
@@ -144,13 +146,13 @@ const treeTo=s=>({...queueTo(s.route,s.items),order:s.order,auto:String(s.span),
 const backHandFrom=s=>({...queueFrom(s.route,s.own,false),order:s.order,link:s.link,span:+s.span,motion:s.motion,period:+s.period,depth:s.depth,fade:+s.fade});
 function backFrom(o){
  const a=o.auto;
- return {on:o.on,mode:o.mode,follow:o.follow,sound:o.snd,sets:o.sets.map(s=>Object.fromEntries(backSliders.map((k,i)=>[k,s[i]]))),
+ return {on:o.on,...(o.inside===true?{inside:true}:{}),mode:o.mode,follow:o.follow,sound:o.snd,sets:o.sets.map(s=>Object.fromEntries(backSliders.map((k,i)=>[k,s[i]]))),
   seq:a.seq,mod:a.mod,profile:a.profile,dirty:a.dirty,memo:a.memo.slice(),...backHandFrom(a),pairs:a.pairs.slice(),shifts:a.shifts.slice(),manual:backHandFrom(a.man)}
 }
 const backHandOf=({route,items,order,link,span,motion,period,depth,fade})=>({route,items,order,link,span,motion,period,depth,fade});
 function backTo(b){
  const {seq,mod,profile,dirty,memo,pairs,shifts,manual}=b,hand=({items,...s})=>({...s,...queueTo(s.route,items)});
- return clone({on:b.on,mode:b.mode,follow:b.follow,snd:b.sound,sets:b.sets.map(s=>backSliders.map(k=>s[k])),auto:{seq,mod,memo,profile,dirty,...hand(backHandOf(b)),pairs,shifts,man:hand(manual)}})
+ return clone({on:b.on,...(b.inside?{inside:true}:{}),mode:b.mode,follow:b.follow,snd:b.sound,sets:b.sets.map(s=>backSliders.map(k=>s[k])),auto:{seq,mod,memo,profile,dirty,...hand(backHandOf(b)),pairs,shifts,man:hand(manual)}})
 }
 // What applyConfig takes. The strobe is off: a project has no place for it.
 function projectSettings(p){
@@ -277,7 +279,7 @@ function validBackMan(s){
 function validBack(o){
  try{
   const a=o.auto;
-  return typeof o.on==='boolean'&&typeof o.follow==='boolean'&&typeof o.snd==='boolean'&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<backDefaults.length&&Array.isArray(o.sets)&&o.sets.length===backDefaults.length&&o.sets.every(s=>Array.isArray(s)&&s.length===backIds.length&&s.every((v,i)=>Number.isFinite(v)&&v>=backRanges[i][0]&&v<=backRanges[i][1]))&&
+  return typeof o.on==='boolean'&&typeof o.follow==='boolean'&&typeof o.snd==='boolean'&&(o.inside===undefined||typeof o.inside==='boolean')&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<backDefaults.length&&Array.isArray(o.sets)&&o.sets.length===backDefaults.length&&o.sets.every(s=>Array.isArray(s)&&s.length===backIds.length&&s.every((v,i)=>Number.isFinite(v)&&v>=backRanges[i][0]&&v<=backRanges[i][1]))&&
    typeof a.seq==='boolean'&&typeof a.mod==='boolean'&&typeof a.dirty==='boolean'&&a.memo.every(x=>typeof x==='boolean')&&validBackMan(a)&&validBackMan(a.man)&&
    backInts(a.pairs,backNames.length)&&a.pairs.length===names.length&&Array.isArray(a.shifts)&&a.shifts.length===names.length&&a.shifts.every(x=>Number.isFinite(x)&&x>=-180&&x<=180)&&Number.isInteger(a.profile)&&a.profile>=-1&&a.profile<backPrograms.length
  }catch{return false}

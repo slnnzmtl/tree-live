@@ -104,6 +104,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | Field | Value |
 |---|---|
 | `on` | the layer is on |
+| `inside`, optional | `true`: the background is drawn on the wood instead of around it. Left out otherwise. The version stays: an older Tree Live opens the file with the background around the wood, and drops the field when it saves |
 | `mode` | the background, 0 to 16 |
 | `follow` | the colour follows the tree |
 | `sound` | the background answers sound |

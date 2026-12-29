@@ -16,12 +16,12 @@ function stillFrame(n){
  const k=n-names.length,i=k<0?n:0,B=backDefaults[k];
  const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
  return packFrame({zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),knobs:{gain:B?.35:1.4,hue:0,react:0,previous:i},audio:{},clockData:{time:21.3,beat:0,drift:.3,drop:0},show:{scene:i,mix:0,white:0,master:1},
-  backA:B?{id:k+1,gain:1,time:k===10?2.96:21.3,hue:B[2]/360}:{},backB:{scale:B?B[3]/100:1,gap:B?B[5]:0},backC:{},backD:B?{angle:B[6]/360}:{},fx:{},tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:1,circles:1,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach}})
+  backA:B?{id:k+1,gain:1,time:k===10?2.96:21.3,hue:B[2]/360}:{},backB:{scale:B?B[3]/100:1,gap:B?B[5]:0},backC:{},backD:B?{angle:B[6]/360}:{},fx:{},tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+!(B&&back.inside),circles:1,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+!!back.inside}})
 }
 // Called once a frame, after the output has its picture.
 function stills(now){
  if(!uniforms||gl.isContextLost()||document.hidden||editing)return;
- const key=JSON.stringify(airCircles().list);
+ const key=JSON.stringify([airCircles().list,!!back.inside]);
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){
   // Read only when the graphics card is done with it, so that no frame waits.

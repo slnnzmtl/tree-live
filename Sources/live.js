@@ -441,7 +441,7 @@ function frame(now){
   drift2:tipLen.slice(0,4),
   fly:backFlight(),
   parts:{tree:treeLevel,circles:orbLevel,tip5:tipLen[4],tip6:tipLen[5]},
-  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,spare2:0},
+  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,inside:+!!back.inside},
   ...creatureNumbers(onDraft())
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.

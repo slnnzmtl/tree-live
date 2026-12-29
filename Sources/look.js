@@ -18,7 +18,7 @@ function lookFrame({scene:i,back:k,shift}){
  const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
  return packFrame({zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),knobs:{gain:num('gain')/100,hue:num('hue')/360,react:0,previous:i},audio:{},clockData:{time:21.3,beat:0,drift:.3,drop:0},show:{scene:i,mix:0,white:0,master:1},
   backA:B?{id:k+1,gain:B[0]/100,time:k===10?2.96:21.3,hue:(B[2]+shift)/360}:{},backB:B?{scale:B[3]/100,react:0,gap:B[5],follow:+back.follow}:{scale:1},backC:{r,g,b,vignette:num('vignette')/100*.45},backD:{angle:B?B[6]/360:0,shade:orbs.shade/100},fx:{},
-  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+parts.tree,circles:+parts.orbs,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach}})
+  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+parts.tree,circles:+parts.orbs,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+!!back.inside}})
 }
 // The picture that has to be drawn, looked for five times a second.
 function lookDue(now){

@@ -532,22 +532,24 @@ void main(){
  strike*=stormK*sat(backA.y*1.5);
  // Strobe: audio.w is what flashes, as bits (1 wood, 2 background, 4 circles), fx.y the flash, fx.z its colour (0 picture, 1 white, 2 scene colour), fx.w the level between flashes.
  int strobe=show.z<.5?int(audio.w+.5):0;float gate=mix(fx.w,1.,fx.y);vec3 flashC=fx.z>1.5?backC.rgb:vec3(1.);
- if(backA.x>.5&&show.z<.5&&show.w>.001&&wood<.998){
+ if(backA.x>.5&&show.z<.5&&show.w>.001&&(clk.w>.5?wood>.002:wood<.998)){
+  // clk.w: the background lights the wood instead of what is around it. Then there is no gap.
+  bool inside=clk.w>.5;float ground=inside?wood:1.-wood;
   // The gap keeps a dark margin around the tree: a 12-tap dilation of the trunk and crown masks.
   float near=0.;
-  if(backB.z>.5)for(int i=0;i<12;i++){
+  if(backB.z>.5&&!inside)for(int i=0;i<12;i++){
    float turn=float(i)/12.;
    vec2 q=clamp(uv0+backB.z*((i&1)==0?1.:.5)*vec2(cs(turn),sn(turn))/vec2(1920.,1080.),0.,1.);
    vec4 m=texture(atlas,vec2(q.x,q.y*2./3.));near+=m.r/12.;
   }
-  if(backB.z>.5)near=max(near,backD.y*sat(1.-orbEdge/backB.z));
+  if(backB.z>.5&&!inside)near=max(near,backD.y*sat(1.-orbEdge/backB.z));
   // backD.z is the background being left, backD.w its remaining share while a change fades.
   vec2 px=uv0*vec2(1920.,1080.);vec3 scene2=backdrop(px,int(backA.x+.5));
   if(backD.w>.001&&backD.z>.5)scene2=mix(scene2,backdrop(px,int(backD.z+.5)),backD.w);
   // mask.g: the “Cutout” zones of the mask, where the background is not drawn.
-  bg=max(scene2,vec3(0.))*(1.-wood)*(1.-mask.g)*(1.-sm(0.,.4,near))*backA.y;
+  bg=max(scene2,vec3(0.))*ground*(1.-mask.g)*(1.-sm(0.,.4,near))*backA.y;
   // A filled flash of the background stops at the circles, so they flash only when “Circles” is chosen.
-  if((strobe&2)!=0){if(fx.z>.5)bg=mix(bg,flashC*(1.-wood)*(1.-crown)*(1.-mask.g),fx.y);bg*=gate;}
+  if((strobe&2)!=0){if(fx.z>.5)bg=mix(bg,flashC*ground*(inside?1.:1.-crown)*(1.-mask.g),fx.y);bg*=gate;}
  }
  if(coverage<.002||show.w<.001){frag=vec4(min(bg,vec3(1.))*vig*show.w,1);return;}
  if(show.z>.5){frag=vec4(vec3(coverage*show.w),1);return;}
