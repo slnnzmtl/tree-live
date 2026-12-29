@@ -590,10 +590,11 @@ const creatureArt=(()=>{
  const stretch=(line,from,to)=>{const n=line.length-1,at=x=>{const k=min(n-1,floor(x));return mix(line[k],line[k+1],x-k)},out=[at(from)];for(let k=floor(from)+1;k<to;k++)out.push(line[k]);out.push(at(to));return out};
  // Light runs along every branch from the end nearer to the gaze; the dark follows it.
  function awake(L,w,routes){
-  const t=w.t/w.span,p=w.at,alpha=clamp((1-t)*3.1,0,1)*w.power*shows(w);
+  const t=w.t/w.span,p=w.at,alpha=clamp((1-t)*3.1,0,1)*w.power*shows(w),every=Math.ceil(routes.reduce((n,way)=>n+way.length,0)/450);
+  // On a mask with very many branches each is drawn with fewer points, so that all of them light up.
   for(const [i,way] of routes.entries()){
-   const start=dist(p,way[0])<dist(p,way.at(-1)),line=start?way:way.slice().reverse(),n=line.length-1,late=.19*clamp(dist(p,line[0])/1550,0,1),to=n*clamp((t-late)*1.74,0,1),from=n*clamp((t-.52-late*.5)*2.7,0,1);
-   if(to-from<.02||!L.room(4*n+8,140*n+300))continue;
+   const start=dist(p,way[0])<dist(p,way.at(-1)),line=(start?way:way.slice().reverse()).filter((_,k)=>k%every===0||k===way.length-1),n=line.length-1,late=.19*clamp(dist(p,line[0])/1550,0,1),to=n*clamp((t-late)*1.74,0,1),from=n*clamp((t-.52-late*.5)*2.7,0,1);
+   if(to-from<.02||!L.room(4*n+2,140*n+20))continue;
    const points=stretch(line,from,to);
    const pull=k=>{const d=sub(points[min(points.length-1,k+1)],points[max(0,k-1)]);return [d[0]/2,d[1]/2]};
    glows.forEach((color,k)=>{for(let j=1;j<points.length;j++)arc(L,points[j-1],pull(j-1),points[j],pull(j),color,[29,10,3][k],{alpha})});

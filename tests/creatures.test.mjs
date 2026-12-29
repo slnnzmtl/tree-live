@@ -8,7 +8,7 @@ import { fixtures, frames, pack, unpack } from "./cases.mjs";
 import { ROOT, SOURCES, atlas, buildPage, creatureShapes as X, draw, openPage, received } from "./tools.mjs";
 
 const load = (files, names) => new Function(files.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return {${names}}`)();
-const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf");
+const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf");
 const P = load(["paths.js", "lists.js", "project.js"], "newProject,projectProblem,projectSettings,importLegacySettings,upgradeProject,creatures0,creatureKinds");
 const KINDS = P.creatureKinds, PLATED = KINDS.filter((k) => k !== "watcher");
 // Those that throw themselves forward; the others act where they are.
@@ -285,6 +285,28 @@ test("a list keeps places for what comes later, and never holds more corners tha
   const l = X.creatureList(X.mesh); l.keep(100, 9000); assert.equal(l.room(3996), true); assert.equal(l.room(3997), false); assert.equal(l.room(1, (1 << 18) - 9000), true); assert.equal(l.room(1, (1 << 18) - 8999), false);
   l.keep(0, 0); for (let i = 0; i < 200; i++) l.part("leshiyIris"); const t = l.taken(); let corners = 0; for (let i = 0; i < t.length; i += 16) corners += X.mesh.table[t[i]][1]; assert.ok(corners <= 1 << 18 && corners > 250000); l.fade(.5, () => l.part("flake")); assert.equal(l.taken().at(-15), .5);
   l.clear(); assert.equal(l.room(4096, 1 << 18), true);
+});
+
+test("each big act has its light on the wood behind the creature and its rain, drops or sparks before it", () => {
+  for (const [kind, body, front] of [["santa", "santaFace", "crystal"], ["mermaid", "mermaidBody", "drop"], ["leshiy", "leshiyFace", "glint"]]) {
+    const c = S.newCreature(1), o = how({ kind }), order = () => { const l = plates(c, kind), at = (name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push(i / 16); return out; }; return { body: at(body)[0], front: at(front), sheet: kind === "leshiy" ? null : at(kind + "Sheet"), l }; };
+    run(c, 1, o); const rest = order(), before = rest.front.filter((i) => i > rest.body).length; S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, S.creActsOf[kind].span * .5, o);
+    const now = order(); assert.ok(now.front.filter((i) => i > now.body).length > before + 10, `${kind} before it`);
+    if (now.sheet) { assert.equal(now.sheet.length, 1); assert.ok(now.sheet[0] < now.body); assert.equal(now.l[now.sheet[0] * 16 + 3], 1, "on the wood only"); }
+  }
+});
+
+test("on a mask with very many branches the Leshiy lights all of them, and none goes dark and lights up again", () => {
+  for (const [many, each] of [[90, 12], [150, 12], [300, 12]]) {
+    const ways = Array.from({ length: many }, (_, i) => Array.from({ length: each }, (_, j) => [60 + (i % 30) * 60 + j * .01, 30 + Math.floor(i / 30) * 100 + j * 8])), c = S.newCreature(1), o = how({ kind: "leshiy" }), strip = X.mesh.index.strip6, seen = Array(many).fill(0), was = Array(many).fill(false);
+    run(c, 1, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c);
+    run(c, 2.3, o, 30, () => { const l = plates(c, "leshiy", ways), on = Array(many).fill(false); for (let i = 0; i < l.length; i += 16) if (l[i] === strip) on[Math.round((l[i + 4] - 60) / 60) + 30 * Math.floor((l[i + 5] - 25) / 100)] = true; on.forEach((v, i) => { if (v && !was[i]) seen[i]++; was[i] = v; }); });
+    assert.deepEqual(seen, Array(many).fill(1), `${many} branches`);
+  }
+});
+
+test("out of sight or as another kind it keeps nothing of a charge", () => {
+  for (const end of ["creatureRest", "creatureLetGo"]) { const c = S.newCreature(1), o = how({ kind: "santa" }); run(c, 1, o); S.creatureCharge(c); run(c, 1, o); assert.ok(c.cue > .9); S.creatureCalm(c); S[end](c); assert.equal(c.cue, 0, end); }
 });
 
 test("the hands of the Wraith are drawn on their holds while they are planted", () => {
