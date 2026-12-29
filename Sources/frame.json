@@ -138,6 +138,78 @@
    "back": "added to backA.time for the previous background",
    "reach": "longest connected path along the wood from the root, output pixels; 0 is taken as 2193",
    "spare2": "unused, 0"
+  }},
+  {"name": "creA", "about": "Creature: what and where", "fields": {
+   "kind": "0 none, 1 watcher, 2 weaver, 3 serpent",
+   "level": "how much of it shows, 0 to 1",
+   "x": "centre x, output pixels",
+   "y": "centre y, output pixels"
+  }},
+  {"name": "creB", "about": "Creature: size and direction", "fields": {
+   "scale": "size, 1 = 100%",
+   "heading": "heading of the head, radians",
+   "gazeX": "where the pupil is, -1 to 1 across the eye",
+   "gazeY": "the same, down the eye"
+  }},
+  {"name": "creC", "about": "Creature: state", "fields": {
+   "effort": "charge or lunge, 0 to 1",
+   "lid": "how far the eye is open, 0 to 1",
+   "wood": "1 draws it on the wood alone",
+   "phase": "its own clock, in turns of 20 s"
+  }},
+  {"name": "creD", "about": "Creature: light", "fields": {
+   "gain": "brightness, 1 = 100%",
+   "glow": "inner glow from the bass or the beat, 0 to 1",
+   "flutter": "small motion from mids and highs, 0 to 1",
+   "spare": "unused, 0"
+  }},
+  {"name": "creP1", "about": "Creature: body points 1-2, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 1, x",
+   "y1": "point 1, y",
+   "x2": "point 2, x",
+   "y2": "point 2, y"
+  }},
+  {"name": "creP2", "about": "Creature: body points 3-4, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 3, x",
+   "y1": "point 3, y",
+   "x2": "point 4, x",
+   "y2": "point 4, y"
+  }},
+  {"name": "creP3", "about": "Creature: body points 5-6, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 5, x",
+   "y1": "point 5, y",
+   "x2": "point 6, x",
+   "y2": "point 6, y"
+  }},
+  {"name": "creP4", "about": "Creature: body points 7-8, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 7, x",
+   "y1": "point 7, y",
+   "x2": "point 8, x",
+   "y2": "point 8, y"
+  }},
+  {"name": "creP5", "about": "Creature: body points 9-10, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 9, x",
+   "y1": "point 9, y",
+   "x2": "point 10, x",
+   "y2": "point 10, y"
+  }},
+  {"name": "creP6", "about": "Creature: body points 11-12, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 11, x",
+   "y1": "point 11, y",
+   "x2": "point 12, x",
+   "y2": "point 12, y"
+  }},
+  {"name": "creP7", "about": "Creature: body points 13-14, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 13, x",
+   "y1": "point 13, y",
+   "x2": "point 14, x",
+   "y2": "point 14, y"
+  }},
+  {"name": "creP8", "about": "Creature: body points 15-16, output pixels. Watcher: 7 grips. Weaver: 8 feet, abdomen. Serpent: 16 points of the spine", "fields": {
+   "x1": "point 15, x",
+   "y1": "point 15, y",
+   "x2": "point 16, x",
+   "y2": "point 16, y"
   }}
  ]
 }

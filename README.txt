@@ -67,7 +67,7 @@ SOUND
 The audio reaction does not depend on auto or programs. The tree and the background each have an “Audio reactive” switch in their tab. The strength is “Tree to sound” in Quick Mix and “Strength” in the “Background” tab. Bass pushes speed and brightness, mids shift the hue. Each background has its own “Strength”.
 Without a sound input a layer still pulses on the beat; the console says so and offers “Turn on input” or “Demo”. Turning the switch off removes both the sound and the pulse.
 Turn on the input with the “Sound” switch in the time strip or “Listen” in the “Sound” tab. “Demo” imitates the three bands without sound. “Sensitivity” raises the levels of a quiet input.
-“What listens to sound” in the “Sound” tab shows four listeners: tree, background, impulse on bass and strobe on bass. Click a row to open its settings. White means that the listener is on but there is no input.
+“What listens to sound” in the “Sound” tab shows five listeners: tree, background, impulse on bass, strobe on bass and the creature. Click a row to open its settings. White means that the listener is on but there is no input.
 The “Sound” switch in the time strip has a dashed white outline when impulse on bass or strobe on bass is on and the input is off.
 
 SCENES 13–24
@@ -92,6 +92,17 @@ CUTOUT
 
 TREE, CIRCLES AND BACKGROUND SEPARATELY
 The three parts of the picture turn on independently. “On Q” on the “Tree” deck turns the trunk and branches off and on; “Circles” beside it, all the circles; “On G” on the “Background” deck, the background. So you can keep the background alone, the circles alone, or any pair. A tree that is off stays a dark silhouette: the background does not fall on the trunk and branches. Scenes and auto keep running, and the tree pads dim. The state is remembered and is part of the settings file.
+
+CREATURES
+One large creature can move over the tree: “Watcher”, an eye on seven tentacles, “Weaver”, a spider, or “Serpent”. Its buttons are under the output picture on the left, in every layout; what has no room there is in the menu “Creatures ▾”. It is off at the start and needs an applied map with wood.
+C brings it in and takes it away. , and . choose another one; it changes in its place and keeps its gaze.
+“Manual”: you lead it. Point at the output picture and it looks there; press and drag, and it follows. H, J, K and U move it left, down, right and up; with Shift they move its gaze. Y keeps the gaze on its point, so the pointer is free for the pads; Y again gives the gaze back to it. The ring that marks the point is in the console only.
+Hold I, the right button on the picture or “Lunge” to charge, and let go: one lunge to where it looks. It never lunges by itself. Pause, Blackout, another tab or another window end a charge without one. R brings it back to the middle.
+“Auto”, the M key: it walks about, stops and looks around by itself. Drag the picture or press a move key, and it is yours again, from where it is.
+“Stage” draws it over the whole picture, gaps included. “Wood only” draws it on the applied wood and nowhere else, not in the cutouts either.
+Size is in the menu, and Shift with the wheel over the picture changes it. Speed, brightness and “Audio reactive” are under “Creature” in the “Accents” tab; the three sliders can be put into Quick Mix. Bass lights it from inside, mids and highs stir it; without a sound input the inner light pulses with the beat. Sound never moves it across the picture.
+It takes its colour from the scene and stays when the tree, the circles or the background are off. The master brightness dims it and Blackout hides it; the impulse and the strobe leave it alone. The next look, the draft, the white mask and the outline show it never.
+Its settings are part of the project and of the settings file; where it stands is not. Older projects open with it off.
 
 STROBE
 Beside “Impulse” are two strobe buttons. “Strobe, toggle” and the S key turn it on and off. “Strobe, hold” and the F key keep it on while held. While the strobe stays on, the header says “Strobe on” in every tab; a click there turns it off. Its settings and another switch are in the “Accents” tab:

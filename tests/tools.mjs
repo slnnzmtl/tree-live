@@ -218,7 +218,7 @@ let renderer;
 export function draw(mask, frames, width) {
   if (!renderer) {
     renderer = tempDir();
-    fs.copyFileSync(path.join(SOURCES, "tree.glsl"), path.join(renderer, "tree.glsl"));
+    for (const f of ["tree.glsl", "creature.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
     run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", `-I${SOURCES}`, path.join(ROOT, "tests/render.cpp"), "-o", path.join(renderer, "render")]);
   }
   fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);

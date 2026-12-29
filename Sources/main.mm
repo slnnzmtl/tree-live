@@ -169,9 +169,8 @@ static Class sourceClass(){
  CGLChoosePixelFormat(att,&pix,&num);
  if(pix){CGLCreateContext(pix,NULL,&context);CGLReleasePixelFormat(pix);}
  if(!context||CGLSetCurrentContext(context)!=kCGLNoError){[self shutdown];[self state:NO text:@"No hardware OpenGL context."];return;}
- std::ifstream file([NSBundle.mainBundle pathForResource:@"tree" ofType:@"glsl"].fileSystemRepresentation);
- std::string src((std::istreambuf_iterator<char>(file)),{});
- try{engine.start(1920,1080,src);}catch(const std::exception&e){
+ auto shader=[](NSString*name){std::ifstream file([NSBundle.mainBundle pathForResource:name ofType:@"glsl"].fileSystemRepresentation);return std::string((std::istreambuf_iterator<char>(file)),{});};
+ try{engine.start(1920,1080,shader(@"tree"),shader(@"creature"));}catch(const std::exception&e){
  [self shutdown];[self state:NO text:[NSString stringWithUTF8String:e.what()]];return;}
  glBindFramebuffer(GL_FRAMEBUFFER,0);
  server=[(LiveServer*)[cls alloc] initWithName:@"Tree Live" context:context options:nil];

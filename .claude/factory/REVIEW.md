@@ -8,7 +8,7 @@ Check, in this order:
 
 1. **Criteria.** For each, the code that meets it, or that it isn't met.
 2. **Correctness.** Hunt for the input or state that breaks it, and run it where you can. Where this program is easily broken:
-   - the 92 numbers of a frame: `frame.json`, `packFrame({…})` in `live.js` and `tree.glsl` must agree on order and meaning
+   - the 140 numbers of a frame: `frame.json`, `packFrame({…})` in `live.js` and `tree.glsl` must agree on order and meaning
    - the shader in both languages, GLSL 4.10 and GLSL ES 3.00; undefined maths (`pow` of a negative, division by zero, `normalize(0)`) that one GPU forgives
    - long runs: clocks that lose precision after hours, state that grows, a change in the middle of a transition
    - a minimised or covered window, where macOS stops `requestAnimationFrame` and `nativeTick` drives the frames; a stall of seconds; a lost WebGL context; a page reload while Syphon runs

@@ -5,7 +5,7 @@
 // Every file of the page is listed here, so that a lost or misspelt marker, which
 // would only be a comment in the page, stops the build.
 const FILES=`shell/base.css live.css shell/header.html panel.html mask-stage.html mixer.html mask-tools.html
- paths.js atlas.js lists.js project.js map-geometry.js map-draw.js map-selection.js mask-editor.js geometry.json tree.glsl frame.gen.js live.js state.js stills.js look.js layouts.js bars.js quickmix.js banks.js sequence.js programs.js sequence.html sequence-tools.html draft.js cue.js auto.js back.js fx.js orbs.js output.js projects.js documents.js ref.jpg`.split(/\s+/);
+ paths.js atlas.js lists.js project.js map-geometry.js map-draw.js map-selection.js mask-editor.js geometry.json tree.glsl creature.glsl frame.gen.js live.js state.js stills.js look.js layouts.js bars.js quickmix.js banks.js sequence.js programs.js sequence.html sequence-tools.html draft.js cue.js auto.js back.js fx.js orbs.js output.js creature-sim.js creatures.js projects.js documents.js ref.jpg`.split(/\s+/);
 const fs=require('fs'),path=require('path');
 const read=f=>fs.readFileSync(path.join(__dirname,f)),used=new Set();
 function include(from,text){

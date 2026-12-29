@@ -27,7 +27,7 @@ function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'
 function snapshot(){
  const mask=maskShape(projectMask(m),'mask'),draft=hasDraft()?{mask,circles:circlesOf(orbs)}:null,o=config();if(draft)Object.assign(o.orbs,copy(air.circles));
  const p=importLegacySettings(o,{...proj,photo:null,mask:draft?airLocked():mask,draft});
- p.show.tree.bassImpulse=bassHit;return p
+ p.show.tree.bassImpulse=bassHit;putCreatures(p.show,creSaved());return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
@@ -68,7 +68,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
  historyStack=[];future=[];pickNone();zoom(.01);
- applyConfig({...projectSettings(p),orbs:null});loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
+ applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();pickBank(-1);
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{

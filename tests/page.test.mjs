@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { fixtures } from "./cases.mjs";
+import { fixtures, layout } from "./cases.mjs";
 import { buildPage, openPage } from "./tools.mjs";
 
 // One page for the tests below, opened by the first that runs: a before() hook
@@ -61,13 +61,13 @@ test("the page accepts every mask the picture tests use", async () => {
   for (const [name, { map }] of Object.entries(fixtures)) assert.equal(await page.eval(`validMap(${JSON.stringify(map)})`), true, name);
 });
 
-test("in the Mac app every frame carries the 92 numbers the renderer reads", async () => {
+test("in the Mac app every frame carries the numbers the renderer reads", async () => {
   const app = await openPage({ dir, native: true });
   try {
     await app.eval("$('syphon').click()");
     await app.until("sent.some(m=>m.kind==='atlas')&&sent.filter(m=>m.kind==='frame').length>2");
     const v = await app.eval("sent.findLast(m=>m.kind==='frame').v");
-    assert.equal(v.length, 92);
+    assert.equal(v.length, Object.values(layout).flat().length);
     assert.ok(v.every(Number.isFinite), JSON.stringify(v));
     assert.deepEqual(app.errors, []);
   } finally { app.close(); }
