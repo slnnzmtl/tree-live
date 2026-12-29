@@ -9,7 +9,7 @@ after(() => page?.close());
 const near = (got, want, by, what = "") => assert.ok(Math.abs(got - want) <= by, `${what} ${got}, wanted ${want}`);
 /** Step 3 with one limb, the whole picture in view. fine: what the app says of the device; undefined is a browser, where nobody says. */
 const fresh = async (fine) => {
-  page ??= await openPage({ still: true, dir });
+  page ??= await openPage({ still: true, keepMaps: true, dir });
   await page.eval(`createProject('blank').then(()=>{setEditing(true);setStep(3);window.fineScroll=${fine};zoom(.01);m.groups=[{n:'Limb',poly:false,g:1,p:[[900,500,20],[1100,500,20],[1300,500,20]].map(([x,y,r])=>[...inv([x,y]),r])}];historyStack=[];sync();draw()})`);
 };
 /** Scroll over a place of the canvas, in its own pixels. Returns whether the page kept the event. */

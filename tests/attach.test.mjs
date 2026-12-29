@@ -71,7 +71,7 @@ let page;
 after(() => page?.close());
 /** The tree above on step 3 of Map, with the map computed. Places below are in output pixels. */
 const fresh = async (groups = tree().groups) => {
-  page ??= await openPage({ still: true, dir });
+  page ??= await openPage({ still: true, keepMaps: true, dir });
   await page.eval(`brush.start=16;brush.tip=5;Object.assign(again,{free:true,branch:false});if(typeof attach==='object')attach.fit=true;createProject('blank').then(()=>{m.groups=${JSON.stringify(groups)}.map(s=>({...s,p:s.p.map(([x,y,r])=>[...inv([x,y]),...(r?[r]:[])])}));sync();document.activeElement?.blur();draw()})`);
   await page.until("!working&&!jobs.draft&&!!draftMap");
 };

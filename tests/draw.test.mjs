@@ -9,7 +9,7 @@ const dir = buildPage();
 let page;
 const open = async () => {
   if (page) return;
-  page = await openPage({ still: true, dir });
+  page = await openPage({ still: true, keepMaps: true, dir });
 };
 after(() => page?.close());
 const fresh = async () => {

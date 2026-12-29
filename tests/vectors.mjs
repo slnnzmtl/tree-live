@@ -35,7 +35,7 @@ const reset = `
 
 /** { state: { "knobs.gain": 1.37, … } } from the page posing as the Mac app. */
 export async function capture() {
-  const out = {}, page = await openPage({ native: true });
+  const out = {}, page = await openPage({ native: true, still: true });
   try {
     await page.eval("$('syphon').click()");
     await page.until("syphon&&!working&&!jobs.air&&!jobs.draft&&orbs.six&&mapData");

@@ -13,7 +13,7 @@ const TREE = [
   { n: "Cutout 1", poly: true, cut: true, g: 2, p: [[1400, 600], [1600, 600], [1600, 800], [1400, 800]] },
 ];
 const fresh = async () => {
-  page ??= await openPage({ still: true, dir });
+  page ??= await openPage({ still: true, keepMaps: true, dir });
   await page.eval(`createProject('blank').then(()=>{zoom(.01);m.groups=${JSON.stringify(TREE)}.map(s=>({...s,p:s.p.map(([x,y,r])=>[...inv([x,y]),...(r?[r]:[])])}));m.on=[true,true,true,true];m.root=null;historyStack=[];future=[];pickNone();$('nodes').checked=true;$('mode').selectedIndex=0;sync();document.activeElement?.blur();draw()})`);
 };
 /** Press at a, move through the other places, let go; places in pixels of the picture. up: false holds the button. */

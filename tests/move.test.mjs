@@ -57,7 +57,7 @@ const dir = buildPage();
 let page;
 after(() => page?.close());
 const fresh = async (groups = TREE) => {
-  page ??= await openPage({ still: true, dir });
+  page ??= await openPage({ still: true, keepMaps: true, dir });
   await page.eval(`createProject('blank').then(()=>{m.groups=${JSON.stringify(groups)}.map(s=>({...s,p:s.p.map(([x,y,r])=>[...inv([x,y]),...(r?[r]:[])])}));m.on=[true,true,true,true];m.root=null;historyStack=[];future=[];pickNone();$('nodes').checked=true;$('mode').selectedIndex=0;sync();document.activeElement?.blur();draw()})`);
   await page.until("!working&&!jobs.draft&&!!draftMap");
 };
