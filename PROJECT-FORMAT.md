@@ -134,6 +134,8 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `sound` | it answers sound |
 | `color` | optional: `own`, `match`, turned to the colour of the tree scene, or `contrast`, turned to the opposite. Missing: `own` |
 | `hue` | optional: turns its colours on from there, −180 to 180 degrees. Missing: 0 |
+| `onBeat` | optional: its act is strongest on a beat. Missing: `false` |
+| `hitsTree` | optional: its act sets off the impulse of the tree. Missing: `false` |
 
 An older Tree Live opens a file with the optional fields without them, and drops them when it saves.
 

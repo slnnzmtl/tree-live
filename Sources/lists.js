@@ -41,7 +41,7 @@ const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180]
 const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175],hue:[-180,180]},creatureColors=['own','match','contrast'];
 // The hue each of them has by itself, in degrees: the one its body shows most. “Match” and “Contrast” turn it from here.
 const creatureHues={watcher:185,weaver:0,serpent:110,centipede:265,mantis:85,kraken:262,skull:38,scorpion:32,parasite:357,leviathan:337,wraith:206,swarm:191,santa:355,mermaid:200,leshiy:100};
-const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true,color:'own',hue:0});
+const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true,color:'own',hue:0,onBeat:false,hitsTree:false});
 const backAll=backNames.map((_,i)=>i);
 // The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.
 const backDefaults=[[40,100,0,100,70,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,30,0,0,60],[45,100,0,100,70,30,0,0,50],[45,100,0,100,90,30,0,0,50],[50,100,0,100,70,30,0,0,60],[60,100,0,100,70,24,0,0,100],[40,100,0,100,60,36,0,0,50],[35,100,0,100,70,40,0,0,70],[100,100,0,100,60,0,0,0,0],

@@ -691,6 +691,13 @@ const creatureArt=(()=>{
    const u=(t*.62)%1;for(const way of routes){const n=way.length-1,points=stretch(way,u*n,min(n,(u+.25)*n));if(!L.room(points.length,6*points.length))break;for(let j=1;j<points.length;j++)L.line(points[j-1],points[j],color+'b0',5)}
   })
  }
+ // A strike: a spark where it looked, and one ring that runs over the wood from there.
+ function strikes(L,c,kind){
+  for(const w of c.rings){
+   const u=w.t/CRE_STRIKE.ring,r=90+1010*(1-(1-u)**2),left=1-smooth(u);if(!L.room(20,2000))return;
+   L.fade(left,()=>{for(const [color,wide] of [[cues[kind]+'66',110],[cues[kind],40],[wakeLight,11]])pulse(L,w.at,r,wide,color);flare(L,kind,w.at,46*(1-u),c.clock)})
+  }
+ }
  // Light and three rings run over the wood from where it looked.
  const wakes={scorpion:{late:.17},santa:{late:.23},kraken:{back:true},leviathan:{back:true},wraith:{back:true},parasite:null,mantis:null,leshiy:null};
  function woodWake(L,w,kind,t){
@@ -715,13 +722,13 @@ const creatureArt=(()=>{
  const acts={
   // Rays from the Watcher, a beam to where it looked, and eyes that open on the branches.
   watcher(L,w,t,front,c,routes){
-   const at=creatureAt(c),s=c.scale,k=gate(t,0,.16,.57,.97)*w.power,p=w.at;
+   const at=creatureAt(c),s=c.scale,k=gate(t,0,.16,.7,.99)*w.power,p=w.at;
    if(!front){if(L.room(32,200))for(let i=0;i<32;i++){const d=polar(i*tau/32+.26*t);L.line(add(at,d,max(150,215*s)),add(at,d,1250),rays[i%2?0:1],i%2?2:11)}return}
    if(k<=.015||!L.room(200,40000))return;
    const from=add(at,unit(sub(p,at)),min(dist(p,at),96*s*(1+.81*k))),lens=mix(from,p,rise(t,.015,.155));streak(L,[from,lens],streaks[0],22*k);flare(L,'watcher',lens,53*k,c.clock);
    if(routes.length)for(let i=0;i<18;i++){
     const q=anchor(routes,i),late=.078+.014*(i%7),u=gate(t,late,late+.16,.69,.98);if(!u)continue;
-    L.fade(.88*u*(1-rise(t,.41,.67)),()=>streak(L,[lens,mix(lens,q,rise(t,late,late+.13))],streaks[i%2?1:2],6*w.power));
+    L.fade(.88*u*(1-rise(t,.55,.8)),()=>streak(L,[lens,mix(lens,q,rise(t,late,late+.13))],streaks[i%2?1:2],6*w.power));
     const r=(28+44*noise(i))*w.power*u;L.stamp('aura',q,r*2);stare(L,q,r,unit(sub(p,q)),u,c.effort)
    }
   },
@@ -758,7 +765,7 @@ const creatureArt=(()=>{
   },
   // The picture cracks open along the gaze, with fire in the crack.
   centipede(L,w,t,front,c){
-   const k=gate(t,0,.17,.52,1)*w.power;
+   const k=gate(t,0,.17,.7,1)*w.power;
    if(front){for(let i=0;i<c.spine.length;i+=3){const u=clamp(1-abs(i/78-t*1.7)*5,0,1);if(u)L.stamp('ember',c.spine[i],82*u)}return}
    if(k<.004||!L.room(620,12000))return;
    L.at(w.at[0],w.at[1],angle(w.dir),1,()=>{
@@ -772,7 +779,7 @@ const creatureArt=(()=>{
   // Two cuts across the picture. The shader moves the pieces apart, see cut below; here are the blades and what flies off.
   mantis(L,w,t,front,c){
    if(!front||!L.room(170,3000))return;
-   const b=gate(t,.11,.3,.62,.96)*w.power,q=cross(w);
+   const b=gate(t,.11,.3,.74,.98)*w.power,q=cross(w);
    for(const side of [-1,1]){
     const start=side<0?.015:.133,u=rise(t,start,start+.16),left=1-rise(t,start+.18,.79),x=-1730+3460*u,wide=(13+55*b)*left;if(!u||!left)continue;
     L.fade(left,()=>L.at(q[0],q[1],side*.56,1,()=>{
@@ -807,7 +814,7 @@ const creatureArt=(()=>{
   },
   // Lightning strikes where the sting points, and jumps on to the branches.
   scorpion(L,w,t,front,c,routes){
-   const u=gate(t,.1,.178,.43,.96)*w.power,p=w.at,seed=floor(t*11);if(!u)return;
+   const u=gate(t,.1,.178,.66,.98)*w.power,p=w.at,seed=floor(t*11);if(!u)return;
    if(front){
     if(!L.room(180,2000))return;
     const start=[p[0]+195*sin(8*t),-36];bolt(L,start,p,seed,16*u,streaks[4],28);bolt(L,add(start,[113,0]),p,seed+29,6*u,streaks[5],28);L.stamp('ember',p,314*u);flare(L,'scorpion',p,95*u,c.clock);return
@@ -911,14 +918,14 @@ const creatureArt=(()=>{
    * The Mantis: where its cuts cross, how far they gape and how much of that shows. On the wood alone the picture stays whole.
    */
   extra(kind,c,wood,listed){
-   if(kind==='watcher')return {creP8:[c.waves.reduce((most,w)=>max(most,gate(w.t/w.span,0,.16,.57,.97)*w.power*shows(w)),0),0,+listed,0]};
+   if(kind==='watcher')return {creP8:[c.waves.reduce((most,w)=>max(most,gate(w.t/w.span,0,.16,.7,.99)*w.power*shows(w)),0),0,+listed,0]};
    if(kind!=='mantis'||wood)return {};
    // While one act gives way to the next the cut slides over, by how far each of the two gapes.
-   let at=[0,0],sum=0,most=0;for(const w of c.waves){const b=gate(w.t/w.span,.11,.3,.62,.96)*w.power*shows(w);at=add(at,cross(w),b);sum+=b;most=max(most,b)}
+   let at=[0,0],sum=0,most=0;for(const w of c.waves){const b=gate(w.t/w.span,.11,.3,.74,.98)*w.power*shows(w);at=add(at,cross(w),b);sum+=b;most=max(most,b)}
    return most?{creP1:[at[0]/sum,at[1]/sum,most,smooth(min(1,most*16))]}:{}
   },
   /** Puts a creature on the list, in the order it is drawn. routes: the branches, see creatureRoutes. */
-  draw(L,kind,c,routes){const at=creatureAt(c),s=c.scale;L.clear();L.keep(...bodies[kind]);cue(L,c,kind,routes);spectacle(L,c,kind,routes,false);
+  draw(L,kind,c,routes){const at=creatureAt(c),s=c.scale;L.clear();L.keep(...bodies[kind]);cue(L,c,kind,routes);strikes(L,c,kind);spectacle(L,c,kind,routes,false);
    // The Watcher has a shader of its own: only what it does to the picture is on its list.
    if(rigs[kind])L.fade(kind==='santa'?1-reveal(c):1,()=>{L.stamp('shade',at,350*s,350*s,.85);L.stamp('aura',at,(315+min(1,c.effort)*110)*s)});rigs[kind]?.(L,c,at,routes);
    L.keep(0,0);spectacle(L,c,kind,routes,true);

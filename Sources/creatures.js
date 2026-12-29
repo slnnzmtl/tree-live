@@ -43,7 +43,10 @@ function creLock(on=!creLocked){if(!creCan())return;creLocked=on;creShow()}
 function creCenter(){if(!creCan())return;creDrop();creLocked=false;beastie.homing=true;creShow()}
 // One source holds a charge; another one neither takes it over nor lets it go.
 function creWind(by){if(!creCan()||creBy)return false;creBy=by;creatureCharge(beastie);return true}
-function creLoose(by){if(creBy!==by)return;creBy=null;if(!creCan()||!creatureFire(beastie))creatureCalm(beastie)}
+// A tap is a strike, a longer hold the act of its kind.
+function creLoose(by){if(creBy!==by)return;creBy=null;const strike=beastie.charge<CRE_TAP;if(!creCan()||!creatureFire(beastie,{strike,delay:cre.onBeat?creWait(strike):0}))creatureCalm(beastie)}
+/** How long it stays drawn back, in seconds, so that it is strongest on a beat: the next one it can reach. One that would come a moment late goes at once. */
+function creWait(strike){const spb=60/num('tempo'),late=(beat+creaturePeak(creShown,beastie.charge,strike)/spb)%1;return late<.08?0:(1-late)*spb}
 
 // The keys of the creature, by their place on the keyboard. True when the key was one of them.
 function creKey(e){
@@ -96,7 +99,8 @@ for(const b of document.querySelectorAll('.creAct')){
 }
 addEventListener('pointerup',e=>creLoose(e.pointerId),true);
 creHit($('creOn'),creSwitch);creHit($('creMode'),creMode);creHit($('creLock'),()=>creLock());creHit($('creMenuLock'),()=>creLock());creHit($('creCenter'),creCenter);creHit($('creMenuOn'),creSwitch);
-creHit($('creSnd'),()=>creSet({sound:!cre.sound}));
+const creSwitches={creSnd:'sound',creBeat:'onBeat',creHits:'hitsTree'};
+for(const id in creSwitches)creHit($(id),()=>creSet({[creSwitches[id]]:!cre[creSwitches[id]]}));
 for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':');creHit(b,()=>creSet({[key]:v}))}
 
 // Size, speed and brightness. The menu has a second slider for the size, on the same value.
@@ -110,7 +114,7 @@ for(const id in creSliders){
 function creShow(){
  for(const id in creSliders){const v=String(cre[creSliders[id]]);if($(id).value!==v)$(id).value=v;$(id+'O').textContent=v+(id==='creHue'?'°':'%')}
  for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':'),on=cre[key]===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
- sw('creSnd',cre.sound);creBarShown='';creBar()
+ for(const id in creSwitches)sw(id,cre[creSwitches[id]]);creBarShown='';creBar()
 }
 /** Called once a frame too: the row says what is true now. */
 function creBar(){
@@ -124,7 +128,7 @@ function creBar(){
  $('creName').firstChild.data=on?name+' ▾':'Creatures ▾';$('creName').title=wood?'Creature: '+name:NO_WOOD;
  $('creMode').firstChild.data=creManual()?'Manual ':'Auto ';$('creMode').title=(creManual()?'You lead the creature':'The creature moves by itself')+' · M';
  for(const id of ['creLock','creMenuLock']){$(id).firstChild.data=creLocked?'Locked ':'Lock ';active(id,creLocked);$(id).setAttribute('aria-pressed',creLocked);$(id).title='Keep the gaze on its point · Y'}
- for(const b of document.querySelectorAll('.creAct')){b.querySelector('span').firstChild.data=act+' ';b.title='Hold to charge, let go: '+act.toLowerCase()+' · I'}
+ for(const b of document.querySelectorAll('.creAct')){b.querySelector('span').firstChild.data=act+' ';b.title='Tap: strike. Hold to charge, let go: '+act.toLowerCase()+' · I'}
  $('creMode').hidden=!on;$('creLock').hidden=$('creActBar').hidden=!on||!creManual();
  for(const id of ['creMenuLock','creActMenu','creCenter'])$(id).disabled=!ready;
  $('creHint').textContent=!wood?NO_WOOD:!creManual()?'Drag the picture, or press H J K U, to take over.':!cre.on?'Press C to bring it in.':'Point to look, drag to move, H J K U move it, Shift with them moves the gaze.';
@@ -175,14 +179,17 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.prevent
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
  if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
- if((creHeld.size||creBy||creDrag||beastie.homing)&&!creCan())creDrop();
+ if((creHeld.size||creBy||creDrag||beastie.homing||beastie.release)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap=creLevel>0?creSwap-dt/.12:0;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.12);
  // Paused, it takes only the one step that seats it, or it would not show at all after C, another kind or another map.
  if((moving||!creatureSeated(beastie,creShown))&&creLevel>0&&!onDraft()){
   const dir=[0,0],gaze=[0,0];for(const [k,look] of creHeld){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
-  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze})
+  const peaks=beastie.peaks;
+  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze});
+  // The impulse of the tree, as from its own button, at the moment the act is strongest.
+  if(cre.hitsTree&&beastie.peaks!==peaks)drop=1
  }
  creBar()
 }
