@@ -41,10 +41,13 @@ function drawPlates(list){
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,count);gl.disable(gl.BLEND);gl.bindVertexArray(null);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.softTo);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,P.to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null)
 }
-// The second pass, over the picture tree.glsl has just made. list: the plates, for every kind but the Watcher.
+// The second pass, over the picture tree.glsl has just made. list: the plates; the Watcher has some only during its act.
 function drawCreature(list=creThings){
  if(vf[FRAME['creA.kind']]<.5)return;
- if(vf[FRAME['creA.kind']]>1.5){if(!list.length)return;drawPlates(list)}
+ const plated=vf[FRAME['creA.kind']]>1.5;
+ // The Mantis cuts the picture itself: a copy of it goes to unit 4.
+ if(plated&&vf[FRAME['creP1.y2']]>0){gl.activeTexture(gl.TEXTURE4);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,gpu.width,gpu.height,0);gl.activeTexture(gl.TEXTURE0)}
+ if(plated||vf[FRAME['creP8.x2']]>.5){if(!list.length)return;drawPlates(list)}
  gl.useProgram(creatureProgram);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  creatureUniforms.forEach((u,i)=>u&&gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
  gl.disable(gl.BLEND);gl.useProgram(program)
@@ -54,10 +57,10 @@ function opticalSetup(){
  const program=buildProgram('#define OPTICAL\n'+opticalFragment+fragment),at=n=>gl.getUniformLocation(program,n);
  gl.useProgram(program);gl.uniform1i(at('atlas'),0);return {program,uniforms:FRAME_NAMES.map(at),sizeAt:at('resolution')}
 }
-// The first pass: one frame, into whatever is bound.
+// The first pass: one frame, into whatever is bound. Afterwards the program and its size are those of the output again.
 function drawShow(v,w=gpu.width,h=gpu.height){
  const more=v[FRAME['backA.id']]>11.5||(v[FRAME['backD.mix']]>.001&&v[FRAME['backD.previous']]>11.5),P=more?optical:{program,uniforms,sizeAt};
- gl.useProgram(P.program);gl.uniform2f(P.sizeAt,w,h);P.uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(program)
+ gl.useProgram(P.program);gl.uniform2f(P.sizeAt,w,h);P.uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(program);gl.uniform2f(sizeAt,gpu.width,gpu.height)
 }
 function setup(){
  if(bridge){gpu.width=960;gpu.height=540}
@@ -65,7 +68,8 @@ function setup(){
  if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
  program=buildProgram(fragment);optical=opticalSetup();creatureProgram=buildProgram(creatureFragment);
  gl.useProgram(creatureProgram);creatureUniforms=FRAME_NAMES.map(n=>gl.getUniformLocation(creatureProgram,n));gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),gpu.width,gpu.height);gl.uniform1i(gl.getUniformLocation(creatureProgram,'atlas'),0);
-gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);platesSetup();
+gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);gl.uniform1i(gl.getUniformLocation(creatureProgram,'below'),4);platesSetup();
+ gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);

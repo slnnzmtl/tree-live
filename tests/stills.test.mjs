@@ -12,6 +12,7 @@ const tiny = async (p, wait) => {
   await wait();
   // What was drawn for the console left the output its own size.
   assert.deepEqual(await p.eval("[...gl.getParameter(gl.VIEWPORT)]"), [0, 0, 16, 9]);
+  assert.deepEqual(await p.eval("[...gl.getUniform(program,sizeAt)]"), [16, 9]);
   await output(160, 90);
 };
 
