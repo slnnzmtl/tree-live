@@ -11,7 +11,7 @@ const states = {
   start: "",
   // Between two scenes and two backgrounds, everything on.
   busy: `
-    set({gain:137,hue:40,pulse:64,vignette:36});scene=6;previous=3;duration=8;fade=2;
+    set({gain:137,hue:40,pulse:64,vignette:35});scene=6;previous=3;duration=8;fade=2;
     levels=[.61,.42,.23];tmBase=1000;tm=1012.5;tmOldOff=4000;beat=4096*2+17.05;drift=5.37;drop=.45;modGain=.9;modHue=12;
     back.on=true;back.follow=true;back.mode=3;backPrev=1;backDur=4;backFade=1;backLevel=.8;backTime=333.25;backBase=300;backOldOff=2000;
     back.sets[3]=[45,100,25,120,80,30,15,0,60];back.sets[1]=[60,100,-35,90,55,44,-20,0,0];

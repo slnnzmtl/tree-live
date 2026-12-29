@@ -29,12 +29,10 @@ test("Impulse can be read at rest, under the pointer and while it fires, and is 
   const lime = "rgb(189, 255, 87)", rest = await look();
   assert.ok(rest[0] && rest[1] !== lime);
   await p.click("#hit", ...at);
-  await nap(200);
   const fired = await look();
   assert.deepEqual(fired, [true, lime]);
   // The pointer is still on it.
-  await p.until("!$('hit').classList.contains('fired')");
-  await nap(400);
+  await p.until("!$('hit').classList.contains('fired')&&!$('hit').getAnimations().length");
   const over = await look();
   assert.ok(over[0] && over[1] !== lime, over.join());
 }));
