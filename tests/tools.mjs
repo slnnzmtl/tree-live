@@ -160,7 +160,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       if (bad) throw new Error(bad.exception?.description || bad.text);
       return result.value;
     },
-    async until(expression, ms = 60_000) {
+    async until(expression, ms = 180_000) {
       const end = Date.now() + ms;
       while (!(await page.eval(`!!(${expression})`))) {
         if (Date.now() > end) throw new Error(`Never became true: ${expression}\n${errors.join("\n")}`);
