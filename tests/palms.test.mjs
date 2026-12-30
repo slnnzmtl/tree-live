@@ -8,7 +8,7 @@ import { ROOT, SOURCES, atlas, buildPage, openPage } from "./tools.mjs";
 
 const dir = buildPage(), W = 480, H = 270;
 const mask = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/palms.json"), "utf8"));
-const P = new Function(["paths.js", "lists.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {newProject,upgradeProject,projectSettings,importLegacySettings,projectProblem}")();
+const P = new Function(["paths.js", "lists.js", "objects/table.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {newProject,upgradeProject,projectSettings,importLegacySettings,projectProblem}")();
 const project = () => JSON.parse(fs.readFileSync(path.join(ROOT, "Palms/Palms.treelive"), "utf8"));
 
 /** Pictures of frames over a mask as the page draws them, bottom row first. */

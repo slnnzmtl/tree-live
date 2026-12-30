@@ -11,7 +11,7 @@ import path from "node:path";
 import test, { after } from "node:test";
 import { ROOT, SOURCES, buildPage, openPage } from "./tools.mjs";
 
-const P = new Function(["paths.js", "lists.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
+const P = new Function(["paths.js", "lists.js", "objects/table.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
   ";return {newProject,upgradeProject,projectProblem,projectSettings,importLegacyMask,importLegacySettings,jpegSize}")();
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8"));
 const blank1 = read("blank.treelive"), full1 = read("full.treelive"), blank = P.upgradeProject(blank1), items2 = read("items.treelive"), full = P.upgradeProject(items2), latest = read("backgrounds.treelive"), mask = read("legacy-mask.json"), settings = read("legacy-settings.json");
@@ -186,7 +186,7 @@ test("a mask with endless lines is refused before anything has to draw it", () =
 });
 
 test("a project from a newer version is refused in its own words", () => {
-  assert.match(P.projectProblem({ ...full, version: 4, show: "something new" }), /newer version of Tree Live/);
+  assert.match(P.projectProblem({ ...full, version: 5, show: "something new" }), /newer version of Tree Live/);
   for (const version of [undefined, 0, 1.5, "1"]) assert.match(P.projectProblem({ ...full, version }), /version must be/);
 });
 

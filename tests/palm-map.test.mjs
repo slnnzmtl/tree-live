@@ -248,3 +248,44 @@ test("nothing of another venue is seen while a project comes in, and a map that 
   assert.deepEqual(await page.eval("[asked,JSON.parse(draftText).table.fit.leaf]"), [2, 24]);
   await page.eval("worker.postMessage=realPost;0");
 });
+
+test("the owners of a part go with it through rename, copy, split and join, and parts of different owners are not joined", async () => {
+  await fresh();
+  const own = () => page.eval("palms.surfaces.filter(r=>/^(Broken|West . leaf 1)/.test(r.contour)).map(r=>[r.light,r.creature,r.ribs])");
+  await page.eval("palmEdit(()=>{Object.assign(palms.surfaces.find(r=>r.contour==='West · leaf 1'),{light:'ec',creature:'h',ribs:'own'})});0");
+  assert.equal(await page.eval("hasDraft()"), true, "an owner waits in the draft like an outline");
+  await pick("West · leaf 1");
+  await page.eval("palmRename(choose(),'Broken frond');$('palmCopy').click();0");
+  assert.deepEqual(await own(), [["ec", "h", "own"], ["ec", "h", "own"]]);
+  const both2 = "pickSet(new Map(m.groups.filter(s=>/^Broken/.test(s.n)).map(s=>[s,everyPoint(s)])),m.groups[0],0);sync();$('palmJoin').click();0";
+  await page.eval("palmEdit(()=>{palms.surfaces.find(r=>r.contour==='Broken frond 2').light='wc'});" + both2);
+  assert.equal((await own()).length, 2);
+  assert.match(await page.eval("$('msg').textContent"), /Not joined: these parts/);
+  await page.eval("$('undo').click();" + both2);
+  assert.deepEqual(await own(), [["ec", "h", "own"]]);
+  const [x, y] = await page.eval("(c=>[c.reduce((s,p)=>s+p[0],0)/c.length,c.reduce((s,p)=>s+p[1],0)/c.length])(choose().p)");
+  await page.eval(`palmSplit(choose(),[[${x},${y - 400}],[${x},${y}],[${x},${y + 400}]]);0`);
+  assert.deepEqual(await own(), [["ec", "h", "own"], ["ec", "h", "own"]]);
+  await page.eval("while(historyStack.length)$('undo').click();0");
+});
+
+test("a palm that is gone leaves its id to no other one, and its copy has the same bindings", async () => {
+  await fresh();
+  const r = await page.eval(`(()=>{const out=[];palmEdit(()=>{const p=addPalm('New');p.canopy={...canopy0(),rig:'spirit'};out.push(p.id);palms.surfaces[0].light=p.id});
+    palmEdit(()=>{palms.palms.pop()});palmEdit(()=>{out.push(addPalm('Newer').id)});return out})()`);
+  assert.notEqual(r[0], r[1]);
+  await page.eval("while(historyStack.length)$('undo').click();palmEdit(()=>{palms.palms.find(p=>p.id==='wc').canopy={...canopy0(),rig:'watcher',zone:2}});palmWhole('wc');$('palmCopy').click();0");
+  assert.deepEqual(await page.eval("palms.palms.filter(p=>p.canopy).map(p=>[p.name,p.canopy.rig,p.canopy.zone])"), [["West", "watcher", 2], ["West copy", "watcher", 2]]);
+  await page.eval("while(historyStack.length)$('undo').click();0");
+});
+
+test("bindings make the file version 4, also when only the draft has them; a compatible copy goes without and leaves the project alone", async () => {
+  await fresh();
+  assert.equal(await page.eval("snapshot().version"), 3);
+  await page.eval("palmEdit(()=>{palms.surfaces[0].light='ec'});0");
+  assert.deepEqual(await page.eval("(p=>[p.version,!!p.draft,projectProblem(p),upgradeProject(p).draft.player.surfaces[0].light])(snapshot())"), [4, true, "", "ec"]);
+  assert.deepEqual(await page.eval("(({project:p,left})=>[p.version,left,projectProblem(p),p.draft.player.surfaces[0].light??null,palms.surfaces[0].light])(compatibleCopy(snapshot()))"),
+    [3, ["who lights and sits on which part"], "", null, "ec"]);
+  await page.eval("while(historyStack.length)$('undo').click();0");
+  assert.equal(await page.eval("snapshot().version"), 3);
+});

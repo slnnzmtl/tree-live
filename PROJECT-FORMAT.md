@@ -1,4 +1,4 @@
-# The `.treelive` file, version 3
+# The `.treelive` file, versions 3 and 4
 
 One tree and its show in one file: the photo, the mask, the circles and every setting that travels with the show. It is JSON in UTF-8. `Sources/project.js` reads and checks it; `tests/fixtures/projects/` holds a blank and a full example.
 
@@ -16,7 +16,7 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | Field | Value |
 |---|---|
 | `format` | always `"treelive"` |
-| `version` | `3` |
+| `version` | `3`, or `4` when `player` or `draft.player` holds bindings of the canopy show, see [Bindings](#bindings) |
 | `id` | 8 to 64 letters, digits or dashes. Stays the same for the life of the project; the autosave is kept under it |
 | `name` | 1 to 200 characters, not only spaces |
 | `output` | `width` 1920 and `height` 1080, the only size so far |
@@ -153,6 +153,18 @@ Where it stands, where it looks and what a hand is doing with it are never saved
 
 Optional: the palm show of Tree Live. `on` is `true` or `false`; `look` is `auto`, `sap`, `helix`, `canopy` or `rest`. Left out while it is off and on `auto`, and a file without it opens with the palm show off: no project turns it on by being a project of palms. Palm Live does not use it and keeps it. An older version opens the file without it and drops it when it saves. The queues of `tree` and `background` hold no looks of the palms.
 
+### `canopy`
+
+Optional: the canopy show, left out while it is as the program starts it. The version stays: an older one opens the file without it and drops it when it saves.
+
+| Field | Value |
+|---|---|
+| `effect` | 0 to 15: Original, Acid Scales, Deep Tide, Cinders, Twin Snakes, Prism Fan, Eclipse, Spectrum, Shockwave, Voltage, Lotus, Crystal, Vortex, Op Spiral, Oil Slick, Third Eye |
+| `auto`, `set`, `bars`, `rate` | whether the effects take turns, from `rave`, `roots` or `both`, every 32, 64 or 128 beats, at 0.5, 1 or 1.5 times the speed |
+| `mode` | how the crowns take turns: `chase`, `tide` or `steady` |
+| `cast` | the creatures of the crowns: `all`, `trio` (not on small crowns) or `off` |
+| `sway`, `drift`, `size`, `dark` | movement of the leaves 0 to 140, drift of the colours 0 to 100, size of the creatures 60 to 130, how much stays dark 0 to 100 |
+
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
 
 ## `player`
@@ -168,9 +180,29 @@ What the outlines of the mask are as palms. It names contours of the mask; whate
 | `surfaces` | 0 to 150 of `id`, `contour` (the name of a contour of the mask), `kind` `trunk` or `leaf`, `palm` (an `id` of `palms`) and `on`. Only these get light. One whose contour is not in the mask, or is there twice, gets none |
 | `guides` | 0 to 100 of `id`, `line` (the name of a branch of the mask, a rib) and `palm`. They steer the movement and give no light |
 
-An `id` is unique in its list. That an alignment was approved is not in the file: it belongs to the computer and its projector.
+An `id` is unique in its list. An `id` of a palm that a binding still names is not given to another palm. That an alignment was approved is not in the file: it belongs to the computer and its projector.
 
 A contour of the mask with `g` 0 is an outline of a trunk or a leaf: which of the two, `kind` says. `g` 1 is a rib, `g` 2 a cutout, which darkens every outline. An outline without a surface gets no light. A name that is missing or there twice is not repaired when the file is read: that surface or rib is left out, its light too, and Map lists it for somebody to settle. Nothing else lights up in its place.
+
+### Bindings
+
+Who lights, moves and sits on which part. All are optional, in both programs. A project with any of them, in `player` or in `draft.player`, is written as version 4: they are set by hand at the place, and an older version, which would drop them, refuses the file. Without them the file is version 3, also when `show.canopy` is there. “Compatible copy” writes a version 3 file without both.
+
+`canopy` of a palm, all of it or nothing:
+
+| Field | Value |
+|---|---|
+| `zone` | 0, 1 or 2 from left to right, or `null`: from its place on the picture |
+| `follow` | the `id` of the palm whose light it takes, or `null`. One that follows another palm itself cannot be followed |
+| `centre` | the `id` of the palm whose middle its effects use, or `null` for that of its light |
+| `rig` | the creature on its crown: `none`, `watcher` or `spirit` |
+| `offset`, `scale` | of that creature: `[x, y]` from `hub` in the coordinates of the mask, and 25 to 200 % |
+| `small` | `true` for a small crown, which answers the others |
+| `phase`, `delay`, `gain` | 0 to 1, 0 to 8 beats, 0 to 200 % |
+
+On a surface: `light` and `creature`, the `id` of another palm than its own, and `ribs`: `own` when its light follows only ribs of its own palm. Where two surfaces overlap, the later one in the list is in front.
+
+An `id` that is not in `palms` does not make the file damaged. The part then has the light of its own palm, or the palm has no creature, and a message says so. Nothing else takes its place.
 
 ### The table of a draft
 

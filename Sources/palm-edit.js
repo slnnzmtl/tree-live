@@ -28,10 +28,10 @@ function palmEdit(run){
 }
 // Contours that go take their rows with them.
 function palmGone(list){if(!palms)return;const names=new Set(list.map(s=>s.n));palms.surfaces=palms.surfaces.filter(r=>!names.has(r.contour)||m.groups.some(s=>s.n===r.contour));palms.guides=palms.guides.filter(r=>!names.has(r.line)||m.groups.some(s=>s.n===r.line))}
-function bindPart(s,kind,id,on=true){if(kind==='rib')palms.guides.push({id:freeId(palms.guides,'g'),line:s.n,palm:id});else palms.surfaces.push({id:freeId(palms.surfaces,'s'),contour:s.n,kind,palm:id,on})}
+function bindPart(s,kind,id,on=true,own=null){if(kind==='rib')palms.guides.push({id:freeId(palms.guides,'g'),line:s.n,palm:id});else palms.surfaces.push({id:freeId(palms.surfaces,'s'),contour:s.n,kind,palm:id,on,...partOwn(own)})}
 function addPalm(name,role='far'){
  if(palms.palms.length>=PALMS_MAX)throw Error('There are '+PALMS_MAX+' palms already, the most there can be.');
- let n=name,i=2;while(palms.palms.some(p=>p.name===n))n=name+' '+i++;const p={id:freeId(palms.palms,'p'),name:n,hub:null,role};palms.palms.push(p);return p
+ let n=name,i=2;while(palms.palms.some(p=>p.name===n))n=name+' '+i++;const p={id:freePalmId(palms),name:n,hub:null,role};palms.palms.push(p);return p
 }
 // Where a new part goes: to the palm that is selected, else to the one it lies on or next to, else to a new one. The first two of a kind get the leading parts of the show.
 function palmUnder(p,what){
@@ -104,17 +104,18 @@ function palmDone(){
 
 // Edits of parts.
 function palmSplit(s,line){
- palmEdit(()=>{const [a,b]=palmKit.halves(s,line),r=rowFor(s);if(a.length<3||b.length<3)return false;const n=freeName(s.n),t={...copy(s),n,p:b};s.p=a;m.groups.splice(m.groups.indexOf(s)+1,0,t);if(r)bindPart(t,r.kind,r.palm,r.on);pickWhole(s)})
+ palmEdit(()=>{const [a,b]=palmKit.halves(s,line),r=rowFor(s);if(a.length<3||b.length<3)return false;const n=freeName(s.n),t={...copy(s),n,p:b};s.p=a;m.groups.splice(m.groups.indexOf(s)+1,0,t);if(r)bindPart(t,r.kind,r.palm,r.on,r);pickWhole(s)})
 }
 const palmJoinable=()=>{const l=palmPicked().filter(rowFor);return !picked.palm&&l.length>1&&l.every(s=>!s.lock&&rowFor(s).kind===rowFor(l[0]).kind&&rowFor(s).palm===rowFor(l[0]).palm&&rowFor(s).on===rowFor(l[0]).on)?l:null};
 /** Several parts of one kind become one, or as many as do not touch. A gap between them stays a gap. */
 function palmJoin(){
  const l=palmJoinable();if(!l)return;const {outer,holes}=palmKit.united(l.map(curveOf),k());if(!outer.length)return;
  const seenIn=m.groups.find(s=>!l.includes(s)&&rowFor(s)&&holes.some(h=>palmKit.showsIn(sample(h,true),curveOf(s))));
+ if(l.some(s=>!sameOwn(rowFor(s),rowFor(l[0]))))return say('Not joined: these parts take their light, creature or ribs from different palms.');
  if(seenIn)return say('Not joined: “'+seenIn.n+'” shows through a hole between them and would go dark.');
  palmEdit(()=>{
   const row=copy(rowFor(l[0])),at=m.groups.indexOf(l[0]),first=l[0].n;m.groups=m.groups.filter(s=>!l.includes(s));palmGone(l);
-  const made=outer.map((p,i)=>{const s={n:freeName(i?first+' part':first),g:0,poly:true,p};m.groups.splice(at+i,0,s);bindPart(s,row.kind,row.palm,row.on);return s});
+  const made=outer.map((p,i)=>{const s={n:freeName(i?first+' part':first),g:0,poly:true,p};m.groups.splice(at+i,0,s);bindPart(s,row.kind,row.palm,row.on,row);return s});
   for(const p of holes)m.groups.push({n:freeName('Cutout'),g:2,poly:true,cut:true,p});pickWhole(made[0])
  })
 }
@@ -122,8 +123,8 @@ function palmJoin(){
 function palmCopy(){
  const l=palmPicked(),whole=palmById(picked.palm);if(!l.length)return;const d=36/k(),aside=q=>[Math.round((q[0]+d)*100)/100,Math.round((q[1]+d)*100)/100,...q.slice(2)];
  palmEdit(()=>{
-  const to=whole&&addPalm(whole.name+' copy');if(to&&whole.hub)to.hub=aside(whole.hub);const made=[];
-  for(const s of l){const r=rowFor(s),g=ribFor(s),{lock,...c}=copy(s);c.n=freeName(to&&s.n.startsWith(whole.name+' · ')?to.name+s.n.slice(whole.name.length):s.n);c.p=c.p.map(aside);m.groups.push(c);if(r||g)bindPart(c,g?'rib':r.kind,to?.id??(r??g).palm,r?.on);made.push(c)}
+  const to=whole&&addPalm(whole.name+' copy');if(to&&whole.hub)to.hub=aside(whole.hub);if(to&&whole.canopy)to.canopy=copy(whole.canopy);const made=[];
+  for(const s of l){const r=rowFor(s),g=ribFor(s),{lock,...c}=copy(s);c.n=freeName(to&&s.n.startsWith(whole.name+' · ')?to.name+s.n.slice(whole.name.length):s.n);c.p=c.p.map(aside);m.groups.push(c);if(r||g)bindPart(c,g?'rib':r.kind,to?.id??(r??g).palm,r?.on,r);made.push(c)}
   if(to){pickNone();picked.palm=to.id}else if(made.length===1)pickWhole(made[0]);else pickSet(new Map(made.map(s=>[s,everyPoint(s)])),made[0],0)
  })
 }

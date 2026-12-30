@@ -6,7 +6,7 @@ import test, { after } from "node:test";
 import { SOURCES, buildPage, openPage } from "./tools.mjs";
 
 const dir = buildPage(); let page;
-const P = new Function(["paths.js", "lists.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {newProject,upgradeProject,projectSettings,importLegacySettings,projectProblem,creatures0,creatureShow0}")();
+const P = new Function(["paths.js", "lists.js", "objects/table.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {newProject,upgradeProject,projectSettings,importLegacySettings,projectProblem,creatures0,creatureShow0}")();
 after(() => page?.close());
 /** go(beats): the show runs on by that many beats at 120 a minute, by hand. shots: the acts, each with its beat. */
 const fresh = `window.nextFrame??=requestAnimationFrame.bind(window);requestAnimationFrame=()=>0;window.shots=[];if(!window.fire0){window.fire0=creatureFire;creatureFire=c=>{const r=fire0(c);if(r)shots.push(Math.round(beat*10)/10);return r}}

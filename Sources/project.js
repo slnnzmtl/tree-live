@@ -1,6 +1,7 @@
 // A project: one tree and its show in one .treelive file, described in PROJECT-FORMAT.md. Below it, the files and saves of 2.0 and older, and how they become part of a project.
 // Nothing here touches the page or changes what it is given, except the …Upgrade functions and nudgeCrown, which work in place.
-const PROJECT_VERSION=3,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x));
+// PROJECT_VERSION is the newest this program reads. What it writes is the oldest that holds the project: 4 only with bindings of objects, see versionOf.
+const PROJECT_VERSION=4,OUTPUT=[1920,1080],clone=x=>JSON.parse(JSON.stringify(x));
 const isObject=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 
 // The shape of the file. Each checker takes a value and its place in the file, and returns a clean copy without unknown fields or throws an Error that names the place.
@@ -95,6 +96,8 @@ const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures
 const stageShape=inRange(0,100),putStage=(show,v)=>{if(v)show.stage=v;else delete show.stage};
 // The palm show as a layer of Tree Live: is it on, and which look; auto goes from one to the next. Off and auto is not written.
 const groveShape=fields({on:yesNo,look:oneOf(['auto','sap','helix','canopy','rest'])}),putGrove=(show,v)=>{if(v&&(v.on||v.look!=='auto'))show.grove=v;else delete show.grove};
+// The canopy show: settings of the show and not of the place, so an older version may drop them, as it does the palm show.
+const canopyShowShape=fields({effect:whole(0,canopyEffects.length-1),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),putCanopy=(show,v)=>{if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={
@@ -109,10 +112,14 @@ const showShape={
 // What Palm Live knows about a mask: which contours are palms, what the light follows on them, and how far inside it stays. Only a project that was in Palm Live carries the field; Tree Live keeps it as it is.
 const slug=is('1 to 12 small letters and digits',v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v));
 const eachOnce=(l,at)=>{is('ids, each once',l=>new Set(l.map(x=>x.id)).size===l.length)(l,at);return l};
+// The bindings of a palm for the canopy show. A name in them that is not in the table is no damage: resolveObjects says so, and nothing takes its place.
+const canopyShape=fields({zone:orNull(whole(0,2)),follow:orNull(slug),centre:orNull(slug),rig:oneOf(canopyRigs),offset:listOf(place,2),scale:inRange(25,200),small:yesNo,phase:inRange(0,1),delay:inRange(0,8),gain:inRange(0,200)});
 const playerShape=(v,at)=>{
+ // A key that may be missing stays missing.
+ const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
  const o=fields({fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
-  palms:listOf(fields({id:slug,name:label(1),hub:orNull(listOf(place,2)),role:oneOf(palmRoles)}),0,PALMS_MAX),
-  surfaces:listOf(fields({id:slug,contour:label(0),kind:oneOf(['trunk','leaf']),palm:slug,on:yesNo}),0,150),guides:listOf(fields({id:slug,line:label(0),palm:slug}),0,100)})(v,at);
+  palms:listOf(more(fields({id:slug,name:label(1),hub:orNull(listOf(place,2)),role:oneOf(palmRoles)}),{canopy:canopyShape}),0,PALMS_MAX),
+  surfaces:listOf(more(fields({id:slug,contour:label(0),kind:oneOf(['trunk','leaf']),palm:slug,on:yesNo}),{light:slug,creature:slug,ribs:oneOf(['own'])}),0,150),guides:listOf(fields({id:slug,line:label(0),palm:slug}),0,100)})(v,at);
  for(const k of ['palms','surfaces','guides'])eachOnce(o[k],at+'.'+k);
  for(const k of ['surfaces','guides'])o[k].forEach((r,i)=>is('one of the palms',p=>o.palms.some(q=>q.id===p))(r.palm,at+'.'+k+'['+i+'].palm'));
  return o
@@ -120,11 +127,20 @@ const playerShape=(v,at)=>{
 // A draft has a table of its own, because its outlines are not those of the applied mask: null when the draft is a tree. A draft without the field is from an older version, see draftTable in palm-map.js.
 const withPlayer=check=>(v,at)=>{const p=check(v,at);if(v.player!==undefined)p.player=playerShape(v.player,'player');if(p.draft&&v.draft.player!==undefined)p.draft.player=orNull(playerShape)(v.draft.player,'draft.player');return p};
 const projectShape=withPlayer(fields({
- format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));if(v.stage!==undefined)putStage(s,stageShape(v.stage,at+'.stage'));if(v.grove!==undefined)putGrove(s,groveShape(v.grove,at+'.grove'));return s}
+ format:oneOf(['treelive']),version:oneOf([3,PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));if(v.stage!==undefined)putStage(s,stageShape(v.stage,at+'.stage'));if(v.grove!==undefined)putGrove(s,groveShape(v.grove,at+'.grove'));if(v.canopy!==undefined)putCanopy(s,canopyShowShape(v.canopy,at+'.canopy'));return s}
 }));
+/** The oldest version that holds a project. Bindings took somebody an evening at the place: a program that would drop them must refuse the file. */
+const versionOf=p=>boundTable(p.player)||boundTable(p.draft?.player)?4:3;
+/** A copy for a program that reads version 3, and what it goes without, in words. */
+function compatibleCopy(p){
+ const o=clone(p),left=[];
+ for(const t of [o.player,o.draft?.player])if(boundTable(t)){if(!left.length)left.push('who lights and sits on which part');for(const q of t.palms)delete q.canopy;for(const r of t.surfaces)for(const k in partOwn(r))delete r[k]}
+ if(o.show.canopy){left.push('the settings of the canopy show');delete o.show.canopy}
+ o.version=versionOf(o);return {project:o,left}
+}
 // The same check, with a message that says which file is at fault.
-function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
+function readShape(p,what){try{const o=projectShape(p,'');o.version=versionOf(o);return o}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
 // Version 1 had no items: every scene of a queue takes the queue's length and its own pair.
 function itemsFrom1(o){
  const show=isObject(o.show)?clone(o.show):o.show;
@@ -155,7 +171,7 @@ const projectId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toS
 // A project with no wood, and the show as the program starts it.
 function newProject(name='Untitled',photo=null){
  return {
-  format:'treelive',version:PROJECT_VERSION,id:projectId(),name,output:{width:OUTPUT[0],height:OUTPUT[1]},photo,
+  format:'treelive',version:3,id:projectId(),name,output:{width:OUTPUT[0],height:OUTPUT[1]},photo,
   mask:{groups:[],width:[1,1,1],edge:[2,1,10],on:[true,true,true],dx:0,dy:0,zoom:1,root:null},draft:null,
   circles:{count:5,size:100,move:40,shade:0,manual:new Array(ORBMAX).fill(null)},
   show:{

@@ -11,7 +11,7 @@ const X = creatureShapes();
 
 const load = (files, names) => new Function(files.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return {${names}}`)();
 const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf,creJolt,creMoment,creaturePeak,CRE_STRIKE,CRE_TAP");
-const P = load(["paths.js", "lists.js", "project.js"], "newProject,projectProblem,projectSettings,importLegacySettings,upgradeProject,creatures0,creatureKinds");
+const P = load(["paths.js", "lists.js", "objects/table.js", "project.js"], "newProject,projectProblem,projectSettings,importLegacySettings,upgradeProject,creatures0,creatureKinds");
 const KINDS = P.creatureKinds, PLATED = KINDS.filter((k) => k !== "watcher");
 // Those that go forward with their act, some way or all of it; the others act where they are.
 const LUNGE = KINDS.filter((k) => S.creActsOf[k].push > .15);

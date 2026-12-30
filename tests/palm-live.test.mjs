@@ -6,7 +6,7 @@ import test, { after } from "node:test";
 import { ROOT, SOURCES, atlas, buildPage, openPage } from "./tools.mjs";
 
 const W = 1920, H = 1080, N = W * H;
-const P = new Function(["paths.js", "lists.js", "palm/grove.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {grove,groveTable,playerFor,upgradeProject,projectProblem,newProject,windSway}")();
+const P = new Function(["paths.js", "lists.js", "palm/grove.js", "objects/table.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return {grove,groveTable,playerFor,upgradeProject,projectProblem,newProject,windSway}")();
 const palms = () => P.upgradeProject(JSON.parse(fs.readFileSync(path.join(ROOT, "Palms/Palms.treelive"), "utf8")));
 const base = palms(), mask = base.mask, table = base.player;
 /** Where the outlines alone, without lines and without a soft edge, are more than nothing. */

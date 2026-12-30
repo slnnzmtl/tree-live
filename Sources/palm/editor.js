@@ -135,7 +135,7 @@ const FULL='There are '+PALMS_MAX+' palms already, the most there can be.',used=
 function addPalm(name,role='far'){
  const l=table().palms;
  if(l.length>=PALMS_MAX){const i=l.findIndex(p=>!used(p.id));if(i<0){say(FULL+' The part belongs to “'+l.at(-1).name+'”.');return l.at(-1)}l.splice(i,1)}
- let n=name,i=2;while(l.some(p=>p.name===n))n=name+' '+i++;const p={id:freeId(l,'p'),name:n,hub:null,role};l.push(p);return p
+ let n=name,i=2;while(l.some(p=>p.name===n))n=name+' '+i++;const p={id:freePalmId(table()),name:n,hub:null,role};l.push(p);return p
 }
 function palmFor(p,what){
  const mine=table().palms.find(q=>q.id===palmOf(sel[0]??{}));if(mine)return mine;
@@ -157,11 +157,12 @@ function join(){
  const l=joinable();if(!l)return;const {outer,holes}=palmKit.united(l.map(s=>shape(s).l),step());if(!outer.length)return;
  // A hole becomes a cutout, and a cutout darkens whatever stands in it.
  const others=groups().filter(s=>!l.includes(s)&&s.g===0&&rowOf(s)),inIt=others.find(s=>holes.some(p=>palmKit.showsIn(sample(p,true),shape(s).l)));
+ if(l.some(s=>!sameOwn(rowOf(s),rowOf(l[0]))))return say('Not joined: these parts take their light, creature or ribs from different palms.');
  if(inIt)return say('Not joined: “'+inIt.n+'” shows through a hole between them and would go dark.');
 
  change(()=>{
   const row=rowOf(l[0]),palm=palmName(row.palm),names=l.map(s=>s.n),place=groups().indexOf(l[0]);proj.mask.groups=groups().filter(s=>!l.includes(s));table().surfaces=table().surfaces.filter(r=>!names.includes(r.contour));
-  sel=outer.map((p,i)=>{const s={n:freeName(palm+' · '+DRAWN[row.kind].toLowerCase()),g:0,poly:true,p};groups().splice(place+i,0,s);table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:row.kind,palm:row.palm,on:row.on});return s});
+  sel=outer.map((p,i)=>{const s={n:freeName(palm+' · '+DRAWN[row.kind].toLowerCase()),g:0,poly:true,p};groups().splice(place+i,0,s);table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:row.kind,palm:row.palm,on:row.on,...partOwn(row)});return s});
   for(const p of holes)groups().push({n:freeName(palm+' · cutout'),g:2,poly:true,p,cut:true});selPalm='';spot=-1
  })
 }

@@ -28,7 +28,7 @@ function snapshot(){
  const mask=maskShape(projectMask(m),'mask'),powered=t=>t&&{...playerShape(t,'The table of the palms'),intensity:palmPower},draft=hasDraft()?{mask,circles:circlesOf(orbs),...(palms||air.table?{player:powered(palms)}:{})}:null,o=config();if(draft)Object.assign(o.orbs,copy(air.circles));
  const p=importLegacySettings(o,{...proj,photo:null,mask:draft?airLocked():mask,draft});
  if(air.table)p.player=powered(air.table);else delete p.player;putGrove(p.show,{on:palmOn,look:palmLook});
- p.show.tree.bassImpulse=bassHit;putCreatures(p.show,creSaved());return p
+ p.show.tree.bassImpulse=bassHit;putCreatures(p.show,creSaved());p.version=versionOf(p);return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
 const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,...(p.show.creatures?.auto?.cast?{creatures:{...p.show.creatures,kind:''}}:{}),scene:0,background:{...p.show.background,mode:0}}});
@@ -173,13 +173,24 @@ async function saveProject(as){
  const lost=!!photoAt&&!proj.photo,name=p.name.replace(/[\\/:*?"<>|]/g,'-')+(lost?' (no photo)':'')+'.treelive',mark=print(p);let to=null;
  if(!bridge&&window.showSaveFilePicker)try{to=!as&&!lost&&handle||await showSaveFilePicker({suggestedName:name,types:[{description:'Tree Live project',accept:{'application/json':['.treelive']}}]})}catch(e){if(e.name==='AbortError')return}
  if(proj.id!==p.id)return;
- const b64=proj.photo,done=()=>{if(proj.id===p.id&&proj.photo===b64&&(b64||!photoAt)){filed=mark;autosave()}},word=photoAt&&!b64?'Saved without its photo, which was not found on this Mac. Keep the earlier file: it may hold the photo.':'';
+ // The first file that an older version refuses says so.
+ const raised=p.version>proj.version?'Saved. Tree Live before the canopy show cannot open this file. “Compatible copy” in the project menu makes one that it can.':'';
+ const b64=proj.photo,done=()=>{if(proj.id===p.id)proj.version=p.version;if(proj.id===p.id&&proj.photo===b64&&(b64||!photoAt)){filed=mark;autosave()}},word=photoAt&&!b64?'Saved without its photo, which was not found on this Mac. Keep the earlier file: it may hold the photo.':'';
  const blob=new Blob([JSON.stringify({...p,photo:b64})],{type:'application/json'});
  // The app writes into the file this project came from, and asks for a place when there is none.
- if(bridge){saves.set(++saveNo,{done,word});saveNative(blob,name,{id:p.id,as:!!as||lost,own:!lost,save:saveNo});return true}
- if(to)try{const w=await to.createWritable();await w.write(blob);await w.close();if(proj.id===p.id&&!word)handle=to;say(word||'Saved · '+to.name)}catch{say('The file could not be written');return}
- else{download(blob,name);if(word)say(word)}
+ if(bridge){saves.set(++saveNo,{done,word:word||raised});saveNative(blob,name,{id:p.id,as:!!as||lost,own:!lost,save:saveNo});return true}
+ if(to)try{const w=await to.createWritable();await w.write(blob);await w.close();if(proj.id===p.id&&!word)handle=to;say(word||raised||'Saved · '+to.name)}catch{say('The file could not be written');return}
+ else{download(blob,name);if(word||raised)say(word||raised)}
  done()
+}
+/** A file for an older Tree Live beside the project, which stays as it is and keeps its own file. */
+async function saveCompatible(){
+ document.activeElement?.blur();const was=proj.id;await photoReady;if(proj.id!==was)return;
+ let c;try{c=compatibleCopy(snapshot())}catch(e){say('Not saved. '+unsaved(e));return}
+ const name=c.project.name.replace(/[\\/:*?"<>|]/g,'-')+' (compatible).treelive',word='Compatible copy: '+(c.left.length?'it goes without '+c.left.join(' and ')+'.':'nothing had to be left out.')+(photoAt&&!proj.photo?' Its photo was not found.':'');
+ const blob=new Blob([JSON.stringify({...c.project,photo:proj.photo})],{type:'application/json'});
+ if(bridge){saves.set(++saveNo,{done:()=>{},word});saveNative(blob,name,{id:c.project.id,as:true,own:false,save:saveNo});return}
+ download(blob,name);say(word)
 }
 // The Mac app's answer to a save. No text: the user cancelled. The number tells which save it was, since the project may have changed meanwhile.
 const saves=new Map();let saveNo=0;
@@ -233,6 +244,7 @@ $('photoFile').onchange=async e=>{
 };
 $('openFile').onchange=e=>openInput(e.target);
 $('projSave').onclick=()=>{$('projSave').blur();saveProject(false)};$('projSaveAs').onclick=()=>{closePanels();saveProject(true)};
+$('projCompat').onclick=()=>{closePanels();saveCompatible()};
 $('projSaveAs').hidden=!bridge&&!window.showSaveFilePicker;
 $('projName').onchange=()=>{proj.name=$('projName').value.trim()||proj.name;$('projName').value=proj.name;autosave()};
 $('projName').onkeydown=$('newName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
