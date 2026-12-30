@@ -807,8 +807,8 @@ test("the numbers of the creature are 0 while none shows, and its pose survives 
   await p.eval("creHolds=[];creSwitch();go(1)"); assert.equal(await p.eval("cre.on"), false); assert.match(await p.eval("$('msg').textContent"), /Apply a map with wood first/); await p.eval("creMap=null;go(.1)");
   // Taken away in the middle of a lunge, it comes back at rest.
   await p.eval("applyCreatures({...creatures0(),on:true});go(1);beastie.target=[1900,540];creWind('key');go(1);creLoose('key');go(.1);creSwitch();go(1);creSwitch();go(.1)"); assert.deepEqual(await p.eval("[beastie.attack,Math.hypot(...beastie.push)<1]"), [null, true]);
-  // Sound changes its light and never its way.
-  assert.deepEqual(await p.eval("(()=>{const at=(s,l)=>{applyCreatures({...creatures0(),on:true,sound:s});demo=true;levels=l;go(1);const n=creatureNumbers(false);return [n.creA.join(),n.creD.slice(1,3)]},a=at(true,[.9,.8,.7]),b=at(true,[0,0,0]),c=at(false,[.9,.8,.7]);demo=false;return [a[0]===b[0]&&b[0]===c[0],a[1][0]>.5&&a[1][1]>.5,c[1]]})()"), [true, true, [0, 0]]);
+  // Sound changes its light and never its way: the bass alone, the number after it stays 0.
+  assert.deepEqual(await p.eval("(()=>{const at=(s,l)=>{applyCreatures({...creatures0(),on:true,sound:s});demo=true;levels=l;go(1);const n=creatureNumbers(false);return [n.creA.join(),n.creD.slice(1,3)]},a=at(true,[.9,.8,.7]),b=at(true,[0,0,0]),c=at(false,[.9,.8,.7]);demo=false;return [a[0]===b[0]&&b[0]===c[0],a[1][0]>.5&&a[1][1]===0,c[1]]})()"), [true, true, [0, 0]]);
 });
 
 test("the app gets the shapes before its first map, and with each frame the plates of the creature, or none", async () => {
