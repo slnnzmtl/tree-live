@@ -1,7 +1,7 @@
 // The creature in Live: its settings (cre, saved with the show), what a hand is doing right now (creHeld, creDrag, creBy; never saved) and its pose (beastie, in creature-sim.js). One step a frame; the preview, the stills and the next look never move it.
 let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown=cre.kind;
 // creHeld: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
-const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames=Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),creActs={watcher:'Stare',weaver:'Web',serpent:'Coil',centipede:'Rift',mantis:'Cut',kraken:'Maelstrom',skull:'Gate',scorpion:'Lightning',parasite:'Bloom',leviathan:'Eclipse',wraith:'Procession',swarm:'Moth',santa:'Midnight',mermaid:'Tsunami',leshiy:'Awaken'};
+const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames={...Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),fox:'Flying Fox'},creActs={watcher:'Stare',weaver:'Web',serpent:'Coil',centipede:'Rift',mantis:'Cut',kraken:'Maelstrom',skull:'Gate',scorpion:'Lightning',parasite:'Bloom',leviathan:'Eclipse',wraith:'Procession',swarm:'Moth',santa:'Midnight',mermaid:'Tsunami',leshiy:'Awaken',gecko:'Tongue',fox:'Dusk'};
 // The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty while none shows, and for the Watcher outside of its act.
 let creMesh=null,creList=null,creThings=new Float32Array(0);
 const creatureMesh=()=>creMesh??=creatureParts(creatureArt.parts,creatureArt.inks);
@@ -130,10 +130,10 @@ function creBar(){
  $('creHint').textContent=!wood?NO_WOOD:!creManual()?'Drag the picture, or press H J K U, to take over.':!cre.on?'Press C to bring it in.':'Point to look, drag to move, H J K U move it, Shift with them moves the gaze.';
  document.body.classList.toggle('creHand',ready);creFit()
 }
-// The row under the picture. What it has no room for goes, the least needed first: the name of the output, the lock and the lunge, then the mode; those are in the menu.
+// The row under the picture. What it has no room for goes, the least needed first: the name of the output, the lock and the lunge, then the mode; those are in the menu. At last only the layout that is on is named, and a click on it goes to the next.
 function creFit(){
  const bar=$('monBar');if(!bar.clientWidth)return;
- const steps=['noTag','noActs','noKeys','noMode','small','tiny'];
+ const steps=['noTag','noActs','noKeys','noMode','small','tiny','lean'];
  for(let i=0;i<=steps.length;i++){
   bar.className=steps.slice(0,i).join(' ');
   const own=[...bar.children].filter(e=>e.id!=='msg'&&e.getClientRects().length),need=own.reduce((n,e)=>n+(e.id==='outTag'?e.scrollWidth:e.offsetWidth)+8,-8);if(need<=bar.clientWidth)break

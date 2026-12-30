@@ -38,7 +38,7 @@ const BACKS_FIRST=11;
 const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap','backRot','backSpin','backFly'];
 const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180],[-100,100],[0,200]];
 // Creatures, by name in what is saved, and the range of each of their sliders.
-const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
+const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy','gecko','fox'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
 // What a creature on Auto does by itself: its act every so many beats and on a bass hit, and another kind every so many beats. kinds: who takes part, everyone while it is empty.
 const creatureShow0=()=>({acts:0,bass:false,cast:0,order:'set',kinds:[]}),creatureActs=[0,16,32,64],creatureCasts=[0,32,64,128],creatureOrders=['set','random'];
 const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true});

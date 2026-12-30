@@ -20,6 +20,6 @@ function showLayout(){
 }
 function setLayout(k){if(!layoutRoom.matches)return;slideEnd();creDrop();creMenu(false);layoutKept=k;try{localStorage.setItem('treelive2.layout',k)}catch{}showLayout()}
 const nextLayout=()=>setLayout(LAYOUTS[(LAYOUTS.indexOf(layoutKept)+1)%LAYOUTS.length]);
-for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();setLayout(k)};
+for(const k of LAYOUTS)$('lay-'+k).onclick=()=>{$('lay-'+k).blur();if(k===layoutKept&&$('monBar').classList.contains('lean'))nextLayout();else setLayout(k)};
 layoutRoom.addEventListener('change',()=>{creDrop();creMenu(false);showLayout()});
 showLayout();
