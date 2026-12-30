@@ -1,5 +1,5 @@
 // The native renderer without the app: frame vectors in, pictures out.
-//   render <atlas.bin> <width> <parts.bin>   stdin: frames of FRAME_SIZE float32, each with the length of its creature list and the list, and the same for its palms. grove.bin beside it: the map of the light
+//   render <atlas.bin> <width> <parts.bin>   stdin: frames of FRAME_SIZE float32, each with the length of its creature list and the list, and the same for its palms and for the creatures of their crowns. grove.bin beside it: the map of the light
 //                                stdout: one RGBA picture per frame, bottom row first
 //                                stderr: "GPU <renderer> | <version>"
 #define GL_SILENCE_DEPRECATION
@@ -29,11 +29,12 @@ int main(int argc,char**argv){
  // The map of the light, when there is one: permit, look and info one after the other.
  {ifstream f("grove.bin",ios::binary);string b((istreambuf_iterator<char>(f)),{});if(b.size()==1920*1080*9+8192)engine.palms(b.data(),b.data()+1920*1080,b.data()+1920*1080*9);else if(b.size()){fprintf(stderr,"Bad map of the light\n");return 9;}}
  {ifstream f(argv[3],ios::binary);string b((istreambuf_iterator<char>(f)),{});if(!engine.shapes((const float*)b.data(),b.size()/4)){fprintf(stderr,"Bad parts\n");return 8;}}
- float v[FRAME_SIZE],size;size_t got;vector<float> list,palms;
+ float v[FRAME_SIZE],size;size_t got;vector<float> list,palms,cast;
  while((got=fread(v,sizeof(float),FRAME_SIZE,stdin))==FRAME_SIZE){
   if(fread(&size,4,1,stdin)!=1||(list.resize(size),fread(list.data(),4,list.size(),stdin))!=list.size()){fprintf(stderr,"A list is cut short\n");return 7;}
   if(fread(&size,4,1,stdin)!=1||(palms.resize(size),fread(palms.data(),4,palms.size(),stdin))!=palms.size())return 7;
-  engine.draw(v,list.data(),list.size(),palms.data(),palms.size());glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,out.data());
+  if(fread(&size,4,1,stdin)!=1||(cast.resize(size),fread(cast.data(),4,cast.size(),stdin))!=cast.size())return 7;
+  engine.draw(v,list.data(),list.size(),palms.data(),palms.size(),cast.data(),cast.size());glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,out.data());
   if(int e=glGetError()){fprintf(stderr,"GLErr %d\n",e);return 2;}
   fwrite(out.data(),1,out.size(),stdout);
  }

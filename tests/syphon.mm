@@ -40,14 +40,15 @@ int main(int argc,char**argv){@autoreleasepool{
  if(![server hasClients]){fprintf(stderr,"No receiver\n");return 4;}
  CGLSetCurrentContext(ours);string shapes=bytes(argv[2]),map=bytes(argv[1]);if(!engine.shapes((const float*)shapes.data(),shapes.size()/4)||map.size()!=1920*1620*4)return 6;
  engine.update(map.data());string light;{string b=bytes("grove.bin");if(b.size()==1920*1080*9+8192)light=b.substr(0,1920*1080);if(b.size()==1920*1080*9+8192)engine.palms(b.data(),b.data()+1920*1080,b.data()+1920*1080*9);}
- vector<unsigned char> first,got(W*H*4),drawn(W*H*4);float v[FRAME_SIZE],size;vector<float> list,palms;GLuint fbo=0;
+ vector<unsigned char> first,got(W*H*4),drawn(W*H*4);float v[FRAME_SIZE],size;vector<float> list,palms,cast;GLuint fbo=0;
  auto apart=[](const vector<unsigned char>&a,const vector<unsigned char>&b){size_t n=0;for(size_t i=0;i<a.size();i+=4)n+=abs(a[i]-b[i])>3||abs(a[i+1]-b[i+1])>3||abs(a[i+2]-b[i+2])>3;return n;};
  while(fread(v,4,FRAME_SIZE,stdin)==FRAME_SIZE){
   if(fread(&size,4,1,stdin)!=1||(list.resize(size),fread(list.data(),4,list.size(),stdin))!=list.size())return 7;
   if(fread(&size,4,1,stdin)!=1||(palms.resize(size),fread(palms.data(),4,palms.size(),stdin))!=palms.size())return 7;
+  if(fread(&size,4,1,stdin)!=1||(cast.resize(size),fread(cast.data(),4,cast.size(),stdin))!=cast.size())return 7;
   // As main.mm does it. Each frame once, so that one that arrives a frame late is seen; only the first a few times, while the two find each other.
   for(int i=0;i<(first.empty()?8:1);i++)@autoreleasepool{
-   CGLSetCurrentContext(ours);engine.draw(v,list.data(),list.size(),palms.data(),palms.size());glBindFramebuffer(GL_FRAMEBUFFER,0);
+   CGLSetCurrentContext(ours);engine.draw(v,list.data(),list.size(),palms.data(),palms.size(),cast.data(),cast.size());glBindFramebuffer(GL_FRAMEBUFFER,0);
    [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,W,H) textureDimensions:NSMakeSize(W,H) flipped:NO];glFlush();CGLSetCurrentContext(NULL);wait(.05);
   }
   CGLSetCurrentContext(theirs);id image=[client newFrameImage];if(!image){fprintf(stderr,"No picture\n");return 5;}

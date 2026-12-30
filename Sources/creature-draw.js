@@ -57,8 +57,9 @@ function drawCreature(list=creThings){
  gl.disable(gl.BLEND);gl.useProgram(program)
 }
 function creatureSetup(){
- creatureProgram=buildProgram(creatureFragment);
- gl.useProgram(creatureProgram);creatureUniforms=FRAME_NAMES.map(n=>gl.getUniformLocation(creatureProgram,n));gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),gpu.width,gpu.height);gl.uniform1i(gl.getUniformLocation(creatureProgram,'atlas'),0);
+ // Only Tree Live has crowns with creatures of their own.
+ const owned=typeof kitFragment!=='undefined';creatureProgram=buildProgram((owned?'#define OWNED\n':'')+creatureFragment);
+ gl.useProgram(creatureProgram);if(owned)gl.uniform1i(gl.getUniformLocation(creatureProgram,'look'),6);creatureUniforms=FRAME_NAMES.map(n=>gl.getUniformLocation(creatureProgram,n));gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),gpu.width,gpu.height);gl.uniform1i(gl.getUniformLocation(creatureProgram,'atlas'),0);
 gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);gl.uniform1i(gl.getUniformLocation(creatureProgram,'below'),4);platesSetup();
  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
 }

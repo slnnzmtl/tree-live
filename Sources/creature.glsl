@@ -6,6 +6,14 @@
 uniform sampler2D atlas,plates,below;
 uniform vec4 show,backC,creA,creB,creC,creD,creP1,creP2,creP3,creP4,creP5,creP6,creP7,creP8;
 uniform vec2 resolution;
+#ifdef OWNED
+// Tree Live: a creature of a crown shows on the surfaces of that crown only. seat gives for each surface whose creature may be on it, see objects/table.js.
+#ifdef GL_ES
+precision highp usampler2D;
+#endif
+uniform usampler2D look;
+uniform vec4 seat[38];
+#endif
 out vec4 frag;
 const float PI=3.141592654,TAU=6.283185307;
 float sat(float v){return clamp(v,0.,1.);}
@@ -131,6 +139,9 @@ void main(){
  vec2 uv0=vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);frag=vec4(0.);
  // The white mask and the outline are for aiming the projector: nothing stands on them.
  if(show.z>.5)return;
+#ifdef OWNED
+ if(creD.z>.5){ivec2 size=textureSize(look,0);int n=int(texelFetch(look,ivec2(uv0*vec2(size)),0).r>>8)-1;if(n<0||n>151||abs(seat[n/4][n%4]-creD.z)>.5)return;}
+#endif
  vec4 mask=texture(atlas,vec2(uv0.x,uv0.y*2./3.));float on=creA.y*(creC.z>.5?mask.r*(1.-mask.g):1.);if(on<=0.)return;
  // The edge vignette of tree.glsl.
  vec2 rim=min(uv0,1.-uv0)*vec2(16./9.,1.);float vig=backC.w>.001?sm(0.,backC.w,rim.x)*sm(0.,backC.w,rim.y):1.;

@@ -38,9 +38,17 @@ function drawAll(map,numbers,slot='air',creature=true,v=vf,w=gpu.width,h=gpu.hei
   gl.useProgram(rig.gate);gl.uniform4fv(G.aim,[0,0,0,1,0,0,0,0,0,0,0,0]);gl.uniform4fv(G.light,numbers.subarray(PALM_LIGHT,PALM_LIGHT+152));gl.uniform4fv(G.life,numbers.subarray(PALM_LIFE,PALM_LIFE+48));gl.uniform2f(G.resolution,w,h);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)
  }
- if(creature){gl.useProgram(program);drawCreature()}
+ if(creature){gl.useProgram(program);drawCreature();drawCast(castNow,numbers,w,h)}
  gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM,PALM_AIM+12));gl.uniform2f(G.resolution,w,h);
  if(!aim){gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR)}gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.useProgram(program)
+}
+/** The creatures of the crowns, as castPack gives them, each in a box of its own: everything it needs is drawn and cleared only there. */
+function drawCast(d,numbers,w,h){
+ if(!d||numbers[PALM_LEVEL]<=0)return;const own=vf.slice(),k=w/1920;gl.useProgram(creatureProgram);gl.uniform4fv(gl.getUniformLocation(creatureProgram,'seat'),numbers.subarray(PALM_SEAT,PALM_SEAT+152));gl.enable(gl.SCISSOR_TEST);
+ try{for(let i=0,at=1;i<d[0];i++){
+  const [x,y,r,n]=d.subarray(at,at+CAST_HEAD);gl.scissor(Math.floor((x-r)*k),Math.floor(h-(y+r)*k),Math.ceil(2*r*k)+2,Math.ceil(2*r*k)+2);
+  vf.set(d.subarray(at+CAST_HEAD,at+CAST_HEAD+FRAME_SIZE));at+=CAST_HEAD+FRAME_SIZE;drawCreature(d.subarray(at,at+n));at+=n
+ }}finally{gl.disable(gl.SCISSOR_TEST);vf.set(own);gl.useProgram(program)}
 }
 /** Numbers as deflated bytes in base64, for the Mac app. */
 async function packBytes(a){

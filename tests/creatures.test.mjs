@@ -581,9 +581,9 @@ test("with a creature on, Blackout is black, and the white mask and the outline 
   for (let i = 0; i < all[0].length; i += 4) if (all[0][i] + all[0][i + 1] + all[0][i + 2]) assert.fail("light in Blackout");
 });
 
-test("the bass lights every creature, and the number that used to stir it with the mids and highs moves nothing", () => {
-  const all = draw(tree, KINDS.flatMap((k) => [posed(k), posed(k, { "creD.glow": 1 }), posed(k, { "creD.spare": 1 })]), W).pictures;
-  KINDS.forEach((k, i) => { assert.ok(changed(all[3 * i], all[3 * i + 1]).length, `${k}: bass`); assert.deepEqual(changed(all[3 * i], all[3 * i + 2]), [], `${k}: it shivers`); });
+test("the bass lights every creature, and one that belongs to a crown is not drawn where there is none", () => {
+  const all = draw(tree, KINDS.flatMap((k) => [posed(k), posed(k, { "creD.glow": 1 }), posed(k, { "creD.owner": 1 })]).concat([posed(KINDS[0], { "creA.kind": 0 })]), W).pictures;
+  KINDS.forEach((k, i) => { assert.ok(changed(all[3 * i], all[3 * i + 1]).length, `${k}: bass`); assert.ok(changed(all[3 * i], all[3 * i + 2]).length, `${k}: drawn without its crown`); assert.deepEqual(changed(all[3 * KINDS.length], all[3 * i + 2]), [], `${k}: something of it is left`); });
 });
 
 test("a kick is seen from afar: each creature moves by what its body can, and much of its light changes place", () => {

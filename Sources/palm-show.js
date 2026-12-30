@@ -3,6 +3,8 @@
 const PALM_LOOKS=[['sap','Sap',23],['helix','Double helix',62],['canopy','Canopy',87],['rest','Rest',120]];
 // canopy: its settings, as the project has them. canopyNow: what it does at the moment.
 let canopy=canopyShow0(),canopyNow=newCanopy();
+// The creatures of the crowns, and what this frame draws of them.
+let cast=newCast(),castNow=null;
 let palmOn=false,palmLook='auto',palmHold=false,palmPower=70,palmLevel=0,director=newDirector(),palmEar=newPalmEar(),palmMood=null;
 // What the frame of now shows, for the numbers the Mac app gets with it.
 let palmWhite=0,palmStrobe=[0,0,0,1];
@@ -29,7 +31,11 @@ function palmFrame(db,dt){
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding());
  canopySeat(canopyNow,boundOf(mapData));
- canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:holding()})
+ canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:holding()});
+ const g=mapData?.grove;if(!g||!canopyNow.bound){cast=newCast();return}
+ if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
+ if(cast.bound!==canopyNow.bound)castSeat(cast,canopyNow,canopyNow.bound,g.look,canopyNow.crew.length?creatureHolds(mapData===air.map?air.mask:projectMask(m),mapData):[]);
+ castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }
 /** A look by hand comes up over the one that is there, in four beats. “Auto” goes on from where it is. */
 function palmPick(look){
@@ -55,7 +61,7 @@ function palmNumbers(map,table,white,strobe,level){
  const bound=boundOf(map),small=level!==undefined;canopyNumbers(a,small?newCanopy():canopyNow,bound,small?canopyShow0():canopy,palmLevel,1-.55*c);return a
 }
 /** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o,c){canopy={...canopyShow0(),...c};canopyNow=newCanopy();canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+function palmOpen(o,c){canopy={...canopyShow0(),...c};canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
 // The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
 let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
 const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;
@@ -69,6 +75,8 @@ function palmShow(now){
  $('palmBar').classList.toggle('off',!palmOn);sw('palmOnBtn',palmOn);sw('palmHoldBtn',palmHold);for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)]){const b=$('palmL-'+k);active(b.id,palmLook===k);b.setAttribute('aria-pressed',palmLook===k);b.classList.toggle('cued',palmCue===k)}
  if(document.activeElement!==$('palmPow'))$('palmPow').value=palmPower;$('palmPowO').textContent=Math.round(palmPower)+'%';$('palmSay').textContent=words;active('palmAlone',!!palmRest);$('palmAlone').setAttribute('aria-pressed',!!palmRest)
 }
+/** The creatures of the crowns for this frame, before anything else asks for plates. */
+function castFrame(){const light=outLevel(palmWhite);castNow=palmWhite||outMode==='align'||!palmLevel||!light||!mapData?.grove||cast.bound!==boundOf(mapData)?null:castPack(cast,canopyNow,palmLevel,light,num('vignette')/100*.45)}
 const cueWord=k=>PALM_LOOKS.find(([q])=>q===k)?.[1]??'Auto';
 $('palmOnBtn').onclick=()=>{$('palmOnBtn').blur();palmOn=!palmOn;palmShow()};
 $('palmHoldBtn').onclick=()=>{$('palmHoldBtn').blur();palmHold=!palmHold;palmShow()};

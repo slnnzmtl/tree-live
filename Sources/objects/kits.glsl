@@ -50,15 +50,17 @@ void main(){
  vec4 I=texelFetch(info,ivec2(0,way),0),J=texelFetch(info,ivec2(1,way),0),L=life[o],hub=fxHub[o];int palm=clamp(int(I.y),0,11);
  // What moves comes from the palm of the rib, what lights from the object the surface belongs to.
  vec4 A=palmA[palm],B=palmB[palm];float u=float(l.g)/65535.*1.5-.25,side=(float(l.b)-32768.)/32.,seed=hash(float(way)+.5);
+ // The leaves move by a number that every driver works out alike: hash() is rounded in its own way by each, and the page would not show what the output does.
+ float own=fract(float(way)*.61803399+.31);
  // The room around an eye is measured from the crown the rib is of.
  if(palm!=o)L.y=0.;
- if(I.x==1.)flexLeaf(u,side,I,J,seed,L);
- Surf S;S.stem=I.x<.5;S.u=u;S.side=side;S.len=I.z;S.wide=I.w;S.turn=J.x;S.start=J.z;S.seed=seed;S.reach=A.z;S.phase=B.w;S.level=A.w;S.wave=B.x;
+ if(I.x==1.)flexLeaf(u,side,I,J,own,L);
+ Surf S;S.stem=I.x<.5;S.u=u;S.side=side;S.len=I.z;S.wide=I.w;S.turn=J.x;S.start=J.z;S.seed=own;S.reach=A.z;S.phase=B.w;S.level=A.w;S.wave=B.x;
  S.at=vec2(gl_FragCoord.x/resolution.x*float(size.x),(1.-gl_FragCoord.y/resolution.y)*float(size.y))-leafShift;S.rel=(S.at-hub.xy)/max(hub.z,1.);S.roll=hub.x/float(size.x);S.gain=hub.w;
  int from=int(fxMix.x+.5),to=int(fxMix.y+.5);vec3 old=vec3(0);
  if((from==0||to==0)&&A.w>.001)old=(S.stem?trunk(u,side,A,B,I.z,I.w):leaf(u,side,I.z,I.w,J.x,J.y,J.z,seed,A,B))*A.w;
  vec3 c=effect(from,old,S);if(from!=to)c=mix(c,effect(to,old,S),fxMix.z);
- c=leafLight(c,I,J,u,side,seed,L);
+ c=leafLight(c,I,J,u,side,own,L);
  // Bright places keep their colour: each colour runs into its own top and not into white.
  c=1.-exp(-c*mix(.55,1.25,clockP.z)*2.4);
  color=vec4(layer(c+(hash2(gl_FragCoord.xy)-.5)/255.),1);

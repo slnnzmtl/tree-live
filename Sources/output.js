@@ -91,5 +91,5 @@ function base64(numbers){const b=new Uint8Array(numbers.buffer,numbers.byteOffse
 function sendFrame(v,now){
  if(!syphon||sending&&now-sentAt<=250)return;
  if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
- sending=true;sentAt=now;const P=palmNumbers(mapData,mapData.table,palmWhite,palmStrobe);bridge.postMessage({kind:'frame',v,map:mapData.no,...(creThings.length?{plates:base64(creThings)}:{}),...(venue?{venue:mapData.venue??0}:{}),...(P?{palms:base64(P)}:{})})
+ sending=true;sentAt=now;const P=palmNumbers(mapData,mapData.table,palmWhite,palmStrobe);bridge.postMessage({kind:'frame',v,map:mapData.no,...(creThings.length?{plates:base64(creThings)}:{}),...(venue?{venue:mapData.venue??0}:{}),...(P?{palms:base64(P)}:{}),...(P&&castNow?{cast:base64(castNow)}:{})})
 }

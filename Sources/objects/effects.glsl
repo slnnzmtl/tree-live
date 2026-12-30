@@ -11,6 +11,8 @@ struct Surf{
  vec2 at,rel;     // the place on the picture in pixels, y down; the same from the middle of the effect, in units of its size
  float roll,gain; // where that middle is across the picture, 0 to 1; how bright an effect over the whole stage is here
 };
+// A random number from three whole ones, 0 to 1. In whole numbers, because every driver rounds the hash() of palm.glsl in its own way: the page and the output would not show the same.
+float dice(int a,int b,int c){uint h=uint(a)*1597334677u^uint(b)*3812015801u^uint(c)*2798796415u;h^=h>>15;h*=2246822519u;h^=h>>13;h*=3266489917u;h^=h>>16;return float(h>>8)/16777216.;}
 uniform vec4 fxMix;   // the effect that goes, the one that comes, how far it has come, the clock of the movement in beats
 uniform vec4 fxSound; // the kick with a soft end, the high tones, the energy, how far the show has come up
 float cycleDist(float p){return abs(fract(p+.5)-.5);}
@@ -174,7 +176,7 @@ vec3 roots(int mode,Surf S){
    float l=float(j),v=t*(3.+l)/32.;
    float lane=stem?x*1.45:side/21.;
    float z=lane+.48*sin(q*.029+TAU*t/16.+seed*5.+l*2.3)+l*.38;
-   float id=floor(z),r=hash(id*9.3+seed*77.+l*4.);
+   float id=floor(z),r=dice(int(id),int(seed*4096.+.5),int(l+.5));
    float y=fract(q/(104.+76.*r)-v+r*9.);
    float tail=exp(-fract(1.-y)*13.)*smoothstep(0.,.022,1.-y);
    float spark=bell(cycleDist(y),.025+.018*hi)*bell(fract(z)-.5,.16);

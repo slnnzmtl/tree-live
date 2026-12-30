@@ -12,8 +12,8 @@ struct Engine{
  static const int ITEM=16,ITEMS=4096,CORNERS=1<<18;
  GLuint partProgram=0,partVao=0,corners=0,parts=0,things=0,smooth=0,smoothFbo=0,plates=0,platesFbo=0,below=0;GLint partSizes=-1;std::vector<GLint> table;std::vector<GLuint> run;std::vector<float> page;
  // The palms, see palm/palm.glsl and palm/gate.glsl. gated belongs to the map: with it no picture is handed on that has not gone through the gate. light: where light may go, which palm each pixel is on, and the ways along them.
- static const int PALM_NUMBERS=536,PALM_LEVEL=103,PALM_AIM=108,PALM_DIM=132,PALM_LIFE=184,PALM_LIGHT=232;
- GLuint palm=0,gate=0,light[3]={0,0,0};bool gated=false;GLint palmLoc[12]={},aimLoc=-1,dimLoc[2]={};
+ static const int PALM_NUMBERS=536,PALM_LEVEL=103,PALM_AIM=108,PALM_DIM=132,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,CAST_HEAD=4;
+ GLuint palm=0,gate=0,light[3]={0,0,0};bool gated=false;GLint palmLoc[12]={},aimLoc=-1,seatLoc=-1,dimLoc[2]={};
  // The uniforms of the palms: a name, where its numbers begin, how many vec4. palm-draw.js has the same.
  struct Part{const char*name;int from,many;};static constexpr Part PARTS[11]={{"palmA",0,12},{"palmB",48,12},{"looks",96,1},{"clockP",100,1},{"music",104,1},{"fxMix",120,1},{"fxSound",124,1},{"motion",128,1},{"fxHub",136,12},{"life",184,12},{"light",232,38}};
  static GLuint build(std::string src,std::string vertex="void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}"){
@@ -33,7 +33,7 @@ struct Engine{
  for(int i=0;i<UNIFORM_COUNT;i++)loc[i]=glGetUniformLocation(program,FRAME_UNIFORMS[i]);
  }
  void start(int w,int h,std::string src,std::string opticalSrc,std::string creatureSrc,std::string partSrc,std::string palmSrc,std::string gateSrc){
- W=w;H=h;program=build(src);optical=build("#define OPTICAL\n"+opticalSrc+src);creature=build(creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
+ W=w;H=h;program=build(src);optical=build("#define OPTICAL\n"+opticalSrc+src);creature=build("#define OWNED\n"+creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
  palm=build("#define SCALED\n"+palmSrc);gate=build("#define IN_PLACE\n"+gateSrc);
  glUseProgram(palm);glUniform1i(glGetUniformLocation(palm,"look"),6);glUniform1i(glGetUniformLocation(palm,"info"),7);glUniform2f(glGetUniformLocation(palm,"resolution"),w,h);
  for(int i=0;i<11;i++)palmLoc[i]=glGetUniformLocation(palm,PARTS[i].name);
@@ -58,7 +58,7 @@ struct Engine{
  glUseProgram(partProgram);glUniform1i(glGetUniformLocation(partProgram,"atlas"),0);glUniform1i(glGetUniformLocation(partProgram,"mesh"),1);glUniform1i(glGetUniformLocation(partProgram,"list"),2);partSizes=glGetUniformLocation(partProgram,"sizes");
  glGenVertexArrays(1,&partVao);glBindVertexArray(partVao);glGenBuffers(1,&corners);glBindBuffer(GL_ARRAY_BUFFER,corners);glBufferData(GL_ARRAY_BUFFER,CORNERS*sizeof(GLuint),nullptr,GL_STREAM_DRAW);
  GLint at=glGetAttribLocation(partProgram,"corner");glEnableVertexAttribArray(at);glVertexAttribIPointer(at,1,GL_UNSIGNED_INT,0,nullptr);
- glBindVertexArray(vao);glBindFramebuffer(GL_FRAMEBUFFER,fbo);bind(creature,creatureLoc);glUniform1i(glGetUniformLocation(creature,"plates"),3);glUniform1i(glGetUniformLocation(creature,"below"),4);glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,below);glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);
+ glBindVertexArray(vao);glBindFramebuffer(GL_FRAMEBUFFER,fbo);bind(creature,creatureLoc);glUniform1i(glGetUniformLocation(creature,"plates"),3);glUniform1i(glGetUniformLocation(creature,"below"),4);glUniform1i(glGetUniformLocation(creature,"look"),6);seatLoc=glGetUniformLocation(creature,"seat");glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,below);glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);
  // A shader is finished at its first draw. That happens here, with nothing to show, and not when an optical background or the creature first comes in.
  glViewport(0,0,W,H);glDrawArrays(GL_TRIANGLES,0,3);bind(optical,opticalLoc);glDrawArrays(GL_TRIANGLES,0,3);bind(program,loc);
  }
@@ -101,9 +101,9 @@ struct Engine{
  glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);glBindVertexArray(vao);return true;
  }
  // Syphon copies the picture in a context of its own, which sees only what this one has handed on. Without the flush it takes the picture before, or one without its creature.
- void draw(const float* values,const float*list=nullptr,size_t count=0,const float*numbers=nullptr,size_t many=0){
+ void draw(const float* values,const float*list=nullptr,size_t count=0,const float*numbers=nullptr,size_t many=0,const float*cast=nullptr,size_t length=0){
  if(many!=PALM_NUMBERS)numbers=nullptr;else for(size_t i=0;i<many;i++)if(!std::isfinite(numbers[i])){numbers=nullptr;break;}
- paint(values,list,count,gated?numbers:nullptr);if(gated)pass(numbers);glFlush();
+ paint(values,list,count,gated?numbers:nullptr);if(gated&&numbers&&numbers[PALM_LEVEL]>0)crowns(cast,length,numbers);if(gated)pass(numbers);glFlush();
  }
  // The gate, after every layer: what is there times what is allowed at this pixel, or the mask itself in a dim grey, for aiming.
  void pass(const float*numbers){
@@ -126,6 +126,20 @@ struct Engine{
   glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE);glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
  }
  if(numbers&&numbers[PALM_DIM]>.5f)dim(numbers);
+ being(values,list,count);
+ }
+ // The creatures of the crowns, see castPack in objects/cast.js: how many, then for each x, y, radius, the length of its list, its frame and the list. Each is drawn in a box of its own. A list that does not add up draws none.
+ void crowns(const float*d,size_t length,const float*numbers){
+ if(!d||length<1)return;for(size_t i=0;i<length;i++)if(!std::isfinite(d[i]))return;if(!(d[0]>=0&&d[0]<=12))return;
+ const size_t head=CAST_HEAD+FRAME_SIZE;std::vector<size_t> at;size_t p=1;
+ for(int i=0;i<(int)d[0];i++){if(p+head>length||!(d[p+3]>=0&&d[p+3]<=ITEM*ITEMS)||!(d[p+2]>=0&&d[p+2]<=4096)||!(std::abs(d[p])<=4096&&std::abs(d[p+1])<=4096))return;at.push_back(p);p+=head+(size_t)d[p+3];}
+ if(p!=length)return;
+ glUseProgram(creature);glUniform4fv(seatLoc,38,numbers+PALM_SEAT);const float k=W/1920.f;glEnable(GL_SCISSOR_TEST);
+ for(size_t i:at){const float x=d[i],y=d[i+1],r=d[i+2];glScissor((GLint)std::floor((x-r)*k),(GLint)std::floor(H-(y+r)*k),(GLsizei)std::ceil(2*r*k)+2,(GLsizei)std::ceil(2*r*k)+2);being(d+i+CAST_HEAD,d+i+head,(size_t)d[i+3]);}
+ glDisable(GL_SCISSOR_TEST);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
+ }
+ // One creature over what is there.
+ void being(const float*values,const float*list,size_t count){
  if(values[F_creA_kind]<.5f)return;
  bool plated=values[F_creA_kind]>1.5f;if((plated||values[F_creP8_x2]>.5f)&&!plate(list,count))return;
  if(plated&&values[F_creP1_y2]>0){glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,below);glCopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,0,0,W,H);glActiveTexture(GL_TEXTURE0);}

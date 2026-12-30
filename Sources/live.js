@@ -404,7 +404,7 @@ function frame(now){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
  const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
- const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;
+ const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;castFrame();
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
   knobs:{gain:num('gain')/100*modGain*stageNow.tree.gain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},

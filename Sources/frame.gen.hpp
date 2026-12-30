@@ -109,7 +109,7 @@ enum FrameSlot{
  F_creC_phase=103, // its own clock, in turns of 20 s
  F_creD_gain=104, // brightness, 1 = 100%
  F_creD_glow=105, // inner glow from the bass or the beat, 0 to 1
- F_creD_spare=106, // unused, 0
+ F_creD_owner=106, // the number of the crown it sits on, from 1: it is drawn on no other. 0 for the creature that goes over all of them
  F_creD_hue=107, // how far its colours are turned, in turns, -0.5 to 0.5
  F_creP1_x1=108, // point 1, x
  F_creP1_y1=109, // point 1, y

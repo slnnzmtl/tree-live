@@ -229,7 +229,7 @@ static bool inflated(id text,std::vector<unsigned char>&to,size_t size){
  float v[FRAME_SIZE];for(int i=0;i<FRAME_SIZE;i++)v[i]=[msg[@"v"][i] floatValue];
  // The map of this project is not here yet, or was refused: nothing of the one before may be seen.
  if([msg[@"venue"] intValue]!=venue)v[F_show_master]=0;
- NSData*list=numbers(@"plates"),*palms=v[F_show_master]>0?numbers(@"palms"):nil;engine.draw(v,(const float*)list.bytes,list.length/sizeof(float),(const float*)palms.bytes,palms.length/sizeof(float));rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
+ NSData*list=numbers(@"plates"),*palms=v[F_show_master]>0?numbers(@"palms"):nil,*cast=palms?numbers(@"cast"):nil;engine.draw(v,(const float*)list.bytes,list.length/sizeof(float),(const float*)palms.bytes,palms.length/sizeof(float),(const float*)cast.bytes,cast.length/sizeof(float));rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
  [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,1920,1080) textureDimensions:NSMakeSize(1920,1080) flipped:NO];glFlush();
  }}
  }

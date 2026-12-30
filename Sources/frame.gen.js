@@ -108,7 +108,7 @@
  * @property {number} "creC.phase" its own clock, in turns of 20 s
  * @property {number} "creD.gain" brightness, 1 = 100%
  * @property {number} "creD.glow" inner glow from the bass or the beat, 0 to 1
- * @property {number} "creD.spare" unused, 0
+ * @property {number} "creD.owner" the number of the crown it sits on, from 1: it is drawn on no other. 0 for the creature that goes over all of them
  * @property {number} "creD.hue" how far its colours are turned, in turns, -0.5 to 0.5
  * @property {number} "creP1.x1" point 1, x
  * @property {number} "creP1.y1" point 1, y
@@ -251,7 +251,7 @@ const FRAME={
  'creC.phase':103,
  'creD.gain':104,
  'creD.glow':105,
- 'creD.spare':106,
+ 'creD.owner':106,
  'creD.hue':107,
  'creP1.x1':108,
  'creP1.y1':109,

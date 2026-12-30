@@ -295,7 +295,7 @@ function rendererFiles(mask, frames) {
   const map = mask.buf ? mask : atlas(mask), g = map.grove;
   fs.writeFileSync(path.join(renderer, "atlas.bin"), map.buf);
   fs.writeFileSync(path.join(renderer, "grove.bin"), g ? Buffer.concat([g.permit, g.look, g.info].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))) : "");
-  return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0), new Float32Array([f.palms?.length ?? 0]), f.palms ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
+  return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0), new Float32Array([f.palms?.length ?? 0]), f.palms ?? new Float32Array(0), new Float32Array([f.cast?.length ?? 0]), f.cast ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
 }
 /** Builds one of the two, once. */
 function rendererTool(name, source, flags) {

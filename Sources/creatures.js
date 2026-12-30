@@ -24,7 +24,7 @@ function creDrop(){creHeld.clear();creBy=creDrag=crePlan=null;creatureCalm(beast
 function creSet(o){
  if('mode' in o&&o.mode!==cre.mode){creDrop();creatureLetGoPlan()}
  if('kind' in o&&o.kind!==cre.kind)creDrop();
- if(o.on===false)creDrop();
+ if(o.on===false)creDrop();if(o.on&&canopy.cast!=='off')canopy.cast='off';
  if('acts' in o&&cre.auto)creatureShowTo(cre,showOfActs(o.acts));
  Object.assign(cre,o);creShow()
 }
@@ -96,6 +96,8 @@ creStage.addEventListener('pointerdown',e=>{
  }
  try{creStage.setPointerCapture(e.pointerId)}catch{}
 });
+// While the crowns have creatures of their own, a click makes all of them look there.
+creStage.addEventListener('pointerdown',e=>{if(e.target===gpu&&!e.button&&!e.ctrlKey&&!cre.on&&canopyUp()&&canopy.cast!=='off'&&creInLive()&&!paused&&!black)canopyMeet(crePoint(e))});
 creStage.addEventListener('pointermove',e=>{
  if(!creCan())return;const mine=creDrag?.id===e.pointerId;
  if(mine&&creDrag.to)creDrag.to=crePoint(e);

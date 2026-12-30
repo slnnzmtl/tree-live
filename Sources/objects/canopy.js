@@ -8,7 +8,8 @@ function canopyAuto(){
 }
 function canopyZone(z){if(canopyUp()){canopySolo(canopyNow,z);canopyShow()}}
 function canopyMeet(at){if(canopyUp()){if(canopyNow.focus&&!at)canopyNow.focus=null;else canopyFocus(canopyNow,at);canopyShow()}}
-function canopyCast(v){canopy.cast=v;canopyShow()}
+/** The creatures of the crowns and the one that goes over all of them take turns. */
+function canopyCast(v){canopy.cast=v;if(v!=='off'&&cre.on)creSet({on:false});canopyShow()}
 /** The keys of Live. True when it was one of them. */
 function canopyKey(e){
  if(e.shiftKey||!canopyUp())return false;const z=['KeyZ','KeyX','KeyV'].indexOf(e.code);
