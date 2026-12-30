@@ -183,6 +183,17 @@ test("Demo that stands still in a pause is no break, and no drop when the show g
   assert.equal(before, "groove"); assert.deepEqual(events, []); assert.equal(after, "groove");
 });
 
+test("Demo is heard kick for kick, however slow the frames are", async () => {
+  await open();
+  // Two minutes each. Every frame that takes two is 33 ms, in which the levels of Demo have long passed the top of a kick.
+  for (const [bpm, share] of [[133, .1], [150, .25], [174, .25], [128, .5], [150, 1]]) {
+    const [kicks, beats, events] = await page.eval(`(()=>{stopAudio();if(!demo)$('demo').click();setControl('tempo',${bpm});let seed=${bpm * 31 + 5},t=Math.max(hearAt,mus.at??0)+1,kicks=0,from=0;const events=[],was=paused;paused=false;const random=()=>(seed=seed*16807%2147483647)/2147483647;
+      const run=(seconds)=>{for(const end=t+seconds;t<end;){const dt=(random()<${share}?2:1)/60;t+=dt;beat+=${bpm}/60*dt;hearFrame(dt,t*1000);if(music.kick)kicks++;for(const k in music.events)if(music.events[k])events.push(k)}};
+      run(10);kicks=0;from=beat;run(120);const beats=beat-from;paused=was;if(demo)$('demo').click();return [kicks,beats,events]})()`);
+    assert.deepEqual(events, [], `${bpm} BPM, ${share * 100}% of the frames slow`); assert.ok(Math.abs(kicks - beats) <= 1.5, `${bpm} BPM, ${share * 100}%: ${kicks} kicks in ${beats} beats`);
+  }
+});
+
 test("a trace holds what was heard and marked, and its replay finds the same", async () => {
   const piece = music([{ beats: 24, ...g, bass: "rolling" }, { beats: 8, pad: .4 }, { beats: 16, ...g, bass: "rolling" }]), [, away, back] = piece.marks.map((m) => m[0]);
   await play(piece, { 0: "$('traceGo').click()", [away + 1]: "$('traceMarks').querySelector('[data-mark=break]').click()", [back + .3]: "dispatchEvent(new KeyboardEvent('keydown',{code:'KeyV',key:'v',bubbles:true}))", [back + 1]: "$('tempo').value='151';$('tempo').dispatchEvent(new Event('input',{bubbles:true}))" });

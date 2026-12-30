@@ -13,8 +13,12 @@ function hear(db,amp,at,source){
   trace.samples.push([t,...db,amp,Math.round(lastReal*1e4)/10]);if(t>=TRACE_MOST)traceStop()
  }
 }
-// Demo has no sound. These are the levels of a plain groove at the tempo that is set.
-function hearDemo(at){const p=beat%1,h=2*beat%1;hear([-52+34*Math.exp(-5*p),-60+34*Math.exp(-11*p),-78+26*Math.exp(-9*h)],.5,at,'demo')}
+// Demo has no sound. These are the levels of a plain groove at the tempo that is set. They fall fast, and a frame may miss the top of a kick; but here they are known at any time, so the engine hears them 120 times a second at least, whatever the frames do.
+let demoWas=null;
+function hearDemo(at){
+ const w=demoWas,on=w!==null&&at-w.at<.5&&beat>=w.beat&&beat-w.beat<2,from=on?w:{at,beat},n=on?Math.max(1,Math.ceil((at-from.at)*120-.01)):1;demoWas={at,beat};
+ for(let i=1;i<=n;i++){const b=from.beat+(beat-from.beat)*i/n,p=b%1,h=2*b%1;hear([-52+34*Math.exp(-5*p),-60+34*Math.exp(-11*p),-78+26*Math.exp(-9*h)],.5,from.at+(at-from.at)*i/n,'demo')}
+}
 let lastReal=0;
 /** Once a frame: takes what came since the last one. real: seconds since then. */
 function soundFrame(real,now){
