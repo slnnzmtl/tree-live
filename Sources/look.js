@@ -12,7 +12,7 @@ function nextPair(){
  if(!back.on)return {scene,back:-1,shift:0};
  const b=backComes(id);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
-const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift()});
+const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift(),...(palmsUp()?{palm:palmLookNow()}:{})});
 function lookFrame({scene:i,back:k,shift}){
  const B=back.sets[k],[r,g,b]=tint(i);
  const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
@@ -24,8 +24,8 @@ function lookFrame({scene:i,back:k,shift}){
 function lookDue(now){
  if(now-lookAt<200)return null;lookAt=now;
  const look=looks[black?'dark':'next'],pair=black?darkPair():folded()?null:nextPair();if(!pair)return null;
- const v=lookFrame(pair),key=v.join();
- return key===look.key&&look.map===mapData?null:{v,key,look,pair:JSON.stringify(pair)}
+ const v=lookFrame(pair),key=v.join()+(pair.palm?pair.palm+palmPower:'');
+ return key===look.key&&look.map===mapData?null:{v,key,look,palm:!!pair.palm,pair:JSON.stringify(pair)}
 }
 function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=key;look.map=mapData;look.pair=pair;lookShown=''}
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
@@ -43,7 +43,8 @@ function showLook(){
  if(!d)return;
  const what=parts.tree?names[scene]:parts.orbs?'the circles':'';
  $('darkSay').textContent='The output is black. '+(paused?'The show is paused.':'The show runs on.');
- $('darkName').textContent=what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=what?over(d.back):'';
+ // The palm show lies over the rest.
+ $('darkName').textContent=d.palm?'the palm show':what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=d.palm&&what?'over '+what:d.palm||what?over(d.back):'';
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}

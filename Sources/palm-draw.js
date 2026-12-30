@@ -22,17 +22,17 @@ function rigLoad(map,slot='air'){
 }
 function rigDrop(slot){if(!rig?.[slot])return;rig[slot].forEach(t=>gl.deleteTexture(t));rig[slot]=null}
 const rigBind=slot=>{rig[slot].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE5+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0)};
-/** The whole picture of a map: scenes, palms, creature, gate. numbers: what palmNumbers gives for this map. */
-function drawAll(map,numbers,slot='air',creature=true){
- if(!map.grove){drawShow(vf);if(creature)drawCreature();return}
+/** The whole picture of a map: scenes, palms, creature, gate. numbers: what palmNumbers gives for this map. v, w, h: another frame and size, for a small picture. */
+function drawAll(map,numbers,slot='air',creature=true,v=vf,w=gpu.width,h=gpu.height){
+ if(!map.grove){drawShow(v,w,h);if(creature)drawCreature();return}
  if(!rig?.[slot]){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return}
- drawShow(vf);rigBind(slot);const {P,G}=rig,aim=numbers[PALM_AIM]>.5;
+ drawShow(v,w,h);rigBind(slot);const {P,G}=rig,aim=numbers[PALM_AIM]>.5;
  if(numbers[PALM_LEVEL]>0){
-  gl.useProgram(rig.palm);gl.uniform4fv(P.palmA,numbers.subarray(0,48));gl.uniform4fv(P.palmB,numbers.subarray(48,96));gl.uniform4fv(P.looks,numbers.subarray(96,100));gl.uniform4fv(P.clockP,numbers.subarray(100,104));gl.uniform4fv(P.music,numbers.subarray(104,108));gl.uniform2f(P.resolution,gpu.width,gpu.height);
+  gl.useProgram(rig.palm);gl.uniform4fv(P.palmA,numbers.subarray(0,48));gl.uniform4fv(P.palmB,numbers.subarray(48,96));gl.uniform4fv(P.looks,numbers.subarray(96,100));gl.uniform4fv(P.clockP,numbers.subarray(100,104));gl.uniform4fv(P.music,numbers.subarray(104,108));gl.uniform2f(P.resolution,w,h);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)
  }
  if(creature){gl.useProgram(program);drawCreature()}
- gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM));gl.uniform2f(G.resolution,gpu.width,gpu.height);
+ gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM));gl.uniform2f(G.resolution,w,h);
  if(!aim){gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR)}gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.useProgram(program)
 }
 /** Numbers as deflated bytes in base64, for the Mac app. */

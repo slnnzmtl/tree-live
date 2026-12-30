@@ -37,7 +37,7 @@ function stills(now){
  if(!due&&(stillNo>=stillPads.length||now<stillAt))return;
  if(!stillGL)stillSetup();
  const v=new Float32Array(due?due.v:stillFrame(stillNo)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
- gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);drawShow(v,w,h);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);if(due?.palm)drawAll(mapData,palmNumbers(mapData,airTable(),0,[0,0,0,1],1),'air',false,v,w,h);else drawShow(v,w,h);
  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
  stillWait={i:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height)

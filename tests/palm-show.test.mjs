@@ -58,7 +58,16 @@ test("Manual, Motion and Auto of the console speak for the palms too, and Palms 
   assert.equal(await page.eval("runShown"), "custom");
   await page.eval("back.on=false;parts.tree=true;parts.orbs=true;$('palmAlone').click();0");
   assert.deepEqual(await page.eval("[parts.tree,parts.orbs,back.on]"), [false, false, false]);
+  // Blackout says what comes back, and that is the palm show and not nothing.
+  const dark = () => page.eval("(()=>{showLook();return $('darkName').textContent+' '+$('darkBack').textContent})()");
+  await page.eval("$('black').click();0");
+  assert.equal((await dark()).trim(), "the palm show");
+  assert.ok(await page.eval("(()=>{lookAt=0;const d=lookDue(1e9),n=palmNumbers(mapData,airTable(),0,[0,0,0,1],1);return d.palm&&palmsUp()&&!outLevel(0)&&!palmNumbers(mapData,airTable(),0,[0,0,0,1])[PALM_LEVEL]})()"), "it is in the small picture, and the output stays black");
   await page.eval("$('palmAlone').click();0");
+  assert.match(await dark(), /^the palm show over /);
+  await page.eval("palmOn=false;0");
+  assert.doesNotMatch(await dark(), /palm/);
+  await page.eval("palmOn=true;$('black').click();0");
   assert.deepEqual(await page.eval("[parts.tree,parts.orbs,back.on]"), [true, true, false]);
 });
 

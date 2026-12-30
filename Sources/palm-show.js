@@ -33,10 +33,10 @@ function palmPick(look){
  palmShow()
 }
 const palmLookNow=()=>cueName(director.layers.at(-1).at),palmWords=()=>palmMood?MOODS[palmMood.state]:'BPM';
-/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. */
-function palmNumbers(map,table,white,strobe){
+/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. level: how bright, when it is not for the output. */
+function palmNumbers(map,table,white,strobe,level){
  const g=map?.grove;if(!g)return null;
- const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&onDraft(),light=outLevel(white||aim);
+ const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&onDraft(),light=level??outLevel(white||aim);
  if(aim){a[PALM_AIM]=1;a[PALM_AIM+1]=light;const only=alignRows();if(only){a[PALM_AIM+2]=1;for(const n of only)if(n<192)a[PALM_AIM+4+Math.floor(n/24)]+=2**(n%24)}return a}
  if(white||!palmLevel||!light)return a;
  const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(director,beat,palms),kick=palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on?creLevel:0;

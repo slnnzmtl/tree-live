@@ -4994,17 +4994,17 @@ function rigLoad(map,slot='air'){
 }
 function rigDrop(slot){if(!rig?.[slot])return;rig[slot].forEach(t=>gl.deleteTexture(t));rig[slot]=null}
 const rigBind=slot=>{rig[slot].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE5+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0)};
-/** The whole picture of a map: scenes, palms, creature, gate. numbers: what palmNumbers gives for this map. */
-function drawAll(map,numbers,slot='air',creature=true){
- if(!map.grove){drawShow(vf);if(creature)drawCreature();return}
+/** The whole picture of a map: scenes, palms, creature, gate. numbers: what palmNumbers gives for this map. v, w, h: another frame and size, for a small picture. */
+function drawAll(map,numbers,slot='air',creature=true,v=vf,w=gpu.width,h=gpu.height){
+ if(!map.grove){drawShow(v,w,h);if(creature)drawCreature();return}
  if(!rig?.[slot]){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return}
- drawShow(vf);rigBind(slot);const {P,G}=rig,aim=numbers[PALM_AIM]>.5;
+ drawShow(v,w,h);rigBind(slot);const {P,G}=rig,aim=numbers[PALM_AIM]>.5;
  if(numbers[PALM_LEVEL]>0){
-  gl.useProgram(rig.palm);gl.uniform4fv(P.palmA,numbers.subarray(0,48));gl.uniform4fv(P.palmB,numbers.subarray(48,96));gl.uniform4fv(P.looks,numbers.subarray(96,100));gl.uniform4fv(P.clockP,numbers.subarray(100,104));gl.uniform4fv(P.music,numbers.subarray(104,108));gl.uniform2f(P.resolution,gpu.width,gpu.height);
+  gl.useProgram(rig.palm);gl.uniform4fv(P.palmA,numbers.subarray(0,48));gl.uniform4fv(P.palmB,numbers.subarray(48,96));gl.uniform4fv(P.looks,numbers.subarray(96,100));gl.uniform4fv(P.clockP,numbers.subarray(100,104));gl.uniform4fv(P.music,numbers.subarray(104,108));gl.uniform2f(P.resolution,w,h);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)
  }
  if(creature){gl.useProgram(program);drawCreature()}
- gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM));gl.uniform2f(G.resolution,gpu.width,gpu.height);
+ gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM));gl.uniform2f(G.resolution,w,h);
  if(!aim){gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR)}gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.useProgram(program)
 }
 /** Numbers as deflated bytes in base64, for the Mac app. */
@@ -5048,10 +5048,10 @@ function palmPick(look){
  palmShow()
 }
 const palmLookNow=()=>cueName(director.layers.at(-1).at),palmWords=()=>palmMood?MOODS[palmMood.state]:'BPM';
-/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. */
-function palmNumbers(map,table,white,strobe){
+/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. level: how bright, when it is not for the output. */
+function palmNumbers(map,table,white,strobe,level){
  const g=map?.grove;if(!g)return null;
- const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&onDraft(),light=outLevel(white||aim);
+ const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&onDraft(),light=level??outLevel(white||aim);
  if(aim){a[PALM_AIM]=1;a[PALM_AIM+1]=light;const only=alignRows();if(only){a[PALM_AIM+2]=1;for(const n of only)if(n<192)a[PALM_AIM+4+Math.floor(n/24)]+=2**(n%24)}return a}
  if(white||!palmLevel||!light)return a;
  const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(director,beat,palms),kick=palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on?creLevel:0;
@@ -7209,7 +7209,7 @@ function stills(now){
  if(!due&&(stillNo>=stillPads.length||now<stillAt))return;
  if(!stillGL)stillSetup();
  const v=new Float32Array(due?due.v:stillFrame(stillNo)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
- gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);drawShow(v,w,h);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);if(due?.palm)drawAll(mapData,palmNumbers(mapData,airTable(),0,[0,0,0,1],1),'air',false,v,w,h);else drawShow(v,w,h);
  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
  stillWait={i:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height)
@@ -7234,7 +7234,7 @@ function nextPair(){
  if(!back.on)return {scene,back:-1,shift:0};
  const b=backComes(id);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
-const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift()});
+const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift(),...(palmsUp()?{palm:palmLookNow()}:{})});
 function lookFrame({scene:i,back:k,shift}){
  const B=back.sets[k],[r,g,b]=tint(i);
  const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
@@ -7246,8 +7246,8 @@ function lookFrame({scene:i,back:k,shift}){
 function lookDue(now){
  if(now-lookAt<200)return null;lookAt=now;
  const look=looks[black?'dark':'next'],pair=black?darkPair():folded()?null:nextPair();if(!pair)return null;
- const v=lookFrame(pair),key=v.join();
- return key===look.key&&look.map===mapData?null:{v,key,look,pair:JSON.stringify(pair)}
+ const v=lookFrame(pair),key=v.join()+(pair.palm?pair.palm+palmPower:'');
+ return key===look.key&&look.map===mapData?null:{v,key,look,palm:!!pair.palm,pair:JSON.stringify(pair)}
 }
 function lookDone({key,look,pair},img){look.ctx.putImageData(img,0,0);look.key=key;look.map=mapData;look.pair=pair;lookShown=''}
 const over=k=>k===-1?'':'over '+(backNames[k]||'a random background');
@@ -7265,7 +7265,8 @@ function showLook(){
  if(!d)return;
  const what=parts.tree?names[scene]:parts.orbs?'the circles':'';
  $('darkSay').textContent='The output is black. '+(paused?'The show is paused.':'The show runs on.');
- $('darkName').textContent=what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=what?over(d.back):'';
+ // The palm show lies over the rest.
+ $('darkName').textContent=d.palm?'the palm show':what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=d.palm&&what?'over '+what:d.palm||what?over(d.back):'';
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
