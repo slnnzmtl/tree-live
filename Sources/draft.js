@@ -77,9 +77,11 @@ function loadMaps(p,setup){
 // Puts the map that belongs on the output there. While Syphon is on, the page waits until the app has unpacked it, a moment later: page and output change with the same frame, and no frame is made of two maps.
 // mapNext: the map that waits. Later ones take its place; the app's answers are in output.js.
 let mapNext=null;
+/** The applied mask and circles go with the applied map, and are seen at once when it is the one that is out. */
+function airKeep(){if(!air.map)return;air.map.shown={mask:air.mask,list:air.list};if(mapData===air.map&&!draftOut)circlesShown=air.list}
 function showAir(){
  const next=onDraft()?draftMap:air.map;if(!next)return;
- if(!onDraft())next.shown={mask:air.mask,list:air.list};
+ if(!onDraft())airKeep();
  if(next===mapNext)return;
  // A map that was out before gets a new number: the app has let go of the old one.
  if(syphon&&mapData&&next!==mapData){mapNext=next;next.no=0;sendMap(next)}else putAir(next)

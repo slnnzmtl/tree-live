@@ -8,7 +8,7 @@ function applyOrbs(o){
  if(!o.six&&orbs.six)o=orbSix(o,[0,1].map(i=>air.list[i]?air.list[i].slice():null));
  // Circles from a file go to the output, and into the draft unless it has moved its own.
  const own=JSON.stringify(circlesOf(orbs))!==JSON.stringify(air.circles)?circlesOf(orbs):null;
- orbs=own?{...o,...own}:o;placeOrbs();air.circles=circlesOf(o);if(air.map){air.list=placeCircles(o,air.map);strikePoints()}orbShow();return true
+ orbs=own?{...o,...own}:o;placeOrbs();air.circles=circlesOf(o);if(air.map){air.list=placeCircles(o,air.map);airKeep();strikePoints()}orbShow();return true
 }
 // Automatic circles go to the largest empty places: far from the trunk, branches, frame edges and each other.
 function placeOrbs(){orbList=draftMap?placeCircles(orbs,draftMap):[]}

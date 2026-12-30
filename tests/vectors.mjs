@@ -23,12 +23,12 @@ const states = {
     scene=23;previous=23;beat=5.4;tm=20;back.on=true;back.mode=10;backPrev=10;backLevel=1;backTime=1.3;back.snd=false;tSnd=false;
     fxs={...fxs,entry:'flash',strobe:true,rate:'1',duty:20,dark:100,color:'white',layer:'o'};parts={tree:false,orbs:true};treeLevel=0;orbLevel=1`,
   blackout: "black=true",
-  "white mask": "outMode='white'",
+  "white mask": "outMode='white';draftOut=true",
 };
 
 // Runs before each state: the page as it starts, with every clock and level at 0.
 const reset = `
-  paused=true;black=false;outMode='program';scene=previous=0;fade=duration=0;tm=tmBase=tmOldOff=beat=drift=drop=0;levels=[0,0,0];modGain=1;modHue=0;tSnd=true;
+  paused=true;black=false;outMode='program';draftOut=false;scene=previous=0;fade=duration=0;tm=tmBase=tmOldOff=beat=drift=drop=0;levels=[0,0,0];modGain=1;modHue=0;tSnd=true;
   back=JSON.parse(START.back);fxs=JSON.parse(START.fxs);orbs=JSON.parse(START.orbs);parts=JSON.parse(START.parts);for(const k in START.controls)setControl(k,START.controls[k]);
   backPrev=0;backFade=backDur=backLevel=backTime=backBase=backOldOff=backModHue=backPairHue=0;backModGain=1;backTurn.fill(0);backFlown.fill(0);
   strobeHold=false;treeLevel=orbLevel=1`;
