@@ -1,5 +1,6 @@
 // What is selected in step 3 of Map: nothing, a whole contour, or points, of one contour or of several. It holds the contours themselves and not their numbers, so after a change of the mask it can never mean another one.
 // s and i are the contour and the point the panel speaks of; i is -1 for a whole contour. all has every selected point: a set of numbers for each contour. It is never changed, only replaced.
+// palm: a whole palm is selected, by its id, and no contour; see palm-edit.js.
 // hushed: it was selected by a drag, and its points wait for a click. Near a thin tip they lie so close that the next drag would take one instead of the branch.
 let picked={s:null,i:-1,all:new Map};
 const choose=()=>picked.s,pointNo=()=>picked.i;
@@ -37,10 +38,10 @@ function normalizeSelection(){
 }
 // The step history keeps copies of the mask, and with each the selection of that moment, as numbers.
 const pickedWas=new WeakMap;
-const keepPicked=was=>pickedWas.set(was,[m.groups.indexOf(picked.s),picked.i,picked.hushed,[...picked.all].map(([s,l])=>[m.groups.indexOf(s),[...l]])]);
+const keepPicked=was=>pickedWas.set(was,[m.groups.indexOf(picked.s),picked.i,picked.hushed,[...picked.all].map(([s,l])=>[m.groups.indexOf(s),[...l]]),picked.palm]);
 function pickAsWas(){
- const [n,i,hushed,all]=pickedWas.get(m)||[-1,-1,false,[]];
- picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};normalizeSelection()
+ const [n,i,hushed,all,palm]=pickedWas.get(m)||[-1,-1,false,[]];
+ picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};if(palmById(palm))picked.palm=palm;normalizeSelection()
 }
 // Locks what is selected, or unlocks it when all of it is locked: a contour, or every one with selected points.
 // Locked ones show no points, so shut keeps which were selected: another L unlocks the same ones and selects them again.

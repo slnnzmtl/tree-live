@@ -6,7 +6,8 @@ const circlesOf=o=>({count:o.count,size:o.size,manual:copy(o.manual)}),mapText=x
 // palms is the table of the palms being edited, null for a tree; the applied one is air.table. The intensity in it is not used, see palmPower.
 let palms=null;const tableText=t=>JSON.stringify(t&&{...t,intensity:0});
 // venueDark: a project came in where palms are, or were. Nothing of the map before may be seen again, so the output is black until its own is there. venue counts them, for the Mac app.
-let venueDark=false,venue=0,mapFault='';
+// mapFailed: the request that could not be answered. It is made again when somebody presses “Apply map”, and not before. draftNews: what the user has to know about the draft of a project that was opened.
+let venueDark=false,venue=0,mapFault='',mapFailed='',draftNews='';
 let air={mask:projectMask(m),circles:null,list:[],map:null,table:null},airBefore=null,draftMap=null,draftText='',outMode='program',wantApply='',leaving=false;
 let worker,working=null,jobs={air:null,draft:null},latest='',epoch=0,barShownAs='',barAt=0;
 // While the output shows the draft, scenes and backgrounds wait, so that nothing but the edit changes on the tree.
@@ -38,7 +39,7 @@ function accept(data){
  // The answer for a project that is no longer open is dropped.
  if(j&&j.epoch===epoch&&data.error)refuse(j,data.error);
  else if(j&&j.epoch===epoch){
-  mapFault='';data.venue=venue;
+  mapFault=mapFailed='';data.venue=venue;
   if(!j.air||latest===j.text){draftMap=data;draftText=j.text;placeOrbs()}
   if(j.air){air.map=data;air.list=placeCircles(air.circles,data);showAir()}
   else if(onDraft())showAir();
@@ -50,7 +51,7 @@ function accept(data){
 }
 // A map that could not be made. What is on the output stays, and an edit is not applied; without any map of this project the output stays black.
 function refuse(j,why){
- mapFault='The map could not be made: '+why;if(j.text===latest)latest='';if(wantApply){wantApply='';leaving=false;showDraft();say('Not applied. '+mapFault+' The output keeps its map.')}else say(mapFault+(venueDark?' The output stays black.':''))
+ mapFault='The map could not be made: '+why;mapFailed=j.text;if(wantApply){wantApply='';leaving=false;showDraft();say('Not applied. '+mapFault+' The output keeps its map.')}else say(mapFault+(venueDark?' The output stays black.':''))
 }
 try{
  const url=URL.createObjectURL(new Blob([[sample,polygon,field,grove,mapsOf,packPNG,packBytes,packGrove].map(f=>f.toString()).join('\n')+'\nonmessage=async e=>{let r;try{r=mapsOf(e.data)}catch(x){return postMessage({error:x.message})}const g=r.grove;if(e.data.png)try{const zip=g&&await packGrove(g);r.png=await packPNG(r.buf,1920,1620);if(g)r.zip=zip}catch{}postMessage(r,[r.buf.buffer,...g?[g.permit.buffer,g.look.buffer,g.info.buffer]:[]])}'],{type:'text/javascript'}));
@@ -68,7 +69,7 @@ function loadMaps(p,setup){
  m=pageMask((p.draft||p).mask);orbs={...copy(p.circles),...circlesOf((p.draft||p).circles),six:true};
  latest=jobText(m,palms);jobs={air:{text:jobText(mask,table),epoch,air:true},draft:p.draft?{text:latest,epoch}:null};
  pump();placeOrbs();orbShow();showDraft();palmTell();
- if(old?.doubt.length)say('The draft is from an older version that knows no palms. '+(old.doubt.length===1?'“'+old.doubt[0]+'” was changed in it and is':old.doubt.length+' parts were changed in it and are')+' off in the draft: look at them in Map and turn them on. The map on the output is as it was.')
+ draftNews=!old?.doubt.length?'':(' The draft is from an older version that knows no palms. '+(old.doubt.length===1?'“'+old.doubt[0]+'” was changed in it and is':old.doubt.length+' parts were changed in it and are')+' off in the draft: look at them in Map and turn them on. The map on the output is as it was.');if(draftNews)say(draftNews.trim())
 }
 // Puts the map that belongs on the output there.
 function showAir(){
@@ -86,7 +87,7 @@ function applyMap(){
  penStop();
  try{maskShape(projectMask(m),'mask')}catch{return say('Not applied: the mask went out of bounds. Undo the last step (Cmd+Z).')}
  try{if(palms)playerShape(palms,'The table of the palms')}catch(e){return say('Not applied: '+e.message+' Undo the last step (Cmd+Z).')}
- wantApply=edits();if(drafted())finishApply();else showDraft()
+ if(mapFailed&&mapFailed===latest)latest=mapFailed='';wantApply=edits();if(drafted())finishApply();else showDraft()
 }
 // Only what was there when “Apply” was pressed goes out.
 function finishApply(){
@@ -113,7 +114,7 @@ function dropDraft(){
  penStop();saveState(true);wantApply='';
  m=pageMask(airLocked());palms=copy(air.table);Object.assign(orbs,copy(air.circles));orbPick=-3;placeOrbs();sync();orbShow();showDraft();say('Back to the applied map. Undo brings your edits back.')
 }
-const outButtons=[['outProgram','program'],['outDraft','draft'],['outOutline','outline'],['outWhite','white']];
+const outButtons=[['outProgram','program'],['outDraft','draft'],['outOutline','outline'],['outWhite','white'],['outAlign','align']];
 for(const [id,run] of [['applyMap',applyMap],['dropDraft',dropDraft],['takeBack',takeBack],['draftGo',()=>setEditing(true)],...outButtons.map(([id,mode])=>[id,()=>setOut(mode)])])$(id).onclick=()=>{$(id).blur();run()};
 
 // The last step: what is still a draft is applied, and Live opens once it is on the output, so that the tree does not fall back to the earlier map in between.

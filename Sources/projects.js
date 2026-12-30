@@ -69,7 +69,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
  historyStack=[];future=[];pickNone();zoom(.01);
- applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);palmOpen(p.show.grove);loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
+ applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);palmOpen(p.show.grove);loadMaps(p,setup);palmClear();bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();pickBank(-1);
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
@@ -120,8 +120,10 @@ async function createProject(kind,file){
  const picture=file?await readPhoto(file):null;
  await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
+ // Palms are said out loud here; nothing else ever makes a project one. Its show starts with the palms alone.
+ if(kind==='palms'){p.player=playerFor(p.mask);p.show.parts={tree:false,circles:false};p.show.grove={on:true,look:'auto'}}
  showProject(p,kind==='sample'?'sample':picture?'file':null,true,false,kind!=='sample');if(picture)storePhoto();else untouched=print(snapshot());
- closePanels();if(kind!=='sample'){setEditing(true);setStep(3)}
+ closePanels();if(kind!=='sample'){setEditing(true);setStep(kind==='palms'&&!picture?1:3)}
  say('New project “'+name+'”')
 }
 
@@ -154,7 +156,7 @@ async function openFile(p){
  }catch{throw Error('Not opened: this Mac has a save of this project that cannot be read, and there is no room to keep both.')}
  const sample=p.photo===samplePhoto;
  showProject(p,sample?'sample':p.photo?'file':null,false);if(p.photo&&!sample)storePhoto();
- closePanels();say('Opened “'+p.name+'”.'+creNews()+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
+ closePanels();say('Opened “'+p.name+'”.'+creNews()+draftNews+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
 }
 async function openInput(input){
  const f=input.files[0];if(!f)return;
@@ -187,7 +189,7 @@ function exported(text,ok,name,n){
 }
 
 // The mask alone: back to the sample's own, or no wood at all.
-$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};pickNone();zoom(.01);sync()};
+$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};if(palms)palms={...palms,palms:[],surfaces:[],guides:[]};pickNone();zoom(.01);sync()};
 const priorMask=()=>{try{const t=JSON.parse(keep.get('treelive2.mask'));return validMap(t)?t:null}catch{return null}};
 $('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);pickNone();sync()}};
 
@@ -222,7 +224,7 @@ function listProjects(){
   return row
  }))
 }
-for(const [id,kind] of [['newBlank','blank'],['newSample','sample']])$(id).onclick=()=>createProject(kind).catch(e=>{closePanels();say(e.message)});
+for(const [id,kind] of [['newBlank','blank'],['newSample','sample'],['newPalms','palms']])$(id).onclick=()=>createProject(kind).catch(e=>{closePanels();say(e.message)});
 $('newPhoto').onchange=async e=>{const f=e.target.files[0];if(f)try{await createProject('photo',f)}catch(x){closePanels();say(x.message)}e.target.value=''};
 // Another photo for the open project. The mask stays where it is. The photo is not in the project's file yet.
 $('photoFile').onchange=async e=>{

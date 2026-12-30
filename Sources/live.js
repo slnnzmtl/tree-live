@@ -76,6 +76,7 @@ function sendMap(){
  packGrove(map.grove).then(z=>{map.zip=z;send()},()=>say('The map of the palms could not be sent to the output. It keeps what it has.'))
 }
 /*include:draft.js*/
+/*include:palm-edit.js*/
 
 // WebKit's canvas has no blur filter, so the exported PNG gets its soft edge here: three box blurs of the coverage, which is a Gaussian of the same width to within a pixel.
 function softAlpha(c,sigma,hex){
@@ -393,7 +394,7 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
+ showNext();backShowNext();showOutput();showDraft(now);palmShow(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;

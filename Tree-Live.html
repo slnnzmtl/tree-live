@@ -464,14 +464,29 @@ body:not(.lay-simple) #backInsideBar{display:none}
 @media(min-width:1001px) and (max-width:1260px){.lay-performance .deckRow{grid-area:1/1/2/-1;grid-template-columns:minmax(0,1fr) auto minmax(134px,1fr)!important}.lay-performance .deckHead{grid-area:2/2}.lay-performance .deck .prog{grid-area:2/1}.lay-performance .hits kbd{display:none}}
 @media(min-width:1001px) and (max-width:1180px){.lay-performance #bank b,.lay-performance #backBank b{font-size:10px;letter-spacing:-.3px;left:6px;right:2px}}
 @media(min-width:1001px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}
+/* Palms: a project of leaves, trunks and ribs has tools of its own in Map, and its show in a bar under the header. */
+body:not(.palms) .palmOnly,.palms .treeOnly{display:none!important}
+.palmGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.palmGrid button{padding:6px 4px;font-size:13px}.palmGrid button.active{background:#ffd34d;border-color:#ffd34d;color:#1e1a10}.palmGrid button.active kbd{color:#1e1a10;border-color:#8a6a2f}
+#palmListCard small,#palmListCard h4{color:#a9b5b9;font-size:12px}#palmListCard h4{margin:8px 0 2px;font-weight:400}#palmList{display:flex;flex-direction:column;gap:2px;max-height:max(240px,calc(100vh - var(--top,62px) - 560px));overflow-y:auto;scrollbar-width:thin}
+.palmLine,.palmHead{display:flex;align-items:center;gap:4px}.palmHead{border-radius:6px;background:#161c1f;padding:1px 4px 1px 0}.palmHead.at{background:#24301a}.palmHead.off .palmName{opacity:.55}
+.palmLine button,.palmHead button{min-height:28px;padding:2px 6px;font-size:12.5px}.palmFold,.palmName{border-color:transparent;background:none}.palmFold{width:24px;flex:none}
+.palmName{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;line-height:15px}.palmName b,.palmName small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.palmName b{font-weight:600}#palmListCard .palmName small{font-size:11px}
+.palmHead output{font-size:12px;color:#cfd8d6;font-variant-numeric:tabular-nums;white-space:nowrap}.palmHead .palmSolo{font-size:11.5px;min-height:24px}.palmSolo.active{background:#ffd34d;border-color:#ffd34d;color:#1e1a10}
+.palmPart{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border-color:transparent;background:none;text-align:left}.palmLine{padding-left:22px}#palmFixList .palmLine{padding-left:0}.palmPart i{flex:none;width:9px;height:9px;border-radius:2px;border:2px solid var(--c);background:var(--c)}.palmPart.off i{background:none;border-style:dashed;border-width:1.5px}.palmPart.off span{color:#a9b5b9}
+.palmPart span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.palmPart.active{background:#e9efec;color:#0b0e0f}#palmListCard .palmPart.active small,.palmPart.active span{color:#0b0e0f}.palmTick .tgl{width:26px;height:14px}.palmTick .tgl:after{width:10px;height:10px}[aria-checked=true].palmTick>.tgl:after{left:14px}
+#palmFix summary{cursor:pointer;color:#ffb454;font-size:13px}#palmFixList{max-height:180px;overflow-y:auto;margin-top:6px}.palmWarn{color:#ffb454}.palmNote{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#ffd34d}.palmNote[hidden]{display:none}
+#palmSelBody{display:flex;flex-direction:column;gap:9px}#palmSelBody[hidden]{display:none}#palmSelBody .row{gap:6px}#palmSelBody button{min-height:30px;padding:3px 9px;font-size:13px}.palmField{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font-size:12.5px;color:#a9b5b9}.palmField input,.palmField select{width:100%;min-height:32px;font-size:13px}#palmBox{display:flex;flex-direction:column;gap:8px;border-top:1px solid #263034;padding-top:9px}#palmBox[hidden]{display:none}
+#palmEdge2 label{display:grid;grid-template-columns:1fr auto;gap:4px}#palmEdge2 input{grid-column:1/-1;width:100%}
+#palmBar .deckName{letter-spacing:1px;font-size:12px}#palmBar button{min-height:30px;padding:3px 10px}.palmSl{display:flex;align-items:center;gap:8px;font-size:13px}.palmSl input{width:110px}.palmSl output{min-width:36px;font-variant-numeric:tabular-nums}#palmSay{color:#cfd8d6;font-size:12.5px;flex:1 1 150px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#palmBar button.cued{border-color:#ffb454;border-style:dashed}#palmBar.off :is(.chips,#palmHoldBtn,.palmSl){opacity:.55}.editing #palmBar,.sequencing #palmBar{display:none}
 </style><div id="top"><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projBtn" aria-expanded="false">Project ▾</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button>
-<div class="projPanel card" id="projMenu" role="group" aria-label="Project" hidden><button id="projNew" aria-expanded="false"><b>New…</b><small>Blank, from a photo, or the sample</small></button><button id="projOpen" aria-expanded="false"><b>Open…</b><small>A file, or a project kept on this Mac</small></button><button id="projSaveAs"><b>Save As…</b><small>Into another file</small></button></div>
+<div class="projPanel card" id="projMenu" role="group" aria-label="Project" hidden><button id="projNew" aria-expanded="false"><b>New…</b><small>Blank, from a photo, palms, or the sample</small></button><button id="projOpen" aria-expanded="false"><b>Open…</b><small>A file, or a project kept on this Mac</small></button><button id="projSaveAs"><b>Save As…</b><small>Into another file</small></button></div>
 <div class="projPanel card" id="newPanel" role="dialog" aria-label="New project" hidden><h3>New project</h3>
 <label>Name<input type="text" id="newName" maxlength="200" placeholder="Untitled" spellcheck="false" autocomplete="off"></label>
 <button id="newBlank"><b>Blank canvas</b><small>Draw the tree without a photo</small></button>
 <label class="btn"><b>From a photo…</b><small>Taken from the projector, fitted into 1920 × 1080</small><input type="file" id="newPhoto" accept="image/*" hidden></label>
+<button id="newPalms"><b>Palm grove</b><small>Leaves, trunks and ribs drawn by hand; light goes nowhere else</small></button>
 <button id="newSample"><b>Tripfoundation sample</b><small>A finished tree to try things on</small></button>
 <p class="note">The project open now stays on this Mac, under Open.</p><p class="note liveNote" hidden>The output is on. It shows the new project at once.</p></div>
 <div class="projPanel card" id="openPanel" role="dialog" aria-label="Open a project" hidden><h3>Open a project</h3>
@@ -486,7 +501,8 @@ body:not(.lay-simple) #backInsideBar{display:none}
 <button id="pause" title="Space">Pause <kbd>Space</kbd></button>
 </div>
 <div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqClose" hidden>Close</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
-<div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
+<div id="palmBar" class="topBar" role="group" aria-label="Palm show" hidden><b class="deckName">PALM SHOW</b><button id="palmOnBtn" class="switch" role="switch" aria-checked="false" title="The show made for palms, over the scenes and backgrounds and under the creature">On<i class="tgl"></i></button><div class="chips" role="group" aria-label="Look of the palms"><button id="palmL-auto" title="The looks follow the music and the phrase of 128 beats">Auto</button><button id="palmL-sap" title="Light climbs one of the two leading trunks, then the other. ⌥ click: at the next phrase">Sap</button><button id="palmL-helix" title="Two bands wind up the trunks and out along the leaves. ⌥ click: at the next phrase">Double helix</button><button id="palmL-canopy" title="The crowns answer each other over dark trunks. ⌥ click: at the next phrase">Canopy</button><button id="palmL-rest" title="Hardly any light. ⌥ click: at the next phrase">Rest</button></div><button id="palmHoldBtn" class="switch" role="switch" aria-checked="false" title="The look stays, the movement goes on">Hold<i class="tgl"></i></button><label class="palmSl" title="How strong the movement and its accents are">Intensity<input id="palmPow" type="range" min="0" max="100" aria-label="Intensity of the palm show"><output id="palmPowO"></output></label><span id="palmSay" role="status"></span><button id="palmAlone" class="push" aria-pressed="false" title="Turns the tree scenes, the circles and the background off. Press again to bring back what was on">Palms alone</button></div>
+<div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button><button id="outAlign" title="The mask of the palms in a dim grey, for lining it up. The show waits" hidden>Dim mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
 <main><article><div class="stageRow">
 <div class="stageBox"><div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="creHud" aria-hidden="true"><i id="creDot" hidden></i><span id="creCharge" hidden><i></i></span></div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
 <div id="darkCard" hidden><b class="darkHead">BLACKOUT</b><span id="darkSay"></span><div class="darkPic"><canvas id="darkStill" width="384" height="216" aria-hidden="true"></canvas><small>ONLY ON THIS SCREEN</small></div><span class="darkBring"><kbd>B</kbd> brings back <b id="darkName"></b> <span id="darkBack"></span></span><small id="darkStrobe" hidden>Blackout turned the strobe off.</small></div></div>
@@ -683,39 +699,59 @@ body:not(.lay-simple) #backInsideBar{display:none}
 <div class="row"><button id="sqLookCancel">Cancel</button><button id="sqUse">Use in the draft</button></div></section>
 </div><div id="mappingTools" hidden><section class="card"><h3>Output now</h3>
 <canvas width="480" height="270" id="livePreview"></canvas>
-<p class="note">On “Program” the show runs on while you edit. The photo, points and controls never reach the output.</p></section>
+<p class="note treeOnly">On “Program” the show runs on while you edit. The photo, points and controls never reach the output.</p></section>
 
 <section class="card" data-step="1"><h3>Photo of the tree</h3>
 <p class="note">Put the camera where the projector stands, with the whole tree in the frame. JPEG or PNG; it is fitted into 1920 × 1080. A new photo leaves the mask as it is.</p>
 <div class="row"><label class="btn"><span id="photoWord">Choose a photo…</span><input type="file" id="photoFile" accept="image/*" hidden></label></div></section>
 
 <section class="card" data-step="2"><h3>Position of the whole mask</h3>
-<p class="note">With the projector fixed, line up the base of the trunk and the main fork. The branches can wait.</p>
+<p class="note palmOnly">With the projector fixed, choose “Dim mask” as the output and line up the leaning trunk first, then the crown. Single leaves can wait.</p>
+<p class="note treeOnly">With the projector fixed, line up the base of the trunk and the main fork. The branches can wait.</p>
 <div class="pair"><div><label>X<output id="dxO"></output></label><input type="range" min="-360" max="360" id="dx"></div><div><label>Y<output id="dyO"></output></label><input type="range" min="-280" max="280" id="dy"></div></div>
 <div><label>Mask scale<output id="zoomO"></output></label><input id="zoom" type="range" min="60" max="140" step=".1"></div>
 <div class="row"><button id="centerMask">Back to the centre</button></div></section>
 
-<section class="card" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk <kbd>T</kbd></button><button id="drawBranch" title="Hold the button and trace the branch on the photo">Draw branch <kbd>D</kbd></button><button id="drawPen" title="Draws a branch point by point, with a click for each">Pen <kbd>P</kbd></button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout <kbd>C</kbd></button></div>
+<section class="card palmOnly" data-step="2" id="palmEdge2"><h3>Edges and wind</h3><p class="note">How far the light stays inside the outlines, so that it does not spill past a leaf that moves.</p>
+<label>Trunk inset<output id="fitTrunkO"></output><input id="fitTrunk" type="range" min="1" max="30" step="1"></label><label>Leaf inset<output id="fitLeafO"></output><input id="fitLeaf" type="range" min="1" max="60" step="1"></label><label>Soft edge<output id="fitFadeO"></output><input id="fitFade" type="range" min="1" max="20" step="1"></label>
+<div class="chips" role="group" aria-label="Wind"><button id="wind-calm" title="The leaves hang still">Calm</button><button id="wind-breeze" title="Up to 8 px more inset towards the tips">Breeze</button><button id="wind-wind" title="Up to 18 px more inset towards the tips">Wind</button></div></section>
+
+<section class="card palmOnly" data-step="3"><h3>Draw</h3><div class="palmGrid" role="group" aria-label="Tools"><button id="palmDrawLeaf" data-palm="leaf" aria-pressed="false">Leaf <kbd>D</kbd></button><button id="palmDrawTrunk" data-palm="trunk" aria-pressed="false">Trunk <kbd>T</kbd></button><button id="palmDrawRib" data-palm="rib" aria-pressed="false" title="The middle line of a leaf: the light runs along it. It gives no light itself">Rib <kbd>P</kbd></button><button id="palmDrawHole" data-palm="hole" aria-pressed="false" title="Stays dark whatever is under it: a pole, a lamp, a wall">Cutout <kbd>C</kbd></button><button id="palmEdge" data-palm="edge" aria-pressed="false" title="Traces a stretch of the selected outline anew">Edge <kbd>E</kbd></button><button id="palmSplit" data-palm="split" aria-pressed="false" title="Cuts the selected outline in two">Split <kbd>X</kbd></button></div>
+<div id="palmFresh" class="palmNote" hidden><span id="palmFreshNo"></span><span class="row"><button id="palmKeepRibs">Keep</button><button id="palmDropRibs">Remove</button></span></div></section>
+<section class="card palmOnly" data-step="3" id="palmListCard"><div class="row"><h3>Palms</h3><button id="palmFold" class="push mini" title="Fold or open all">Fold</button><button id="palmAdd" class="mini">+ Palm</button></div><small id="palmTotal"></small>
+<div id="palmList"></div><p class="note" id="palmNone">Draw a leaf or a trunk to begin.</p>
+<details id="palmFix"><summary id="palmFixNo"></summary><div id="palmFixList"></div></details>
+<div class="row"><small title="What “Dim mask” sends to the output">Dim mask shows</small><div class="chips" id="palmAims" role="group" aria-label="Dim mask shows"><button id="aim-all" data-aim="all">All</button><button id="aim-palm" data-aim="palm">Palm</button><button id="aim-part" data-aim="part">Part</button></div></div></section>
+<section class="card sel palmOnly" data-step="3"><span class="eyebrow" id="palmSel"></span><div id="palmSelBody">
+<p class="note palmWarn" id="palmHint" hidden></p>
+<label class="palmField" id="palmPartRow">Name<input type="text" id="palmPartName" maxlength="200" spellcheck="false" autocomplete="off"></label>
+<div class="pair" id="palmBindRow"><label class="palmField">Palm<select id="palmOf"></select></label><label class="palmField" id="palmKindBox">Kind<select id="palmKindIn"><option value="leaf">Leaves</option><option value="trunk">Trunk</option></select></label></div>
+<div class="row"><button id="palmWhole" title="Selects all parts of this palm, with its centre and ribs">Whole palm</button><button id="palmCopy">Duplicate</button><button id="palmJoin" title="Makes one outline of the selected ones. Gaps between them stay dark">Join</button><button id="palmRibs" title="Adds ribs where these leaves have none near. You can look at them before you keep them">Suggest ribs</button><button id="palmFlip" title="The light runs along it the other way">Turn round</button><button id="palmLock">Lock</button><button id="palmDel">Remove</button></div>
+<div class="row"><button id="palmL" class="sq" title="Turn left" aria-label="Turn left">↺</button><button id="palmR" class="sq" title="Turn right" aria-label="Turn right">↻</button><button id="palmLess" class="sq" title="Smaller" aria-label="Smaller">−</button><button id="palmMore" class="sq" title="Larger" aria-label="Larger">+</button></div>
+<div id="palmBox"><label class="palmField">Name of the palm<input type="text" id="palmNameIn" maxlength="200" spellcheck="false" autocomplete="off"></label><label class="palmField" title="Its part in the palm show">Place on the stage<select id="palmRole"></select></label><button id="palmHub" title="Where the leaves meet. The light starts there; drag the yellow diamond to move it">Set the centre</button></div></div></section>
+<section class="card treeOnly" data-step="3"><h3>Draw</h3><div class="row" id="drawTools"><button id="drawTrunk">Draw trunk <kbd>T</kbd></button><button id="drawBranch" title="Hold the button and trace the branch on the photo">Draw branch <kbd>D</kbd></button><button id="drawPen" title="Draws a branch point by point, with a click for each">Pen <kbd>P</kbd></button><button id="newCut" title="A closed contour inside which the background is not drawn: leaves, a nearby object, a screen. The tree and circles stay in it">+ Cutout <kbd>C</kbd></button></div>
 <div class="row" id="penTools" hidden><button id="penDone">Finish <kbd>Enter</kbd></button><button id="penDrop"><span id="penWord">Cancel</span> <kbd>Esc</kbd></button><span class="note tiny" id="penNote">Undo takes back one point.</span></div>
 <div id="brushBox" hidden><div class="chips" id="brushes" role="group" aria-label="Thickness"></div><div class="pair"><div><label>Start<output id="startRO"></output></label><input id="startR" type="range" min="1" max="70" step=".5" aria-label="Radius where the branch starts"></div><div><label>Tip<output id="tipRO"></output></label><input id="tipR" type="range" min="1" max="70" step=".5" aria-label="Radius at the tip"></div></div>
 <div class="row"><label class="btn"><input type="checkbox" id="again">Keep drawing</label><label class="btn" title="A new branch starts at no more than 70% of the thickness of the wood it grows from"><input type="checkbox" id="fitParent">Fit to parent</label></div>
 <p class="note tiny">The ring at the pointer is as thick as the branch will start: green on wood, amber hangs loose.</p></div>
 <div class="row"><button id="setRoot" title="Click the wood where the tree grows from. Impulses and scenes run from there to the tips">Set root <kbd>R</kbd></button><button id="rootAuto" title="Back to the base of the first trunk" hidden>Root at the base</button></div></section>
 <section class="card" data-step="3" id="brokenCard"><div class="row"><span class="grow" id="brokenNo"></span><button id="brokenPrev" aria-label="Previous loose contour">←</button><button id="brokenNext" aria-label="Next loose contour">→</button></div></section>
-<section class="card sel" data-step="3"><span class="eyebrow" id="branchNo">CONTOUR</span>
+<section class="card sel treeOnly" data-step="3"><span class="eyebrow" id="branchNo">CONTOUR</span>
 <div id="branchBox"><select id="branch" size="6" aria-label="Contour"></select><div class="row"><button id="branchPrev" aria-label="Previous contour">←</button><button id="branchNext" aria-label="Next contour">→</button><button class="push" id="remove">Remove point</button></div><div class="row"><button id="lock" title="A locked contour cannot be moved, changed or removed"><span id="lockWord">Lock</span> <kbd>L</kbd></button></div></div>
 <div id="radiusBox"><label><span id="radiusWord">Radius at the point</span><output id="radiusO"></output></label><input id="radius" type="range" min="1" max="70" step=".5"></div></section>
-<section class="card" data-step="3" id="zoneCard"><h3 id="zoneName"></h3>
+<section class="card treeOnly" data-step="3" id="zoneCard"><h3 id="zoneName"></h3>
 <div><label>Zone width<output id="widthO"></output></label><input id="width" type="range" min="45" max="170"></div>
 <div><label>Edge softness<output id="edgeO"></output></label><input id="edge" type="range" min="0" max="20" step=".5"></div></section>
 <section class="card" data-step="3" id="zonesCard"><h3>Projection zones</h3><div class="row" id="groups"></div></section>
-<section class="card" data-step="3"><div class="keysGrid"><kbd>Click</kbd><span>selects a branch and shows its points</span><kbd>Drag</kbd><span>moves a branch with its twigs, or a point of the selected one</span><kbd>Option + drag</kbd><span>moves the branch alone</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>Shift + click</kbd><span>adds a point or all points of a branch to the selection, or takes them out</span><kbd>Drag beside</kbd><span>selects the points in a box; with Shift it adds them, from anywhere</span><kbd>Cmd + A</kbd><span>all points of the selected branch, or of all</span><kbd>← ↑ → ↓</kbd><span>moves what is selected by one pixel, faster with Shift, alone with Option</span><kbd>L</kbd><span>locks what is selected, or unlocks it</span><kbd>Delete</kbd><span>removes the points or the branch</span><kbd>Esc</kbd><span>selects nothing; during a drag, puts it back</span><kbd>M</kbd><span>points on or off; without them branches are only moved</span><kbd>1 2 3</kbd><span>while drawing a branch: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing a branch: thinner or thicker</span><kbd>Hold</kbd><span>with the pen or the trunk: moves the point until you let go</span><kbd>Shift</kbd><span>with the pen or the trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: starts a branch exactly at the pointer</span><kbd>Pinch</kbd><span>zooms the view, the output stays; so does a mouse wheel, or Cmd with a scroll</span><kbd>Two fingers</kbd><span>move the zoomed view, in the Mac app</span><kbd>Space + drag</kbd><span>moves the view</span><kbd>F</kbd><span>fits the view again</span><kbd>V</kbd><span>back to selecting</span><kbd>Tab</kbd><span>hides this panel, after a click on the picture</span></div></section>
+<section class="card palmOnly" data-step="3"><div class="keysGrid"><kbd>Click</kbd><span>selects a part and shows its points</span><kbd>Drag</kbd><span>moves a part, a point, the yellow centre, or a whole palm when it is selected</span><kbd>Double-click</kbd><span>adds a point on an edge</span><kbd>Shift + click</kbd><span>adds a part to the selection, or takes it out</span><kbd>Drag beside</kbd><span>selects the points in a box</span><kbd>← ↑ → ↓</kbd><span>moves what is selected by one pixel, ten with Shift</span><kbd>D T P C</kbd><span>draw a leaf, a trunk, a rib, a cutout</span><kbd>E X</kbd><span>redraw an edge, split a part</span><kbd>Enter</kbd><span>closes what is being drawn</span><kbd>Esc</kbd><span>drops the line, then the tool, then the selection</span><kbd>L</kbd><span>locks a part, or unlocks it</span><kbd>Delete</kbd><span>removes a point, a part or a whole palm</span><kbd>Pinch</kbd><span>zooms the view; so does a mouse wheel</span><kbd>Space + drag</kbd><span>moves the view</span><kbd>F</kbd><span>fits the view again</span><kbd>Tab</kbd><span>hides this panel, after a click on the picture</span></div></section>
+<section class="card treeOnly" data-step="3"><div class="keysGrid"><kbd>Click</kbd><span>selects a branch and shows its points</span><kbd>Drag</kbd><span>moves a branch with its twigs, or a point of the selected one</span><kbd>Option + drag</kbd><span>moves the branch alone</span><kbd>Double-click</kbd><span>adds a point on a line</span><kbd>Shift + click</kbd><span>adds a point or all points of a branch to the selection, or takes them out</span><kbd>Drag beside</kbd><span>selects the points in a box; with Shift it adds them, from anywhere</span><kbd>Cmd + A</kbd><span>all points of the selected branch, or of all</span><kbd>← ↑ → ↓</kbd><span>moves what is selected by one pixel, faster with Shift, alone with Option</span><kbd>L</kbd><span>locks what is selected, or unlocks it</span><kbd>Delete</kbd><span>removes the points or the branch</span><kbd>Esc</kbd><span>selects nothing; during a drag, puts it back</span><kbd>M</kbd><span>points on or off; without them branches are only moved</span><kbd>1 2 3</kbd><span>while drawing a branch: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing a branch: thinner or thicker</span><kbd>Hold</kbd><span>with the pen or the trunk: moves the point until you let go</span><kbd>Shift</kbd><span>with the pen or the trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: starts a branch exactly at the pointer</span><kbd>Pinch</kbd><span>zooms the view, the output stays; so does a mouse wheel, or Cmd with a scroll</span><kbd>Two fingers</kbd><span>move the zoomed view, in the Mac app</span><kbd>Space + drag</kbd><span>moves the view</span><kbd>F</kbd><span>fits the view again</span><kbd>V</kbd><span>back to selecting</span><kbd>Tab</kbd><span>hides this panel, after a click on the picture</span></div></section>
 
 <section class="card" data-step="4"><div class="row"><h3>Circles</h3><span class="note push" id="orbCountO"></span></div>
-<p class="note">On the left is the draft. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
+<p class="note palmOnly">Circles show only where a leaf or a trunk is lit.</p><p class="note">On the left is the draft. Drag any circle to move it, scroll to resize it, click it for width and height. All circles are alike, up to six.</p>
 <div class="row orbRow"><button id="orbAdd" title="A new circle goes into the largest free space">+ Add circle</button><button id="orbDel" title="Removes the circle you clicked, or the last one if none is selected">Remove</button><button class="push" id="orbAuto" title="Place all circles again in the largest free spaces">Arrange again</button></div>
 <div><label title="Size of the circles placed automatically">Auto size<output id="orbSizeO"></output></label><input id="orbSize" type="range" min="50" max="150" step="5" value="100" aria-label="Circle size"></div>
 <p class="note">“Float” and “Shadow under circles” are in Live, under “Output”. The strobe for circles is in “Accents”.</p></section>
+<section class="card" data-step="5"><h3>Tree or palms</h3><p class="note treeOnly">Palms are lit leaf by leaf, along ribs, and light goes nowhere else. The outlines you have become leaves and trunks; branches drawn as lines become ribs and give no light. It stays a draft until you apply it.</p><p class="note palmOnly">These outlines are palms. Back to a tree, they stay as they are, and light may go around them again.</p><button id="toPalms">Try them as palms…</button><button id="toTree" hidden>Make it a tree again…</button></section>
 <section class="card" data-step="5"><h3>Verify on the tree</h3>
 <p class="note">Choose “White mask” as the output and walk around the tree. It shows the trunk, branches and circles, not the cutouts.</p></section>
 <section class="card" data-step="5"><h3>Mask file</h3><p class="note" id="saveStatus"></p>
@@ -1104,6 +1140,77 @@ function groveTable(mask){
  return {palms,surfaces:list,guides}
 }
 const playerFor=mask=>({fit:{trunk:4,leaf:10,fade:5},wind:'calm',intensity:70,...groveTable(mask)});
+// The outlines and ribs of palms as shapes: what a line drawn by hand becomes, and where a leaf needs a rib. Pure, for the editors of Tree Live and Palm Live. l is a curve as a list of points, step the output pixels in one unit of the mask.
+const palmKit=(()=>{
+ const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),round=p=>p.map(v=>Math.round(v*100)/100),middle=p=>[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];
+ const nearest=(l,p)=>l.reduce((a,q)=>gap(q,p)<gap(a,p)?q:a),box=l=>{let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const [x,y] of l){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return [a,b,c,d]};
+ const toLine=(l,p,closed)=>{let best=Infinity;for(let i=closed?0:1;i<l.length;i++){const a=l.at(i-1),b=l[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1e-9)));best=Math.min(best,Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy))}return best};
+ // Where an outline crosses itself there is a hole, as in the map of the light.
+ const inside=(l,p)=>{let is=false;for(let i=0,j=l.length-1;i<l.length;j=i++){const a=l[i],b=l[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])is=!is}return is};
+ const dotsOf=(l,n=24)=>{const [a,b,c,d]=box(l),out=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=[a+(x+.5)*(c-a)/n,b+(y+.5)*(d-b)/n];if(inside(l,p))out.push(p)}return out};
+ const area=l=>{let s=0;l.forEach((p,i)=>{const q=l[(i+1)%l.length];s+=p[0]*q[1]-q[0]*p[1]});return Math.abs(s)/2};
+ /** The curve of an outline as [x, y, where between its points]. */
+ function ring(s){const n=s.p.length,l=sample(s.p,s.poly),out=[],at=i=>s.p[s.poly?(i+n)%n:Math.max(0,Math.min(n-1,i))];let j=0;
+  for(let i=0;i<n-(s.poly?0:1);i++){const steps=Math.max(5,Math.ceil(gap(at(i),at(i+1))/3));for(let k=0;k<steps;k++)out.push([...l[j++].slice(0,2),i+k/steps])}return out}
+ /** Leaves out what a line can do without, to within tol. */
+ function thin(p,tol){
+  if(p.length<3)return p;const keepers=new Set([0,p.length-1]),todo=[[0,p.length-1]];
+  while(todo.length){const [a,b]=todo.pop();let far=tol,i=-1;for(let j=a+1;j<b;j++){const d=toLine([p[a],p[b]],p[j]);if(d>far){far=d;i=j}}if(i>=0){keepers.add(i);todo.push([a,i],[i,b])}}
+  return p.filter((_,i)=>keepers.has(i))
+ }
+ // The two ways round an outline between the ends of a line: from its start to its end, and on from there to its start.
+ function ways(s,line){
+  const l=ring(s),n=s.p.length,a=nearest(l,line[0]),b=nearest(l,line.at(-1)),way=(from,to)=>{const span=((to[2]-from[2])%n+n)%n;return {curve:l.filter(q=>((q[2]-from[2])%n+n)%n<=span),points:s.p.map((q,i)=>[((i-from[2])%n+n)%n,q]).filter(([u])=>u>0&&u<span).sort((x,y)=>x[0]-y[0]).map(([,q])=>q)}};
+  return [way(a,b),way(b,a)]
+ }
+ const flat=l=>l.map(q=>round(q.slice(0,2)));
+ /** An outline with one stretch traced anew. The line begins and ends on it; of the two ways round, the one nearer to the line goes. */
+ function redrawn(s,line){const [one,two]=ways(s,line),off=w=>w.curve.reduce((sum,q)=>sum+toLine(line,q),0)/Math.max(1,w.curve.length);return flat(off(one)<=off(two)?[...line,...two.points]:[...line.slice().reverse(),...one.points])}
+ /** Both parts of an outline that a line cuts from edge to edge. */
+ function halves(s,line){const [one,two]=ways(s,line);return [flat([...line,...two.points]),flat([...line.slice().reverse(),...one.points])]}
+ /**
+  * The ribs a leaf still needs, as lines of three points: the light needs one within 170 px. lines: the ribs there are. A crown drawn as one outline gets them from its middle outwards, a frond along its length.
+  * hub comes back too, as a crown may get its middle here. room: how many ribs may be added.
+  */
+ function ribsFor(l,{lines,hub,step,room}){
+  const [a,b,c,d]=box(l),far=130/step,dots=dotsOf(l),all=lines.slice(),ribs=[],bare=()=>dots.filter(p=>!all.some(q=>toLine(q,p)<far)),put=(...p)=>{if(ribs.length>=room)return false;ribs.push(p.map(round));all.push(sample(p));return true};
+  let open=bare();if(open.length<=dots.length*.15)return {hub,ribs};
+  const wide=(c-a)/(d-b);if(!hub&&wide>.5&&wide<2&&Math.min(c-a,d-b)*step>200)hub=round(middle(dots));
+  if(hub&&inside(l,hub)){
+   for(let i=0;i<12;i++){const a=(i+.5)/12*2*Math.PI,d=[Math.cos(a),Math.sin(a)],on=n=>[hub[0]+d[0]*n,hub[1]+d[1]*n];let n=0;while(inside(l,on(n+8)))n+=8;if(n*step>90&&!put(on(n*.08),on(n*.55),on(n*.96)))return {hub,ribs}}
+   open=bare()
+  }
+  for(let i=0;i<8&&open.length>dots.length*.15;i++){
+   const from=hub?nearest(open,hub):open[0],near=open.filter(p=>gap(p,from)<420/step),c=middle(near);let xx=0,xy=0,yy=0;for(const p of near){const x=p[0]-c[0],y=p[1]-c[1];xx+=x*x;xy+=x*y;yy+=y*y}
+   const a=.5*Math.atan2(2*xy,xx-yy),d=[Math.cos(a),Math.sin(a)],on=near.map(p=>(p[0]-c[0])*d[0]+(p[1]-c[1])*d[1]),lo=Math.min(...on)-1,hi=Math.max(...on)+1;
+   if(!put([c[0]+d[0]*lo,c[1]+d[1]*lo],c,[c[0]+d[0]*hi,c[1]+d[1]*hi]))break;const left=bare();if(left.length>=open.length)break;open=left
+  }
+  return {hub,ribs}
+ }
+ /** What several outlines cover together, traced dot by dot: outer ones, and the holes in them. Slits thinner than the soft edge of a cut are closed. */
+ function united(list,step){
+  const b=list.map(box),x0=Math.min(...b.map(b=>b[0])),y0=Math.min(...b.map(b=>b[1])),x1=Math.max(...b.map(b=>b[2])),y1=Math.max(...b.map(b=>b[3])),k=Math.min(step,4000/Math.max(x1-x0,y1-y0)),w=Math.ceil((x1-x0)*k)+3,h=Math.ceil((y1-y0)*k)+3;
+  const c=Object.assign(document.createElement('canvas'),{width:w,height:h}).getContext('2d',{willReadFrequently:true});c.setTransform(k,0,0,k,1-x0*k,1-y0*k);c.fillStyle='#fff';for(const l of list){c.beginPath();l.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill('evenodd')}
+  const d=c.getImageData(0,0,w,h).data,on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[4*(y*w+x)+3]>127,next=new Map,put=(a,b)=>{const q=next.get(a);q?q.push(b):next.set(a,[b])},v=w+1;
+  // Each side of a lit dot that has a dark one beside it, clockwise around the lit one.
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(on(x,y)){const a=y*v+x;if(!on(x,y-1))put(a,a+1);if(!on(x+1,y))put(a+1,a+1+v);if(!on(x,y+1))put(a+1+v,a+v);if(!on(x-1,y))put(a+v,a)}
+  const loops=[];
+  while(next.size){
+   const [start]=next.keys(),way=[];let q=start,was=0;
+   do{const o=next.get(q),turn=o.length>1&&was?o.findIndex(n=>n-q===(was===1?v:was===v?-1:was===-1?-v:1)):0,n=o.splice(Math.max(0,turn),1)[0];if(!o.length)next.delete(q);way.push([q%v,Math.floor(q/v)]);was=n-q;q=n}while(q!==start);
+   let size=0;way.forEach((p,i)=>{const r=way[(i+1)%way.length];size+=(p[0]*r[1]-r[0]*p[1])/2});loops.push({way,size})
+  }
+  // Lines between the middles of the steps, thinned out; long stretches keep points, or the curve would swing out beside them.
+  const line=({way})=>{const m=way.map((p,i)=>{const r=way[(i+1)%way.length];return [(p[0]+r[0])/2,(p[1]+r[1])/2]}),far=m.reduce((a,p,i)=>gap(p,m[0])>gap(m[a],m[0])?i:a,0);let p=[];
+   for(let tol=1.2;;tol*=1.4){p=[...thin(m.slice(0,far+1),tol).slice(0,-1),...thin([...m.slice(far),m[0]],tol).slice(0,-1)];p=p.flatMap((a,i)=>{const b=p[(i+1)%p.length],n=Math.ceil(gap(a,b)/45);return Array.from({length:n},(_,j)=>[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])});if(p.length<700)break}
+   return p.map(p=>round([(p[0]-1)/k+x0,(p[1]-1)/k+y0]))};
+  const wide=({way,size})=>2*Math.abs(size)/way.length;
+  return {outer:loops.filter(q=>q.size>150).sort((a,b)=>b.size-a.size).map(line),holes:loops.filter(q=>q.size<-150&&wide(q)>4).map(line)}
+ }
+ /** Does an outline show through a hole? A cutout there would darken it. */
+ const showsIn=(hole,l)=>{const dots=dotsOf(hole);return dots.filter(p=>inside(l,p)).length>dots.length*.03};
+ return {gap,round,middle,nearest,box,toLine,inside,dotsOf,area,ring,thin,redrawn,halves,ribsFor,united,showsIn}
+})();
 // What the palms do at a given beat. Everything here is a plain function of the beat, so the same beat is always the same picture, whatever the frame rate: the show can be rehearsed, and a test can look at any moment of it.
 // One round is 128 beats, about a minute: sap rises, the trunks turn, the crowns take over, and the grove rests. The next round starts from the other trunk.
 const CUES=[['Sap',0,32],['Double helix',32,72],['Canopy',72,112],['Rest',112,128]],ROUND=128;
@@ -1736,6 +1843,7 @@ function fitStroke(raw,tol,start,tip){
 }
 // What is selected in step 3 of Map: nothing, a whole contour, or points, of one contour or of several. It holds the contours themselves and not their numbers, so after a change of the mask it can never mean another one.
 // s and i are the contour and the point the panel speaks of; i is -1 for a whole contour. all has every selected point: a set of numbers for each contour. It is never changed, only replaced.
+// palm: a whole palm is selected, by its id, and no contour; see palm-edit.js.
 // hushed: it was selected by a drag, and its points wait for a click. Near a thin tip they lie so close that the next drag would take one instead of the branch.
 let picked={s:null,i:-1,all:new Map};
 const choose=()=>picked.s,pointNo=()=>picked.i;
@@ -1773,10 +1881,10 @@ function normalizeSelection(){
 }
 // The step history keeps copies of the mask, and with each the selection of that moment, as numbers.
 const pickedWas=new WeakMap;
-const keepPicked=was=>pickedWas.set(was,[m.groups.indexOf(picked.s),picked.i,picked.hushed,[...picked.all].map(([s,l])=>[m.groups.indexOf(s),[...l]])]);
+const keepPicked=was=>pickedWas.set(was,[m.groups.indexOf(picked.s),picked.i,picked.hushed,[...picked.all].map(([s,l])=>[m.groups.indexOf(s),[...l]]),picked.palm]);
 function pickAsWas(){
- const [n,i,hushed,all]=pickedWas.get(m)||[-1,-1,false,[]];
- picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};normalizeSelection()
+ const [n,i,hushed,all,palm]=pickedWas.get(m)||[-1,-1,false,[]];
+ picked={s:m.groups[n]||null,i,hushed,all:new Map(all.filter(([n])=>m.groups[n]).map(([n,l])=>[m.groups[n],new Set(l)]))};if(palmById(palm))picked.palm=palm;normalizeSelection()
 }
 // Locks what is selected, or unlocks it when all of it is locked: a contour, or every one with selected points.
 // Locked ones show no points, so shut keeps which were selected: another L unlocks the same ones and selects them again.
@@ -1817,10 +1925,10 @@ mask.addEventListener('contextrestored',()=>{maskShown='';refresh()});
 let nudging=null;
 // A step that changes the circles too keeps them with it.
 const circlesWas=new WeakMap;
-function maskNow(circles){const was=copy(m);keepPicked(was);if(circles)circlesWas.set(was,circlesOf(orbs));return was}
+function maskNow(circles){const was=copy(m);keepPicked(was);palmsWas.set(was,copy(palms));if(circles)circlesWas.set(was,circlesOf(orbs));return was}
 function remember(was){nudging=null;historyStack.push(was);if(historyStack.length>70)historyStack.shift();future=[]}
 function saveState(circles){remember(maskNow(circles))}
-function restore(a,b){if(!a.length)return;const now=maskNow();nudging=null;b.push(now);m=a.pop();pickAsWas();const c=circlesWas.get(m);if(c){circlesWas.set(now,circlesOf(orbs));Object.assign(orbs,copy(c));placeOrbs();orbShow()}sync()}
+function restore(a,b){if(!a.length)return;const now=maskNow();nudging=null;b.push(now);m=a.pop();palms=copy(palmsWas.get(m)??null);pickAsWas();const c=circlesWas.get(m);if(c){circlesWas.set(now,circlesOf(orbs));Object.assign(orbs,copy(c));placeOrbs();orbShow()}sync()}
 function say(s){$('msg').textContent=s}
 function render(target,g=-1,colored=false,black=false,lines=false,soft=false){
  let b=target.getContext('2d'),a=tmp.getContext('2d');b.clearRect(0,0,W,H);if(black){b.fillStyle='#000';b.fillRect(0,0,W,H)}
@@ -1837,8 +1945,8 @@ function draw(){
  if(proj.photo&&photo.complete&&photo.naturalWidth&&mode!==1)ctx.drawImage(photo,0,0,W,H);
  $('overlay').hidden=mode!==0;
  // The mask is the costly part, and stays as it is while only the drawing over it changes.
- const wanted=mode+JSON.stringify(m);if(mode!==3&&wanted!==maskShown){maskShown=wanted;render(mask,-1,mode!==1,mode===1,mode===2)}
- if(mode!==3){ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
+ const wanted=mode+JSON.stringify(m);if(palms)maskShown='';else if(mode!==3&&wanted!==maskShown){maskShown=wanted;render(mask,-1,mode!==1,mode===1,mode===2)}
+ if(palms&&mode!==3)palmPaint(mode);else if(mode!==3){ctx.globalAlpha=mode===0?+$('opacity').value/100:1;ctx.drawImage(mask,0,0);ctx.globalAlpha=1}
  if(lineShown()){
  const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k,boxed=drag?.box&&drag.moved?inBox():null;
  for(const s of picked.all.size?picked.all.keys():[choose()]){
@@ -1854,10 +1962,10 @@ function draw(){
  $('brokenCard').hidden=!loose.length;$('brokenNo').textContent=loose.length+(loose.length===1?' contour is':' contours are')+' not connected to the root';
  queueField();showCan();
  const under=canEdit()&&!drag&&hover&&!space?hitAt(pos0(hover.at)):null,said=drawMoved(under);
- drawPen();
+ drawPen();palmPaintTool();
  ctx.restore();
- $('stepHint').textContent=pen?(pen.kind==='trunk'?'Click around the trunk; drag a point to move it, Shift for 45°. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip; drag a point to move it, Shift for 45°. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?'No wood drawn yet: start with “Draw trunk”.':said||hints[stepNo-1];
- $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!historyStack.length&&!drag?.moved;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
+ $('stepHint').textContent=palms&&palmHint()&&stepNo===3?palmHint():pen?(pen.kind==='trunk'?'Click around the trunk; drag a point to move it, Shift for 45°. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip; drag a point to move it, Shift for 45°. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?palms?'No palms drawn yet: start with “Draw leaf” or “Draw trunk”.':'No wood drawn yet: start with “Draw trunk”.':said||hints[stepNo-1];
+ $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!palmTool&&!historyStack.length&&!drag?.moved;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
 }
 function drawPoint(v,on,u){const [x,y]=xy(v);ctx.beginPath();ctx.arc(x,y,(on?6.4:4)*u,0,7);ctx.fillStyle=on?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()}
 // The points inside the box that is being drawn, by contour. Of what can be seen and is not locked all count, selected or not.
@@ -1912,7 +2020,7 @@ function traced(){
  return raw.map(([x,y],i)=>{const f=Math.max(0,1-far[i]/way);return [x+dx*f,y+dy*f]})
 }
 // Step 3 with nothing being drawn, in a view that shows the mask: only then do the mouse and the keys change contours.
-const canEdit=()=>editing&&stepNo===3&&!pen&&!rooting&&$('mode').selectedIndex!==3;
+const canEdit=()=>editing&&stepNo===3&&!pen&&!palmTool&&!rooting&&$('mode').selectedIndex!==3;
 // What the panel offers for the selection.
 // The radii the slider works on: of the selected points, or of a whole branch. value is what it shows: that of the point the panel speaks of, or the largest of the branch. Outlines have none.
 function radii(){
@@ -1982,12 +2090,14 @@ function strokeEnd(){
 function strokeDrop(){if(!pen?.raw)return false;pen.raw=drag=null;sync();return true}
 // What moves together: the selected points if this is one of them, else this point, or a contour with its twigs, or that contour alone. All of it is settled when the move begins. A root that was set on this wood goes along.
 function partsOf(s,i,alone){
+ if(palms){if(i<0&&picked.palm&&palmIdOf(s)===picked.palm)return palmParts(picked.palm);alone=true}
  const on=m.root&&s?woodNear(m,m.root,0):null,only=i>=0?isPicked(s,i)?picked.all:new Map([[s,new Set([i])]]):null;
  const all=only?[...only.keys()]:alone||s.g>1?[s]:familyOf(m,s),under=on&&m.groups[on.i],whole=under&&all.includes(under)&&(!only||only.get(under).size===under.p.length);
  return {all,i,only,root:whole?[...m.root]:null}
 }
 // Moves the parts to so far from where they were (old), in mask coordinates.
-function moveParts({all,only,root},old,x,y){
+function moveParts({all,only,root,hub},old,x,y){
+ if(hub)hub.palm.hub=[hub.was[0]+x,hub.was[1]+y];
  all.forEach((s,n)=>s.p.forEach((v,j)=>{if(!only||only.get(s).has(j)){v[0]=old[n][j][0]+x;v[1]=old[n][j][1]+y}}));if(root)m.root=[root[0]+x,root[1]+y]
 }
 // A point that is held goes back to where it was; one that was only just placed goes.
@@ -2007,7 +2117,7 @@ function pointEnd(e){
 // What is being dragged goes back to where it was, and nothing is left of the drag. A box is no selection yet, and several points that were selected before the press are again.
 function dragDrop(){if(drag?.pen)return pointDrop();if(drag?.box){drag=null;sync();return true}if(!drag?.old)return false;const {parts,old,had}=drag;drag=null;moveParts(parts,old,0,0);if(had)picked=had;sync();return true}
 // The drag is over. Only one that changed something is a step to undo.
-function dragEnd(){const {parts,old,was,moved,tap}=drag;drag=null;if(!moved){picked.hushed=false;tap?.()}if(JSON.stringify(parts.all.map(s=>s.p))!==JSON.stringify(old))remember(was);sync()}
+function dragEnd(){const {parts,old,was,moved,tap}=drag;drag=null;if(!moved){picked.hushed=false;tap?.()}if(JSON.stringify(parts.all.map(s=>s.p))!==JSON.stringify(old)||moved&&parts.hub)remember(was);sync()}
 // The box is let go. Without a movement it was a click: on a locked contour it selects that, beside the wood nothing, and with Shift on a contour it adds that or takes it out.
 function boxEnd(){
  const {moved,shift,s}=drag,inside=moved?inBox():null;drag=null;
@@ -2017,7 +2127,7 @@ function boxEnd(){
  sync()
 }
 // Leaving the step keeps what can be kept.
-function penStop(){dragDrop();if(!pen&&!rooting)return;strokeDrop();rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
+function penStop(){dragDrop();palmStop();if(!pen&&!rooting)return;strokeDrop();rooting=false;if(pen&&pen.p.length>=(pen.kind==='trunk'?3:2))penEnd();pen=null;sync()}
 function penCancel(){if(strokeDrop()||dragDrop())return;pen=null;rooting=false;sync()}
 function refresh(){if(!busy){busy=true;requestAnimationFrame(draw)}}
 // The zone its two sliders work on: that of the selection, else the branches.
@@ -2029,7 +2139,7 @@ function sync(){
  for(let [n,v,unit] of [['width',m.width[z]*100,'%'],['edge',m.edge[z],' px'],['radius',thick.value,' px'],['startR',brush.start,' px'],['tipR',brush.tip,' px'],['dx',m.dx,' px'],['dy',m.dy,' px'],['zoom',m.zoom*100,'%'],['opacity',+$('opacity').value,'%']]){
  $(n).value=v;$(n+'O').textContent=n==='radius'&&!thick.list.length?'—':+v.toFixed(1)+unit}
  $('radiusWord').textContent=!thick.list.length||thick.list.length===1?'Radius at the point':thick.whole?'Thickness of the branch':'Radius of '+thick.list.length+' points';$('lockWord').textContent=s&&(picked.all.size?[...picked.all.keys()]:[s]).every(s=>s.lock)?'Unlock':'Lock';
- $('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('fitParent').checked=attach.fit;brushes.forEach(([,start,tip],i)=>active('brush'+i,brush.start===start&&brush.tip===tip));$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=!m.groups.length||!!pen;showCan();
+ $('radiusBox').hidden=!!pen;$('brushBox').hidden=!byHand;$('penDone').hidden=$('penNote').hidden=!one;$('penWord').textContent=one?'Cancel':'Stop drawing';$('again').checked=lasting();$('fitParent').checked=attach.fit;brushes.forEach(([,start,tip],i)=>active('brush'+i,brush.start===start&&brush.tip===tip));$('drawTools').hidden=!!pen;$('penTools').hidden=!pen;$('branchBox').hidden=!!pen;$('zonesCard').hidden=$('zoneCard').hidden=stepNo!==3||!!pen;$('setRoot').disabled=!!pen||!m.groups.length;$('rootAuto').hidden=!m.root;active('setRoot',rooting);$('width').disabled=$('edge').disabled=!m.groups.length||!!pen;showCan();palmPanel();
  refresh()
 }
 brushes.forEach(([name,start,tip],i)=>{const b=document.createElement('button');b.id='brush'+i;b.title='Start '+start+', tip '+tip;b.innerHTML=name+' <kbd>'+(i+1)+'</kbd>';$('brushes').append(b);b.onclick=()=>{b.blur();setBrush(start,tip)}});
@@ -2061,7 +2171,7 @@ function pointAt(p){
 function hitAt(p){
  const box=pickBox();if(box&&dist(box.at,p)<=onView(12))return {s:choose(),i:pointNo(),handle:true};
  const at=pointAt(p);if(at)return at;
- const s=contourAt(m,inv(p),onScreen(6));return s&&{s,i:-1}
+ const s=palms?palmAt(p):contourAt(m,inv(p),onScreen(6));return s&&{s,i:-1}
 }
 // Where the pointer is, in pixels of the picture, and whether Option is held.
 let hover=null;
@@ -2075,14 +2185,14 @@ function drawMoved(under){
  // Light blue over a wider dark line, grey for what is locked: it shows on the photo, on black, on a white mask and over its white outlines.
  on.all.forEach((s,n)=>round(s,'#4cc8ff',n?1.4:2.4,n?3:5));
  if(drag)return '';
- const [s]=on.all,twigs=s.g>1?0:familyOf(m,s).length-1;
+ const [s]=on.all,twigs=s.g>1||palms?0:familyOf(m,s).length-1;
  return s.n+(!twigs?' · drag to move it.':on.all.length>1?' · '+twigs+' attached. Drag to move them together; hold ⌥ to move it alone.':' · moves alone; '+twigs+' attached stay'+(twigs===1?'s':'')+'.')
 }
 // The contour under a point in mask coordinates, or −1.
 function hitContour(z,zones=[0,1,2,3]){for(const g of zones)for(const [i,s] of m.groups.entries())if(m.on[g]&&s.g===g&&ctx.isPointInPath(new Path2D(shapePath(s,m.width[g])),...z))return i;return -1}
 stage.onpointerdown=e=>{
  stage.focus();stage.setPointerCapture(e.pointerId);let p=pos(e);nudging=null;hover={at:pointer(e),alt:e.altKey};beforePress={s:choose(),edit:canEdit()};
- if(beforePress.edit&&many()){const s=contourAt(m,inv(p),onScreen(6));if(picked.all.has(s))beforePress.s=s}
+ if(beforePress.edit&&many()){const s=palms?palmAt(p):contourAt(m,inv(p),onScreen(6));if(picked.all.has(s))beforePress.s=s}
  if(space||e.button===1){drag={a:pointer(e),view:{...view}};return}
  // The second press of a double-click that closed a trunk is not an edit of it.
  if(e.button!==0||sameClick(p)||($('mode').selectedIndex===3&&!pen&&!rooting))return;
@@ -2099,7 +2209,9 @@ stage.onpointerdown=e=>{
   return
  }
  if(rooting){if(hitContour(inv(p),[0,1])<0)return say('That is not on the wood. Click the trunk or a branch.');saveState();m.root=inv(p).map(v=>Math.round(v*10)/10);rooting=false;sync();return}
+ if(palmTool)return palmDown(e,p);
  if(!canEdit())return;
+ const hub=palmHubAt(p);if(hub){drag={a:inv(p),from:p,parts:{all:[],i:-1,only:null,root:null,hub:{palm:hub,was:[...hub.hub]}},old:[],was:maskNow()};return refresh()}
  const hit=hitAt(p),points=$('nodes').checked,shift=e.shiftKey&&points;if(!hit&&!points){pickNone();sync();return}
  // Beside the wood a drag pulls a box; with Shift also from a contour, as there may be no place beside it.
  // So does one from a locked contour, which stays where it is.
@@ -2107,13 +2219,13 @@ stage.onpointerdown=e=>{
  if(!hit||shut||shift&&hit.i<0){drag={box:p,to:p,shift,s:hit?.s};return}
  // A press on one of several selected points may begin a drag of all of them. Only a click means that one: tap.
  let tap=null;const {s,i}=hit,had=many()?picked:null;
- if(hit.handle);else if(i<0)pickWhole(s,s!==choose()||picked.hushed);
+ if(hit.handle);else if(i<0&&palms&&picked.palm&&palmIdOf(s)===picked.palm)tap=()=>pickWhole(s);else if(i<0)pickWhole(s,s!==choose()||picked.hushed);
  else if(shift)isPicked(s,i)?tap=()=>togglePoint(s,i):togglePoint(s,i);
  else if(isPicked(s,i)&&many())tap=()=>pickPoint(s,i);else pickPoint(s,i);
  const parts=partsOf(hit.s,hit.i,e.altKey);drag={a:inv(p),from:p,parts,old:copy(parts.all.map(s=>s.p)),was:maskNow(),tap,had};sync()
 };
 stage.onpointermove=e=>{
- let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag&&!drag.stroke?null:pointer(e);pen.alt=e.altKey;pen.shift=e.shiftKey;refresh()}hover={at:pointer(e),alt:e.altKey};if(!drag){if(canEdit())refresh();return}
+ let p=pos(e);$('loc').textContent='X '+Math.round(p[0])+'   Y '+Math.round(p[1]);if(pen){pen.at=drag&&!drag.stroke?null:pointer(e);pen.alt=e.altKey;pen.shift=e.shiftKey;refresh()}hover={at:pointer(e),alt:e.altKey};if(palmTool&&!drag?.view)return palmMove(e,p);if(!drag){if(canEdit())refresh();return}
  // Every place the mouse has been, also those between two frames.
  if(drag.stroke){if(!pen?.raw){drag=null;return}
   // The button was let go where the page did not hear of it.
@@ -2130,8 +2242,8 @@ stage.onpointermove=e=>{
  }
  refresh()
 };
-stage.onpointerup=e=>{if(drag?.pen)return pointEnd(e);if(drag?.box)return boxEnd();if(drag?.old)return dragEnd();const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop()&&!dragDrop())drag=null};stage.onpointerleave=()=>{hover=null;if(pen)pen.at=null;refresh()};
-stage.ondblclick=e=>{if(pen){if(pen.kind!=='free'){if(pen.extra)pen.p.pop();pen.extra=false;penEnd()}return}if(e.shiftKey||sameClick(pos(e))||!canEdit()||!pressed.edit||!$('nodes').checked)return;let q=inv(pos(e)),{s}=pressed,best=Infinity,j=0;if(!s||s.lock||!m.groups.includes(s)||!m.on[s.g])return;
+stage.onpointerup=e=>{if(drag?.palm)return palmUp();if(drag?.pen)return pointEnd(e);if(drag?.box)return boxEnd();if(drag?.old)return dragEnd();const stroke=drag?.stroke;drag=null;if(stroke&&pen?.raw)strokeEnd()};stage.onpointercancel=()=>{if(!strokeDrop()&&!dragDrop())drag=null};stage.onpointerleave=()=>{hover=null;if(pen)pen.at=null;refresh()};
+stage.ondblclick=e=>{if(palmTool){if(palmTool.p.length>2){palmTool.p.pop();palmDone()}return}if(pen){if(pen.kind!=='free'){if(pen.extra)pen.p.pop();pen.extra=false;penEnd()}return}if(e.shiftKey||sameClick(pos(e))||!canEdit()||!pressed.edit||!$('nodes').checked)return;let q=inv(pos(e)),{s}=pressed,best=Infinity,j=0;if(!s||s.lock||!m.groups.includes(s)||!m.on[s.g])return;
  const was=nearestOn(q,sample(s.p,s.poly),s.poly).d<=onScreen(6);
  if(!was&&s!==choose()||s.p.some((v,i)=>dist(xy(v),pos(e))<=onView(s===choose()&&i===pointNo()?8:6)))return;
  for(let i=0;i<s.p.length-(s.poly?0:1);i++){let a=s.p[i],b=s.p[(i+1)%s.p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=dist(q,[a[0]+dx*t,a[1]+dy*t]);if(d<best){best=d;j=i}}
@@ -2164,16 +2276,17 @@ stage.addEventListener('gesturestart',e=>{e.preventDefault();pinchFrom=view.k});
 stage.addEventListener('gesturechange',e=>{e.preventDefault();zoom(pinchFrom*e.scale/view.k,pointer(e))});
 stage.addEventListener('gestureend',e=>e.preventDefault());
 $('fit').onclick=()=>zoom(.01);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(.71);
-$('undo').onclick=()=>{if(strokeDrop()||dragDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
+$('undo').onclick=()=>{if(palmTool){if(palmTool.p.length){palmTool.p.pop();return sync()}palmStop();return}if(strokeDrop()||dragDrop())return;if(pen?.p.length)pen.p.pop();else if(!pen||pen.kind==='free'||lasting())return restore(historyStack,future);else pen=null;sync()};// A button of the header that was clicked must not keep the keys: Enter would press it again, and lift Blackout.
 document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
 for(const id of ['undo','redo','minus','plus','fit'])$(id).addEventListener('click',()=>$(id).blur());$('redo').onclick=()=>{if(!drag?.old&&!drag?.box)restore(future,historyStack)};
 // Several points at once, of any contours. One that would keep too few of them goes as a whole.
 function removeMany(){
  const s=choose(),n=pickedCount(),gone=[];for(const [c,l] of picked.all)if(c.p.length-l.size>=(c.poly?3:2))c.p=c.p.filter((_,i)=>!l.has(i));else{m.groups.splice(m.groups.indexOf(c),1);gone.push(c)}
+ palmGone(gone);
  m.groups.includes(s)?pickWhole(s):pickNone();say(n+' points removed'+(!gone.length?'':gone.length===1?', and “'+gone[0].n+'” with them':', and '+gone.length+' contours with them')+'. Undo brings them back.');sync()
 }
 $('lock').onclick=()=>{$('lock').blur();if(canEdit()&&!drag)toggleLock()};
-$('remove').onclick=()=>{const s=choose();if(!s||s.lock||!canEdit()||drag)return;saveState();if(many())return removeMany();if(pointNo()>=0&&spare(s))s.p.splice(pointNo(),1);else{m.groups.splice(m.groups.indexOf(s),1);pickNone();say('“'+s.n+'” removed. Undo brings it back.')}sync()};
+$('remove').onclick=()=>{if(picked.palm&&!drag&&canEdit())return palmRemove(picked.palm);const s=choose();if(!s||s.lock||!canEdit()||drag)return;saveState();if(many())return removeMany();if(pointNo()>=0&&spare(s))s.p.splice(pointNo(),1);else{m.groups.splice(m.groups.indexOf(s),1);palmGone([s]);pickNone();say('“'+s.n+'” removed. Undo brings it back.')}sync()};
 for(const [id,run] of [['drawTrunk',()=>penStart('trunk')],['drawBranch',()=>penStart('free')],['drawPen',()=>penStart('branch')],['penDone',penEnd],['penDrop',penCancel],['setRoot',()=>{rooting=!rooting;if(rooting)showWork();sync()}],['rootAuto',()=>{saveState();m.root=null;sync()}]])$(id).onclick=()=>{$(id).blur();run()};
 /* Cutout: a closed contour inside which the background is not drawn. */$('newCut').onclick=()=>{if(m.groups.length>=MAXGROUPS)return say('The mask is full: it holds 150 contours.');showWork();saveState();let [x,y]=inv([(960-view.x)/view.k,(540-view.y)/view.k]);m.groups.push({n:'Cutout '+(m.groups.filter(s=>s.cut).length+1),poly:true,g:2,cut:true,p:[0,1,2,3,4,5,6,7].map(i=>[Math.round(x+150*Math.cos(i*Math.PI/4)),Math.round(y+110*Math.sin(i*Math.PI/4))])});m.on[2]=true;pickWhole(m.groups.at(-1));sync()};
 // Is a button of the mouse down? And was the last press on the picture? Only then Tab belongs to it: whoever came with Tab goes on with Tab.
@@ -2205,6 +2318,7 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  const elsewhere=e.target.type==='text'||!!document.querySelector('dialog[open],.projPanel:not([hidden])');
  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.code==='KeyA'&&!elsewhere&&e.target.type!=='number'){e.preventDefault();if(!e.repeat&&!drag&&canEdit()&&$('nodes').checked&&m.groups.length){pickEvery();sync()}return}
  if(e.code==='Slash'&&e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!drag&&e.target.type!=='text'){e.preventDefault();$('keysBtn').click();return}
+ if(!elsewhere&&palmKey(e))return;
  if((pen||rooting)&&e.code==='Escape'&&!e.repeat&&!elsewhere){penCancel();return}
  if(e.code==='Escape'&&!e.repeat&&!elsewhere){if(!dragDrop()&&canEdit()){pickNone();sync()}return}
  if(pen&&pen.kind!=='free'&&(e.code==='Enter'||e.code==='NumpadEnter')&&!elsewhere&&!e.target.closest?.('#penTools,header')){e.preventDefault();penEnd();return}
@@ -2226,8 +2340,8 @@ function mapKey(e){if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){if(e.target.type=
  if(pen&&(e.key==='Delete'||e.key==='Backspace')){if(pen.p.length||pen.kind!=='free'&&!lasting())$('undo').click();return}
  if(e.code==='Space'){e.preventDefault();space=true}if(!canEdit()||drag)return;
  if(e.key.startsWith('Arrow')&&choose()?.lock)return e.preventDefault();
- if(e.key.startsWith('Arrow')&&choose()){
-  e.preventDefault();if(!e.repeat||nudging?.picked!==picked){saveState();const parts=partsOf(choose(),pointNo(),e.altKey);nudging={parts,picked,old:copy(parts.all.map(s=>s.p)),x:0,y:0}}const l=(e.shiftKey?10:1)/k(),x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
+ if(e.key.startsWith('Arrow')&&(choose()||picked.palm)){
+  e.preventDefault();if(!e.repeat||nudging?.picked!==picked){saveState();const parts=picked.palm?palmParts(picked.palm):partsOf(choose(),pointNo(),e.altKey);nudging={parts,picked,old:copy(parts.all.map(s=>s.p)),x:0,y:0}}const l=(e.shiftKey?10:1)/k(),x=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft'),y=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
   nudging.x+=x*l;nudging.y+=y*l;moveParts(nudging.parts,nudging.old,nudging.x,nudging.y);refresh()
  }
  // Held down, the key takes spare points of the contour it began with, and nothing else.
@@ -2693,7 +2807,8 @@ const circlesOf=o=>({count:o.count,size:o.size,manual:copy(o.manual)}),mapText=x
 // palms is the table of the palms being edited, null for a tree; the applied one is air.table. The intensity in it is not used, see palmPower.
 let palms=null;const tableText=t=>JSON.stringify(t&&{...t,intensity:0});
 // venueDark: a project came in where palms are, or were. Nothing of the map before may be seen again, so the output is black until its own is there. venue counts them, for the Mac app.
-let venueDark=false,venue=0,mapFault='';
+// mapFailed: the request that could not be answered. It is made again when somebody presses “Apply map”, and not before. draftNews: what the user has to know about the draft of a project that was opened.
+let venueDark=false,venue=0,mapFault='',mapFailed='',draftNews='';
 let air={mask:projectMask(m),circles:null,list:[],map:null,table:null},airBefore=null,draftMap=null,draftText='',outMode='program',wantApply='',leaving=false;
 let worker,working=null,jobs={air:null,draft:null},latest='',epoch=0,barShownAs='',barAt=0;
 // While the output shows the draft, scenes and backgrounds wait, so that nothing but the edit changes on the tree.
@@ -2725,7 +2840,7 @@ function accept(data){
  // The answer for a project that is no longer open is dropped.
  if(j&&j.epoch===epoch&&data.error)refuse(j,data.error);
  else if(j&&j.epoch===epoch){
-  mapFault='';data.venue=venue;
+  mapFault=mapFailed='';data.venue=venue;
   if(!j.air||latest===j.text){draftMap=data;draftText=j.text;placeOrbs()}
   if(j.air){air.map=data;air.list=placeCircles(air.circles,data);showAir()}
   else if(onDraft())showAir();
@@ -2737,7 +2852,7 @@ function accept(data){
 }
 // A map that could not be made. What is on the output stays, and an edit is not applied; without any map of this project the output stays black.
 function refuse(j,why){
- mapFault='The map could not be made: '+why;if(j.text===latest)latest='';if(wantApply){wantApply='';leaving=false;showDraft();say('Not applied. '+mapFault+' The output keeps its map.')}else say(mapFault+(venueDark?' The output stays black.':''))
+ mapFault='The map could not be made: '+why;mapFailed=j.text;if(wantApply){wantApply='';leaving=false;showDraft();say('Not applied. '+mapFault+' The output keeps its map.')}else say(mapFault+(venueDark?' The output stays black.':''))
 }
 try{
  const url=URL.createObjectURL(new Blob([[sample,polygon,field,grove,mapsOf,packPNG,packBytes,packGrove].map(f=>f.toString()).join('\n')+'\nonmessage=async e=>{let r;try{r=mapsOf(e.data)}catch(x){return postMessage({error:x.message})}const g=r.grove;if(e.data.png)try{const zip=g&&await packGrove(g);r.png=await packPNG(r.buf,1920,1620);if(g)r.zip=zip}catch{}postMessage(r,[r.buf.buffer,...g?[g.permit.buffer,g.look.buffer,g.info.buffer]:[]])}'],{type:'text/javascript'}));
@@ -2755,7 +2870,7 @@ function loadMaps(p,setup){
  m=pageMask((p.draft||p).mask);orbs={...copy(p.circles),...circlesOf((p.draft||p).circles),six:true};
  latest=jobText(m,palms);jobs={air:{text:jobText(mask,table),epoch,air:true},draft:p.draft?{text:latest,epoch}:null};
  pump();placeOrbs();orbShow();showDraft();palmTell();
- if(old?.doubt.length)say('The draft is from an older version that knows no palms. '+(old.doubt.length===1?'“'+old.doubt[0]+'” was changed in it and is':old.doubt.length+' parts were changed in it and are')+' off in the draft: look at them in Map and turn them on. The map on the output is as it was.')
+ draftNews=!old?.doubt.length?'':(' The draft is from an older version that knows no palms. '+(old.doubt.length===1?'“'+old.doubt[0]+'” was changed in it and is':old.doubt.length+' parts were changed in it and are')+' off in the draft: look at them in Map and turn them on. The map on the output is as it was.');if(draftNews)say(draftNews.trim())
 }
 // Puts the map that belongs on the output there.
 function showAir(){
@@ -2773,7 +2888,7 @@ function applyMap(){
  penStop();
  try{maskShape(projectMask(m),'mask')}catch{return say('Not applied: the mask went out of bounds. Undo the last step (Cmd+Z).')}
  try{if(palms)playerShape(palms,'The table of the palms')}catch(e){return say('Not applied: '+e.message+' Undo the last step (Cmd+Z).')}
- wantApply=edits();if(drafted())finishApply();else showDraft()
+ if(mapFailed&&mapFailed===latest)latest=mapFailed='';wantApply=edits();if(drafted())finishApply();else showDraft()
 }
 // Only what was there when “Apply” was pressed goes out.
 function finishApply(){
@@ -2800,7 +2915,7 @@ function dropDraft(){
  penStop();saveState(true);wantApply='';
  m=pageMask(airLocked());palms=copy(air.table);Object.assign(orbs,copy(air.circles));orbPick=-3;placeOrbs();sync();orbShow();showDraft();say('Back to the applied map. Undo brings your edits back.')
 }
-const outButtons=[['outProgram','program'],['outDraft','draft'],['outOutline','outline'],['outWhite','white']];
+const outButtons=[['outProgram','program'],['outDraft','draft'],['outOutline','outline'],['outWhite','white'],['outAlign','align']];
 for(const [id,run] of [['applyMap',applyMap],['dropDraft',dropDraft],['takeBack',takeBack],['draftGo',()=>setEditing(true)],...outButtons.map(([id,mode])=>[id,()=>setOut(mode)])])$(id).onclick=()=>{$(id).blur();run()};
 
 // The last step: what is still a draft is applied, and Live opens once it is on the output, so that the tree does not fall back to the earlier map in between.
@@ -2823,6 +2938,306 @@ function showDraft(now){
  $('doneMask').textContent=draft?'Apply map and go to Live':'Done, back to Live';$('doneMask').disabled=!!wantApply;
  for(const [id,mode] of outButtons){active(id,mode===outMode);$(id).disabled=black&&mode!=='program';$(id).title=$(id).disabled?'Restore the output first':''}
 }
+// Palms in Map. The outlines are the contours of m, and palms is the table that says which of them are palms: both are the draft, and one step of Undo keeps both.
+// The table names contours. Within the editor no two contours get the same name, and whatever renames, copies, joins or removes one does the same to its row, so a row never comes to mean another contour.
+// A file may still bring rows without a contour, or two contours of one name. Those give no light until somebody settles them here.
+const PALM_COLORS={leaf:'#6dff9e',trunk:'#ffb35c',hole:'#ff6d6d',rib:'#5fd2ff',line:'#8b9a9f',none:'#8b9a9f'},PALM_WORDS={leaf:'Leaves',trunk:'Trunk',hole:'Cutout',rib:'Rib',line:'Line',none:'Not a palm'};
+const ROLE_WORDS={left:'Leads, left',right:'Leads, right',reveal:'Main crown',echo:'Answering crown',far:'Background'};
+const PALM_TOOLS={leaf:['Draw leaf','D','From the crown to the tip and back: hold the button and draw around it, or click points. Enter closes it; Esc ends.'],trunk:['Draw trunk','T','Draw around the trunk with the button held, or click points. Enter closes it; Esc ends.'],rib:['Draw rib','P','From the crown to the tip, along the middle of the leaf. Ribs lead the light and give none. Esc ends.'],hole:['Cutout','C','Draw around what must stay dark: a pole, a lamp, a wall. Enter closes it; Esc ends.'],edge:['Redraw edge','E','Trace the new edge: begin and end on the outline of the selected part. Esc ends.'],split:['Split','X','Draw a line across the selected part, from edge to edge. Esc ends.'],hub:['Centre','','Click where the leaves of this palm meet. Esc ends.']};
+const PALM_REACH=170,LONE='No light: ';
+// tool: {what, p, at, held}: points in mask coordinates. palmSolo: one palm on its own, for aligning; never saved. palmAim: what the dim mask shows. palmFresh: ribs that were made and wait for a look.
+let palmTool=null,palmSolo='',palmAim='all',palmFresh=[],palmShut=new Set,palmWasOn=new Map,palmDrawn='',lightPic=null,palmSeen={text:'',rows:new Map};
+const palmsWas=new WeakMap;
+const rowFor=s=>s.g===0?palms?.surfaces.find(r=>r.contour===s.n):undefined,ribFor=s=>s.g===1&&!s.poly?palms?.guides.find(r=>r.line===s.n):undefined;
+const palmKind=s=>s.g===2?'hole':s.g===1?ribFor(s)?'rib':'line':rowFor(s)?.kind??'none',palmIdOf=s=>(rowFor(s)??ribFor(s))?.palm??'',palmById=id=>palms?.palms.find(p=>p.id===id);
+const partsIn=id=>m.groups.filter(s=>palmIdOf(s)===id),curveOf=s=>shapeOf(s,m.width[s.g]).middle??shapeOf(s,m.width[s.g]).line;
+// The contours the panel speaks of, and the palm they are of when it is one.
+const palmPicked=()=>!palms?[]:picked.palm?partsIn(picked.palm):picked.all.size?[...picked.all.keys()]:choose()?[choose()]:[];
+const palmShown=()=>{const ids=new Set(palmPicked().map(palmIdOf));return ids.size===1?palmById([...ids][0]):palmById(picked.palm)??null};
+const nameTaken=n=>m.groups.some(s=>s.n===n)||!!palms&&(palms.surfaces.some(r=>r.contour===n)||palms.guides.some(r=>r.line===n));
+function freeName(n){n=n.slice(0,180);let name=n,i=2;while(nameTaken(name))name=n+' '+i++;return name}
+const freeId=(l,c)=>{let i=l.length+1;while(l.some(r=>r.id===c+i))i++;return c+i};
+const palmWhole=id=>{pickNone();picked.palm=id;palmTool=null;sync()};
+
+/** One edit of the outlines and the table, and one step of Undo. What a file could not hold is taken back at once. */
+function palmEdit(run){
+ const was=maskNow();
+ try{if(run()===false)throw 0;maskShape(projectMask(m),'The mask');if(palms)playerShape(palms,'The table of the palms')}
+ catch(e){m=was;palms=copy(palmsWas.get(was)??null);pickAsWas();sync();if(e)say('Taken back. '+e.message);return false}
+ remember(was);sync();return true
+}
+// Contours that go take their rows with them.
+function palmGone(list){if(!palms)return;const names=new Set(list.map(s=>s.n));palms.surfaces=palms.surfaces.filter(r=>!names.has(r.contour)||m.groups.some(s=>s.n===r.contour));palms.guides=palms.guides.filter(r=>!names.has(r.line)||m.groups.some(s=>s.n===r.line))}
+function bindPart(s,kind,id,on=true){if(kind==='rib')palms.guides.push({id:freeId(palms.guides,'g'),line:s.n,palm:id});else palms.surfaces.push({id:freeId(palms.surfaces,'s'),contour:s.n,kind,palm:id,on})}
+function addPalm(name,role='far'){
+ if(palms.palms.length>=PALMS_MAX)throw Error('There are '+PALMS_MAX+' palms already, the most there can be.');
+ let n=name,i=2;while(palms.palms.some(p=>p.name===n))n=name+' '+i++;const p={id:freeId(palms.palms,'p'),name:n,hub:null,role};palms.palms.push(p);return p
+}
+// Where a new part goes: to the palm that is selected, else to the one it lies on or next to, else to a new one. The first two of a kind get the leading parts of the show.
+function palmUnder(p,what){
+ const mine=palmShown()??palmById(palmSolo);if(mine)return mine;
+ const c=palmKit.middle(p),l=m.groups.filter(s=>rowFor(s)&&(what==='rib'||rowFor(s).kind===what)),on=l.find(s=>palmKit.inside(curveOf(s),c));if(on)return palmById(palmIdOf(on));
+ if(what!=='trunk'){const by=l.map(s=>[Math.min(...s.p.map(q=>palmKit.gap(q,c))),s]).sort((a,b)=>a[0]-b[0])[0];if(by&&by[0]*k()<PALM_REACH)return palmById(palmIdOf(by[1]))}
+ const roles=what==='trunk'?['left','right']:['reveal','echo'];return addPalm(what==='trunk'?'Trunk':'Crown',roles.find(r=>!palms.palms.some(q=>q.role===r)))
+}
+const ribLines=()=>m.groups.filter(ribFor).map(curveOf);
+// Ribs for leaves that are to be lit and have none near. They are in the draft at once, and marked until somebody has looked.
+function suggestRibs(list){
+ const made=[];
+ for(const s of list){
+  const r=rowFor(s),p=palmById(r?.palm);if(!p||r.kind!=='leaf'||!r.on||s.lock)continue;
+  const {hub,ribs}=palmKit.ribsFor(curveOf(s),{lines:ribLines(),hub:p.hub,step:k(),room:Math.min(100-palms.guides.length,MAXGROUPS-m.groups.length)});p.hub=hub;
+  for(const q of ribs){const c={n:freeName(p.name+' · rib'),g:1,poly:false,p:q.map(v=>[...v,4])};m.groups.push(c);m.on[1]=true;bindPart(c,'rib',p.id);made.push(c.n)}
+ }
+ palmFresh=made;return made.length
+}
+
+// Drawing. A line drawn with the button held, or points clicked one by one. The tool stays for the next leaf or rib until Esc.
+function palmStart(what){
+ if(!palms)return;const again=palmTool?.what===what;penStop();if(again)return sync();
+ if(what==='hub'&&!palmShown())return say('Select a palm first.');
+ if($('mode').selectedIndex===3||$('mode').selectedIndex===1){$('mode').selectedIndex=0;syncChips()}
+ palmTool={what,p:[],at:null,palm:palmShown()?.id};sync()
+}
+function palmStop(){if(!palmTool)return false;palmTool=null;if(drag?.palm)drag=null;sync();return true}
+// Without a button, or with Esc: what is drawn goes first, then the tool.
+function palmBack(){if(!palmTool)return;if(drag?.palm)drag=null;if(palmTool.p.length)palmTool.p=[];else palmTool=null;sync()}
+const palmDot=()=>onView(1)/k();
+function palmDown(e,p){
+ if(e.button!==0)return;const t=palmTool,q=inv(p);
+ if(t.what==='hub'){const palm=palmById(t.palm);palmTool=null;if(palm)palmEdit(()=>{palm.hub=palmKit.round(q)});return}
+ if(t.what==='edge'||t.what==='split'){
+  const s=choose();if(!s?.poly||s.lock){const hit=palmAt(p);if(hit?.poly&&!hit.lock){pickWhole(hit);sync()}else say('Click the part first, then draw the line.');return}
+  t.p=[q];drag={palm:true,start:1};return refresh()
+ }
+ if(t.p.length>2&&t.what!=='rib'&&dist(xy(t.p[0]),p)<onView(10))return palmDone();
+ t.p.push(q);drag={palm:true,start:t.p.length};sync()
+}
+function palmMove(e,p){
+ const t=palmTool;t.at=inv(p);if(!drag?.palm)return refresh();
+ if(!e.buttons)return palmUp();
+ const between=e.getCoalescedEvents?.()||[];for(const c of between.length?between:[e]){const q=inv(pos(c));if(palmKit.gap(q,t.p.at(-1))>2.5*palmDot())t.p.push(q)}refresh()
+}
+function palmUp(){
+ const t=palmTool,start=drag?.start;drag=null;if(!t||!start)return;const u=palmDot();
+ if(t.what==='edge'||t.what==='split'){
+  const s=choose(),line=t.p;t.p=[];if(!s||line.length<3)return refresh();
+  if([line[0],line.at(-1)].some(p=>palmKit.toLine(curveOf(s),p,true)>24*u)){say('Begin and end the line on the edge of the selected part.');return refresh()}
+  if(t.what==='edge'){palmEdit(()=>{s.p=palmKit.redrawn(s,palmKit.thin(line,1.2*u))});return}
+  palmTool=null;palmSplit(s,palmKit.thin(line,1.2*u));return
+ }
+ // Thinned out; a rib ends with the line, an outline when the line comes back to its start.
+ const run=t.p.slice(start-1),free=run.length>6;if(free)t.p.splice(start-1,run.length,...palmKit.thin(run,1.2*u));
+ if(free&&(t.what==='rib'||t.p.length>3&&palmKit.gap(t.p.at(-1),t.p[0])<22*u))return palmDone();sync()
+}
+function palmDone(){
+ const {what,p:raw}=palmTool,p=raw.map(palmKit.round);if(p.length<(what==='rib'?2:3))return say(what==='rib'?'A rib needs at least two points.':'An outline needs at least three points.');
+ palmTool.p=[];let made=0;
+ const ok=palmEdit(()=>{
+  const palm=what==='hole'?null:palmUnder(p,what),n=freeName(palm?palm.name+' · '+PALM_WORDS[what].toLowerCase():'Cutout');
+  const s=what==='rib'?{n,g:1,poly:false,p:p.map(q=>[...q,4])}:what==='hole'?{n,g:2,poly:true,cut:true,p}:{n,g:0,poly:true,p};m.groups.push(s);m.on[s.g]=true;
+  if(palm){bindPart(s,what,palm.id);if(what==='leaf')made=suggestRibs([s])}pickWhole(s)
+ });
+ if(ok&&made)say(made+(made===1?' rib was':' ribs were')+' added for this leaf. Look at '+(made===1?'it':'them')+' in the picture, then keep or remove '+(made===1?'it.':'them.'));
+ if(what==='trunk'||what==='hole')palmTool=null;sync()
+}
+
+// Edits of parts.
+function palmSplit(s,line){
+ palmEdit(()=>{const [a,b]=palmKit.halves(s,line),r=rowFor(s);if(a.length<3||b.length<3)return false;const n=freeName(s.n),t={...copy(s),n,p:b};s.p=a;m.groups.splice(m.groups.indexOf(s)+1,0,t);if(r)bindPart(t,r.kind,r.palm,r.on);pickWhole(s)})
+}
+const palmJoinable=()=>{const l=palmPicked().filter(rowFor);return !picked.palm&&l.length>1&&l.every(s=>!s.lock&&rowFor(s).kind===rowFor(l[0]).kind&&rowFor(s).palm===rowFor(l[0]).palm&&rowFor(s).on===rowFor(l[0]).on)?l:null};
+/** Several parts of one kind become one, or as many as do not touch. A gap between them stays a gap. */
+function palmJoin(){
+ const l=palmJoinable();if(!l)return;const {outer,holes}=palmKit.united(l.map(curveOf),k());if(!outer.length)return;
+ const seenIn=m.groups.find(s=>!l.includes(s)&&rowFor(s)&&holes.some(h=>palmKit.showsIn(sample(h,true),curveOf(s))));
+ if(seenIn)return say('Not joined: “'+seenIn.n+'” shows through a hole between them and would go dark.');
+ palmEdit(()=>{
+  const row=copy(rowFor(l[0])),at=m.groups.indexOf(l[0]),first=l[0].n;m.groups=m.groups.filter(s=>!l.includes(s));palmGone(l);
+  const made=outer.map((p,i)=>{const s={n:freeName(i?first+' part':first),g:0,poly:true,p};m.groups.splice(at+i,0,s);bindPart(s,row.kind,row.palm,row.on);return s});
+  for(const p of holes)m.groups.push({n:freeName('Cutout'),g:2,poly:true,cut:true,p});pickWhole(made[0])
+ })
+}
+/** Copies of the parts, a little aside; of a whole palm with its centre and ribs, as a palm of its own. */
+function palmCopy(){
+ const l=palmPicked(),whole=palmById(picked.palm);if(!l.length)return;const d=36/k(),aside=q=>[Math.round((q[0]+d)*100)/100,Math.round((q[1]+d)*100)/100,...q.slice(2)];
+ palmEdit(()=>{
+  const to=whole&&addPalm(whole.name+' copy');if(to&&whole.hub)to.hub=aside(whole.hub);const made=[];
+  for(const s of l){const r=rowFor(s),g=ribFor(s),{lock,...c}=copy(s);c.n=freeName(to&&s.n.startsWith(whole.name+' · ')?to.name+s.n.slice(whole.name.length):s.n);c.p=c.p.map(aside);m.groups.push(c);if(r||g)bindPart(c,g?'rib':r.kind,to?.id??(r??g).palm,r?.on);made.push(c)}
+  if(to){pickNone();picked.palm=to.id}else if(made.length===1)pickWhole(made[0]);else pickSet(new Map(made.map(s=>[s,everyPoint(s)])),made[0],0)
+ })
+}
+/** Larger, smaller, turned: around the centre of a whole palm, or around the middle of what is selected. Locked parts stay. */
+function palmTurn(scale,angle){
+ const l=palmPicked().filter(s=>!s.lock),whole=palmById(picked.palm);if(!l.length)return;
+ palmEdit(()=>{
+  const b=palmKit.box(l.flatMap(curveOf)),c=whole?.hub??[(b[0]+b[2])/2,(b[1]+b[3])/2],x=Math.cos(angle)*scale,y=Math.sin(angle)*scale;
+  for(const s of l)s.p=s.p.map(q=>[...palmKit.round([c[0]+(q[0]-c[0])*x-(q[1]-c[1])*y,c[1]+(q[0]-c[0])*y+(q[1]-c[1])*x]),...q.slice(2).map(r=>Math.max(1,Math.min(70,r*scale)))])
+ })
+}
+function palmRemove(id){
+ const p=palmById(id),l=partsIn(id);if(!p)return;if(l.some(s=>s.lock))return say('“'+p.name+'” has locked parts. Unlock them first.');
+ if(palmEdit(()=>{m.groups=m.groups.filter(s=>!l.includes(s));palms.surfaces=palms.surfaces.filter(r=>r.palm!==id);palms.guides=palms.guides.filter(r=>r.palm!==id);palms.palms=palms.palms.filter(q=>q!==p);pickNone()})){if(palmSolo===id)palmSolo='';say('“'+p.name+'” removed. Undo brings it back.')}
+}
+// On and off is for the show and is saved; Solo is only for looking.
+function palmSwitch(rows,on,id){
+ palmEdit(()=>{if(id&&!on)palmWasOn.set(id,rows.filter(r=>r.on).map(r=>r.id));const were=id&&on&&palmWasOn.get(id);for(const r of rows)r.on=on&&(!were?.length||were.includes(r.id));if(on)suggestRibs(m.groups.filter(s=>rows.includes(rowFor(s))))})
+}
+function palmAssign(id){
+ palmEdit(()=>{
+  const to=id==='new'?addPalm('Palm').id:id;
+  for(const s of palmPicked()){const r=rowFor(s)??ribFor(s);if(!to){palmForget(s)}else if(r)r.palm=to;else if(s.g===0)bindPart(s,'leaf',to);else if(s.g===1&&!s.poly)bindPart(s,'rib',to)}
+ })
+}
+function palmForget(s){palms.surfaces=palms.surfaces.filter(r=>r!==rowFor(s));palms.guides=palms.guides.filter(r=>r!==ribFor(s))}
+function palmRename(s,n){
+ n=n.trim();if(!n||n===s.n)return palmPanel(true);if(nameTaken(n)){say('Another part is called “'+n+'”.');return palmPanel(true)}
+ palmEdit(()=>{const r=rowFor(s),g=ribFor(s);if(r)r.contour=n;if(g)g.line=n;s.n=n})
+}
+
+/** What is not in order, with the part it is about: rows a file brought that mean nothing or two things, parts without light, leaves far from every rib. */
+function palmWarnings(){
+ const out=[];if(!palms)return out;const lit=palmLit();
+ for(const f of tableFaults(projectMask(m),palms)){const r=palms.surfaces.find(r=>r.id===f.id)??palms.guides.find(r=>r.id===f.id),n=r.contour??r.line,l=m.groups.filter(s=>s.n===n);out.push({id:r.id,palm:r.palm,row:r,s:l[0],text:LONE+f.text,fix:l.length>1?'twins':'row'})}
+ const bad=new Set(out.map(w=>w.id)),lines=ribLines();
+ for(const r of palms.surfaces){
+  if(!r.on||bad.has(r.id))continue;const s=m.groups.find(s=>s.g===0&&s.n===r.contour),got=lit.get(r.id);if(got===undefined)continue;
+  const l=curveOf(s),size=palmKit.area(l)*k()*k(),bare=r.kind==='leaf'&&!l.some((p,i)=>i%4===0&&lines.some(q=>palmKit.toLine(q,p)*k()<PALM_REACH));
+  if(!got)out.push({id:r.id,palm:r.palm,row:r,s,text:LONE+(bare?'no rib is near it':'too narrow for its inset, or behind another part'),fix:bare?'rib':''});
+  else if(got<size*.12)out.push({id:r.id,palm:r.palm,row:r,s,text:'Little light: '+(bare?'far from its ribs':'too narrow for its inset, or mostly behind another part'),fix:bare?'rib':''})
+ }
+ for(const s of m.groups)if(s.g===0&&!rowFor(s))out.push({id:'c'+m.groups.indexOf(s),palm:'',s,text:LONE+'it belongs to no palm',fix:'bind'});
+ return out
+}
+/** Lit pixels by the id of each surface, of the map that was computed last. */
+function palmLit(){
+ if(palmSeen.map!==draftMap){const g=draftMap?.grove,t=g&&draftText?JSON.parse(draftText).table:null;palmSeen={map:draftMap,rows:new Map(t?t.surfaces.map((r,i)=>[r.id,g.lit[i]]):[]),order:t?t.surfaces.map(r=>r.id):[]}}return palmSeen.rows
+}
+const palmShare=id=>{const lit=palmLit();let got=0,size=0;for(const r of palms.surfaces)if(r.on&&r.palm===id){const s=m.groups.find(s=>s.g===0&&s.n===r.contour);if(s){size+=palmKit.area(curveOf(s))*k()*k();got+=lit.get(r.id)??0}}return size?Math.min(100,Math.round(got/size*100)):null};
+/** The surfaces the dim mask shows, as their numbers in the map that is drawn; null for all. */
+function alignRows(){
+ if(!palms||palmAim==='all'&&!palmSolo)return null;palmLit();const at=l=>l.map(r=>palmSeen.order.indexOf(r.id)).filter(i=>i>=0);
+ if(palmAim==='part'){const l=palmPicked().map(rowFor).filter(Boolean);if(l.length)return at(l)}
+ const id=palmSolo||palmShown()?.id;return id?at(palms.surfaces.filter(r=>r.palm===id)):null
+}
+
+// On the picture.
+function palmAt(p){
+ const q=inv(p),reach=onScreen(7),l=m.groups.filter(s=>m.on[s.g]&&(!palmSolo||palmIdOf(s)===palmSolo||s.g===2)),line=l.filter(s=>s.g===1&&!s.poly&&palmKit.toLine(curveOf(s),q)<reach).at(-1);if(line)return line;
+ return l.filter(s=>(s.poly||s.g!==1)&&palmKit.inside(shapeOf(s,m.width[s.g]).line,q)).sort((a,b)=>palmKit.area(curveOf(a))-palmKit.area(curveOf(b)))[0]??null
+}
+/** What a drag of a whole palm moves: its parts but for the locked ones, its ribs and its centre. */
+const palmParts=id=>{const p=palmById(id);return {all:partsIn(id).filter(s=>!s.lock),i:-1,only:null,root:null,hub:p?.hub?{palm:p,was:[...p.hub]}:null}};
+const palmHubAt=p=>{const o=canEdit()&&palms?palmShown():null;return o?.hub&&dist(xy(o.hub),p)<onView(11)?o:null};
+function palmPaint(mode){
+ const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k,line=(l,closed)=>{ctx.beginPath();for(const z of l)ctx.lineTo(...xy(z));if(closed)ctx.closePath()},mine=new Set(palmPicked());
+ // White on black is the light itself, as the gate lets it through.
+ if(mode===1){
+  const g=draftMap?.grove;if(!g)return;if(lightPic?.map!==draftMap){const c=make(),x=c.getContext('2d'),d=x.createImageData(W,H);for(let i=0;i<W*H;i++){const v=g.permit[i];d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=v;d.data[4*i+3]=255}x.putImageData(d,0,0);lightPic={map:draftMap,c}}
+  ctx.drawImage(lightPic.c,0,0);return
+ }
+ const cover=mode===0?+$('opacity').value/100:0;ctx.lineJoin=ctx.lineCap='round';
+ for(const s of m.groups){
+  if(!m.on[s.g])continue;const kind=palmKind(s),id=palmIdOf(s),out=palmSolo&&id!==palmSolo&&kind!=='hole',on=kind==='hole'||kind==='rib'||rowFor(s)?.on,closed=s.poly||s.g!==1,sel=mine.has(s),fresh=palmFresh.includes(s.n);
+  line(shapeOf(s,m.width[s.g]).middle&&!closed?curveOf(s):shapeOf(s,m.width[s.g]).line,closed);
+  ctx.globalAlpha=out?.12:1;if(closed&&!out){ctx.fillStyle=PALM_COLORS[kind];ctx.globalAlpha=cover*(on?.42:.1)*(sel?1.5:1);ctx.fill('evenodd')}
+  ctx.globalAlpha=out?.15:sel?1:on?.9:.6;ctx.setLineDash(on?[]:[6*u,5*u]);
+  for(const [c,w] of sel?[['#111',4],['#fff',2]]:[[fresh?'#ffd34d':PALM_COLORS[kind],fresh?2.4:kind==='rib'?1.6:1.3]]){ctx.strokeStyle=c;ctx.lineWidth=u*w;ctx.stroke()}
+  ctx.setLineDash([]);if(kind==='rib'&&!out)palmArrow(s,u,sel?'#fff':fresh?'#ffd34d':PALM_COLORS.rib)
+ }
+ ctx.globalAlpha=1;const p=palmShown();
+ for(const q of palms.palms)if(q.hub&&(q===p||q.id===palmSolo)){const [x,y]=xy(q.hub),z=10*u;for(const [c,w] of [['#111',4.5],['#ffd34d',2.2]]){ctx.strokeStyle=c;ctx.lineWidth=u*w;ctx.beginPath();ctx.moveTo(x-z,y);ctx.lineTo(x,y-z);ctx.lineTo(x+z,y);ctx.lineTo(x,y+z);ctx.closePath();ctx.stroke()}}
+}
+// Which way the light runs along a rib: away from the centre of its palm, or as it was drawn.
+const ribBack=s=>{const h=palmById(palmIdOf(s))?.hub;return !!h&&palmKit.gap(s.p[0],h)>palmKit.gap(s.p.at(-1),h)};
+function palmArrow(s,u,color){
+ const l=curveOf(s),b=ribBack(s),i=b?Math.min(l.length-2,Math.floor(l.length*.28)):Math.max(1,Math.floor(l.length*.72)),a=xy(l[b?i+1:i-1]),c=xy(l[i]),n=Math.hypot(c[0]-a[0],c[1]-a[1])||1,x=(c[0]-a[0])/n*7*u,y=(c[1]-a[1])/n*7*u;
+ ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(c[0]+x,c[1]+y);ctx.lineTo(c[0]-x*.6-y*.7,c[1]-y*.6+x*.7);ctx.lineTo(c[0]-x*.6+y*.7,c[1]-y*.6-x*.7);ctx.closePath();ctx.fill()
+}
+function palmPaintTool(){
+ const t=palmTool;if(!t)return;const u=Math.max(1.3,W/(stage.clientWidth||960))/view.k,p=t.at&&!drag?.palm&&t.p.length?[...t.p,t.at]:t.p;if(!t.p.length)return;
+ for(const [c,w] of [['#111',4],['#ffd34d',2]]){ctx.strokeStyle=c;ctx.lineWidth=u*w;ctx.beginPath();for(const z of p)ctx.lineTo(...xy(z));ctx.stroke()}
+ if(t.what!=='edge'&&t.what!=='split')for(const z of t.p.length>60?[t.p[0]]:t.p){ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.arc(...xy(z),4*u,0,7);ctx.fill()}
+}
+const palmHint=()=>palmTool?PALM_TOOLS[palmTool.what][2]:picked.palm?palmById(picked.palm)?.name+' · drag any of its parts to move all of it, with its centre and ribs.':'';
+
+/** The keys of the palm tools; true when it was one. */
+function palmKey(e){
+ if(!palms||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return false;const what=Object.keys(PALM_TOOLS).find(k=>PALM_TOOLS[k][1]&&'Key'+PALM_TOOLS[k][1]===e.code);
+ if(what){e.preventDefault();if(!e.repeat&&!mouseDown){if(stepNo!==3)setStep(3);palmStart(what)}return true}
+ if(!palmTool)return false;
+ if(e.code==='Escape'){e.preventDefault();if(!e.repeat)palmBack();return true}
+ if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.target.closest?.('button')){e.preventDefault();if(palmTool.p.length)palmDone();return true}
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();palmTool.p.pop();sync();return true}
+ return false
+}
+
+// The panel. It is built anew only when what it shows is another.
+const palmTell=()=>{palmPanel();palmShow()};
+const palmEl=(tag,o={},...kids)=>{const {on,cls,css,...rest}=o,el=Object.assign(document.createElement(tag),rest);if(cls)el.className=cls;for(const n in css)el.style.setProperty(n,css[n]);if(on)el.onclick=e=>{e.stopPropagation();el.blur();on(e)};el.append(...kids);return el};
+const palmTick=(on,name,run,title)=>{const b=palmEl('button',{cls:'switch bare palmTick',on:run,title},palmEl('i',{cls:'tgl'}));b.setAttribute('role','switch');b.setAttribute('aria-checked',on);b.setAttribute('aria-label',name);b.classList.toggle('on',on);return b};
+function palmPanel(force){
+ document.body.classList.toggle('palms',!!palms);$('outAlign').hidden=!palms;$('toPalms').hidden=!!palms;$('toTree').hidden=!palms;
+ $('step3').lastChild.data=palms?'Palms':'Branches';if(!palms){palmDrawn='';return}
+ const warn=palmWarnings(),one=palmPicked(),p=palmShown(),key=JSON.stringify([m.groups.map(s=>[s.n,s.g,!!s.lock]),palms,[...palmLit()],one.map(s=>s.n),picked.palm,palmSolo,palmAim,[...palmShut],palmFresh,palmTool?.what,warn.map(w=>w.text),outMode]);
+ if(key===palmDrawn&&!force)return;palmDrawn=key;
+ for(const b of document.querySelectorAll('[data-palm]')){active(b.id,palmTool?.what===b.dataset.palm);b.setAttribute('aria-pressed',palmTool?.what===b.dataset.palm)}
+ $('palmEdge').disabled=$('palmSplit').disabled=!!picked.palm||one.length!==1||!one[0].poly||one[0].lock;
+ const total=draftMap?.grove?.total;$('palmTotal').textContent=palms.palms.length+(palms.palms.length===1?' palm':' palms')+(total?' · '+(total/20736).toFixed(1)+'% of the frame lit':'');
+ for(const b of $('palmAims').children)active(b.id,b.dataset.aim===palmAim);
+ const bad=new Map;for(const w of warn)if(w.palm)bad.set(w.palm,[...bad.get(w.palm)??[],w]);
+ const order={trunk:0,leaf:1,rib:2},name=(s,p)=>p&&s.n.startsWith(p.name+' · ')?s.n.slice(p.name.length+3):s.n||'(no name)';
+ const item=(s,p)=>{const r=rowFor(s),kind=palmKind(s),w=warn.find(w=>w.s===s),b=palmEl('button',{cls:'palmPart'+(one.includes(s)&&!picked.palm?' active':'')+(r&&!r.on?' off':''),css:{'--c':PALM_COLORS[kind]},title:w?w.text:s.n,on:e=>{if(e.shiftKey)toggleWhole(s);else pickWhole(s);sync()}},palmEl('i'),palmEl('span',{textContent:name(s,p)+(s.lock?' · locked':'')}),palmEl('small',{textContent:w?'⚠':PALM_WORDS[kind]}));
+  return palmEl('div',{cls:'palmLine'},b,...r?[palmTick(r.on,s.n+' on',()=>palmSwitch([r],!r.on),r.on?'Gets light in the show':'Off: gets no light')]:[])};
+ const rows=palms.palms.flatMap(q=>{
+  const open=!palmShut.has(q.id),l=partsIn(q.id).sort((a,b)=>order[palmKind(a)]-order[palmKind(b)]),surfaces=palms.surfaces.filter(r=>r.palm===q.id),share=palmShare(q.id),w=bad.get(q.id),lit=surfaces.some(r=>r.on);
+  const fold=palmEl('button',{cls:'palmFold',textContent:open?'▾':'▸',on:()=>{open?palmShut.add(q.id):palmShut.delete(q.id);palmPanel()}});fold.setAttribute('aria-expanded',open);fold.setAttribute('aria-label',q.name+', parts');
+  const solo=palmEl('button',{cls:'palmSolo'+(palmSolo===q.id?' active':''),textContent:'Solo',title:'Only this palm in the picture and in the dim mask. Not saved, and not in the show',on:()=>{palmSolo=palmSolo===q.id?'':q.id;if(palmSolo)palmWhole(q.id);else sync()}});solo.setAttribute('aria-pressed',palmSolo===q.id);
+  const head=palmEl('div',{cls:'palmHead'+(p===q?' at':'')+(lit?'':' off')},fold,palmEl('button',{cls:'palmName',title:w?w.map(w=>(w.row?.contour??w.row?.line??'')+' · '+w.text).join('\n'):'Select the whole palm',on:()=>palmWhole(q.id)},palmEl('b',{textContent:q.name}),palmEl('small',{textContent:ROLE_WORDS[q.role]})),palmEl('output',{textContent:(w?'⚠ '+w.length+' ':'')+(share===null?'off':share+'%'),title:'Light on '+(share??0)+'% of its outlines'}),solo,...surfaces.length?[palmTick(lit,q.name+' on',()=>palmSwitch(surfaces,!lit,q.id),lit?'The palm is in the show':'The palm gets no light')]:[]);
+  return [head,...open?l.map(s=>item(s,q)):[]]
+ });
+ const rest=[['Cutouts',m.groups.filter(s=>s.g===2)],['No palm, no light',m.groups.filter(s=>s.g===0&&!rowFor(s))],['Lines, not used',m.groups.filter(s=>s.g===1&&!ribFor(s))]].filter(([,l])=>l.length).flatMap(([n,l])=>[palmEl('h4',{textContent:n}),...l.map(s=>item(s))]);
+ const keep=$('palmList').scrollTop;$('palmList').replaceChildren(...rows,...rest);$('palmList').scrollTop=keep;$('palmNone').hidden=!!m.groups.length;
+ // What to settle by hand.
+ const said=warn.filter(w=>w.fix!=='bind').slice(0,40);$('palmFix').hidden=!said.length;$('palmFixNo').textContent=warn.length+(warn.length===1?' part needs a look':' parts need a look');
+ $('palmFixList').replaceChildren(...said.map(w=>palmEl('div',{cls:'palmLine'},palmEl('button',{cls:'palmPart',css:{'--c':'#ffb454'},title:w.text,on:()=>{if(w.s){pickWhole(w.s);sync()}}},palmEl('i'),palmEl('span',{textContent:(w.row?.contour??w.row?.line)+' · '+w.text})),...w.fix==='twins'?[palmEl('button',{textContent:'Rename copies',title:'The first one keeps the name and its place in the palm; the others get names of their own and no light',on:()=>palmEdit(()=>{m.groups.filter(s=>s.n===w.s.n&&s!==w.s).forEach(s=>s.n=freeName(s.n))})})]:w.fix==='row'?[palmEl('button',{textContent:'Forget',title:'Takes the entry out of the table',on:()=>palmEdit(()=>{palms.surfaces=palms.surfaces.filter(r=>r!==w.row);palms.guides=palms.guides.filter(r=>r!==w.row)})})]:w.fix==='rib'?[palmEl('button',{textContent:'Suggest ribs',on:()=>palmRibs([w.s])})]:[])));
+ $('palmFresh').hidden=!palmFresh.some(n=>m.groups.some(s=>s.n===n));$('palmFreshNo').textContent=palmFresh.length+(palmFresh.length===1?' suggested rib':' suggested ribs')+', yellow in the picture';
+ // What is selected.
+ const s=one.length===1&&!picked.palm?one[0]:null,rs=one.map(rowFor).filter(Boolean),same=l=>new Set(l).size===1?l[0]:'',about=s&&warn.find(w=>w.s===s);
+ $('palmSel').textContent=!one.length&&!p?'Nothing selected':s?PALM_WORDS[palmKind(s)]:picked.palm?p.name+' · whole palm':one.length+' parts';$('palmSelBody').hidden=!one.length&&!p;
+ $('palmPartRow').hidden=!s;if(s&&document.activeElement!==$('palmPartName'))$('palmPartName').value=s.n;$('palmPartName').disabled=!!s?.lock;
+ $('palmBindRow').hidden=!one.length||!!picked.palm||one.some(s=>s.g===2);$('palmOf').replaceChildren(new Option('No palm, no light',''),...palms.palms.map(q=>new Option(q.name,q.id)),new Option('New palm','new'));$('palmOf').value=same(one.map(palmIdOf));$('palmKindBox').hidden=!rs.length;$('palmKindIn').value=same(rs.map(r=>r.kind));
+ $('palmHint').hidden=!about;$('palmHint').textContent=about?.text??'';
+ $('palmJoin').hidden=!palmJoinable();$('palmWhole').hidden=!p||!!picked.palm;$('palmRibs').hidden=!rs.some(r=>r.kind==='leaf'&&r.on);$('palmFlip').hidden=!s||palmKind(s)!=='rib'||!!palmById(palmIdOf(s))?.hub;
+ $('palmLock').textContent=one.length&&one.every(s=>s.lock)?'Unlock':'Lock';$('palmLock').disabled=$('palmCopy').disabled=$('palmDel').disabled=!one.length;for(const id of ['palmL','palmR','palmLess','palmMore'])$(id).disabled=!one.some(s=>!s.lock);
+ $('palmBox').hidden=!p;if(p){if(document.activeElement!==$('palmNameIn'))$('palmNameIn').value=p.name;$('palmRole').value=p.role;$('palmHub').textContent=p.hub?'Move the centre':'Set the centre'}
+ for(const [id,n] of PALM_FITS){$(id).value=palms.fit[n];$(id+'O').textContent=palms.fit[n]+' px'}for(const w of ['calm','breeze','wind'])active('wind-'+w,palms.wind===w)
+}
+const PALM_FITS=[['fitTrunk','trunk'],['fitLeaf','leaf'],['fitFade','fade']];
+function palmRibs(list){let n=0;palmEdit(()=>{n=suggestRibs(list);return n>0});say(n?n+(n===1?' rib':' ribs')+' suggested, yellow in the picture. Keep or remove '+(n===1?'it.':'them.'):'The ribs there are already reach these leaves.')}
+for(const b of document.querySelectorAll('[data-palm]'))b.onclick=()=>{b.blur();palmStart(b.dataset.palm)};
+for(const b of $('palmAims').children)b.onclick=()=>{b.blur();palmAim=b.dataset.aim;palmPanel()};
+for(const [id,run] of [['palmAdd',()=>{palmEdit(()=>{const p=addPalm('Palm');pickNone();picked.palm=p.id})}],['palmFold',()=>{palmShut=palmShut.size?new Set:new Set(palms.palms.map(p=>p.id));palmPanel()}],['palmJoin',palmJoin],['palmCopy',palmCopy],['palmWhole',()=>palmWhole(palmShown().id)],['palmL',()=>palmTurn(1,-Math.PI/90)],['palmR',()=>palmTurn(1,Math.PI/90)],['palmLess',()=>palmTurn(1/1.03,0)],['palmMore',()=>palmTurn(1.03,0)],['palmHub',()=>palmStart('hub')],
+ ['palmRibs',()=>palmRibs(palmPicked())],['palmFlip',()=>palmEdit(()=>{const s=choose();s.p.reverse()})],['palmDel',()=>{if(picked.palm)return palmRemove(picked.palm);const l=palmPicked().filter(s=>!s.lock);if(!l.length)return say('Locked parts stay. Unlock them first.');palmEdit(()=>{m.groups=m.groups.filter(s=>!l.includes(s));palmGone(l);pickNone()})}],
+ ['palmLock',()=>{const l=palmPicked(),on=!l.every(s=>s.lock);palmEdit(()=>{for(const s of l)if(on)s.lock=true;else delete s.lock})}],['palmKeepRibs',()=>{palmFresh=[];sync()}],['palmDropRibs',()=>{const l=m.groups.filter(s=>palmFresh.includes(s.n));palmFresh=[];palmEdit(()=>{m.groups=m.groups.filter(s=>!l.includes(s));palmGone(l)})}]])$(id).onclick=()=>{$(id).blur();run()};
+$('palmPartName').onchange=()=>{const s=palmPicked()[0];if(s)palmRename(s,$('palmPartName').value)};$('palmOf').onchange=()=>{$('palmOf').blur();palmAssign($('palmOf').value)};
+$('palmKindIn').onchange=()=>{$('palmKindIn').blur();const l=palmPicked().map(rowFor).filter(Boolean);palmEdit(()=>{for(const r of l)r.kind=$('palmKindIn').value})};
+$('palmNameIn').onchange=()=>{const p=palmShown(),n=$('palmNameIn').value.trim();if(!p||!n)return palmPanel(true);palmEdit(()=>{p.name=n})};$('palmRole').append(...palmRoles.map(r=>new Option(ROLE_WORDS[r],r)));$('palmRole').onchange=()=>{$('palmRole').blur();const p=palmShown();if(p)palmEdit(()=>{p.role=$('palmRole').value})};
+for(const id of ['palmPartName','palmNameIn'])$(id).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$(id).blur()}};
+// A slider is one step of Undo from where it was taken; the maps in between are dropped when a newer value waits.
+for(const [id,n] of PALM_FITS){let was=null;$(id).onpointerdown=$(id).onkeydown=e=>{if(e.type==='pointerdown'||/^(Arrow|Page|Home|End)/.test(e.code)&&!e.repeat)was=maskNow()};$(id).oninput=()=>{if(was){remember(was);was=null}palms.fit[n]=+$(id).value;sync()};$(id).onchange=()=>$(id).blur()}
+for(const w of ['calm','breeze','wind'])$('wind-'+w).onclick=()=>{$('wind-'+w).blur();palmEdit(()=>{palms.wind=w})};
+
+// A tree becomes palms, or palms a tree, only by these buttons, and only in the draft: Undo and “Discard draft” bring it back.
+$('toPalms').onclick=()=>{
+ $('toPalms').blur();let off=0;penStop();
+ if(!palmEdit(()=>{palms=playerFor(projectMask(m));off=palms.surfaces.filter(r=>!r.on).length;m.on=m.on.map(()=>true);pickNone()}))return;
+ palmFresh=[];palmShut=new Set;setStep(3);const warn=palmWarnings().length;
+ say('In the draft these outlines are palms now: '+(palms.surfaces.length-off)+' get light'+(off?', '+off+' are off because no rib is near':'')+(warn?', '+warn+' need a look':'')+'. Branches drawn as lines are ribs and give no light. “Apply map” makes it so; Undo takes it back.')
+};
+$('toTree').onclick=()=>{$('toTree').blur();if(palmEdit(()=>{palms=null;palmSolo='';pickNone()}))say('In the draft this is a tree again. Its outlines stay; what they were as palms goes when you apply it. Undo brings it back.')};
+/** A project came in: nothing of the one before stays. */
+function palmClear(){palmTool=null;palmSolo='';palmAim='all';palmFresh=[];palmShut=new Set((palms?.palms.length??0)>4?palms.palms.map(p=>p.id):[]);palmWasOn=new Map;palmDrawn='';lightPic=null}
 
 // WebKit's canvas has no blur filter, so the exported PNG gets its soft edge here: three box blurs of the coverage, which is a Gaussian of the same width to within a pixel.
 function softAlpha(c,sigma,hex){
@@ -3450,10 +3865,10 @@ function setRun(k){
  const [seq,mod]=runModes[k],a=back.auto;
  // “A” brings back what ran before.
  if(k==='manual'){if(tSeq||tMod)tMemo=[tSeq,tMod];if(a.seq||a.mod)a.memo=[a.seq,a.mod]}
- letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);showRun()
+ letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);palmRun(k==='auto');showRun()
 }
 function showRun(){
- const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
+ const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)&&(!palmsUp()||(k==='auto')===palmsRun())})||'custom';
  if(now===runShown)return;runShown=now;
  for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
  $('runSay').textContent=now==='custom'?'CUSTOM':'RUN';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
@@ -3523,7 +3938,7 @@ function showNext(){
  showRun();
  const span=treeSpan(),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
- const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
+ const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK',align:'DIM MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=(parts.tree?'LIVE · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
  $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
@@ -4311,7 +4726,7 @@ fxShow();
 // Layer, flash, colour and the level between flashes, for this frame.
 function strobeLive(dt){
  strobeLeft=Math.max(0,strobeLeft-dt);strobeWait=Math.max(0,strobeWait-dt);
- if(!(fxs.strobe||strobeHold)||outMode==='outline'||outMode==='white')return [0,0,0,1];
+ if(!(fxs.strobe||strobeHold)||outMode==='outline'||outMode==='white'||outMode==='align')return [0,0,0,1];
  let flash;
  if(fxs.rate==='bass'){
   // A bass hit that stands out fires one flash; its length follows the same slider, 30 to 250 ms.
@@ -4619,6 +5034,8 @@ function palmHear(E,music,high,db){
 function palmFrame(db,dt){
  palmLevel+=(+palmOn-palmLevel)*Math.min(1,dt*4);if(Math.abs(palmOn-palmLevel)<.004)palmLevel=+palmOn;
  if(paused||!palmGrove())return;
+ // A cued look comes in with the next 16 beats.
+ if(palmCue&&!holding()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding())
 }
@@ -4644,9 +5061,31 @@ function palmNumbers(map,table,white,strobe){
  a.set([palmMood?levels[2]*(palmMood.state==='ambient'?.4:1):kick,palmMood?palmMood.build:0,Math.min(99,palmMood?palmMood.release:99),num('vignette')/100*.45],104);return a
 }
 /** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o){palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
-// Filled in by the parts below.
-function palmShow(){}function palmTell(){}function alignRows(){return null}
+function palmOpen(o){palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+// The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
+let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
+const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;
+// “Auto” of the time strip lets the looks go on by themselves, “Manual” and “Motion” hold the one that is there. It never turns the palm show on or off.
+function palmRun(auto){if(!air.table)return;palmCue='';palmHold=!auto;if(auto)palmLook='auto';palmShow()}
+function palmShow(now){
+ if(now){if(now-palmBarAt<120)return;palmBarAt=now}
+ const on=!!air.table,left=16-beat%16,l=director.layers.at(-1),words=!on?'':!palmOn?'Off':holding()?'Waits while the output shows the draft':venueDark?'Waits for the map':(palmCue?cueWord(palmCue)+' in '+Math.ceil(left)+' beats · ':'')+(director.layers.length>1?'→ ':'')+palmLookNow()+(palmsRun()?' · '+palmWords():palmHold?' · held':''),key=[on,palmOn,palmLook,palmHold,palmPower,palmCue,!!palmRest,words].join();
+ if(key===palmBarAs)return;palmBarAs=key;$('palmBar').hidden=!on;if(!on)return;
+ $('palmBar').classList.toggle('off',!palmOn);sw('palmOnBtn',palmOn);sw('palmHoldBtn',palmHold);for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)]){const b=$('palmL-'+k);active(b.id,palmLook===k);b.setAttribute('aria-pressed',palmLook===k);b.classList.toggle('cued',palmCue===k)}
+ if(document.activeElement!==$('palmPow'))$('palmPow').value=palmPower;$('palmPowO').textContent=Math.round(palmPower)+'%';$('palmSay').textContent=words;active('palmAlone',!!palmRest);$('palmAlone').setAttribute('aria-pressed',!!palmRest)
+}
+const cueWord=k=>PALM_LOOKS.find(([q])=>q===k)?.[1]??'Auto';
+$('palmOnBtn').onclick=()=>{$('palmOnBtn').blur();palmOn=!palmOn;palmShow()};
+$('palmHoldBtn').onclick=()=>{$('palmHoldBtn').blur();palmHold=!palmHold;palmShow()};
+for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)])$('palmL-'+k).onclick=e=>{$('palmL-'+k).blur();if(e.altKey)palmCue=palmCue===k?'':k;else{palmCue='';palmPick(k)}palmShow()};
+$('palmPow').oninput=()=>{palmPower=+$('palmPow').value;palmShow()};$('palmPow').onchange=()=>$('palmPow').blur();
+// Only this button turns the other layers off, and it brings back what was on.
+$('palmAlone').onclick=()=>{
+ $('palmAlone').blur();const all=[['treeOn',()=>parts.tree],['orbsOn',()=>parts.orbs],['backOn',()=>back.on]];
+ if(palmRest){for(const [id,is] of all)if(palmRest.includes(id)&&!is())$(id).click();palmRest=null}
+ else{palmRest=all.filter(([,is])=>is()).map(([id])=>id);for(const id of palmRest)$(id).click();palmOn=true}
+ palmShow()
+};
 // The creature over the tree: where it is, where it looks and what it holds, in output pixels. Pure, like map-geometry.js: nothing here knows the page or the frame.
 // Everything runs in steps of 1/120 s on the show clock, so the same hand makes the same motion at 30 and at 60 frames a second.
 const CRE_STEP=1/120,CRE_TAU=Math.PI*2,CRE_HOME=[960,540],CRE_LINKS=80,CRE_LINK=16.2;
@@ -6963,7 +7402,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
  historyStack=[];future=[];pickNone();zoom(.01);
- applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);palmOpen(p.show.grove);loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
+ applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);palmOpen(p.show.grove);loadMaps(p,setup);palmClear();bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();pickBank(-1);
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
@@ -7014,8 +7453,10 @@ async function createProject(kind,file){
  const picture=file?await readPhoto(file):null;
  await leave();
  const p=kind==='sample'?{...sampleProject(),name}:newProject(name,picture);
+ // Palms are said out loud here; nothing else ever makes a project one. Its show starts with the palms alone.
+ if(kind==='palms'){p.player=playerFor(p.mask);p.show.parts={tree:false,circles:false};p.show.grove={on:true,look:'auto'}}
  showProject(p,kind==='sample'?'sample':picture?'file':null,true,false,kind!=='sample');if(picture)storePhoto();else untouched=print(snapshot());
- closePanels();if(kind!=='sample'){setEditing(true);setStep(3)}
+ closePanels();if(kind!=='sample'){setEditing(true);setStep(kind==='palms'&&!picture?1:3)}
  say('New project “'+name+'”')
 }
 
@@ -7048,7 +7489,7 @@ async function openFile(p){
  }catch{throw Error('Not opened: this Mac has a save of this project that cannot be read, and there is no room to keep both.')}
  const sample=p.photo===samplePhoto;
  showProject(p,sample?'sample':p.photo?'file':null,false);if(p.photo&&!sample)storePhoto();
- closePanels();say('Opened “'+p.name+'”.'+creNews()+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
+ closePanels();say('Opened “'+p.name+'”.'+creNews()+draftNews+(kept?' Your edits that were not in a file are kept as “'+kept+'”.':raw&&!old?' A save of it that this version cannot read is kept on this Mac.':''))
 }
 async function openInput(input){
  const f=input.files[0];if(!f)return;
@@ -7081,7 +7522,7 @@ function exported(text,ok,name,n){
 }
 
 // The mask alone: back to the sample's own, or no wood at all.
-$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};pickNone();zoom(.01);sync()};
+$('reset').onclick=()=>{saveState();m=photoAt==='sample'?pageMask(sampleProject().mask):{...m,groups:[],root:null};if(palms)palms={...palms,palms:[],surfaces:[],guides:[]};pickNone();zoom(.01);sync()};
 const priorMask=()=>{try{const t=JSON.parse(keep.get('treelive2.mask'));return validMap(t)?t:null}catch{return null}};
 $('prior').onclick=()=>{const t=priorMask();if(t){const p=importLegacyMask(t,proj);saveState();m=pageMask(p.mask);pickNone();sync()}};
 
@@ -7116,7 +7557,7 @@ function listProjects(){
   return row
  }))
 }
-for(const [id,kind] of [['newBlank','blank'],['newSample','sample']])$(id).onclick=()=>createProject(kind).catch(e=>{closePanels();say(e.message)});
+for(const [id,kind] of [['newBlank','blank'],['newSample','sample'],['newPalms','palms']])$(id).onclick=()=>createProject(kind).catch(e=>{closePanels();say(e.message)});
 $('newPhoto').onchange=async e=>{const f=e.target.files[0];if(f)try{await createProject('photo',f)}catch(x){closePanels();say(x.message)}e.target.value=''};
 // Another photo for the open project. The mask stays where it is. The photo is not in the project's file yet.
 $('photoFile').onchange=async e=>{
@@ -7349,7 +7790,7 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
+ showNext();backShowNext();showOutput();showDraft(now);palmShow(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;

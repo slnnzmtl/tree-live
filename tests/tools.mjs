@@ -125,7 +125,7 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, still = false, shaders = false, small = false, keepMaps = false, asFile = false, storage = {}, file = "Tree-Live.html", ready = READY, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, shaders = false, small = false, gpu = false, keepMaps = false, asFile = false, storage = {}, file = "Tree-Live.html", ready = READY, width = 1360, height = 855, dir = buildPage() } = {}) {
   const browser = chromium();
   let html = fs.readFileSync(path.join(dir, file), "utf8");
   if (small) {
@@ -146,7 +146,7 @@ export async function openPage({ native = false, still = false, shaders = false,
     // emulated one, and putting the page together there 60 times a second takes over half a core for as long as it is open.
     // Not with the show at full size: copying that into a 2D canvas then stalls the page.
     ...(still || small ? ["--disable-accelerated-2d-canvas", "--disable-gpu-rasterization", "--disable-gpu-compositing"] : []),
-    "--remote-debugging-port=0", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio",
+    "--remote-debugging-port=0", ...(gpu ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--mute-audio",
     `--user-data-dir=${tempDir()}`, `--window-size=${width},${height}`, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
   const kill = () => child.kill("SIGKILL");
@@ -190,6 +190,8 @@ export async function openPage({ native = false, still = false, shaders = false,
 const ACTING = { Escape: [27], Enter: [13, "\r"], Space: [32, " "] };
 const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n && { windowsVirtualKeyCode: n }), ...(text && { type: "keyDown", text }) }; };
   const page = {
+    /** One DevTools call. */
+    send,
     /** Errors the page threw or logged so far. */
     errors,
     async eval(expression) {

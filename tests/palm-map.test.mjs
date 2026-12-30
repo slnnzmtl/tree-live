@@ -1,0 +1,247 @@
+// Palms in Map: the outlines and the table that says what they are always change together, and nothing reaches the output before “Apply map”.
+import assert from "node:assert/strict";
+import test, { after } from "node:test";
+import { GROVE } from "./grove.mjs";
+import { openPage } from "./tools.mjs";
+
+let page;
+after(() => page?.close());
+const IDLE = "!working&&!jobs.air&&!jobs.draft&&draftText===jobText(m,palms)";
+// Mask coordinates as output pixels.
+const at = (x, y) => [(x - 1024) * .9375 + 960, (y - 640) * .9375 + 540];
+const both = () => page.eval("JSON.stringify([projectMask(m),palms])");
+const applied = () => page.eval("JSON.stringify([air.mask,air.table])+air.map.grove.permit.reduce((n,v)=>(n*31+v)%1e9,7)");
+// Every row means one contour, and every name is there once.
+const whole = async () => assert.deepEqual(await page.eval("[tableFaults(projectMask(m),palms),m.groups.length-new Set(m.groups.map(s=>s.n)).size]"), [[], 0]);
+async function fresh() {
+  page ??= await openPage({ still: true });
+  await page.eval(`showProject(upgradeProject(${GROVE}),null,false);setEditing(true);setStep(3);$('msg').textContent='';0`);
+  await page.until("air.map&&" + IDLE);
+}
+const pick = (n) => page.eval(`pickWhole(m.groups.find(s=>s.n===${JSON.stringify(n)}));sync();0`);
+
+test("a palm project opens applied, with its tools, and a tree keeps its own", async () => {
+  await fresh();
+  assert.deepEqual(await page.eval("[!!worker,hasDraft(),outMode,palmOn,document.body.classList.contains('palms'),$('outAlign').hidden,getComputedStyle($('drawTrunk')).display==='none'||!$('drawTrunk').offsetParent,!!$('palmDrawLeaf').offsetParent]"), [true, false, "program", false, true, false, true, true]);
+  await whole();
+  await page.eval("showProject(newProject('Tree'),null,false);setEditing(true);setStep(3);0");
+  assert.deepEqual(await page.eval("[palms,$('outAlign').hidden,!!$('drawTrunk').offsetParent,!!$('palmDrawLeaf').offsetParent,$('palmBar').hidden]"), [null, true, true, false, true]);
+});
+
+test("a leaf moves by hand in the draft only; Undo, Redo, Discard and Apply take the table along", async () => {
+  await fresh();
+  const was = await both(), out = await applied();
+  const [x, y] = at(1000, 260);
+  await page.click("#stage", x - 14, y, 1, [40, 10]);
+  assert.equal(await page.eval("choose().n"), "Hanging leaf");
+  const moved = await both();
+  assert.notEqual(moved, was);
+  await page.eval("palmEdit(()=>{palms.fit.leaf=9;palms.wind='wind'});0");
+  await page.until(IDLE);
+  assert.equal(await applied(), out, "the output keeps its map");
+  await page.eval("$('undo').click();0");
+  assert.equal(await both(), moved);
+  await page.eval("$('undo').click();0");
+  assert.equal(await both(), was);
+  assert.equal(await page.eval("hasDraft()"), false);
+  await page.eval("$('redo').click();$('redo').click();0");
+  assert.deepEqual(await page.eval("[palms.fit.leaf,palms.wind,air.table.fit.leaf,air.table.wind]"), [9, "wind", 4, "breeze"]);
+  await page.eval("showDraft();$('dropDraft').click();0");
+  assert.equal(await both(), was);
+  await page.eval("$('undo').click();showDraft();$('applyMap').click();0");
+  await page.until("!hasDraft()");
+  assert.deepEqual(await page.eval("[air.table.fit.leaf,air.table.wind,mapData===air.map]"), [9, "wind", true]);
+  await page.eval("$('takeBack').click();0");
+  assert.equal(await applied(), out, "Previous map brings outlines, table and light back together");
+});
+
+test("rename, copy, split, join and remove keep every part with its palm", async () => {
+  await fresh();
+  const was = await both();
+  await pick("West · leaf 1");
+  await page.eval("palmRename(choose(),'Broken frond');0");
+  assert.equal(await page.eval("rowFor(choose()).id+palmIdOf(choose())"), "s4wc");
+  await whole();
+  assert.equal(await page.eval("palmRename(choose(),'East · leaf 1');choose().n"), "Broken frond", "no second one of a name");
+  await page.eval("$('palmCopy').click();0");
+  assert.deepEqual(await page.eval("[choose().n,palmIdOf(choose()),rowFor(choose()).on]"), ["Broken frond 2", "wc", true]);
+  await whole();
+  await page.eval("pickSet(new Map(m.groups.filter(s=>/^Broken/.test(s.n)).map(s=>[s,everyPoint(s)])),m.groups[0],0);sync();$('palmJoin').click();0");
+  assert.deepEqual(await page.eval("[m.groups.filter(s=>/^Broken/.test(s.n)).length,rowFor(choose()).kind,palmIdOf(choose())]"), [1, "leaf", "wc"]);
+  await whole();
+  await pick("West trunk");
+  await page.eval("palmSplit(choose(),[[440,880],[480,880],[520,880]]);0");
+  assert.deepEqual(await page.eval("m.groups.filter(s=>/^West trunk/.test(s.n)).map(s=>[s.n,rowFor(s).kind,palmIdOf(s)])"), [["West trunk", "trunk", "w"], ["West trunk 2", "trunk", "w"]]);
+  await whole();
+  await pick("West · rib 2");
+  await page.press("Delete");
+  assert.equal(await page.eval("palms.guides.some(r=>r.line==='West · rib 2')||m.groups.some(s=>s.n==='West · rib 2')"), false);
+  await whole();
+  while (await page.eval("historyStack.length")) { await page.eval("$('undo').click();0"); await whole(); }
+  assert.equal(await both(), was);
+});
+
+test("a whole palm moves, turns and is copied with its centre and ribs, and what is locked stays", async () => {
+  await fresh();
+  await page.eval("palmWhole('wc');0");
+  const place = "[palmById('wc').hub,m.groups.find(s=>s.n==='West · leaf 2').p[0],m.groups.find(s=>s.n==='West · rib 2').p[0],m.groups.find(s=>s.n==='East · leaf 2').p[0]].map(p=>p.slice(0,2))", was = await page.eval(place);
+  const [x, y] = at(480, 500);
+  const scale = await page.eval("stage.width/stage.getBoundingClientRect().width");
+  await page.click("#stage", x + 100, y + 68, 1, [32, -16]);
+  const now = await page.eval(place), d = [32 * scale / .9375, -16 * scale / .9375];
+  now.forEach((p, i) => p.forEach((v, j) => assert.ok(Math.abs(v - was[i][j] - (i < 3 ? d[j] : 0)) < 1.5, `${i} ${v} ${was[i][j]}`)));
+  assert.equal(await page.eval("picked.palm"), "wc");
+  await page.press("ArrowRight");
+  assert.ok((await page.eval(place))[0][0] > now[0][0]);
+  await page.eval("$('undo').click();$('undo').click();0");
+  assert.deepEqual(await page.eval(place), was);
+  await page.eval("m.groups.find(s=>s.n==='West · leaf 2').lock=true;palmWhole('wc');palmTurn(1.2,.1);0");
+  const turned = await page.eval(place);
+  assert.deepEqual([turned[0], turned[1]], [was[0], was[1]], "the centre holds, and so does the locked leaf");
+  assert.notDeepEqual(turned[2], was[2]);
+  await page.eval("$('palmCopy').click();0");
+  assert.deepEqual(await page.eval("[palms.palms.at(-1).name,partsIn(palms.palms.at(-1).id).length,!!palms.palms.at(-1).hub]"), ["West copy", 12, true]);
+  await whole();
+  await page.eval("palmRemove(palms.palms.at(-1).id);palmRemove('wc');0");
+  assert.equal(await page.eval("!!palmById('wc')"), true, "a palm with a locked part is not removed");
+});
+
+test("a leaf drawn in one go joins the palm it lies at, gets ribs to look at, and a cutout darkens", async () => {
+  await fresh();
+  const n = await page.eval("m.groups.length");
+  await page.press("KeyD");
+  const arc = (cx, cy, rx, ry) => Array.from({ length: 41 }, (_, i) => at(cx + rx * Math.cos(i / 40 * 2 * Math.PI), cy + ry * Math.sin(i / 40 * 2 * Math.PI)));
+  await page.trace(arc(1000, 760, 180, 60));
+  assert.deepEqual(await page.eval("[m.groups.length>" + (n + 1) + ",palmKind(m.groups[" + n + "]),palmFresh.length>0,!$('palmFresh').hidden,palmTool.what]"), [true, "leaf", true, true, "leaf"]);
+  await whole();
+  await page.until(IDLE);
+  assert.ok(await page.eval(`palmLit().get(rowFor(m.groups[${n}]).id)>2000`), "it is lit in the draft");
+  await page.eval("$('palmDropRibs').click();0");
+  assert.equal(await page.eval("m.groups.length"), n + 1);
+  await page.until(IDLE);
+  await page.eval("palmEdit(()=>{const l=m.groups.filter(ribFor);m.groups=m.groups.filter(s=>!l.includes(s));palmGone(l)});0");
+  await page.until(IDLE);
+  assert.match(await page.eval("palmWarnings().filter(w=>w.s?.n==='Hanging leaf').map(w=>w.text).join()"), /no rib is near it/);
+  await page.eval("$('palmDrawLeaf').click();0");
+  await page.press("KeyC");
+  const lit = "draftMap.grove.permit[Math.round(" + at(480, 1000)[1] + ")*1920+Math.round(" + at(480, 1000)[0] + ")]";
+  assert.ok(await page.eval(lit) > 0);
+  await page.trace(arc(480, 1000, 60, 40));
+  assert.equal(await page.eval("palmKind(m.groups.at(-1))"), "hole");
+  await page.until(IDLE);
+  assert.equal(await page.eval(lit), 0);
+  await page.press("Escape");
+  await page.eval("$('undo').click();0");
+  await page.until(IDLE);
+  assert.ok(await page.eval(lit) > 0);
+});
+
+test("the edge of a leaf is redrawn between two places on it", async () => {
+  await fresh();
+  await pick("Hanging leaf");
+  await page.press("KeyE");
+  const area = "palmKit.area(curveOf(m.groups.find(s=>s.n==='Hanging leaf')))", was = await page.eval(area);
+  await page.trace([[1000 - 30, 190], [1000 - 130, 220], [1000 - 130, 300], [1000 - 40, 330]].flatMap(([x, y], i, l) => { const n = l[i + 1]; return n ? Array.from({ length: 8 }, (_, k) => at(x + (n[0] - x) * k / 8, y + (n[1] - y) * k / 8)) : [at(x, y)]; }));
+  assert.ok(await page.eval(area) > was * 1.1, `${was} ${await page.eval(area)} ${await page.eval("$('msg').textContent")}`);
+  await whole();
+});
+
+test("on and off is saved, Solo is not, and the dim mask shows what was asked for", async () => {
+  await fresh();
+  await page.eval("palmSwitch(palms.surfaces.filter(r=>r.palm==='ec'),false,'ec');0");
+  assert.equal(await page.eval("palms.surfaces.filter(r=>r.palm==='ec'&&r.on).length"), 0);
+  await page.eval("palmSwitch(palms.surfaces.filter(r=>r.palm==='ec'),true,'ec');0");
+  await page.until(IDLE);
+  await page.eval("setOut('align');palmSolo='w';0");
+  assert.deepEqual(await page.eval("[outMode,alignRows(),JSON.stringify(snapshot()).includes('palmSolo')]"), ["align", [0], false]);
+  await page.eval("palmSolo='';0");
+  assert.equal(await page.eval("alignRows()"), null);
+  await page.eval("palmAim='part';pickWhole(m.groups.find(s=>s.n==='West · leaf 3'));0");
+  assert.deepEqual(await page.eval("alignRows().map(i=>palms.surfaces[i].contour)"), ["West · leaf 3"]);
+  const a = await page.eval("[...palmNumbers(draftMap,palms,0,[0,0,0,1])].slice(PALM_AIM)");
+  assert.deepEqual(a.slice(0, 4), [1, 1, 1, 0]);
+  await page.eval("$('black').click();0");
+  assert.equal(await page.eval("outMode+outLevel(1)"), "program0", "Blackout ends it");
+  await page.eval("$('black').click();0");
+});
+
+test("rows that mean nothing or two things give no light, and are settled by hand", async () => {
+  await fresh();
+  await page.eval(`(()=>{const p=${GROVE};p.mask.groups.find(s=>s.n==='West · leaf 2').n='West · leaf 1';p.player.surfaces.push({id:'x1',contour:'Gone',kind:'leaf',palm:'wc',on:true});showProject(upgradeProject(p),null,false);setEditing(true);setStep(3)})();0`);
+  await page.until("air.map&&" + IDLE);
+  const lit = (n) => page.eval(`air.map.grove.lit[palms.surfaces.findIndex(r=>r.contour===${JSON.stringify(n)})]`);
+  assert.deepEqual([await lit("West · leaf 1"), await lit("Gone"), await lit("West · leaf 2")], [0, 0, 0]);
+  assert.ok(await lit("West · leaf 3") > 1000);
+  const said = await page.eval("palmWarnings().map(w=>w.text).join('|')");
+  assert.match(said, /2 contours are called/); assert.match(said, /“Gone” is not in the mask/);
+  await page.eval("[...document.querySelectorAll('#palmFixList button')].filter(b=>b.textContent==='Forget').forEach(b=>b.click());0");
+  await page.eval("[...document.querySelectorAll('#palmFixList button')].find(b=>b.textContent==='Rename copies').click();0");
+  for (let i = 0; i < 3; i++) await page.eval("[...document.querySelectorAll('#palmFixList button')].find(b=>b.textContent==='Forget')?.click();0");
+  await page.until(IDLE);
+  await whole();
+  assert.ok(await page.eval("palmLit().get('s4')>1000"), "the first one keeps the name and is lit");
+});
+
+test("a tree becomes palms only when asked, as a draft, and goes back", async () => {
+  await fresh();
+  await page.eval(`(()=>{const p=${GROVE};delete p.player;p.name='Palms.treelive';showProject(upgradeProject(p),null,false);setEditing(true);setStep(5)})();0`);
+  await page.until("air.map&&" + IDLE);
+  assert.deepEqual(await page.eval("[palms,!!air.map.grove]"), [null, false], "neither its name nor its shapes make it one");
+  await page.eval("$('toPalms').click();0");
+  await page.until(IDLE);
+  assert.deepEqual(await page.eval("[!!draftMap.grove,air.table,!!air.map.grove,hasDraft(),palms.surfaces.length,palms.guides.length]"), [true, null, false, true, 16, 13]);
+  assert.match(await page.eval("$('msg').textContent"), /In the draft these outlines are palms now/);
+  await page.eval("$('undo').click();0");
+  assert.deepEqual(await page.eval("[palms,hasDraft()]"), [null, false]);
+  await page.until("!$('redo').disabled");
+  await page.eval("$('redo').click();showDraft();$('applyMap').click();0");
+  await page.until("!hasDraft()");
+  assert.deepEqual(await page.eval("[!!air.map.grove,snapshot().player.surfaces.length]"), [true, 16]);
+  await page.eval("setStep(5);$('toTree').click();0");
+  await page.until(IDLE);
+  await page.eval("showDraft();$('applyMap').click();0");
+  await page.until("!hasDraft()");
+  assert.deepEqual(await page.eval("['player' in snapshot(),!!air.map.grove,m.groups.length]"), [false, false, 30]);
+});
+
+test("a waiting draft is saved with its own table, and opens as it was", async () => {
+  await fresh();
+  await pick("Hanging leaf");
+  await page.eval("palmRename(choose(),'Curtain');palmEdit(()=>{palms.fit.trunk=7;choose().p[0][0]+=20});0");
+  const draft = await both(), out = await applied(), file = await page.eval("JSON.stringify(snapshot())");
+  await page.eval(`openText(${JSON.stringify(file)},'Grove.treelive').then(()=>1)`);
+  await page.until("air.map&&" + IDLE);
+  assert.equal(await both(), draft); assert.equal(await applied(), out);
+  // From a version that knows no palms: the draft comes without a table. Its outlines are not taken for the applied ones.
+  await page.eval(`(()=>{const p=${file};delete p.draft.player;return openText(JSON.stringify(p),'Old.treelive').then(()=>1)})()`);
+  await page.until("air.map&&" + IDLE);
+  assert.equal(await applied(), out);
+  assert.deepEqual(await page.eval("palms.surfaces.filter((r,i)=>r.on!==air.table.surfaces[i].on).map(r=>r.contour)"), ["Hanging leaf"]);
+  assert.match(await page.eval("$('msg').textContent"), /older version/);
+  assert.equal(page.errors.length, 0, page.errors.join("\n"));
+});
+
+test("nothing of another venue is seen while a project comes in, and a map that fails leaves the output as it is or black", async () => {
+  await fresh();
+  await page.eval("window.held=[];window.realPost=worker.postMessage.bind(worker);worker.postMessage=x=>{held.push(x)};window.answer=()=>accept(mapsOf(held.shift()));0");
+  await page.eval(`showProject(upgradeProject({...${GROVE},id:projectId()}),null,false);0`);
+  assert.deepEqual(await page.eval("[venueDark,outLevel(0),outLevel(1),air.map,outputState().what]"), [true, 0, 0, null, "Black · preparing"]);
+  // To a tree and on to a third one while the first map is still being made: only the last one counts.
+  await page.eval(`showProject(newProject('Tree'),null,false);showProject(upgradeProject({...${GROVE},id:projectId()}),null,false);window.last=epoch;0`);
+  await page.eval("answer();0");
+  assert.deepEqual(await page.eval("[venueDark,air.map]"), [true, null], "a late answer for another project is dropped");
+  await page.eval("while(held.length)answer();0");
+  assert.deepEqual(await page.eval("[venueDark,!!air.map.grove,outLevel(0)>0]"), [false, true, true]);
+  const out = await applied();
+  await page.eval("setEditing(true);setStep(3);palmEdit(()=>{palms.fit.leaf=12});queueField();held.length=0;accept({error:'out of memory'});0");
+  assert.equal(await applied(), out);
+  assert.match(await page.eval("$('msg').textContent"), /could not be made/);
+  await page.eval(`showProject(upgradeProject({...${GROVE},id:projectId()}),null,false);held.length=0;accept({error:'broken'});0`);
+  assert.deepEqual(await page.eval("[outLevel(0),outputState().what,$('mapStatus').textContent]"), [0, "Black · no map", "Map fault"]);
+  // Many edits while one map is made: only the first and the last are computed.
+  await page.eval(`showProject(upgradeProject({...${GROVE},id:projectId()}),null,false);while(held.length)answer();setEditing(true);setStep(3);0`);
+  await page.eval("window.asked=0;worker.postMessage=x=>{asked++;held.push(x)};for(let i=5;i<25;i++){palms.fit.leaf=i;queueField()}0");
+  await page.eval("while(held.length)answer();0");
+  assert.deepEqual(await page.eval("[asked,JSON.parse(draftText).table.fit.leaf]"), [2, 24]);
+  await page.eval("worker.postMessage=realPost;0");
+});

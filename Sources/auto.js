@@ -108,10 +108,10 @@ function setRun(k){
  const [seq,mod]=runModes[k],a=back.auto;
  // “A” brings back what ran before.
  if(k==='manual'){if(tSeq||tMod)tMemo=[tSeq,tMod];if(a.seq||a.mod)a.memo=[a.seq,a.mod]}
- letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);showRun()
+ letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);palmRun(k==='auto');showRun()
 }
 function showRun(){
- const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
+ const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)&&(!palmsUp()||(k==='auto')===palmsRun())})||'custom';
  if(now===runShown)return;runShown=now;
  for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
  $('runSay').textContent=now==='custom'?'CUSTOM':'RUN';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
@@ -181,7 +181,7 @@ function showNext(){
  showRun();
  const span=treeSpan(),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
- const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
+ const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK',align:'DIM MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=(parts.tree?'LIVE · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
  $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();

@@ -21,6 +21,8 @@ function palmHear(E,music,high,db){
 function palmFrame(db,dt){
  palmLevel+=(+palmOn-palmLevel)*Math.min(1,dt*4);if(Math.abs(palmOn-palmLevel)<.004)palmLevel=+palmOn;
  if(paused||!palmGrove())return;
+ // A cued look comes in with the next 16 beats.
+ if(palmCue&&!holding()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding())
 }
@@ -46,6 +48,28 @@ function palmNumbers(map,table,white,strobe){
  a.set([palmMood?levels[2]*(palmMood.state==='ambient'?.4:1):kick,palmMood?palmMood.build:0,Math.min(99,palmMood?palmMood.release:99),num('vignette')/100*.45],104);return a
 }
 /** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o){palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
-// Filled in by the parts below.
-function palmShow(){}function palmTell(){}function alignRows(){return null}
+function palmOpen(o){palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+// The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
+let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
+const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;
+// “Auto” of the time strip lets the looks go on by themselves, “Manual” and “Motion” hold the one that is there. It never turns the palm show on or off.
+function palmRun(auto){if(!air.table)return;palmCue='';palmHold=!auto;if(auto)palmLook='auto';palmShow()}
+function palmShow(now){
+ if(now){if(now-palmBarAt<120)return;palmBarAt=now}
+ const on=!!air.table,left=16-beat%16,l=director.layers.at(-1),words=!on?'':!palmOn?'Off':holding()?'Waits while the output shows the draft':venueDark?'Waits for the map':(palmCue?cueWord(palmCue)+' in '+Math.ceil(left)+' beats · ':'')+(director.layers.length>1?'→ ':'')+palmLookNow()+(palmsRun()?' · '+palmWords():palmHold?' · held':''),key=[on,palmOn,palmLook,palmHold,palmPower,palmCue,!!palmRest,words].join();
+ if(key===palmBarAs)return;palmBarAs=key;$('palmBar').hidden=!on;if(!on)return;
+ $('palmBar').classList.toggle('off',!palmOn);sw('palmOnBtn',palmOn);sw('palmHoldBtn',palmHold);for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)]){const b=$('palmL-'+k);active(b.id,palmLook===k);b.setAttribute('aria-pressed',palmLook===k);b.classList.toggle('cued',palmCue===k)}
+ if(document.activeElement!==$('palmPow'))$('palmPow').value=palmPower;$('palmPowO').textContent=Math.round(palmPower)+'%';$('palmSay').textContent=words;active('palmAlone',!!palmRest);$('palmAlone').setAttribute('aria-pressed',!!palmRest)
+}
+const cueWord=k=>PALM_LOOKS.find(([q])=>q===k)?.[1]??'Auto';
+$('palmOnBtn').onclick=()=>{$('palmOnBtn').blur();palmOn=!palmOn;palmShow()};
+$('palmHoldBtn').onclick=()=>{$('palmHoldBtn').blur();palmHold=!palmHold;palmShow()};
+for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)])$('palmL-'+k).onclick=e=>{$('palmL-'+k).blur();if(e.altKey)palmCue=palmCue===k?'':k;else{palmCue='';palmPick(k)}palmShow()};
+$('palmPow').oninput=()=>{palmPower=+$('palmPow').value;palmShow()};$('palmPow').onchange=()=>$('palmPow').blur();
+// Only this button turns the other layers off, and it brings back what was on.
+$('palmAlone').onclick=()=>{
+ $('palmAlone').blur();const all=[['treeOn',()=>parts.tree],['orbsOn',()=>parts.orbs],['backOn',()=>back.on]];
+ if(palmRest){for(const [id,is] of all)if(palmRest.includes(id)&&!is())$(id).click();palmRest=null}
+ else{palmRest=all.filter(([,is])=>is()).map(([id])=>id);for(const id of palmRest)$(id).click();palmOn=true}
+ palmShow()
+};
