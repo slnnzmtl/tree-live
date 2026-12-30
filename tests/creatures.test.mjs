@@ -370,6 +370,23 @@ test("by itself a creature goes about, looks around and never lunges; the same s
   const c = S.newCreature(5); run(c, 1, how()); const at = S.creatureAt(c); run(c, 20, how()); near(S.creatureAt(c), at, 1, "in Manual it stays");
 });
 
+test("Prowl and Hunt set out on the beat, look at the circles and are on the move more than Calm", () => {
+  const sights = [[300, 200], [1600, 800], [1500, 250]], tempo = 128, share = {};
+  for (const kind of ["watcher", "serpent", "skull"]) for (const mood of ["calm", "prowl", "hunt"]) {
+    const life = (fps) => {
+      const c = S.newCreature(5), o = how({ kind, mode: "auto", mood, sights, tempo, beat: 0 }), starts = []; let was, moved = 0, n = 0, seen = 0;
+      for (let i = 0; i < 60 * fps; i++) { o.beat += tempo / 60 / fps; S.stepCreature(c, 1 / fps, o); n++; if (c.auto.state === "move") { moved++; if (was !== "move") starts.push(o.beat); } was = c.auto.state; if (sights.some((s) => Math.hypot(s[0] - c.target[0], s[1] - c.target[1]) < 25)) seen++; assert.equal(c.attack, null); assert.equal(c.charge, 0); }
+      return { starts, share: moved / n, seen: seen / n, at: S.creatureAt(c) };
+    };
+    const a = life(60); share[mood] = a.share; if (mood === "calm") continue;
+    const every = mood === "hunt" ? 2 : 4; assert.ok(a.starts.length > 10, kind); for (const b of a.starts) assert.ok((b + 1e-6) % every < .06, `${kind} ${mood} sets out at ${b}`); assert.ok(a.seen > .1, `${kind} ${mood} ${a.seen}`);
+    near(life(30).at, a.at, 3, `${kind} ${mood} at 30 frames a second`);
+    if (mood === "hunt") assert.ok(share.calm < share.prowl && share.prowl < share.hunt, `${kind} ${JSON.stringify(share)}`);
+  }
+  // The beat is set back or jumps: it goes on.
+  const c = S.newCreature(5), o = how({ mode: "auto", mood: "prowl", tempo, beat: 500 }); run(c, 1, o); o.beat = 0; let gone = false; run(c, 6, o, 60, () => { o.beat += tempo / 3600; gone ||= c.auto.state === "move"; }); assert.ok(gone);
+});
+
 test("on the wood alone the body sits on a hold and does not flutter between two", () => {
   const c = S.newCreature(1), o = how({ surface: "wood", goal: [1500, 300] }); run(c, 3, o); const seat = c.seat; let changes = 0, was = seat;
   assert.ok(holds.includes(seat)); near(c.center, seat, 2);
@@ -437,13 +454,13 @@ test("a turn of its hue changes the colours of a creature, not its shape or the 
 });
 
 test("a project keeps its creature, and a file without one or with a damaged one is told apart", () => {
-  const p = P.newProject("x"), mine = { on: true, kind: "serpent", mode: "auto", surface: "wood", size: 120, speed: 80, gain: 60, sound: false, color: "match", hue: -40, onBeat: true, hitsTree: true };
+  const p = P.newProject("x"), mine = { on: true, kind: "serpent", mode: "auto", surface: "wood", size: 120, speed: 80, gain: 60, sound: false, color: "match", hue: -40, onBeat: true, hitsTree: true, mood: "hunt", acts: "16" };
   assert.equal(P.projectProblem(p), ""); assert.equal("creatures" in p.show, false); assert.equal("creatures" in P.projectSettings(p), false);
   p.show.creatures = mine; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, mine); assert.deepEqual(P.projectSettings(p).creatures, mine);
   p.show.creatures = P.creatures0(); assert.equal("creatures" in P.upgradeProject(p).show, false, "as it starts is no field");
-  for (const [key, v] of [["size", 49], ["speed", 201], ["gain", "9"], ["mode", "wild"], ["surface", 1], ["kind", " "], ["kind", 3], ["on", 1], ["sound", null], ["color", "red"], ["hue", 181], ["onBeat", 1], ["hitsTree", "yes"]]) { p.show.creatures = { ...mine, [key]: v }; assert.match(P.projectProblem(p) ?? "", new RegExp(`creatures.${key}`), `${key} ${v}`); }
+  for (const [key, v] of [["size", 49], ["speed", 201], ["gain", "9"], ["mode", "wild"], ["surface", 1], ["kind", " "], ["kind", 3], ["on", 1], ["sound", null], ["color", "red"], ["hue", 181], ["onBeat", 1], ["hitsTree", "yes"], ["mood", "angry"], ["acts", 8]]) { p.show.creatures = { ...mine, [key]: v }; assert.match(P.projectProblem(p) ?? "", new RegExp(`creatures.${key}`), `${key} ${v}`); }
   // A file from before these fields came: the creature as it was then.
-  const { color, hue, onBeat, hitsTree, ...older } = mine; p.show.creatures = older; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, { ...older, color: "own", hue: 0, onBeat: false, hitsTree: false });
+  const { color, hue, onBeat, hitsTree, mood, acts, ...older } = mine; p.show.creatures = older; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, { ...older, color: "own", hue: 0, onBeat: false, hitsTree: false, mood: "calm", acts: "never" });
   p.show.creatures = { ...mine, kind: "unicorn" }; assert.equal(P.projectProblem(p), "", "one of a newer version opens");
   for (const f of ["blank.treelive", "full.treelive", "items.treelive"]) assert.equal("creatures" in P.upgradeProject(JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8"))).show, false, f);
 });
@@ -572,6 +589,28 @@ test("a tap strikes and a hold acts; either can land on the beat and hit the tre
   // Whatever takes the hand away takes one that waits, too.
   await p.eval("go(3);beat=8.5;drop=0;0"); await press(.1); assert.equal(await p.eval("!!beastie.release"), true); await p.eval("$('black').click();go(.1);$('black').click();0"); assert.equal(await p.eval("on(1)"), null);
   await p.eval("setControl('tempo',kept[0]);beat=kept[1];drop=kept[2];0"); assert.deepEqual(p.errors, []);
+});
+
+test("in Auto it acts when it is told to: on the beat, with the scene or on the bass, and otherwise never", async () => {
+  const p = await open(); await p.eval(fresh);
+  await p.eval("window.kept=[vals.tempo,beat,drop,scene];window.on=(s)=>{const peaks=[];let was=beastie.peaks;for(let i=0;i<Math.round(s*60);i++){beat+=num('tempo')/3600;creatureFrame(1/60,!paused);if(beastie.peaks!==was){was=beastie.peaks;peaks.push(beat)}}return peaks};0");
+  const set = (o) => p.eval(`applyCreatures({...creatures0(),on:true,mode:'auto',...${JSON.stringify(o)}});go(1);0`);
+  await set({}); assert.deepEqual(await p.eval("on(20)"), [], "never, as at the start");
+  for (const tempo of [80, 128, 200]) for (const kind of ["watcher", "wraith"]) {
+    await p.eval(`setControl('tempo',${tempo});beat=1;0`); await set({ kind, acts: "8" }); await p.eval("beat=1;0"); const peaks = await p.eval(`on(${33 * 60 / tempo})`);
+    assert.equal(peaks.length, 4, `${kind} at ${tempo}: ${peaks}`); peaks.forEach((b, i) => assert.ok(Math.abs(b - 8 * (i + 1)) < .1, `${kind} at ${tempo}: ${peaks}`)); assert.equal(await p.eval("beastie.waves.every(w=>w.power===1)"), true, "fully charged");
+  }
+  // A pause, a draft of the hand and another setting end the charge without an act.
+  for (const end of ["$('pause').click()", "creMode()", "creSet({acts:'never'})", "creSet({kind:'skull'})"]) {
+    await p.eval("setControl('tempo',120);0"); await set({ acts: "8" }); await p.eval("beat=5.9;on(.5);0"); assert.ok(await p.eval("beastie.charging&&beastie.charge>.2"), end);
+    await p.eval(`${end};0`); assert.deepEqual(await p.eval("[on(.6),beastie.charging]"), [[], false], end); await p.eval("if(paused)$('pause').click();0");
+  }
+  // “Beat 1” in the middle of a charge.
+  await set({ acts: "8" }); await p.eval("beat=5.9;on(.5);beat=0;0"); const later = await p.eval("on(4.5)"); assert.equal(later.length, 1); assert.ok(Math.abs(later[0] - 8) < .1);
+  await set({ acts: "scene" }); await p.eval("select(scene);0"); assert.deepEqual(await p.eval("on(1)"), []); await p.eval("select((scene+1)%24);0"); assert.deepEqual(await p.eval("[beastie.attack.strike,beastie.attack.charge,on(1).length]"), [false, 1, 1]);
+  await p.eval("creMode();select((scene+1)%24);0"); assert.deepEqual(await p.eval("on(1)"), [], "not in Manual");
+  await set({ acts: "bass" }); assert.deepEqual(await p.eval("(()=>{demo=true;levels=[0,0,0];bassSlow=0;hitWait=0;drop=0;beat=4.9;let n=0,f=fire0;const was=beastie.peaks;for(let i=0;i<60*8;i++){beat+=1/30;fft(1/60);creatureFrame(1/60,true)}demo=false;return [beastie.peaks-was,drop,beastie.waves.length]})()"), [4, 0, 0], "a strike once a bar, and the impulse stays off");
+  await p.eval("select(kept[3]);setControl('tempo',kept[0]);beat=kept[1];drop=kept[2];0"); assert.deepEqual(p.errors, []);
 });
 
 test("the pointer on the output picture leads the gaze and pulls the body, at any size of the picture", async () => {

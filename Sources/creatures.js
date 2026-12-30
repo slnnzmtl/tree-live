@@ -5,7 +5,7 @@ const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},c
 // The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty while none shows, and for the Watcher outside of its act.
 let creMesh=null,creList=null,creThings=new Float32Array(0);
 const creatureMesh=()=>creMesh??=creatureParts(creatureArt.parts,creatureArt.inks);
-let creWord='',creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
+let creWord='',creBy=null,creDrag=null,crePlan=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
 const NO_WOOD='Apply a map with wood first.';
 const creInLive=()=>!editing&&!sequencing,creManual=()=>cre.mode==='manual';
 // A hand reaches the creature only while it is on the output and moving.
@@ -23,7 +23,7 @@ function applyCreatures(o){
 /** That warning once more, for the message that says what was opened: it would hide it otherwise. */
 function creNews(){const w=creWord;creWord='';return w&&' '+w}
 // Ends everything a hand has begun, without a lunge. Its place and its gaze stay.
-function creDrop(){creHeld.clear();creBy=creDrag=null;creatureCalm(beastie)}
+function creDrop(){creHeld.clear();creBy=creDrag=crePlan=null;creatureCalm(beastie)}
 function creSet(o){
  if('mode' in o&&o.mode!==cre.mode){creDrop();creatureLetGoPlan()}
  if('kind' in o&&o.kind!==cre.kind)creDrop();
@@ -47,6 +47,26 @@ function creWind(by){if(!creCan()||creBy)return false;creBy=by;creatureCharge(be
 function creLoose(by){if(creBy!==by)return;creBy=null;const strike=beastie.charge<CRE_TAP;if(!creCan()||!creatureFire(beastie,{strike,delay:cre.onBeat?creWait(strike):0}))creatureCalm(beastie)}
 /** How long it stays drawn back, in seconds, so that it is strongest on a beat: the next one it can reach. One that would come a moment late goes at once. */
 function creWait(strike){const spb=60/num('tempo'),late=(beat+creaturePeak(creShown,beastie.charge,strike)/spb)%1;return late<.08?0:(1-late)*spb}
+
+// In Auto it acts by itself, if “Acts” says so. Not on a draft, in Blackout or in a pause.
+const creAlone=()=>cre.on&&!creManual()&&creLevel>0&&!!beastie.body&&!paused&&!black&&!onDraft();
+/** Every so many beats, counted from “Beat 1”: it charges fully first, and lets go so that it is strongest on the beat. crePlan is that beat, while it charges for it. */
+function crePlanned(){
+ const n=+cre.acts;if(!n||!creAlone()||creShown!==cre.kind){if(crePlan!==null)creDrop();return}
+ const spb=60/num('tempo'),there=beat+creaturePeak(creShown,1,false)/spb,lead=Math.ceil(.8/spb);
+ if(crePlan!==null){
+  // The beat was tapped or set back.
+  if(crePlan-there>lead+.5||there-crePlan>1)creDrop();
+  else if(there>=crePlan){crePlan=null;creatureFire(beastie)}
+  return
+ }
+ const next=Math.ceil(there/n)*n,left=next-there;if(left<=lead&&left>lead-.5){crePlan=next;creatureCharge(beastie)}
+}
+/** At once: the whole act when the tree changes its scene, a strike on a hit of the bass. */
+function creNow(what){
+ if(cre.acts!==what||!creAlone())return;
+ creatureCharge(beastie);if(what==='scene')beastie.charge=1;creatureFire(beastie,{strike:what==='bass'})
+}
 
 // The keys of the creature, by their place on the keyboard. True when the key was one of them.
 function creKey(e){
@@ -186,8 +206,8 @@ function creatureFrame(dt,moving){
  // Paused, it takes only the one step that seats it, or it would not show at all after C, another kind or another map.
  if((moving||!creatureSeated(beastie,creShown))&&creLevel>0&&!onDraft()){
   const dir=[0,0],gaze=[0,0];for(const [k,look] of creHeld){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
-  const peaks=beastie.peaks;
-  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze});
+  const peaks=beastie.peaks;if(moving)crePlanned();
+  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze,beat,tempo:num('tempo'),mood:cre.mood,sights:airCircles().list.filter(Boolean)});
   // The impulse of the tree, as from its own button, at the moment the act is strongest.
   if(cre.hitsTree&&beastie.peaks!==peaks)drop=1
  }
@@ -210,7 +230,7 @@ function creatureNumbers(clean){
  if(!creatureSeated(c,creShown))return out;
  const at=creatureAt(c),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
- // Sound lights it and stirs it. Where it goes and when it lunges is never in it.
+ // Sound lights it and stirs it. Where it goes is never in it.
  out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,creTurned()];
  for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
  creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);return Object.assign(out,creatureArt.extra(creShown,c,cre.surface==='wood',creThings.length>0))

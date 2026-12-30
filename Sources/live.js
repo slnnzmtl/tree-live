@@ -181,7 +181,7 @@ function select(i,id){
   // The shader gets the scene clock as a 32-bit number, which turns coarse after hours. At a scene change the incoming scene starts on a clock brought back under 4000, and the outgoing one keeps its own (tmOldOff) until it has faded.
   if(fade>0&&i===previous&&tmOldOff){tmBase-=tmOldOff;tmOldOff=-tmOldOff}
   else{tmOldOff=0;if(tm-tmBase>=4000){const nb=tmBase+Math.floor((tm-tmBase)/4000)*4000;tmOldOff=nb-tmBase;tmBase=nb}}
-  previous=scene;scene=i;fade=duration=num('fade')
+  creNow('scene');previous=scene;scene=i;fade=duration=num('fade')
  }
  if(cue.tree===scene)cue.tree=-1;
  seqSum();backFollowScene();
@@ -335,7 +335,7 @@ function fft(dt){
  if(uiNow)bars.forEach((b,i)=>{const w=Math.round(levels[i]*100);if(w!==barShown[i]){barShown[i]=w;b.style.width=w+'%';chipBars[i].style.height=Math.round(3+levels[i]*11)+'px'}});
  // A bass hit that stands out from the running average fires the impulse wave, at most once a bar.
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
- if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
+ if((analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){if(bassHit)drop=1;creNow('bass');hitWait=240/num('tempo')}
 }
 /*include:cue.js*/
 /*include:auto.js*/
@@ -375,8 +375,8 @@ const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bas
 });
 let sumKey='';
 function summaries(){
- const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
- const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette'),cre.on,cre.sound].join();
+ const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4],creBass=cre.on&&cre.mode==='auto'&&cre.acts==='bass';
+ const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette'),creBass,cre.on,cre.sound].join();
  if(key===sumKey)return;sumKey=key;
  const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.title=text[0].toUpperCase()+text.slice(1)};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
@@ -387,8 +387,8 @@ function summaries(){
  active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
  // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.
- $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
- [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on'],[cre.on&&cre.sound,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
+ $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass||creBass));
+ [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on'],[cre.on&&cre.sound||creBass,creBass?'acts':'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  showBands()
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';

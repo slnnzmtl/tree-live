@@ -324,7 +324,7 @@ button.lost{color:#ff9d92;border-color:#c8372c}
 #creHud{position:absolute;inset:0;pointer-events:none}#creDot{position:absolute;width:18px;height:18px;margin:-9px;border:2px solid #bdff57;border-radius:50%;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}#creDot::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#bdff57}
 #creCharge{position:absolute;left:50%;bottom:8px;width:120px;height:5px;margin-left:-60px;border-radius:3px;background:#0b0e0fcc;overflow:hidden}#creCharge i{display:block;height:100%;background:#bdff57}
 .creHand #gpu{cursor:crosshair;touch-action:none}:is(.editing,.sequencing) :is(#creHud,#creMenu){display:none}
-#creMenu{position:fixed;z-index:20;width:320px;max-width:calc(100vw - 16px);overflow-y:auto;padding:8px;gap:5px;box-shadow:0 8px 28px #000c}#creMenu:not([hidden]){display:flex;flex-direction:column}#creMenu .chips{flex-wrap:nowrap;flex:1}#creMenu .chips button{flex:1;padding:2px 4px}#creMenu #creLook .chips button{padding:0;min-width:0;font-size:11px}#creLook .chips:first-child{flex:2}#creLook .chips+.chips{flex:3}#creMenu #creKinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#creMenu #creKinds button{padding:0;min-height:24px;font-size:11px}#creMenu .note{margin:0;font-size:12px;line-height:1.3}#creMenu>*{flex:none}#creMenu .row{display:flex;align-items:center;gap:8px}#creMenu .blk{padding:8px 0 0;border-top:1px solid #263034}#creMenu #creFoldBtn,#creMenu label:has(#creSize){display:none}
+#creMenu{position:fixed;z-index:20;width:320px;max-width:calc(100vw - 16px);overflow-y:auto;padding:8px;gap:5px;box-shadow:0 8px 28px #000c}#creMenu:not([hidden]){display:flex;flex-direction:column}#creMenu .chips{flex-wrap:nowrap;flex:1}#creMenu .chips button{flex:1;padding:2px 4px}#creBody #creWhen{display:grid;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}#creMenu #creLook .chips button{padding:0;min-width:0;font-size:11px}#creLook .chips:first-child{flex:2}#creLook .chips+.chips{flex:3}#creMenu #creKinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#creMenu #creKinds button{padding:0;min-height:24px;font-size:11px}#creMenu .note{margin:0;font-size:12px;line-height:1.3}#creMenu>*{flex:none}#creMenu .row{display:flex;align-items:center;gap:8px}#creMenu .blk{padding:8px 0 0;border-top:1px solid #263034}#creMenu #creFoldBtn,#creMenu label:has(#creSize){display:none}
 #creBody{display:flex;flex-direction:column;gap:8px}#creFoldBtn{margin-left:auto}#creFoldBtn[aria-expanded=false]{transform:rotate(-90deg)}
 .editing.orbstep .stageBox{flex:1 1 100%}.editing:not(.orbstep) #monBar,.sequencing #monBar{display:none}
 .monitor{position:relative;flex:none;width:100%;min-width:0;aspect-ratio:16/9;background:#000;border:1px solid #263034;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -507,7 +507,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div class="row" id="creLook"><div class="chips" role="group" aria-label="Where it shows"><button data-cre="surface:stage" title="Over the whole picture, gaps included">Stage</button><button data-cre="surface:wood" title="On the wood of the applied map and nowhere else">Wood only</button></div><div class="chips" role="group" aria-label="Colour of the creature"><button data-cre="color:own" title="The colours it was drawn in">Own</button><button data-cre="color:match" title="Turned to the colour of the tree scene">Match</button><button data-cre="color:contrast" title="Turned to the opposite of the colour of the tree scene">Contrast</button></div></div>
 <p class="note" id="creHint"></p><div id="creMoreBox"></div><button id="creMoreBtn" aria-expanded="false" title="Speed, brightness and sound">More</button></div>
 <dialog id="keysCard" aria-label="Keys"><div class="row"><h3>Keys</h3><button class="push" id="keysClose">Close · Esc</button></div>
-<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>C</kbd><span>creature on / off</span><kbd>M</kbd><span>creature: manual or auto</span><kbd>H J K U</kbd><span>move the creature: left, down, right, up</span><kbd>⇧ H J K U</kbd><span>move its gaze and lock it</span><kbd>Y</kbd><span>lock or free the gaze</span><kbd>I</kbd><span>hold to charge, let go: its act</span><kbd>R</kbd><span>creature back to the middle</span><kbd>, .</kbd><span>previous and next creature</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Setup, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span><kbd>Shift + drag</kbd><span>a slider: fine steps</span><kbd>Click</kbd><span>the number of a slider: type it</span></div>
+<div class="keysGrid"><kbd>← →</kbd><span>scene</span><kbd>1–9 0 − =</kbd><span>scenes 1–12, click for the others</span><kbd>↩</kbd><span>Go: the next scene now</span><kbd>⇧↩</kbd><span>Go: the next background now</span><kbd>⌥ click</kbd><span>a pad: cue it for the next change</span><kbd>T</kbd><span>tap the tempo</span><kbd>D</kbd><span>impulse</span><kbd>A</kbd><span>tree auto: both lanes</span><kbd>Q</kbd><span>tree on / off</span><kbd>G</kbd><span>background on / off</span><kbd>⇧1–⇧0</kbd><span>choose a background</span><kbd>[ ]</kbd><span>previous and next background</span><kbd>⇧A</kbd><span>background auto: both lanes</span><kbd>S</kbd><span>strobe on / off</span><kbd>F</kbd><span>strobe while held</span><kbd>C</kbd><span>creature on / off</span><kbd>M</kbd><span>creature: manual or auto</span><kbd>H J K U</kbd><span>move the creature: left, down, right, up</span><kbd>⇧ H J K U</kbd><span>move its gaze and lock it</span><kbd>Y</kbd><span>lock or free the gaze</span><kbd>I</kbd><span>tap: strike; hold, let go: its act</span><kbd>R</kbd><span>creature back to the middle</span><kbd>, .</kbd><span>previous and next creature</span><kbd>B</kbd><span>blackout</span><kbd>Space</kbd><span>pause</span><kbd>N</kbd><span>fold or open the next look</span><kbd>L</kbd><span>next layout: Setup, Performance, Preview</span><kbd>?</kbd><span>this list</span><kbd>Double-click</kbd><span>a slider to reset it</span><kbd>Shift + drag</kbd><span>a slider: fine steps</span><kbd>Click</kbd><span>the number of a slider: type it</span></div>
 <h3 class="also">In Map</h3><div class="keysGrid"><kbd>T</kbd><span>draw a trunk</span><kbd>D</kbd><span>draw a branch by tracing it</span><kbd>P</kbd><span>pen: a branch point by point</span><kbd>1 2 3</kbd><span>while drawing: limb, branch or twig</span><kbd>[ ]</kbd><span>while drawing: thinner or thicker</span><kbd>Shift</kbd><span>pen or trunk: steps of 45°</span><kbd>Option</kbd><span>while drawing: start exactly at the pointer</span><kbd>C</kbd><span>add a cutout</span><kbd>R</kbd><span>set the root</span><kbd>V</kbd><span>back to selecting</span><kbd>M</kbd><span>points on or off</span><kbd>Cmd+A</kbd><span>select all points</span><kbd>L</kbd><span>lock or unlock</span><kbd>F</kbd><span>fit the picture to the view</span><kbd>Tab</kbd><span>side panel, after a click on the picture</span><kbd>B</kbd><span>blackout</span></div></dialog>
 <div id="seqBox" hidden><section class="card" id="sqAir" aria-label="On the output"><div class="airHead"><b>ON THE OUTPUT</b><span id="sqAirProg"></span></div><div id="sqAirList"></div><span class="mono count" id="sqAirRound"></span></section>
 <section class="card" id="sqDraft" aria-label="Draft queue"><div class="row"><h3>Draft queue</h3><span class="seg" role="group" aria-label="View"><button id="sqAsLine">Timeline</button><button id="sqAsList">List</button></span><button id="sqProg" aria-haspopup="true"></button><span class="mono count push" id="sqCount"></span><button id="sqUndo" title="Undo · Cmd+Z" aria-label="Undo">↶</button><button id="sqRedo" title="Redo · Shift+Cmd+Z" aria-label="Redo">↷</button></div>
@@ -586,7 +586,7 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <label class="sl"><span>Speed</span><output id="creSpeedO"></output><input id="creSpeed" type="range" min="25" max="200" value="100" aria-label="Creature speed"></label>
 <label class="sl"><span>Brightness</span><output id="creGainO"></output><input id="creGain" type="range" min="0" max="175" value="100" aria-label="Creature brightness"></label>
 <label class="sl"><span>Hue</span><output id="creHueO"></output><input id="creHue" type="range" min="-180" max="180" value="0" aria-label="Creature hue"></label>
-</div><div class="opt inline"><span title="Where its colours come from. “Hue” turns them on from there">Colour</span><div class="chips" role="group" aria-label="Colour of the creature"><button data-cre="color:own" title="The colours it was drawn in">Own</button><button data-cre="color:match" title="Turned to the colour of the tree scene">Match</button><button data-cre="color:contrast" title="Turned to the opposite of the colour of the tree scene">Contrast</button></div></div><button id="creBeat" class="switch wide" role="switch" aria-checked="false" title="Let go at any time: it waits until it can be strongest on a beat, for less than one">Land on the beat<i class="tgl"></i></button><button id="creHits" class="switch wide" role="switch" aria-checked="false" title="When its act or its strike is strongest, the impulse runs through the tree">Act hits the tree<i class="tgl"></i></button><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, mids and highs stir it. Its way and its act stay yours">Audio reactive<i class="tgl"></i></button></div></div>
+</div><div class="opt inline"><span title="Where its colours come from. “Hue” turns them on from there">Colour</span><div class="chips" role="group" aria-label="Colour of the creature"><button data-cre="color:own" title="The colours it was drawn in">Own</button><button data-cre="color:match" title="Turned to the colour of the tree scene">Match</button><button data-cre="color:contrast" title="Turned to the opposite of the colour of the tree scene">Contrast</button></div></div><div class="opt inline"><span title="How it goes about in Auto">Auto mood</span><div class="chips" role="group" aria-label="Mood in Auto"><button data-cre="mood:calm" title="Walks, stops and looks around in its own time">Calm</button><button data-cre="mood:prowl" title="Sets out every 4 beats, on the beat, and looks at the circles">Prowl</button><button data-cre="mood:hunt" title="Sets out every 2 beats, faster">Hunt</button></div></div><div class="opt inline"><span title="When it acts by itself in Auto">Auto acts</span><div class="chips" id="creWhen" role="group" aria-label="Acts in Auto"><button data-cre="acts:never" title="It acts only when you do">Never</button><button data-cre="acts:8" title="Every 8 beats, strongest on the beat">8</button><button data-cre="acts:16" title="Every 16 beats, strongest on the beat">16</button><button data-cre="acts:32" title="Every 32 beats, strongest on the beat">32</button><button data-cre="acts:64" title="Every 64 beats, strongest on the beat">64</button><button data-cre="acts:scene" title="When the tree changes its scene">Scene</button><button data-cre="acts:bass" title="A strike on a bass hit, at most once a bar">Bass</button></div></div><button id="creBeat" class="switch wide" role="switch" aria-checked="false" title="Let go at any time: it waits until it can be strongest on a beat, for less than one">Land on the beat<i class="tgl"></i></button><button id="creHits" class="switch wide" role="switch" aria-checked="false" title="When its act or its strike is strongest, the impulse runs through the tree">Act hits the tree<i class="tgl"></i></button><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, mids and highs stir it. Its way and its act stay yours">Audio reactive<i class="tgl"></i></button></div></div>
 <div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note">a wave from the trunk to the branches · D</span></div>
 <div class="opt inline"><span title="An automatic impulse every N beats">Auto, every</span><div class="chips" data-for="punch" role="group" aria-label="Impulse every, beats"></div><select id="punch" hidden><option value="0">Off</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
 <button id="bassHit" class="switch wide" role="switch" aria-checked="false">On a bass hit<i class="tgl"></i></button>
@@ -860,10 +860,10 @@ const BACKS_FIRST=11;
 const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap','backRot','backSpin','backFly'];
 const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180],[-100,100],[0,200]];
 // Creatures, by name in what is saved, and the range of each of their sliders.
-const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175],hue:[-180,180]},creatureColors=['own','match','contrast'];
+const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175],hue:[-180,180]},creatureColors=['own','match','contrast'],creatureMoods=['calm','prowl','hunt'],creatureActs=['never','8','16','32','64','scene','bass'];
 // The hue each of them has by itself, in degrees: the one its body shows most. “Match” and “Contrast” turn it from here.
 const creatureHues={watcher:185,weaver:0,serpent:110,centipede:265,mantis:85,kraken:262,skull:38,scorpion:32,parasite:357,leviathan:337,wraith:206,swarm:191,santa:355,mermaid:200,leshiy:100};
-const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true,color:'own',hue:0,onBeat:false,hitsTree:false});
+const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true,color:'own',hue:0,onBeat:false,hitsTree:false,mood:'calm',acts:'never'});
 const backAll=backNames.map((_,i)=>i);
 // The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.
 const backDefaults=[[40,100,0,100,70,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,30,0,0,60],[45,100,0,100,70,30,0,0,50],[45,100,0,100,90,30,0,0,50],[50,100,0,100,70,30,0,0,60],[60,100,0,100,70,24,0,0,100],[40,100,0,100,60,36,0,0,50],[35,100,0,100,70,40,0,0,70],[100,100,0,100,60,0,0,0,0],
@@ -982,7 +982,7 @@ const BANKS_MAX=8,banksShape=listOf((v,at)=>{
 // The creature over the tree. A show that leaves it as the program starts it, off, does without the field. A kind from a newer version is let through: it opens switched off, see applyCreatures.
 // What came later may be missing: then it is as the program starts it.
 const later=(key,check)=>(v,at)=>v===undefined?creatures0()[key]:check(v,at);
-const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo,color:later('color',oneOf(creatureColors)),hue:later('hue',inRange(...creatureRanges.hue)),onBeat:later('onBeat',yesNo),hitsTree:later('hitsTree',yesNo)});
+const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo,color:later('color',oneOf(creatureColors)),hue:later('hue',inRange(...creatureRanges.hue)),onBeat:later('onBeat',yesNo),hitsTree:later('hitsTree',yesNo),mood:later('mood',oneOf(creatureMoods)),acts:later('acts',oneOf(creatureActs))});
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
 const showShape={
  scene:whole(0,names.length-1),
@@ -2480,7 +2480,7 @@ function select(i,id){
   // The shader gets the scene clock as a 32-bit number, which turns coarse after hours. At a scene change the incoming scene starts on a clock brought back under 4000, and the outgoing one keeps its own (tmOldOff) until it has faded.
   if(fade>0&&i===previous&&tmOldOff){tmBase-=tmOldOff;tmOldOff=-tmOldOff}
   else{tmOldOff=0;if(tm-tmBase>=4000){const nb=tmBase+Math.floor((tm-tmBase)/4000)*4000;tmOldOff=nb-tmBase;tmBase=nb}}
-  previous=scene;scene=i;fade=duration=num('fade')
+  creNow('scene');previous=scene;scene=i;fade=duration=num('fade')
  }
  if(cue.tree===scene)cue.tree=-1;
  seqSum();backFollowScene();
@@ -2634,7 +2634,7 @@ function fft(dt){
  if(uiNow)bars.forEach((b,i)=>{const w=Math.round(levels[i]*100);if(w!==barShown[i]){barShown[i]=w;b.style.width=w+'%';chipBars[i].style.height=Math.round(3+levels[i]*11)+'px'}});
  // A bass hit that stands out from the running average fires the impulse wave, at most once a bar.
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
- if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
+ if((analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){if(bassHit)drop=1;creNow('bass');hitWait=240/num('tempo')}
 }
 // The next change, whoever makes it: the count, or “Go”. A cue is a scene or a background chosen to be the next one; hold keeps what was chosen by hand until “Go”. Neither is saved.
 const cue={tree:-1,back:-1},onHold={tree:false,back:false};
@@ -3996,17 +3996,18 @@ function stepCreature(c,dt,how){
  const n=Math.max(1,Math.min(60,Math.round(dt/CRE_STEP))),h=dt/n;
  if(!c.body){c.body=creatureHome(how.holds);c.center=c.body.slice();c.vel=[0,0];c.belly=c.body.slice();c.bellyVel=[0,0]}
  if(!c.scale)c.scale=how.size/100;
- for(let i=0;i<n;i++)creStep(c,h,how)
+ // how.beat is where the show is at the end of all steps; a beat that falls on a step counts for it, however the sum was rounded.
+ for(let i=0;i<n;i++)creStep(c,h,how,how.beat===undefined?c.clock*2:how.beat-(n-1-i)*h*how.tempo/60+1e-6)
 }
-function creStep(c,h,how){
+function creStep(c,h,how,beat){
  const {kind,holds}=how,pace=how.speed/100,auto=how.mode==='auto',near=(tau)=>1-Math.exp(-h/tau);
  c.clock+=h;c.phase=(c.phase+h/20)%1;c.scale+=(how.size/100-c.scale)*near(.11);
  // The lids: a blink every few seconds.
  const since=c.clock-c.blinkAt;if(since>.2){c.blinkAt=c.clock+2.4+4*c.rand();c.lid=1}else c.lid=since<0?1:Math.abs(Math.cos(Math.PI*since/.2));
- if(auto)creAuto(c,h,how);
+ if(auto)creAuto(c,h,how,beat);
  // What the body wants: the keys, a hand or its own plan. Speed and the change of speed are limited, whatever asks.
  let want=[0,0];const V=620*pace,towards=(p,top)=>{const x=p[0]-c.body[0],y=p[1]-c.body[1],l=Math.hypot(x,y),u=creUnit(x,y),v=Math.min(top,l*7);return [u[0]*v,u[1]*v]};
- if(auto){if(c.auto.goal)want=towards(c.auto.goal,V*.5)}
+ if(auto){if(c.auto.goal)want=towards(c.auto.goal,V*(creMoods[how.mood]?.pace??.5))}
  else if(how.dir[0]||how.dir[1]){const u=creUnit(...how.dir);want=[u[0]*V,u[1]*V];c.homing=false}
  else if(how.goal){want=towards(how.goal,V*1.9);c.homing=false}
  else if(c.homing){const home=creatureHome(holds);want=towards(home,V);if(creGap(home,c.body)<3)c.homing=false}
@@ -4072,13 +4073,29 @@ function creStep(c,h,how){
 }
 /** Where the body is drawn: with the lunge. */
 const creatureAt=c=>creInside([c.center[0]+c.push[0],c.center[1]+c.push[1]],40);
-// By itself: look at a hold, go there, stay, look around. It never lunges.
-function creAuto(c,h,{holds}){
+// How it goes about in Auto. Calm takes its time and knows no beat. The others have quicker eyes, set out on every so many beats, at a share of the full pace, and look at the circles.
+const creMoods={calm:null,prowl:{every:4,pace:.75},hunt:{every:2,pace:1.1}};
+// By itself: look at a hold, go there, stay, look around. When it acts is not decided here; while it does, it stands still and looks at one thing.
+function creAuto(c,h,{holds,mood,sights=[]},beat){
  const A=c.auto,pick=()=>{
   // A few tries for a wide hold that is neither here nor across the picture.
   let best=null,most=-Infinity;for(let i=0;i<14;i++){const p=holds[Math.floor(c.rand()*holds.length)],d=creGap(p,c.body),v=Math.min(p[2],50)-(d<170?170-d:d>720?(d-720)*.5:0)+40*c.rand();if(v>most){most=v;best=p}}
   return creInside(best,150)
  };
+ const M=creMoods[mood],ease=()=>{if(A.want){const m=1-Math.exp(-h/(M?.12:.22));c.target=[c.target[0]+(A.want[0]-c.target[0])*m,c.target[1]+(A.want[1]-c.target[1])*m]}};
+ const sight=()=>sights.length&&c.rand()<.7?sights[Math.floor(c.rand()*sights.length)].slice(0,2):[200+1520*c.rand(),130+820*c.rand()];
+ if(c.charging||c.attack){if(!A.busy){A.busy=true;A.go=null;if(c.charging)A.want=sight()}A.goal=null;A.state='still';A.left=.8;ease();return}
+ A.busy=false;
+ if(M){
+  // It looks where it will go one beat ahead, sets out on the beat, and looks around on its way. After a jump of the beat it counts anew.
+  if(A.state==='move'){A.left-=h;if(A.left<4.6&&A.next){A.next=null;A.want=sight()}if(A.left<=0||creGap(c.body,A.goal)<26){A.state='still';A.goal=null;A.go=null}}
+  else{
+   if(A.go==null||Math.abs(A.go-beat)>2*M.every+1){A.go=Math.ceil((beat+.5)/M.every)*M.every;if(A.state!=='look')A.state='still'}
+   if(A.state!=='look'&&beat>=A.go-1){A.state='look';A.next=pick();A.want=A.next}
+   if(beat>=A.go){A.state='move';A.goal=A.next;A.left=5}
+  }
+  ease();return
+ }
  A.left-=h;
  if(A.left<=0){
   if(A.state==='still'){A.state='look';A.goal=null;A.next=pick();A.want=A.next;A.left=.5+.7*c.rand()}
@@ -4087,7 +4104,7 @@ function creAuto(c,h,{holds}){
   else{A.state='still';A.left=1.2+3*c.rand();A.want=[200+1520*c.rand(),130+820*c.rand()]}
  }
  if(A.state==='move'&&creGap(c.body,A.goal)<26)A.left=0;
- if(A.want){const m=1-Math.exp(-h/.22);c.target=[c.target[0]+(A.want[0]-c.target[0])*m,c.target[1]+(A.want[1]-c.target[1])*m]}
+ ease()
 }
 // A planted limb does not slide: its end moves only while it is lifted. The most stretched ones step first, never all at once. One with no hold in reach is tucked under the body.
 function creFeet(c,h,kind,holds){
@@ -5198,7 +5215,7 @@ const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},c
 // The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty while none shows, and for the Watcher outside of its act.
 let creMesh=null,creList=null,creThings=new Float32Array(0);
 const creatureMesh=()=>creMesh??=creatureParts(creatureArt.parts,creatureArt.inks);
-let creWord='',creBy=null,creDrag=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
+let creWord='',creBy=null,creDrag=null,crePlan=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
 const NO_WOOD='Apply a map with wood first.';
 const creInLive=()=>!editing&&!sequencing,creManual=()=>cre.mode==='manual';
 // A hand reaches the creature only while it is on the output and moving.
@@ -5216,7 +5233,7 @@ function applyCreatures(o){
 /** That warning once more, for the message that says what was opened: it would hide it otherwise. */
 function creNews(){const w=creWord;creWord='';return w&&' '+w}
 // Ends everything a hand has begun, without a lunge. Its place and its gaze stay.
-function creDrop(){creHeld.clear();creBy=creDrag=null;creatureCalm(beastie)}
+function creDrop(){creHeld.clear();creBy=creDrag=crePlan=null;creatureCalm(beastie)}
 function creSet(o){
  if('mode' in o&&o.mode!==cre.mode){creDrop();creatureLetGoPlan()}
  if('kind' in o&&o.kind!==cre.kind)creDrop();
@@ -5240,6 +5257,26 @@ function creWind(by){if(!creCan()||creBy)return false;creBy=by;creatureCharge(be
 function creLoose(by){if(creBy!==by)return;creBy=null;const strike=beastie.charge<CRE_TAP;if(!creCan()||!creatureFire(beastie,{strike,delay:cre.onBeat?creWait(strike):0}))creatureCalm(beastie)}
 /** How long it stays drawn back, in seconds, so that it is strongest on a beat: the next one it can reach. One that would come a moment late goes at once. */
 function creWait(strike){const spb=60/num('tempo'),late=(beat+creaturePeak(creShown,beastie.charge,strike)/spb)%1;return late<.08?0:(1-late)*spb}
+
+// In Auto it acts by itself, if “Acts” says so. Not on a draft, in Blackout or in a pause.
+const creAlone=()=>cre.on&&!creManual()&&creLevel>0&&!!beastie.body&&!paused&&!black&&!onDraft();
+/** Every so many beats, counted from “Beat 1”: it charges fully first, and lets go so that it is strongest on the beat. crePlan is that beat, while it charges for it. */
+function crePlanned(){
+ const n=+cre.acts;if(!n||!creAlone()||creShown!==cre.kind){if(crePlan!==null)creDrop();return}
+ const spb=60/num('tempo'),there=beat+creaturePeak(creShown,1,false)/spb,lead=Math.ceil(.8/spb);
+ if(crePlan!==null){
+  // The beat was tapped or set back.
+  if(crePlan-there>lead+.5||there-crePlan>1)creDrop();
+  else if(there>=crePlan){crePlan=null;creatureFire(beastie)}
+  return
+ }
+ const next=Math.ceil(there/n)*n,left=next-there;if(left<=lead&&left>lead-.5){crePlan=next;creatureCharge(beastie)}
+}
+/** At once: the whole act when the tree changes its scene, a strike on a hit of the bass. */
+function creNow(what){
+ if(cre.acts!==what||!creAlone())return;
+ creatureCharge(beastie);if(what==='scene')beastie.charge=1;creatureFire(beastie,{strike:what==='bass'})
+}
 
 // The keys of the creature, by their place on the keyboard. True when the key was one of them.
 function creKey(e){
@@ -5379,8 +5416,8 @@ function creatureFrame(dt,moving){
  // Paused, it takes only the one step that seats it, or it would not show at all after C, another kind or another map.
  if((moving||!creatureSeated(beastie,creShown))&&creLevel>0&&!onDraft()){
   const dir=[0,0],gaze=[0,0];for(const [k,look] of creHeld){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
-  const peaks=beastie.peaks;
-  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze});
+  const peaks=beastie.peaks;if(moving)crePlanned();
+  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze,beat,tempo:num('tempo'),mood:cre.mood,sights:airCircles().list.filter(Boolean)});
   // The impulse of the tree, as from its own button, at the moment the act is strongest.
   if(cre.hitsTree&&beastie.peaks!==peaks)drop=1
  }
@@ -5403,7 +5440,7 @@ function creatureNumbers(clean){
  if(!creatureSeated(c,creShown))return out;
  const at=creatureAt(c),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
- // Sound lights it and stirs it. Where it goes and when it lunges is never in it.
+ // Sound lights it and stirs it. Where it goes is never in it.
  out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,creTurned()];
  for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
  creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);return Object.assign(out,creatureArt.extra(creShown,c,cre.surface==='wood',creThings.length>0))
@@ -5982,8 +6019,8 @@ const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bas
 });
 let sumKey='';
 function summaries(){
- const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
- const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette'),cre.on,cre.sound].join();
+ const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4],creBass=cre.on&&cre.mode==='auto'&&cre.acts==='bass';
+ const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette'),creBass,cre.on,cre.sound].join();
  if(key===sumKey)return;sumKey=key;
  const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.title=text[0].toUpperCase()+text.slice(1)};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
@@ -5994,8 +6031,8 @@ function summaries(){
  active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
  // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.
- $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
- [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on'],[cre.on&&cre.sound,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
+ $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass||creBass));
+ [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on'],[cre.on&&cre.sound||creBass,creBass?'acts':'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  showBands()
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';

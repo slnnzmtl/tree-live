@@ -93,17 +93,18 @@ function stepCreature(c,dt,how){
  const n=Math.max(1,Math.min(60,Math.round(dt/CRE_STEP))),h=dt/n;
  if(!c.body){c.body=creatureHome(how.holds);c.center=c.body.slice();c.vel=[0,0];c.belly=c.body.slice();c.bellyVel=[0,0]}
  if(!c.scale)c.scale=how.size/100;
- for(let i=0;i<n;i++)creStep(c,h,how)
+ // how.beat is where the show is at the end of all steps; a beat that falls on a step counts for it, however the sum was rounded.
+ for(let i=0;i<n;i++)creStep(c,h,how,how.beat===undefined?c.clock*2:how.beat-(n-1-i)*h*how.tempo/60+1e-6)
 }
-function creStep(c,h,how){
+function creStep(c,h,how,beat){
  const {kind,holds}=how,pace=how.speed/100,auto=how.mode==='auto',near=(tau)=>1-Math.exp(-h/tau);
  c.clock+=h;c.phase=(c.phase+h/20)%1;c.scale+=(how.size/100-c.scale)*near(.11);
  // The lids: a blink every few seconds.
  const since=c.clock-c.blinkAt;if(since>.2){c.blinkAt=c.clock+2.4+4*c.rand();c.lid=1}else c.lid=since<0?1:Math.abs(Math.cos(Math.PI*since/.2));
- if(auto)creAuto(c,h,how);
+ if(auto)creAuto(c,h,how,beat);
  // What the body wants: the keys, a hand or its own plan. Speed and the change of speed are limited, whatever asks.
  let want=[0,0];const V=620*pace,towards=(p,top)=>{const x=p[0]-c.body[0],y=p[1]-c.body[1],l=Math.hypot(x,y),u=creUnit(x,y),v=Math.min(top,l*7);return [u[0]*v,u[1]*v]};
- if(auto){if(c.auto.goal)want=towards(c.auto.goal,V*.5)}
+ if(auto){if(c.auto.goal)want=towards(c.auto.goal,V*(creMoods[how.mood]?.pace??.5))}
  else if(how.dir[0]||how.dir[1]){const u=creUnit(...how.dir);want=[u[0]*V,u[1]*V];c.homing=false}
  else if(how.goal){want=towards(how.goal,V*1.9);c.homing=false}
  else if(c.homing){const home=creatureHome(holds);want=towards(home,V);if(creGap(home,c.body)<3)c.homing=false}
@@ -169,13 +170,29 @@ function creStep(c,h,how){
 }
 /** Where the body is drawn: with the lunge. */
 const creatureAt=c=>creInside([c.center[0]+c.push[0],c.center[1]+c.push[1]],40);
-// By itself: look at a hold, go there, stay, look around. It never lunges.
-function creAuto(c,h,{holds}){
+// How it goes about in Auto. Calm takes its time and knows no beat. The others have quicker eyes, set out on every so many beats, at a share of the full pace, and look at the circles.
+const creMoods={calm:null,prowl:{every:4,pace:.75},hunt:{every:2,pace:1.1}};
+// By itself: look at a hold, go there, stay, look around. When it acts is not decided here; while it does, it stands still and looks at one thing.
+function creAuto(c,h,{holds,mood,sights=[]},beat){
  const A=c.auto,pick=()=>{
   // A few tries for a wide hold that is neither here nor across the picture.
   let best=null,most=-Infinity;for(let i=0;i<14;i++){const p=holds[Math.floor(c.rand()*holds.length)],d=creGap(p,c.body),v=Math.min(p[2],50)-(d<170?170-d:d>720?(d-720)*.5:0)+40*c.rand();if(v>most){most=v;best=p}}
   return creInside(best,150)
  };
+ const M=creMoods[mood],ease=()=>{if(A.want){const m=1-Math.exp(-h/(M?.12:.22));c.target=[c.target[0]+(A.want[0]-c.target[0])*m,c.target[1]+(A.want[1]-c.target[1])*m]}};
+ const sight=()=>sights.length&&c.rand()<.7?sights[Math.floor(c.rand()*sights.length)].slice(0,2):[200+1520*c.rand(),130+820*c.rand()];
+ if(c.charging||c.attack){if(!A.busy){A.busy=true;A.go=null;if(c.charging)A.want=sight()}A.goal=null;A.state='still';A.left=.8;ease();return}
+ A.busy=false;
+ if(M){
+  // It looks where it will go one beat ahead, sets out on the beat, and looks around on its way. After a jump of the beat it counts anew.
+  if(A.state==='move'){A.left-=h;if(A.left<4.6&&A.next){A.next=null;A.want=sight()}if(A.left<=0||creGap(c.body,A.goal)<26){A.state='still';A.goal=null;A.go=null}}
+  else{
+   if(A.go==null||Math.abs(A.go-beat)>2*M.every+1){A.go=Math.ceil((beat+.5)/M.every)*M.every;if(A.state!=='look')A.state='still'}
+   if(A.state!=='look'&&beat>=A.go-1){A.state='look';A.next=pick();A.want=A.next}
+   if(beat>=A.go){A.state='move';A.goal=A.next;A.left=5}
+  }
+  ease();return
+ }
  A.left-=h;
  if(A.left<=0){
   if(A.state==='still'){A.state='look';A.goal=null;A.next=pick();A.want=A.next;A.left=.5+.7*c.rand()}
@@ -184,7 +201,7 @@ function creAuto(c,h,{holds}){
   else{A.state='still';A.left=1.2+3*c.rand();A.want=[200+1520*c.rand(),130+820*c.rand()]}
  }
  if(A.state==='move'&&creGap(c.body,A.goal)<26)A.left=0;
- if(A.want){const m=1-Math.exp(-h/.22);c.target=[c.target[0]+(A.want[0]-c.target[0])*m,c.target[1]+(A.want[1]-c.target[1])*m]}
+ ease()
 }
 // A planted limb does not slide: its end moves only while it is lifted. The most stretched ones step first, never all at once. One with no hold in reach is tucked under the body.
 function creFeet(c,h,kind,holds){
