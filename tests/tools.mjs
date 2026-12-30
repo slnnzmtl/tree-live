@@ -298,7 +298,7 @@ function rendererTool(name, source, flags) {
   const file = path.join(renderer, name);
   if (!fs.existsSync(file)) run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", ...flags, `-I${SOURCES}`, path.join(ROOT, "tests", source), "-o", file]);
 }
-/** The frames through the real Syphon to a receiver. For each: how many pixels it got differ from the first frame, and from what was drawn. */
+/** The frames through the real Syphon to a receiver. For each: how many pixels it got differ from the first frame, how many from what was drawn, how many are not opaque, and how many are lit outside of a map of the light. */
 export function received(mask, frames) {
   const input = rendererFiles(mask, frames);
   rendererTool("syphon", "syphon.mm", ["-fobjc-arc", "-framework", "Foundation"]);
