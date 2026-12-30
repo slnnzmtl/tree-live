@@ -1965,7 +1965,7 @@ function draw(){
  const under=canEdit()&&!drag&&hover&&!space?hitAt(pos0(hover.at)):null,said=drawMoved(under);
  drawPen();palmPaintTool();
  ctx.restore();
- $('stepHint').textContent=palms&&palmHint()&&stepNo===3?palmHint():pen?(pen.kind==='trunk'?'Click around the trunk; drag a point to move it, Shift for 45°. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip; drag a point to move it, Shift for 45°. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?palms?'No palms drawn yet: start with “Draw leaf” or “Draw trunk”.':'No wood drawn yet: start with “Draw trunk”.':said||hints[stepNo-1];
+ $('stepHint').textContent=palms&&palmHint()&&stepNo===3?palmHint():pen?(pen.kind==='trunk'?'Click around the trunk; drag a point to move it, Shift for 45°. Close it on the first point or with Enter; Esc cancels.':pen.kind==='free'?'Hold the button and trace the branch from the thick end to the tip. A green dot starts on wood; Option turns that off. Esc or V ends drawing.':'Click from the thick end to the tip; drag a point to move it, Shift for 45°. Enter or a double-click ends the branch; Esc cancels.'):rooting?'Click the wood where the tree grows from; Esc cancels.':stepNo===3&&!m.groups.length?palms?'No palms drawn yet: start with “Draw leaf” or “Draw trunk”.':'No wood drawn yet: start with “Draw trunk”.':said||(palms?palmHints:hints)[stepNo-1];
  $('fit').textContent=Math.round(view.k*100)+'%';$('undo').disabled=!(pen&&(pen.p.length||pen.raw||pen.kind!=='free'&&!lasting()))&&!palmTool&&!historyStack.length&&!drag?.moved;$('redo').disabled=!!pen&&(!!pen.raw||!!pen.p.length||pen.kind!=='free'&&!lasting())||!future.length;
 }
 function drawPoint(v,on,u){const [x,y]=xy(v);ctx.beginPath();ctx.arc(x,y,(on?6.4:4)*u,0,7);ctx.fillStyle=on?'#ff7a32':'white';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=u*1.4;ctx.stroke()}
@@ -3265,6 +3265,7 @@ function setEditing(on){
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=()=>setEditing(false);
 const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Drag a branch to move it, click it for its points. Shift+click or drag beside the wood to select several. Esc selects nothing.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
+const palmHints=['A photo taken from the place of the projector shows where the leaves are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunks in the photo and in the projection match.','Drag a part to move it, click it for its points. Shift+click or drag beside the palms to select several. Esc selects nothing.',hints[3],'This is how the mask will light the palms.'];
 function setStep(n){
  if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();

@@ -20,6 +20,8 @@ test("a palm project opens with its show at hand and nothing turned on", async (
   await fresh();
   assert.deepEqual(await page.eval("[$('palmBar').hidden,palmOn,palmLevel,syphon,hasDraft(),outMode]"), [false, false, 0, false, false, "program"]);
   assert.equal(await page.eval("'grove' in snapshot().show"), false, "nothing new in the file");
+  assert.match(await page.eval("setEditing(true);setStep(3);draw();$('stepHint').textContent"), /^Drag a part/, "Map speaks of palms, not of branches");
+  await page.eval("setEditing(false);0");
   await page.eval("$('palmOnBtn').click();0");
   await run(3);
   assert.deepEqual(await page.eval("[palmLevel,snapshot().show.grove,hasDraft()]"), [1, { on: true, look: "auto" }, false]);

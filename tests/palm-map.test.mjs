@@ -44,10 +44,13 @@ test("a leaf moves by hand in the draft only; Undo, Redo, Discard and Apply take
   await page.eval("$('undo').click();0");
   assert.equal(await both(), was);
   assert.equal(await page.eval("hasDraft()"), false);
+  // The button is let go with the next frame that is drawn.
+  await page.until("!$('redo').disabled");
   await page.eval("$('redo').click();$('redo').click();0");
   assert.deepEqual(await page.eval("[palms.fit.leaf,palms.wind,air.table.fit.leaf,air.table.wind]"), [9, "wind", 4, "breeze"]);
   await page.eval("showDraft();$('dropDraft').click();0");
   assert.equal(await both(), was);
+  await page.until("!$('undo').disabled");
   await page.eval("$('undo').click();showDraft();$('applyMap').click();0");
   await page.until("!hasDraft()");
   assert.deepEqual(await page.eval("[air.table.fit.leaf,air.table.wind,mapData===air.map]"), [9, "wind", true]);

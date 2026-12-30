@@ -103,6 +103,7 @@ function setEditing(on){
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=()=>setEditing(false);
 const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Drag a branch to move it, click it for its points. Shift+click or drag beside the wood to select several. Esc selects nothing.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
+const palmHints=['A photo taken from the place of the projector shows where the leaves are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunks in the photo and in the projection match.','Drag a part to move it, click it for its points. Shift+click or drag beside the palms to select several. Esc selects nothing.',hints[3],'This is how the mask will light the palms.'];
 function setStep(n){
  if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
