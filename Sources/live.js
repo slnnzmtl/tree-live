@@ -234,7 +234,7 @@ function shortcut(e){
   if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
   return
  }
- if(creKey(e))return;
+ if(traceKey(e)||creKey(e))return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -259,8 +259,9 @@ let native=null,nativeLabel='',bassSlow=0,hitWait=0,bassHit=false;
 function showBassHit(){sw('bassHit',bassHit)}
 $('bassHit').onclick=()=>{bassHit=!bassHit;showBassHit();$('bassHit').blur()};showBassHit();
 function stopAudio(){
+ traceStop();
  if(bridge&&native){native=null;bridge.postMessage({kind:'audio',on:false})}
- stream?.getTracks().forEach(t=>t.stop());stream=analyser=source=sink=null;if(ac)ac.onstatechange=null;ac?.close();ac=null;demo=false;quiet=audioTick=0;ref=-30;
+ stream?.getTracks().forEach(t=>t.stop());stream=analyser=sharp=source=sink=null;if(ac)ac.onstatechange=null;ac?.close();ac=null;demo=false;quiet=audioTick=0;ref=-30;
  $('audioStatus').textContent='Input is off. The beat follows the BPM.';soundShow()
 }
 // The input switch in “Sound”, its copy in the time strip, and “Demo”.
@@ -279,7 +280,7 @@ if(bridge){
   soundShow();$('audioStatus').textContent='Analysing the input. Nothing is recorded or played back.';
   $('device').replaceChildren(new Option('System input',''),...list.map(([uid,name])=>new Option(name,uid)));$('device').value=id
  };
- window.nativeLevels=(lo,mid,hi,amp)=>{if(native){native.b=[lo,mid,hi];native.amp=amp;native.at=performance.now()}}
+ window.nativeLevels=(lo,mid,hi,amp)=>{if(native){native.b=[lo,mid,hi];native.amp=amp;native.at=performance.now();hear([lo,mid,hi],amp,native.at/1000,'app')}}
 }
 async function listen(){
  stopAudio();$('listen').disabled=$('demo').disabled=true;$('audioStatus').textContent='Waiting for access to the audio input…';
@@ -291,7 +292,10 @@ async function listen(){
  // The context is created after capture starts, and the graph is kept pulled through a silent output.
  ac=new AudioContext();wake();ac.onstatechange=wake;
  source=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.54;
- source.connect(analyser);sink=ac.createGain();sink.gain.value=0;analyser.connect(sink);sink.connect(ac.destination);
+ source.connect(analyser);
+ // The same without smoothing, for the music engine: a kick is over before a smoothed level has followed it.
+ sharp=ac.createAnalyser();sharp.fftSize=2048;sharp.smoothingTimeConstant=0;source.connect(sharp);sharpBins=new Float32Array(sharp.frequencyBinCount);sharpWave=new Float32Array(sharp.fftSize);
+ sink=ac.createGain();sink.gain.value=0;analyser.connect(sink);sharp.connect(sink);sink.connect(ac.destination);
  spectrum=new Float32Array(analyser.frequencyBinCount);wave=new Float32Array(analyser.fftSize);
  soundShow();$('audioStatus').textContent='Analysing the input. Nothing is recorded or played back.';
  let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
@@ -303,15 +307,14 @@ $('listen').onclick=()=>{stream||native?stopAudio():listen();$('listen').blur()}
 for(const b of document.querySelectorAll('[data-act]'))b.onclick=()=>{if(b.dataset.act==='demo'){if(!demo)$('demo').click()}else if(!(stream||native))listen();b.blur()};
 $('device').onchange=()=>{if(stream||native)listen();$('device').blur()};
 window.onpagehide=()=>{autosave();stopAudio();if(projection&&!projection.closed)projection.close()};
+// The loudest line of each band, in dB.
+const bandLevels=(lines,rate)=>[[35,160],[160,2200],[2200,12000]].map(([lo,hi])=>{let max=-100;for(let i=Math.ceil(lo*2048/rate);i<Math.min(hi*2048/rate,lines.length);i++)max=Math.max(max,lines[i]);return max});
 function fft(dt){
  let a=[0,0,0],db=null,amp=0,issue='',label='';
  if(analyser){
  analyser.getFloatFrequencyData(spectrum);analyser.getFloatTimeDomainData(wave);
  for(let i=0;i<wave.length;i++){let v=Math.abs(wave[i]);if(v>amp)amp=v}
- db=[[35,160],[160,2200],[2200,12000]].map(([lo,hi])=>{
- let max=-100;for(let i=Math.ceil(lo*2048/ac.sampleRate);i<Math.min(hi*2048/ac.sampleRate,spectrum.length);i++)max=Math.max(max,spectrum[i]);
- return max
- });
+ db=bandLevels(spectrum,ac.sampleRate);
  const t=stream.getAudioTracks()[0];label=t?.label||'Input';
  issue=ac.state!=='running'?'The system stopped the audio engine ('+ac.state+'). Click in the window or turn the input on again.':!t||t.readyState!=='live'?'The input was disconnected. Turn it on again.':t.muted?'The system gives no sound from this input. Check microphone access in System Settings.':''
  }else if(native){
@@ -335,8 +338,11 @@ function fft(dt){
  if(uiNow)bars.forEach((b,i)=>{const w=Math.round(levels[i]*100);if(w!==barShown[i]){barShown[i]=w;b.style.width=w+'%';chipBars[i].style.height=Math.round(3+levels[i]*11)+'px'}});
  // A bass hit that stands out from the running average fires the impulse wave, at most once a bar.
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
- if((analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){if(bassHit)drop=1;creNow('bass');hitWait=240/num('tempo')}
+ if((analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){if(bassHit)drop=1;creNow('bass');hearOld=true;hitWait=240/num('tempo')}
 }
+/*include:music.js*/
+/*include:sound.js*/
+
 /*include:cue.js*/
 /*include:auto.js*/
 
@@ -409,6 +415,8 @@ function frame(now){
  const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
+ // The music goes on while the show is paused.
+ soundFrame(real,now);
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
  creatureFrame(dt,!paused);

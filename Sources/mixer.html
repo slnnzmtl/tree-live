@@ -84,7 +84,13 @@
 <select id="device" class="full" aria-label="Audio device"><option value="">System input</option></select>
 <div id="meters"></div>
 <div id="audioStatus" class="note">Input is off. The beat follows the BPM.</div>
+<dl id="hearNow" title="What Tree Live hears in the music. The number after the state counts its beats."><div><dt>Music</dt><dd id="hearState">No signal</dd></div><div><dt>Energy</dt><dd id="hearEnergy">0%</dd></div><div><dt>Kick sure</dt><dd id="hearSure">0%</dd></div></dl>
 <label class="sl"><span>Sensitivity</span><output id="senseO"></output><input id="sense" type="range" min="10" max="300" value="120" aria-label="Sensitivity"></label>
+<details id="hearBox"><summary>Detector</summary><canvas id="hearView" role="img" aria-label="The last 15 seconds: bass, kicks and states"></canvas>
+<p class="note">The last 15 seconds of bass. <b class="k">Green</b> above: kicks. <b class="o">Orange</b> below: hits of “Impulse on bass”. The band at the foot is the state.</p>
+<div class="row"><button id="traceGo" class="mini">Record trace</button><span id="traceSay" class="note"></span></div>
+<div id="traceMarks" class="chips" role="group" aria-label="Mark what you hear" hidden><button data-mark="break">Break <kbd>Z</kbd></button><button data-mark="build">Build <kbd>X</kbd></button><button data-mark="drop">Drop <kbd>V</kbd></button><button data-mark="false" title="What was just shown is wrong">Wrong <kbd>E</kbd></button></div>
+<p class="note">A trace holds levels and what was detected, no sound. It stops by itself after 10 minutes.</p></details>
 </div>
 <div class="blk"><h3>What listens to sound</h3>
 <div id="listeners"></div>
