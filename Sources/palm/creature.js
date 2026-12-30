@@ -26,7 +26,7 @@ function creatureFrame(dt){
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.6,0,1);if(!creLevel){creatureRest(beastie);creWas=null;return}
  // By itself it acts and changes on the beat. With music it waits for a reason: the act for a kick of the groove or a return, another creature for a change of the look.
  if(show&&cre.mode==='auto'&&micOn){
-  const A=creShowing();if(palmBeat<creActed)creActed=creCame=0;
+  const A=creShowing();creActed=Math.min(creActed,palmBeat);creCame=Math.min(creCame,palmBeat);
   if(A.acts&&(mood.returned||facts?.kick&&mood.state==='groove'&&palmBeat-creActed>=A.acts))creatureAct();
   if(A.cast&&palmBeat-creCame>=A.cast&&director.cut)creDue=true;creWas=null
  }else if(show&&cre.mode==='auto'){

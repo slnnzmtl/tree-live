@@ -172,7 +172,7 @@ $('master').oninput=()=>{master=+$('master').value;playerShow()};$('master').onc
 $('intensity').oninput=()=>{proj.player.intensity=+$('intensity').value;playerShow();changed()};$('intensity').onchange=()=>$('intensity').blur();
 $('hold').onclick=()=>{palmHold=!palmHold;$('hold').blur();playerShow()};
 for(const b of document.querySelectorAll('[data-wind]'))b.onclick=()=>{b.blur();proj.player.wind=b.dataset.wind;groveAsk();playerShow();changed()};
-let taps=[];const setTempo=v=>{proj.show.sliders.tempo=Math.max(ranges.tempo[0],Math.min(ranges.tempo[1],Math.round(v)))||120;if(ear.sure<.5)ear.P=0;playerShow();changed()};
+let taps=[];const setTempo=v=>{proj.show.sliders.tempo=Math.max(ranges.tempo[0],Math.min(ranges.tempo[1],Math.round(v)))||120;if(!micAlive()||ear.sure<.5)ear.P=0;playerShow();changed()};
 $('tempo').onchange=()=>{setTempo(+$('tempo').value);$('tempo').blur()};[$('tempo').min,$('tempo').max]=ranges.tempo;
 // The beat put right by hand moves the look by less than a phrase.
 $('tap').onclick=()=>{const now=performance.now();if(now-taps.at(-1)>2000)taps=[];taps.push(now);taps=taps.slice(-8);palmBeat=Math.round(palmBeat);if(taps.length>3)setTempo(60000*(taps.length-1)/(taps.at(-1)-taps[0]))};

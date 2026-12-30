@@ -11,6 +11,8 @@ export function track(seconds, seed = 1) {
     room(level) { let low = 0; for (let i = 0; i < out.length; i++) { low += (random() * 2 - 1 - low) * .02; out[i] += level * (low * 4 + (random() * 2 - 1) * .35); } return t; },
     kick(at, gain = .6) { let ph = 0; each(at, at + .3, (x) => { ph += (48 + 110 * Math.exp(-x * 38)) / RATE; return gain * (Math.sin(2 * Math.PI * ph) * Math.exp(-x * 14) + .25 * (random() * 2 - 1) * Math.exp(-x * 350)) * Math.min(1, x * 900); }); return t; },
     bass(at, gain = .25, f = 55) { each(at, at + .11, (x) => gain * (Math.sin(2 * Math.PI * f * x) + .4 * Math.sin(4 * Math.PI * f * x)) * Math.min(1, x * 300) * Math.min(1, (.11 - x) * 90)); return t; },
+    /** A brighter bass, with the harmonics of a saw under a closing filter, as in trance. */
+    saw(at, gain = .25, f = 49, long = .09) { each(at, at + long, (x) => { let v = 0; for (let n = 1; n <= 24; n++) v += Math.sin(2 * Math.PI * f * n * x) / n / (1 + (n * f / (180 + 1400 * Math.exp(-x * 40))) ** 4); return gain * v * Math.min(1, x * 500) * Math.min(1, (long - x) * 90); }); return t; },
     hat(at, gain = .12) { let was = 0; each(at, at + .06, (x) => { const n = random() * 2 - 1, v = n - was; was = n; return gain * v * Math.exp(-x * 60); }); return t; },
     pad(from, to, gain = .06) { each(from, to, (x) => gain * Math.min(1, x * 2) * [220, 277, 330, 660, 880].reduce((a, f, i) => a + Math.sin(2 * Math.PI * f * x + i) / (1 + i * .4), 0)); return t; },
     /** Noise that swells, as before a drop. */
@@ -18,7 +20,7 @@ export function track(seconds, seed = 1) {
     /** Somebody talking close by: syllables of uneven length with a low voice. */
     speech(from, to, gain = .3) { for (let a = from; a < to;) { const n = .07 + random() * .22, f = 95 + random() * 60, g = gain * (.4 + random() * .6); each(a, Math.min(to, a + n), (x) => g * Math.sin(Math.PI * x / n) * (Math.sin(2 * Math.PI * f * x) + .7 * Math.sin(4 * Math.PI * f * x) + .5 * Math.sin(12 * Math.PI * f * x) + .15 * (random() * 2 - 1))); a += n + random() * random() * .5; } return t; },
     /** Four kicks to the bar with hats between them, from one time to another. Returns the time of the next beat. */
-    four(from, to, bpm, { hats = true, rolling = 0, kicks = .6 } = {}) { const P = 60 / bpm; let a = from; for (let i = 0; a < to - .02; a = from + ++i * P) { if (kicks) t.kick(a, kicks); if (hats) t.hat(a + P / 2); if (rolling) for (const k of [1, 2, 3]) t.bass(a + k * P / 4, rolling); } return a; },
+    four(from, to, bpm, { hats = true, rolling = 0, saw = 0, offbeat = 0, kicks = .6 } = {}) { const P = 60 / bpm; let a = from; for (let i = 0; a < to - .02; a = from + ++i * P) { if (kicks) t.kick(a, kicks); if (hats) t.hat(a + P / 2); if (saw) for (const k of [1, 2, 3]) t.saw(a + k * P / 4, saw); if (offbeat) t.bass(a + P / 2, offbeat, 65); if (rolling) for (const k of [1, 2, 3]) t.bass(a + k * P / 4, rolling); } return a; },
   };
   return t;
 }
@@ -31,7 +33,7 @@ export function play(K, samples, { tempo = 120, unplug = [Infinity, Infinity], b
     alive = time - E.t < 1.5;
     const c = K.clockStep(E, { time, dt, tempo, beat: b, alive }); b += c;
     const f = { ...K.earFacts(E, time, kick, alive), beat: b }; E.calm = K.moodStep(M, f, c, dt); K.direct(D, M, f, c);
-    log.push({ time, beat: b, kick, state: M.state, returned: M.returned, firm: M.firm, build: M.build, sure: E.sure, level: E.level, loud: E.loud, floor: E.floor, up: E.up, bpm: E.P ? 60 / E.P : 0, off: K.earOff(E, time, b), D: { layers: D.layers.map((l) => ({ ...l })), energy: D.energy, kick: D.kick, cut: D.cut } });
+    log.push({ time, beat: b, kick, state: M.state, returned: M.returned, firm: M.firm, build: M.build, sure: E.sure, level: E.level, loud: E.loud, hint: tempo, floor: E.floor, up: E.up, bpm: E.P ? 60 / E.P : 0, off: K.earOff(E, time, b), D: { layers: D.layers.map((l) => ({ ...l })), energy: D.energy, kick: D.kick, cut: D.cut } });
   }
   return log;
 }

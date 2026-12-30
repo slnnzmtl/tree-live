@@ -22,6 +22,14 @@ test("steady kicks give their tempo and their beat, whatever tempo was set by ha
   }
 });
 
+test("the bass between the kicks hides them at no tempo, rolling, bright or on the offbeat", () => {
+  for (const [name, more] of [["quiet", { rolling: .15 }], ["loud", { rolling: .4 }], ["bright", { saw: .3 }], ["offbeat", { offbeat: .4 }]]) for (const tempo of [122, 130, 138, 146, 150]) {
+    const t = track(20).room(.006); t.four(1, 20, tempo, more); const log = play(K, t.out).filter((l) => l.time > 10), what = `${name} at ${tempo}`;
+    assert.ok(log.every((l) => l.state === "groove") && log.filter((l) => l.sure > .5).length > .95 * log.length, what); near(log.at(-1).bpm, tempo, .6, what);
+    near(log.filter((l) => l.kick).length, 10 * tempo / 60, 2, `kicks, ${what}`); for (const l of log) near((((l.time - 1) * tempo / 60 - l.beat) % 1 + 1.5) % 1, .5, .15, `beat, ${what}, ${l.time}`);
+  }
+});
+
 test("the tempo set by hand decides between a tempo and its half", () => {
   const t = track(20).room(.004); t.four(1, 20, 174);
   near(bpm(play(K, t.out, { tempo: 174 }), 19), 174, .6, "by 174"); near(bpm(play(K, t.out, { tempo: 87 }), 19), 87, .4, "by 87");
@@ -55,6 +63,15 @@ test("slow frames and a page that hangs for a moment change nothing in what the 
   for (const more of [{ fps: 30 }, { fps: 7 }, { fps: 60, stall: [15.1, 1.4] }]) { const log = play(K, t.out, more); assert.deepEqual(names(log), ["ambient", "groove", "break", "build", "return", "groove"], `${JSON.stringify(more)} ${JSON.stringify(moods(log))}`); near(log.find((l) => l.returned).time, back, .2, "return"); }
 });
 
+test("a long breakdown still has its build and its return", () => {
+  const P = 60 / 138, t = track(95).room(.004), a = t.four(1, 20, 138), back = a + 128 * P; t.pad(a, back).riser(back - 32 * P, back); t.four(back, 95, 138);
+  const log = play(K, t.out); assert.deepEqual(names(log), ["ambient", "groove", "break", "build", "return", "groove"]); near(log.find((l) => l.returned).time, back, .08, "return");
+});
+
+test("kicks that are only turned down are still a groove, and coming back from that is no return", () => {
+  for (const kicks of [.3, .15]) { const t = track(60).room(.004), a = t.four(1, 25, 130), b = t.four(a, 42, 130, { kicks }); t.four(b, 60, 130); const log = play(K, t.out); assert.equal(returns(log), 0); assert.ok(log.filter((l) => l.time > 29).every((l) => l.state === "groove"), `${kicks} ${JSON.stringify(moods(log))}`); }
+});
+
 test("a groove that goes on, and one with a bar left out, has no drop", () => {
   const P = 60 / 130, t = track(120).room(.004); let a = 1;
   for (let i = 0; i < 6; i++) { a = t.four(a, a + 28 * P, 130); t.pad(a, a + 4 * P); a += 4 * P; } t.four(a, 120, 130);
@@ -83,6 +100,10 @@ test("an input that is pulled out leaves a quiet show that runs on, and music is
   const t = track(85).room(.004); t.four(1, 85, 130); const log = play(K, t.out, { unplug: [30, 55] });
   assert.deepEqual(names(log), ["ambient", "groove", "break", "ambient", "groove"]); assert.ok(at(log.filter((l) => l.time > 31), "ambient") < 41); assert.equal(returns(log), 0);
   const out = log.filter((l) => l.time > 45 && l.time < 54); near((out.at(-1).beat - out[0].beat) / (out.at(-1).time - out[0].time) * 60, 130, 1, "free-running tempo"); assert.ok(out.every((l) => l.D.kick < .01));
+});
+
+test("an input that comes back while the music plays is no return, however long it was away", () => {
+  const t = track(50).room(.004); t.four(1, 50, 130); for (const away of [2, 4, 6, 9]) { const log = play(K, t.out, { unplug: [22, 22 + away] }); assert.equal(returns(log), 0, `${away} s`); assert.equal(log.at(-1).state, "groove"); }
 });
 
 test("nothing on the palms jumps, whatever the music does", () => {

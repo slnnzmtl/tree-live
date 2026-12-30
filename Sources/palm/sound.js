@@ -1,18 +1,26 @@
 // The microphone, and what the show makes of it. The sound stays in this page and is not kept: only the numbers of hear.js leave the audio thread. That it listens, and to which input, belongs to the computer and not to the project.
 // mic is the open input. ear, mood and director are the three steps from sound to light; the show asks them and nothing else.
-let micOn=false,mic=null,micRun=0,micBusy=false,micFault='',micDenied=false,micNext=0,ear=newEar(),mood=newMood(),director=newDirector(),earLag=Infinity,earSeen=-1e9,earFrame=0,earKick=false,facts=null,soundText='';
+let micOn=false,mic=null,micRun=0,micBusy=false,micFault='',micDenied=false,micNext=0,ear=newEar(),mood=newMood(),director=newDirector(),earLag=Infinity,earSeen=-1e9,earFrame=0,earLate=[0,Infinity],micWoken=0,micTried=0,earKick=false,facts=null,soundText='';
 const MIC='palmlive.mic';let micWant={id:'',label:''};try{micWant={...micWant,...JSON.parse(keep.get(MIC+'.input'))}}catch{}
 const micAlive=()=>!!mic&&performance.now()-earSeen<1500,earTime=()=>earLag<Infinity?performance.now()/1000-earLag:ear.t,cueNow=()=>director.layers.at(-1).at;
 // Hops come in small heaps; the one that waited least tells how late the sound is.
-function earTake(hops){for(const h of hops){const now=performance.now();earLag=Math.min(earLag+1e-5,now/1000-h.t);earSeen=now;if(earHear(ear,h,tempo()))earKick=true}}
+// Its clock stands still while the sound does, after a pause or on another output: when for a second every hop came later than the lag says, the lag is a new one.
+function earTake(hops){for(const h of hops){const now=performance.now(),lag=now/1000-h.t;if(lag<earLag+.04)earLate=[now,Infinity];earLate[1]=Math.min(earLate[1],lag);earLag=Math.min(earLag+1e-5,lag);if(now-earLate[0]>1000){earLag=earLate[1];earLate=[now,Infinity]}earSeen=now;if(earHear(ear,h,tempo()))earKick=true}}
 
 const micAsk=id=>navigator.mediaDevices.getUserMedia({video:false,audio:{echoCancellation:false,autoGainControl:false,noiseSuppression:false,...(id?{deviceId:{exact:id}}:{})}}),micList=async()=>(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'),letGo=s=>s?.getTracks().forEach(t=>t.stop());
 /** The input that was chosen, and no other in its place. A browser may give it another id after a restart; its name stays. */
 async function micStream(){
  if(!micWant.id)return micAsk('');
  try{return await micAsk(micWant.id)}catch(e){if(!/^(OverconstrainedError|NotFoundError)$/.test(e.name))throw e}
- letGo(await micAsk(''));const d=(await micList()).find(d=>d.label&&d.label===micWant.label);if(!d)throw Error('“'+(micWant.label||'The chosen input')+'” is not connected.');
+ // Names are only given to a page that has had a microphone: then, and only then, one is opened for them.
+ if(!(await micList()).some(d=>d.label))letGo(await micAsk(''));const d=(await micList()).find(d=>d.label&&d.label===micWant.label);if(!d)throw Error('“'+(micWant.label||'The chosen input')+'” is not connected.');
  micWant.id=d.deviceId;return micAsk(d.deviceId)
+}
+/** The inputs there are, and the chosen one also when it is not there, so that another can be taken. */
+async function micOffer(){
+ let list=[];try{list=(await micList()).filter(d=>d.deviceId&&d.deviceId!=='default')}catch{}
+ const S=$('micDevice');S.replaceChildren(new Option('The system’s input'+(mic&&!micWant.id&&mic.track.label?': '+mic.track.label:''),''),...list.map((d,i)=>new Option(d.label||'Input '+(i+1),d.deviceId)));
+ if(micWant.id&&!list.some(d=>d.deviceId===micWant.id))S.add(new Option((micWant.label||'The chosen input')+' (not connected)',micWant.id));S.value=micWant.id
 }
 function micShut(){const m=mic;mic=null;if(!m)return;letGo(m.stream);m.ctx.onstatechange=null;m.ctx.close().catch(()=>{})}
 async function micOpen(){
@@ -34,11 +42,10 @@ async function micOpen(){
   const track=stream.getAudioTracks()[0];track.onended=()=>{if(run===micRun){micShut();micFault='The microphone was disconnected.';soundTell()}};
   // A new input counts its time from zero. The tempo that was heard last goes on.
   ear={...newEar(),P:ear.P};earLag=Infinity;earSeen=performance.now();mic={stream,ctx,track,pull};ctx.onstatechange=soundTell;micWake();micDenied=false;
-  const list=await micList();if(run!==micRun)return;$('micDevice').replaceChildren(new Option('The system’s input',''),...list.filter(d=>d.deviceId!=='default').map((d,i)=>new Option(d.label||'Input '+(i+1),d.deviceId)));$('micDevice').value=micWant.id
  }catch(e){
   if(run!==micRun)return;letGo(stream);ctx?.close().catch(()=>{});micDenied=e.name==='NotAllowedError';
   micFault=micDenied?'No access to the microphone. Allow it beside the address of the page and in the system’s privacy settings, then switch this off and on.':e.name==='NotFoundError'?'There is no microphone.':e.name==='NotReadableError'?'The microphone is in use or does not answer.':e.message
- }finally{if(run===micRun){micBusy=false;micNext=performance.now()+5000;soundTell()}}
+ }finally{if(run===micRun)await micOffer();if(run===micRun){micBusy=false;micNext=performance.now()+5000;soundTell()}}
 }
 const micWake=()=>{if(mic&&mic.ctx.state!=='running')mic.ctx.resume().catch(()=>{})};addEventListener('pointerdown',micWake);
 function micSet(on){
@@ -49,8 +56,8 @@ function micSet(on){
  showAll()
 }
 $('micBtn').onclick=()=>{$('micBtn').blur();micSet(!micOn)};
-$('micDevice').onchange=()=>{const o=$('micDevice').selectedOptions[0];micWant={id:o.value,label:o.value?o.text:''};try{keep.set(MIC+'.input',JSON.stringify(micWant))}catch{}$('micDevice').blur();if(micOn)micOpen()};
-navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(micOn&&!mic&&!micBusy&&!micDenied)micOpen()});
+$('micDevice').onchange=()=>{const o=$('micDevice').selectedOptions[0];micWant={id:o.value,label:o.value?o.text.replace(/ \(not connected\)$/,''):''};try{keep.set(MIC+'.input',JSON.stringify(micWant))}catch{}$('micDevice').blur();if(micOn)micOpen()};
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(!micOn||micBusy)return;if(mic)micOffer();else if(!micDenied)micOpen()});
 addEventListener('pagehide',micShut);
 
 /** One frame of listening: how many beats went by, what the music does now, and with it what the show does. */
@@ -59,6 +66,8 @@ function soundFrame(dt,running){
  const now=performance.now();if(now-earFrame>300)earSeen=Math.min(now,earSeen+now-earFrame);earFrame=now;mic?.pull?.();
  if(!micOn){const db=dt*tempo()/60;if(running){palmBeat+=db;direct(director,null,null,db,palmHold)}return}
  if(!mic&&!micBusy&&!micDenied&&performance.now()>micNext)micOpen();
+ // Once somebody has clicked in the page, a sound that was put to sleep may be woken without a hand; one that does not wake is opened anew.
+ if(!mic||mic.ctx.state==='running')micWoken=now;else if(navigator.userActivation?.hasBeenActive!==false){if(now-micTried>1000){micTried=now;micWake()}if(now-micWoken>8000){micShut();micFault='The microphone fell asleep.';micNext=now+1000}}
  // An input that stopped sending without a word is opened anew.
  if(mic&&mic.ctx.state==='running'&&performance.now()-earSeen>4000){micShut();micFault='The microphone stopped sending.';micNext=performance.now()+1000}
  const alive=micAlive(),time=earTime(),db=clockStep(ear,{time,dt,tempo:tempo(),beat:palmBeat,alive});

@@ -74,3 +74,18 @@ test("with music a creature acts for a kick of the groove or a return, never in 
     n=0;creActed=palmBeat;mood.state='return';mood.returned=true;facts={kick:true};creatureFrame(1/60);mood.returned=false;creatureFrame(1/60);out.return=n;creatureAct=real;return out})()`);
   assert.ok(acts.acts > 0, JSON.stringify(acts)); assert.deepEqual([acts.ambient, acts.break, acts.build, acts.groove, acts.return], [0, 0, 0, Math.floor(64 / acts.acts), 1], JSON.stringify(acts));
 });
+
+test("after the sound stood still the show finds the real kick again, and a sound that fell asleep is woken without a hand", async () => {
+  const p = await open(); await listen(p); await p.until("mood.state==='groove'&&ear.sure>.9"); const lag = await p.eval("earLag");
+  await p.eval("(async()=>{const c=mic.ctx,wake=c.resume.bind(c);c.resume=async()=>{};await c.suspend();await new Promise(r=>setTimeout(r,900));c.resume=wake})()"); await p.until("mic.ctx.state==='running'"); await p.eval("new Promise(r=>setTimeout(r,2500))");
+  const now = await p.eval("[earLag,performance.now()/1000-ear.t]"); assert.ok(now[0] > lag + .5, `${lag} ${now}`); assert.ok(Math.abs(now[0] - now[1]) < .15, `${now}`); assert.deepEqual(p.errors, []);
+});
+
+test("another input can be taken when the chosen one is not there, and none is opened in its place meanwhile", async () => {
+  const p = await open({ storage: { "palmlive.mic.input": JSON.stringify({ id: "gone", label: "Sound card" }) } }); await listen(p); await p.until("micFault&&!micBusy");
+  assert.deepEqual(await p.eval("[...$('micDevice').options].map(o=>o.text)"), ["The system’s input", "Laptop", "Mixer", "Sound card (not connected)"]); assert.equal(await p.eval("$('micDevice').value"), "gone"); assert.equal(await p.eval("asked.filter(a=>!a.audio.deviceId).length"), 0);
+  // Set by hand, the tempo counts while nothing is heard.
+  await p.eval("ear.P=.4;ear.sure=1;setTempo(90);0"); assert.equal(await p.eval("ear.P"), 0);
+  await p.eval("$('micDevice').value='b';$('micDevice').onchange();0"); await p.until("mic&&!micBusy&&micAlive()"); assert.deepEqual(await p.eval("[micWant,$('micDevice').options.length]"), [{ id: "b", label: "Mixer" }, 3]);
+  await p.eval("inputs.push({kind:'audioinput',deviceId:'d',label:'New'});navigator.mediaDevices.dispatchEvent(new Event('devicechange'));0"); await p.until("$('micDevice').options.length===4"); assert.deepEqual(p.errors, []);
+});
