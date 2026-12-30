@@ -292,7 +292,7 @@ test("a list keeps places for what comes later, and never holds more corners tha
 });
 
 test("each big act has its light on the wood behind the creature and its rain, drops or sparks before it", () => {
-  for (const [kind, body, front] of [["serpent", "serpentEye", "pip"], ["kraken", "krakenFace", "spray"], ["skull", "skullMark", "soul"], ["wraith", "wraithFace", "shard98efff"], ["santa", "santaFace", "crystal"], ["mermaid", "mermaidBody", "drop"], ["leshiy", "leshiyFace", "glint"], ["gecko", "geckoBody", "pip"], ["fox", "foxHead", "fruitBat"], ["crab", "crabFace", "shard98efff"], ["spirit", "spiritNose", "strip1"]]) {
+  for (const [kind, body, front] of [["serpent", "serpentEye", "pip"], ["kraken", "krakenFace", "spray"], ["skull", "skullMark", "soul"], ["wraith", "wraithFace", "shard98efff"], ["santa", "santaFace", "crystal"], ["mermaid", "mermaidBody", "drop"], ["leshiy", "leshiyFace", "glint"], ["gecko", "geckoBody", "pip"], ["fox", "foxHead", "fruitBat"], ["crab", "crabFace", "shard98efff"], ["spirit", "spiritEye", "strip1"]]) {
     const c = S.newCreature(1), o = how({ kind }), order = () => { const l = plates(c, kind), at = (name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push(i / 16); return out; }; return { body: at(body)[0], front: at(front), sheet: kind === "leshiy" ? null : at(kind + "Sheet"), l }; };
     run(c, 1, o); const rest = order(), before = rest.front.filter((i) => i > rest.body).length; S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, S.creActsOf[kind].span * .5, o);
     const now = order(); assert.ok(now.front.filter((i) => i > now.body).length > before + 10, `${kind} before it`);
@@ -373,6 +373,21 @@ test("the Palm Spirit never slides from palm to palm: it goes out in one place a
   const c = S.newCreature(4), o = how({ kind: "spirit", mode: "auto" }); let was = null, jumps = 0, veil = 1; run(c, 1, o);
   run(c, 60, o, 60, () => { const d = was ? Math.hypot(c.center[0] - was[0], c.center[1] - was[1]) : 0; if (d > 40) { jumps++; assert.ok(veil < .1 || c.veil < .1, `it jumped at ${veil}`); } assert.ok(Math.abs(c.veil - veil) < .08, "no blink"); was = c.center.slice(); veil = c.veil; });
   assert.ok(jumps >= 3, String(jumps)); run(c, 3, Object.assign(o, { mode: "manual" })); assert.equal(c.veil, 1, "at rest it is all there");
+});
+
+test("the four of the palms never stand still: lights run down the Gecko, and the eyes on the wings, the wheel of the Crab and the rings of the Palm Spirit turn", () => {
+  const items = (l, ...names) => { const ks = names.map((n) => X.mesh.index[n]), out = []; assert.ok(ks.every((k) => k !== undefined), names.join()); for (let i = 0; i < l.length; i += 16) if (ks.includes(l[i])) out.push({ alpha: l[i + 1], turn: Math.atan2(l[i + 5], l[i + 4]), at: [l[i + 8], l[i + 9]] }); return out; };
+  const rest = (kind, o = {}) => { const c = S.newCreature(2), h = how({ kind, ...o }); c.target = [1300, 420]; run(c, 3, h); return [c, h]; }, turned = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  // The Gecko: the brightest mark on its back is farther from the head with every step, until the next one starts at the head.
+  { const [c, h] = rest("gecko"); let was = null, on = 0, back = 0; run(c, 2, h, 60, () => { const l = plates(c, "gecko"), head = items(l, "geckoHead")[0].at, marks = items(l, "geckoMark0", "geckoMark1", "geckoMark2"); assert.ok(marks.length >= 6, String(marks.length)); const d = far(marks.reduce((a, b) => b.alpha > a.alpha ? b : a).at, head); if (was !== null) { if (d > was + 1) on++; else if (d < was - 1) back++; } was = d; }); assert.ok(on >= 6 && back >= 1 && back <= on / 3, `${on} on, ${back} back`); }
+  // The Flying Fox: the eye on each wing turns while it glides, and the one it wraps itself in while it hangs.
+  { const [c, h] = rest("fox"), spot = () => items(plates(c, "fox"), "foxSpot"); assert.ok(c.open < .05); const a = spot(); assert.equal(a.length, 1, "one eye as it hangs"); run(c, .1, h); assert.ok(Math.abs(turned(a[0].turn, spot()[0].turn)) > .05);
+    h.goal = [1500, 300]; run(c, .5, h); const b = spot(); assert.equal(b.length, 2, "one on each wing"); assert.ok(items(plates(c, "fox"), "foxEcho").length >= 2, "the wings echo"); }
+  // The Coconut Crab: the wheel on its back turns one way and its middle the other.
+  { const [c, h] = rest("crab"), at = () => { const l = plates(c, "crab"); return [items(l, "crabWheel")[0].turn, items(l, "crabCore")[0].turn]; }, a = at(); run(c, .1, h); const b = at(), [wheel, core] = [0, 1].map((i) => turned(a[i], b[i])); assert.ok(Math.abs(wheel) > .01 && Math.abs(core) > .05 && wheel * core < 0, `${wheel} ${core}`); }
+  // The Palm Spirit: its iris turns, and of its rings of fronds the outer and the next go round opposite ways.
+  { const [c, h] = rest("spirit"), at = () => { const l = plates(c, "spirit"), eye = items(l, "spiritEye")[0].at, rings = new Map(); for (const f of items(l, "spiritFrond", "spiritDark")) { const d = Math.round(far(f.at, eye) / 6); if (!rings.has(d)) rings.set(d, Math.atan2(f.at[1] - eye[1], f.at[0] - eye[0])); } return [items(l, "spiritIris")[0].turn, ...[...rings].sort((p, q) => q[0] - p[0]).map((r) => r[1])]; };
+    const a = at(); run(c, .1, h); const b = at(); assert.ok(a.length >= 3, "two rings at least"); const [iris, outer, next] = [0, 1, 2].map((i) => turned(a[i], b[i])); assert.ok(Math.abs(iris) > .05, "the iris"); assert.ok(outer * next < 0 && Math.abs(outer) > .005 && Math.abs(next) > .005, `${outer} ${next}`); }
 });
 
 test("by itself a creature goes about, looks around and never lunges; the same seed lives the same life", () => {
