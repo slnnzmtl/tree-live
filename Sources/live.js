@@ -20,6 +20,7 @@ function drawShow(v,w=gpu.width,h=gpu.height){
  gl.useProgram(P.program);gl.uniform2f(P.sizeAt,w,h);P.uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(program);gl.uniform2f(sizeAt,gpu.width,gpu.height)
 }
 function setup(){
+ rigReset();
  if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
  if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
@@ -42,8 +43,8 @@ function setup(){
 }
 const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
- fillTexture(mapData);
- warn.hidden=true;if(syphon)sendMap()
+ fillTexture(mapData);rigLoad(mapData);
+ warn.hidden=true;if(mapData.grove&&rigFault)fail(rigFault+' The picture of this page stays black.');if(syphon)sendMap()
 }
 // Packs RGBA bytes as a PNG (RGB, the alpha is always full) and returns it in base64. It runs inside the map worker, where WebKit can read neither a canvas blob nor any other blob for a page opened from a file, so the PNG is put together by hand around the browser's own deflate.
 async function packPNG(buf,W,H){
@@ -64,10 +65,15 @@ async function packPNG(buf,W,H){
 // The app gets the map as a PNG. While Syphon is on, the worker that computes the map also packs it (mapData.png), so the panel's own thread, which drives every output frame, does not stall on each mask edit. Without that copy (Syphon just switched on, or no worker) it is packed here, once.
 function sendMap(){
  if(!mapData)return;
- if(mapData.png){bridge.postMessage({kind:'atlas',data:mapData.png});return}
+ const map=mapData,send=()=>{
+  if(mapData!==map||!syphon)return;farMaps.set(++farNo,map);
+  bridge.postMessage({kind:'atlas',data:map.png,no:farNo,...(venue?{venue:map.venue??0}:{}),...(map.grove?map.zip:{})})
+ };
+ if(map.png&&(!map.grove||map.zip))return send();
  const c=make();c.height=1620;
  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
- mapData.png=c.toDataURL().split(',')[1];bridge.postMessage({kind:'atlas',data:mapData.png})
+ map.png=c.toDataURL().split(',')[1];if(!map.grove)return send();
+ packGrove(map.grove).then(z=>{map.zip=z;send()},()=>say('The map of the palms could not be sent to the output. It keeps what it has.'))
 }
 /*include:draft.js*/
 
@@ -314,6 +320,8 @@ function fft(dt){
 
 /*include:output.js*/
 
+/*include:palm-draw.js*/
+/*include:palm-show.js*/
 /*include:creature-sim.js*/
 /*include:creature-mesh.js*/
 /*include:creature-art.js*/
@@ -374,7 +382,7 @@ function frame(now){
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
  // The music goes on while the show is paused.
- soundFrame(real,now);
+ soundFrame(real,now);palmFrame(paused?0:Math.min(2,real)*num('tempo')/60,dt);
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
  creatureFrame(dt,!paused);if(!paused)stageFrame(dt);
@@ -391,7 +399,7 @@ function frame(now){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
  const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
- const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;
+ const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
   knobs:{gain:num('gain')/100*modGain*stageNow.tree.gain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
@@ -407,19 +415,19 @@ function frame(now){
   drift2:tipLen.slice(0,4),
   fly:backFlight(),
   parts:{tree:treeLevel,circles:orbLevel,tip5:tipLen[4],tip6:tipLen[5]},
-  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,inside:+!!back.inside},
+  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,inside:+backInside()},
   ...creatureNumbers(onDraft())
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);drawShow(vf);drawCreature();
+  vf.set(v);drawAll(mapData,palmNumbers(mapData,airTable(),white,ST));
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
   if(orbEdit&&!onDraft()&&draftMap){
-   gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap)}
+   gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap);rigLoad(draftMap,'draft')}
    const own=orbUniform(SW.map(()=>[0,0]),{count:orbs.count,list:orbList});FRAME_NAMES.forEach((n,i)=>{const z='ABCDEF'.indexOf(n.at(-1));if(/^zone[A-F]$/.test(n))vf.set(own.slice(z*4,z*4+4),i*4)});vf[FRAME['clk.reach']]=draftMap.reach;vf[FRAME['show.master']]=1;
-   drawShow(vf);gl.bindTexture(gl.TEXTURE_2D,texture)
+   drawAll(draftMap,new Float32Array(PALM_NUMBERS),'draft',false);gl.bindTexture(gl.TEXTURE_2D,texture)
   }
  }
  frameTotal++;if(orbEdit)orbRings();

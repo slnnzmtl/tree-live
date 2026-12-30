@@ -11,6 +11,9 @@ struct Engine{
  // The plates of a creature, see creature-parts.glsl: parts holds its shapes, things what one frame does with them, smooth is the picture with soft edges and plates the finished one. below: the show without its creature, for the one that cuts it apart.
  static const int ITEM=16,ITEMS=4096,CORNERS=1<<18;
  GLuint partProgram=0,partVao=0,corners=0,parts=0,things=0,smooth=0,smoothFbo=0,plates=0,platesFbo=0,below=0;GLint partSizes=-1;std::vector<GLint> table;std::vector<GLuint> run;std::vector<float> page;
+ // The palms, see palm/palm.glsl and palm/gate.glsl. gated belongs to the map: with it no picture is handed on that has not gone through the gate. light: where light may go, which palm each pixel is on, and the ways along them.
+ static const int PALM_NUMBERS=120,PALM_LEVEL=103,PALM_AIM=108;
+ GLuint palm=0,gate=0,light[3]={0,0,0};bool gated=false;GLint palmLoc[5]={},aimLoc=-1;
  static GLuint build(std::string src,std::string vertex="void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}"){
  GLuint program=glCreateProgram();
  auto add=[&](GLenum type,std::string code){
@@ -27,8 +30,12 @@ struct Engine{
  glUseProgram(program);glUniform1i(glGetUniformLocation(program,"atlas"),0);glUniform2f(glGetUniformLocation(program,"resolution"),W,H);
  for(int i=0;i<UNIFORM_COUNT;i++)loc[i]=glGetUniformLocation(program,FRAME_UNIFORMS[i]);
  }
- void start(int w,int h,std::string src,std::string opticalSrc,std::string creatureSrc,std::string partSrc){
+ void start(int w,int h,std::string src,std::string opticalSrc,std::string creatureSrc,std::string partSrc,std::string palmSrc,std::string gateSrc){
  W=w;H=h;program=build(src);optical=build("#define OPTICAL\n"+opticalSrc+src);creature=build(creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
+ palm=build("#define SCALED\n"+palmSrc);gate=build("#define IN_PLACE\n"+gateSrc);
+ glUseProgram(palm);glUniform1i(glGetUniformLocation(palm,"look"),6);glUniform1i(glGetUniformLocation(palm,"info"),7);glUniform2f(glGetUniformLocation(palm,"resolution"),w,h);
+ {const char*names[]={"palmA","palmB","looks","clockP","music"};for(int i=0;i<5;i++)palmLoc[i]=glGetUniformLocation(palm,names[i]);}
+ glUseProgram(gate);glUniform1i(glGetUniformLocation(gate,"permit"),5);glUniform1i(glGetUniformLocation(gate,"look"),6);glUniform2f(glGetUniformLocation(gate,"resolution"),w,h);aimLoc=glGetUniformLocation(gate,"aim");
  glGenVertexArrays(1,&vao);glBindVertexArray(vao);
  glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
  auto alloc=[](GLuint*name,int w,int h){
@@ -57,6 +64,17 @@ struct Engine{
  glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
  glTexSubImage2D(GL_TEXTURE_2D,0,0,0,1920,1620,GL_RGBA,GL_UNSIGNED_BYTE,image);
  }
+ // The map of the light that comes with an atlas, both at once: permit 1920 x 1080 bytes, look four numbers a pixel, info 256 x 2 x 4. Without one the map is of a tree.
+ void palms(const void*permit=nullptr,const void*look=nullptr,const void*info=nullptr){
+ gated=permit&&look&&info;glDeleteTextures(3,light);light[0]=light[1]=light[2]=0;if(!gated)return;
+ struct{GLint kind;GLsizei w,h;GLenum format,type;const void*data;}maps[3]={{GL_R8,1920,1080,GL_RED,GL_UNSIGNED_BYTE,permit},{GL_RGBA16UI,1920,1080,GL_RGBA_INTEGER,GL_UNSIGNED_SHORT,look},{GL_RGBA32F,2,256,GL_RGBA,GL_FLOAT,info}};
+ glGenTextures(3,light);glPixelStorei(GL_UNPACK_ALIGNMENT,1);
+ for(int i=0;i<3;i++){
+  glActiveTexture(GL_TEXTURE5+i);glBindTexture(GL_TEXTURE_2D,light[i]);auto&m=maps[i];glTexImage2D(GL_TEXTURE_2D,0,m.kind,m.w,m.h,0,m.format,m.type,m.data);
+  for(auto n:{GL_TEXTURE_MIN_FILTER,GL_TEXTURE_MAG_FILTER})glTexParameteri(GL_TEXTURE_2D,n,GL_NEAREST);for(auto n:{GL_TEXTURE_WRAP_S,GL_TEXTURE_WRAP_T})glTexParameteri(GL_TEXTURE_2D,n,GL_CLAMP_TO_EDGE);
+ }
+ glPixelStorei(GL_UNPACK_ALIGNMENT,4);glActiveTexture(GL_TEXTURE0);
+ }
  // The shapes of the creatures, once: the block creatureParts in creature-mesh.js makes. False when it is not one.
  bool shapes(const float*block,size_t count){
  if(count<4||count%4)return false;for(size_t i=0;i<count;i++)if(!std::isfinite(block[i])||(i<4&&(block[i]<0||block[i]>1<<20)))return false;size_t n=block[0],v=block[1],rows=block[2],head=(4+2*n+3)/4*4;
@@ -81,13 +99,25 @@ struct Engine{
  glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,plates);glActiveTexture(GL_TEXTURE0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);glBindVertexArray(vao);return true;
  }
  // Syphon copies the picture in a context of its own, which sees only what this one has handed on. Without the flush it takes the picture before, or one without its creature.
- void draw(const float* values,const float*list=nullptr,size_t count=0){paint(values,list,count);glFlush();}
- void paint(const float* values,const float*list,size_t count){
+ void draw(const float* values,const float*list=nullptr,size_t count=0,const float*numbers=nullptr,size_t many=0){
+ if(many!=PALM_NUMBERS)numbers=nullptr;else for(size_t i=0;i<many;i++)if(!std::isfinite(numbers[i])){numbers=nullptr;break;}
+ paint(values,list,count,gated?numbers:nullptr);if(gated)pass(numbers);glFlush();
+ }
+ // The gate, after every layer: what is there times what is allowed at this pixel, or the mask itself in a dim grey, for aiming.
+ void pass(const float*numbers){
+ static const float none[12]={};const float*aim=numbers?numbers+PALM_AIM:none;glUseProgram(gate);glUniform4fv(aimLoc,3,aim);
+ if(aim[0]<.5f){glEnable(GL_BLEND);glBlendFunc(GL_ZERO,GL_SRC_COLOR);}glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
+ }
+ void paint(const float* values,const float*list,size_t count,const float*numbers){
  glBindFramebuffer(GL_FRAMEBUFFER,fbo);glViewport(0,0,W,H);glDisable(GL_BLEND);glDisable(GL_SCISSOR_TEST);glDisable(GL_DEPTH_TEST);
  bool more=values[F_backA_id]>11.5f||(values[F_backD_mix]>.001f&&values[F_backD_previous]>11.5f);const GLint*at=more?opticalLoc:loc;
  glUseProgram(more?optical:program);glBindVertexArray(vao);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,input);
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(at[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);
+ if(numbers&&numbers[PALM_LEVEL]>0){
+  glUseProgram(palm);glUniform4fv(palmLoc[0],12,numbers);glUniform4fv(palmLoc[1],12,numbers+48);for(int i=0;i<3;i++)glUniform4fv(palmLoc[2+i],1,numbers+96+4*i);
+  glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE);glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
+ }
  if(values[F_creA_kind]<.5f)return;
  bool plated=values[F_creA_kind]>1.5f;if((plated||values[F_creP8_x2]>.5f)&&!plate(list,count))return;
  if(plated&&values[F_creP1_y2]>0){glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,below);glCopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,0,0,W,H);glActiveTexture(GL_TEXTURE0);}

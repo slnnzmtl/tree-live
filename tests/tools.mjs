@@ -74,7 +74,7 @@ const KEEP_MAPS = `{const Real=Worker;let starting=3;window.Worker=class extends
   #kept=new Map();#asked=null;
   constructor(...a){super(...a);this.addEventListener("message",({data})=>{if(!data?.buf||!this.#asked)return;
     const key=this.#asked,{buf,...rest}=data;this.#asked=null;this.#keep(key,structuredClone(data));
-    if(starting-->0&&!data.png)fetch("/map",{method:"PUT",headers:{"x-map":JSON.stringify(rest)},body:new Blob([key,"\\n",buf])})})}
+    if(!data.grove&&starting-->0&&!data.png)fetch("/map",{method:"PUT",headers:{"x-map":JSON.stringify(rest)},body:new Blob([key,"\\n",buf])})})}
   #keep(key,data){this.#kept.delete(key);this.#kept.set(key,data);if(this.#kept.size>4)this.#kept.delete(this.#kept.keys().next().value)}
   #answer(key,data){this.#keep(key,data);this.onmessage?.({data:structuredClone(data)})}
   postMessage(ask,...a){const key=JSON.stringify(ask),was=this.#kept.get(key),compute=()=>{this.#asked=key;super.postMessage(ask,...a)};
@@ -261,13 +261,17 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
   return page;
 }
 
-const field = new Function(["paths.js", "atlas.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return field")();
+const code = (list, out) => new Function(list.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return ${out}`)();
+const { field, mapsOf } = code(["paths.js", "atlas.js", "lists.js", "palm/grove.js", "palm-map.js"], "{field,mapsOf}");
 const maps = new Map();
 /** The map the page computes from a mask: { buf, reach, broken }. One per mask object. */
 export function atlas(mask) {
   if (!maps.has(mask)) maps.set(mask, field(mask));
   return maps.get(mask);
 }
+
+/** The map of a mask with its table of palms, as the page makes it. It can stand where draw() and received() take a mask. */
+export const groveAtlas = (mask, table) => mapsOf({ m: mask, table, sway: { calm: 0, breeze: 8, wind: 18 }[table.wind] });
 
 let shapes;
 /** The plates of the creatures, as the page makes them. A frame with a list of them carries it as its property list. */
@@ -279,10 +283,13 @@ function rendererFiles(mask, frames) {
   if (!renderer) {
     renderer = tempDir();
     for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
+    for (const f of ["palm.glsl", "gate.glsl"]) fs.copyFileSync(path.join(SOURCES, "palm", f), path.join(renderer, f));
     fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes().mesh.data);
   }
-  fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);
-  return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
+  const map = mask.buf ? mask : atlas(mask), g = map.grove;
+  fs.writeFileSync(path.join(renderer, "atlas.bin"), map.buf);
+  fs.writeFileSync(path.join(renderer, "grove.bin"), g ? Buffer.concat([g.permit, g.look, g.info].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))) : "");
+  return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0), new Float32Array([f.palms?.length ?? 0]), f.palms ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
 }
 /** Builds one of the two, once. */
 function rendererTool(name, source, flags) {

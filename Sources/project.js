@@ -93,6 +93,8 @@ const creaturesShape=withShow(fields({on:yesNo,kind:creatureKind,mode:oneOf(crea
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
 // “Stage response”: a show without it, at 0, has no field.
 const stageShape=inRange(0,100),putStage=(show,v)=>{if(v)show.stage=v;else delete show.stage};
+// The palm show as a layer of Tree Live: is it on, and which look; auto goes from one to the next. Off and auto is not written.
+const groveShape=fields({on:yesNo,look:oneOf(['auto','sap','helix','canopy','rest'])}),putGrove=(show,v)=>{if(v&&(v.on||v.look!=='auto'))show.grove=v;else delete show.grove};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={
@@ -115,10 +117,11 @@ const playerShape=(v,at)=>{
  for(const k of ['surfaces','guides'])o[k].forEach((r,i)=>is('one of the palms',p=>o.palms.some(q=>q.id===p))(r.palm,at+'.'+k+'['+i+'].palm'));
  return o
 };
-const withPlayer=check=>(v,at)=>{const p=check(v,at);if(v.player!==undefined)p.player=playerShape(v.player,'player');return p};
+// A draft has a table of its own, because its outlines are not those of the applied mask: null when the draft is a tree. A draft without the field is from an older version, see draftTable in palm-map.js.
+const withPlayer=check=>(v,at)=>{const p=check(v,at);if(v.player!==undefined)p.player=playerShape(v.player,'player');if(p.draft&&v.draft.player!==undefined)p.draft.player=orNull(playerShape)(v.draft.player,'draft.player');return p};
 const projectShape=withPlayer(fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));if(v.stage!==undefined)putStage(s,stageShape(v.stage,at+'.stage'));return s}
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));if(v.stage!==undefined)putStage(s,stageShape(v.stage,at+'.stage'));if(v.grove!==undefined)putGrove(s,groveShape(v.grove,at+'.grove'));return s}
 }));
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}

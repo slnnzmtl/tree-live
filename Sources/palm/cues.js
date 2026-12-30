@@ -1,6 +1,8 @@
 // What the palms do at a given beat. Everything here is a plain function of the beat, so the same beat is always the same picture, whatever the frame rate: the show can be rehearsed, and a test can look at any moment of it.
 // One round is 128 beats, about a minute: sap rises, the trunks turn, the crowns take over, and the grove rests. The next round starts from the other trunk.
 const CUES=[['Sap',0,32],['Double helix',32,72],['Canopy',72,112],['Rest',112,128]],ROUND=128;
+// Of hear.js and mood.js: v kept within a and b, and v as the way to the nearest whole beat.
+const hearClamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),hearWrap=v=>v-Math.round(v);
 const inRound=t=>((t%ROUND)+ROUND)%ROUND,cueName=t=>CUES.find(([,from,to])=>inRound(t)>=from&&inRound(t)<to)[0];
 const ease=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
 // How much of each look there is, together always one. A change takes four beats and is over when the next look begins. The show itself comes up out of black.

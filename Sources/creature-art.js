@@ -972,7 +972,7 @@ const creatureArt=(()=>{
   },.62+.38*open+.16*cos(t*8.6)*open)
  });
  function fox(L,c,p0){
-  const s=c.scale,o=clamp(c.open,0,1),t=c.clock,look=c.look,hang=1-smooth(o),flap=sin(t*8.6),idle=.07*sin(t*1.3)*hang,side=c.side<0?-1:1,swing=.34*sway(c,50),at=[p0[0]-side*150*s*hang*sin(swing),p0[1]+150*s*hang*cos(swing)-26*s*o*jolt(c,40)],turn=(PI*hang+idle+swing)*side+.3*o*clamp(c.vel[0]/620,-1,1);
+  const s=c.scale,o=clamp(c.open,0,1),t=c.clock,look=c.look,hang=1-smooth(o),flap=sin(t*8.6),idle=.07*sin(t*1.3)*hang,side=c.side<0?-1:1,swing=.66*sway(c,50),at=[p0[0]-side*150*s*hang*sin(swing),p0[1]+150*s*hang*cos(swing)-26*s*o*jolt(c,40)],turn=(PI*hang+idle+swing)*side+.3*o*clamp(c.vel[0]/620,-1,1);
   // Head up in the air, head down from its hold.
   L.at(at[0],at[1]+14*s*flap*o,turn,s,()=>{
    L.fade(rise(o,.05,.5),()=>wings(L,smooth(o),flap,t,1));

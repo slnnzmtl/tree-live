@@ -16,7 +16,7 @@ function hearBank(rate){
  }
 }
 
-const hearDb=v=>20*Math.log10(Math.max(1e-6,v)),hearClamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),hearWrap=v=>v-Math.round(v);
+const hearDb=v=>20*Math.log10(Math.max(1e-6,v));
 // size: how hard a kick hits here; hard: how hard they did while there was a beat. hits: every knock of the last seconds, with its height; the kicks are the high ones among them. last: the last kick.
 // P: seconds of a beat, once it was heard well; at: the time of one beat; sure: 0 to 1; run: how many of the last eight beats had their kick.
 const newEar=()=>({t:0,bass:[],size:0,hard:0,hits:[],last:-9,floor:-60,level:-120,loud:-120,up:-100,high:-100,highSlow:-100,detail:0,peak:0,silent:0,P:0,at:0,sure:0,run:0,agreed:0,estAt:0,calm:false});

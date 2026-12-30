@@ -1,17 +1,28 @@
 // The show of Palm Live, drawn in the coordinates of the palms and not of the picture: along a trunk from the ground up, along a rib from the crown out, and beside it. What a frame shows is decided in cues.js; here it is only drawn.
 // The gate comes after this and has the last word on where light goes.
+#ifdef GL_ES
 precision highp usampler2D;
+#endif
 uniform usampler2D look;
 uniform sampler2D info;
 // For each palm. A: which of its fronts this is, counted; the front of the wind; its reach in pixels; how bright it is. B: how much of the wave of a return it gets; the front of sap and helix, 0 at the start of its way and 1 at the end; its direction; a phase of its own.
 uniform vec4 palmA[12],palmB[12];
 // How much of each look: sap, helix, canopy, and the glints of rest.
 uniform vec4 looks;
-// The clock of the movement in beats; the kick, 1 on the beat and falling to 0 before the next; the intensity, 0 to 1; nothing.
+// The clock of the movement in beats; the kick, 1 on the beat and falling to 0 before the next; the intensity, 0 to 1; in Tree Live the level of the whole layer.
 uniform vec4 clockP;
-// What the microphone adds: the detail of the high tones (the kick, when nobody listens); the tension of a build, 0 to 1; the beats since the kick came back; nothing.
+// What the microphone adds: the detail of the high tones (the kick, when nobody listens); the tension of a build, 0 to 1; the beats since the kick came back; in Tree Live the width of the vignette.
 uniform vec4 music;
 out vec4 color;
+#ifdef SCALED
+// Tree Live draws a smaller preview too, and adds this layer to the scenes. A map is read at the place of the pixel in the whole picture.
+uniform vec2 resolution;
+ivec2 here(ivec2 size){return ivec2(gl_FragCoord.x/resolution.x*float(size.x),(1.-gl_FragCoord.y/resolution.y)*float(size.y));}
+vec3 layer(vec3 c){vec2 uv=gl_FragCoord.xy/resolution,rim=min(uv,1.-uv)*vec2(16./9.,1.);float w=music.w;return c*clockP.w*(w>.001?smoothstep(0.,w,rim.x)*smoothstep(0.,w,rim.y):1.);}
+#else
+ivec2 here(ivec2 size){ivec2 p=ivec2(gl_FragCoord.xy);return ivec2(p.x,size.y-1-p.y);}
+vec3 layer(vec3 c){return c;}
+#endif
 const float TAU=6.2831853;
 float hash(float n){return fract(sin(n*127.1)*43758.5453);}
 float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -94,7 +105,7 @@ vec3 leaf(float along,float side,float lengthPx,float halfPx,float turn,float ri
  return c;
 }
 void main(){
- ivec2 p=ivec2(gl_FragCoord.xy);uvec4 l=texelFetch(look,ivec2(p.x,textureSize(look,0).y-1-p.y),0);
+ uvec4 l=texelFetch(look,here(textureSize(look,0)),0);
  int way=int(l.r&255u)-1;if(way<0){color=vec4(0,0,0,1);return;}
  vec4 I=texelFetch(info,ivec2(0,way),0),J=texelFetch(info,ivec2(1,way),0);int palm=clamp(int(I.y),0,11);
  vec4 A=palmA[palm],B=palmB[palm];float along=float(l.g)/65535.*1.5-.25,side=(float(l.b)-32768.)/32.;
@@ -102,5 +113,5 @@ void main(){
  if(A.w>.001)c=I.x<.5?trunk(along,side,A,B,I.z,I.w):leaf(along,side,I.z,I.w,J.x,J.y,J.z,hash(float(way)+.5),A,B);
  // Bright places keep their colour: each colour runs into its own top and not into white.
  c*=A.w*mix(.55,1.25,clockP.z);c=1.-exp(-c*2.4);
- color=vec4(c+(hash2(gl_FragCoord.xy)-.5)/255.,1);
+ color=vec4(layer(c+(hash2(gl_FragCoord.xy)-.5)/255.),1);
 }

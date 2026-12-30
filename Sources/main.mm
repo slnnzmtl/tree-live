@@ -10,6 +10,7 @@
 #include <cmath>
 #include "render.hpp"
 #include <dlfcn.h>
+#include <zlib.h>
 #include <fstream>
 #include <atomic>
 #include <memory>
@@ -55,7 +56,7 @@ static Class sourceClass(){
  CGLContextObj context;
  Engine engine;
  LiveServer *server;
- BOOL hasMap;
+ BOOL hasMap;int venue; // the project the map belongs to, as the page counts them where palms are
  id activity;
  BOOL outputWanted,audioWanted,restoring,asking,quitAfterSave,pageReady;
  int scrollKind;
@@ -156,7 +157,7 @@ static Class sourceClass(){
 }
 -(void)shutdown{
  if(context)CGLSetCurrentContext(context);
- [server stop];server=nil;hasMap=NO;
+ [server stop];server=nil;hasMap=NO;venue=0;
  if(context){CGLSetCurrentContext(NULL);CGLReleaseContext(context);context=NULL;}
  engine=Engine();
 }
@@ -170,7 +171,7 @@ static Class sourceClass(){
  if(pix){CGLCreateContext(pix,NULL,&context);CGLReleasePixelFormat(pix);}
  if(!context||CGLSetCurrentContext(context)!=kCGLNoError){[self shutdown];[self state:NO text:@"No hardware OpenGL context."];return;}
  auto shader=[](NSString*name){std::ifstream file([NSBundle.mainBundle pathForResource:name ofType:@"glsl"].fileSystemRepresentation);return std::string((std::istreambuf_iterator<char>(file)),{});};
- try{engine.start(1920,1080,shader(@"tree"),shader(@"optical"),shader(@"creature"),shader(@"creature-parts"));}catch(const std::exception&e){
+ try{engine.start(1920,1080,shader(@"tree"),shader(@"optical"),shader(@"creature"),shader(@"creature-parts"),shader(@"palm"),shader(@"gate"));}catch(const std::exception&e){
  [self shutdown];[self state:NO text:[NSString stringWithUTF8String:e.what()]];return;}
  glBindFramebuffer(GL_FRAMEBUFFER,0);
  server=[(LiveServer*)[cls alloc] initWithName:@"Tree Live" context:context options:nil];
@@ -178,12 +179,21 @@ static Class sourceClass(){
  [self state:YES text:@"Syphon · Tree Live · 1920 × 1080"];
 }
 // The map arrives as a PNG. It is unpacked on its own queue, so the render queue gives up only the few milliseconds of the texture upload and the output keeps its rate while the mask is being edited.
--(void)readMap:(id)data{
+// Palms bring three more maps, deflated. All of them go on the output at once, or none.
+static bool inflated(id text,std::vector<unsigned char>&to,size_t size){
+ NSData*d=[text isKindOfClass:NSString.class]?[[NSData alloc]initWithBase64EncodedString:text options:0]:nil;if(!d)return false;
+ to.resize(size);uLongf got=size;return uncompress(to.data(),&got,(const Bytef*)d.bytes,d.length)==Z_OK&&got==size;
+}
+-(void)readMap:(NSDictionary*)m{
+ id data=m[@"data"];int no=[m[@"no"] intValue],from=[m[@"venue"] intValue];
  dispatch_async(decodeQueue,^{@autoreleasepool{
- NSString*fault=nil;auto bytes=std::make_shared<std::vector<unsigned char>>();
+ NSString*fault=nil;auto bytes=std::make_shared<std::vector<unsigned char>>(),permit=std::make_shared<std::vector<unsigned char>>(),look=std::make_shared<std::vector<unsigned char>>(),info=std::make_shared<std::vector<unsigned char>>();
+ BOOL palms=m[@"permit"]||m[@"look"]||m[@"info"];
+ if(palms&&!(inflated(m[@"permit"],*permit,1920*1080)&&inflated(m[@"look"],*look,1920*1080*8)&&inflated(m[@"info"],*info,256*8*4)))fault=@"The map of the palms could not be loaded.";
  NSData*d=[data isKindOfClass:NSString.class]?[[NSData alloc]initWithBase64EncodedString:data options:0]:nil;
  NSBitmapImageRep*img=d?[NSBitmapImageRep imageRepWithData:d]:nil;
- if(!img||img.pixelsWide!=1920||img.pixelsHigh!=1620)fault=@"The map could not be loaded.";
+ if(fault){}
+ else if(!img||img.pixelsWide!=1920||img.pixelsHigh!=1620)fault=@"The map could not be loaded.";
  else{
   bytes->resize(1920*1620*4);
   CGColorSpaceRef cs=CGColorSpaceCreateDeviceRGB();
@@ -195,7 +205,8 @@ static Class sourceClass(){
   if(!self->server)return;
   // The last good map stays on the output. Only when there is none yet is there nothing to show.
   if(fault){if(self->hasMap)[self send:@"mapRefused" args:@[]];else{[self shutdown];[self state:NO text:fault];}return;}
-  CGLSetCurrentContext(self->context);self->engine.update(bytes->data());self->hasMap=YES;CGLSetCurrentContext(NULL);
+  CGLSetCurrentContext(self->context);self->engine.update(bytes->data());if(palms)self->engine.palms(permit->data(),look->data(),info->data());else self->engine.palms();self->hasMap=YES;self->venue=from;CGLSetCurrentContext(NULL);
+  if(no)[self send:@"mapReady" args:@[@(no)]];
  });
  }});
 }
@@ -211,7 +222,9 @@ static Class sourceClass(){
  if([kind isEqual:@"shapes"]){NSData*d=numbers(@"data");if(!engine.shapes((const float*)d.bytes,d.length/sizeof(float)))NSLog(@"The shapes of the creatures could not be read.");}
  if([kind isEqual:@"frame"]&&hasMap&&[msg[@"v"] count]==FRAME_SIZE){
  float v[FRAME_SIZE];for(int i=0;i<FRAME_SIZE;i++)v[i]=[msg[@"v"][i] floatValue];
- NSData*list=numbers(@"plates");engine.draw(v,(const float*)list.bytes,list.length/sizeof(float));rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
+ // The map of this project is not here yet, or was refused: nothing of the one before may be seen.
+ if([msg[@"venue"] intValue]!=venue)v[F_show_master]=0;
+ NSData*list=numbers(@"plates"),*palms=v[F_show_master]>0?numbers(@"palms"):nil;engine.draw(v,(const float*)list.bytes,list.length/sizeof(float),(const float*)palms.bytes,palms.length/sizeof(float));rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
  [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,1920,1080) textureDimensions:NSMakeSize(1920,1080) flipped:NO];glFlush();
  }
  }
@@ -248,7 +261,7 @@ static Class sourceClass(){
  if([m[@"kind"] isEqual:@"ready"]){pageReady=YES;scrollKind=-1;[self openWaiting];return;}
  if([m[@"kind"] isEqual:@"open"]){[self openFile:nil];return;}
  if([m[@"kind"] isEqual:@"staying"]){if(quitAfterSave)[self quit:NO];return;}
- if([m[@"kind"] isEqual:@"atlas"]){[self readMap:m[@"data"]];return;}
+ if([m[@"kind"] isEqual:@"atlas"]){[self readMap:m];return;}
  if([m[@"kind"] isEqual:@"start"])outputWanted=YES;else if([m[@"kind"] isEqual:@"stop"])outputWanted=NO;
  dispatch_async(renderQueue,^{[self render:m];});
 }
