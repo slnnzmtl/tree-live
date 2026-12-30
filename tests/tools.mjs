@@ -131,7 +131,8 @@ export async function openPage({ native = false, still = false, shaders = false,
     html = html.replace(full, '<canvas width="160" height="90" id="gpu">');
   }
   const server = http.createServer((q, r) => {
-    if (q.url === "/map") return void mapRequest(q, r);
+    // A page that is closed may still be sending a map. That request ends with it, and is no error of the test.
+    if (q.url === "/map") return void mapRequest(q, r).catch((e) => { if (e.code !== "ECONNRESET") throw e; });
     if (q.url !== "/") return r.writeHead(204).end();
     r.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
   });
