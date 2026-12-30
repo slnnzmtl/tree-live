@@ -1,6 +1,6 @@
 // The creature over the palms: one of the kinds of Tree Live, inside the same gate as everything else. It walks on what may be lit and nowhere else. Its settings are those of the project (show.creatures), so both pages know the same creature.
 let cre=creatures0(),beastie=newCreature(7),creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown='watcher',creHand=null,creWas=null,creDue=false,creBag=[];
-const creNames={...Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),fox:'Flying Fox',crab:'Coconut Crab',spirit:'Palm Spirit'},creShowing=()=>cre.auto??creatureShow0(),creCastOf=()=>creShowing().kinds.length?creShowing().kinds:creatureKinds;
+const creNames={...Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),fox:'Flying Fox',crab:'Coconut Crab',spirit:'Palm Spirit'},creShowing=()=>cre.auto??creatureShow0(),creCastOf=()=>{const l=creShowing().kinds.filter(k=>creatureKinds.includes(k));return l.length?l:creatureKinds};
 const creatureLevel=()=>creHolds.length?creEase(creLevel)*creEase(creSwap):0;
 // A project came in. A kind this version does not know leaves the creature off.
 function creatureOpen(){

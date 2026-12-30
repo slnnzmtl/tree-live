@@ -8,7 +8,7 @@ const shortHash=s=>{let a=0x811c9dc5,b=5381;for(let i=0;i<s.length;i++){const c=
 
 // Both maps of one mask, made together: where light may go, and the wood the creature walks on, which is only what may be lit.
 function groveMaps(ask){
- const g=grove(ask.m,ask.table,ask.sway),map=field(ask.m);for(let i=0;i<g.permit.length;i++){map.buf[4*i]=g.permit[i];map.buf[4*i+1]=0}
+ const g=grove(ask.m,ask.table,ask.sway),map=field({...ask.m,on:[true,true,true]});for(let i=0;i<g.permit.length;i++){map.buf[4*i]=g.permit[i];map.buf[4*i+1]=0}
  return {...g,map}
 }
 // The latest mask goes on the output when its maps are there. Until then, and when they cannot be made, the ones before stay.
@@ -19,7 +19,7 @@ function groveAsk(){
   if(groveAsked!==key)return;
   groveAsked='';if(error){groveFault='The map for the light could not be made: '+error;return}
   // A mask with nothing in it is a map too: everything is black.
-  groveFault='';groveNext={...g,key,hash,mask:ask.m};if(rigGL)rigLoad(groveNext);groveAir=groveNext;creatureMap();if(editing)editorTell()
+  groveFault='';groveNext={...g,key,hash,mask:ask.m};if(rigGL)rigLoad(groveNext);groveAir=groveNext;creatureMap();if(editing)mapTell()
  };
  const here=()=>setTimeout(()=>{let r;try{r={grove:groveMaps(ask)}}catch(e){r={error:e.message}}done(r)},0);
  try{
@@ -152,7 +152,8 @@ function showOutput(){
 // Blackout is the emergency stop. It is kept until it is lifted: a page that crashed and was loaded again must not light up what was dark.
 const DARK='palmlive.blackout',MASTER='palmlive.master',masterOf=v=>/^\d+$/.test(v??'')&&+v<=100?+v:100;
 let master=masterOf(keep.get(MASTER));
-$('black').onclick=()=>{black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active($('black'),black);$('black').textContent=black?'Restore · B':'Blackout · B'};
+$('black').onclick=()=>{$('black').blur();black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active($('black'),black);$('black').textContent=black?'Restore · B':'Blackout · B'};
+if(keep.get(DARK))$('black').click();
 
 function setPlay(to){
  if(to==='show'){

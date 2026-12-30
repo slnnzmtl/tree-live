@@ -37,7 +37,7 @@ aside{overflow-y:auto;padding:14px 14px 30px 0;scrollbar-gutter:stable}aside>div
 </style></head><body>
 <header><strong>PALM LIVE</strong>
 <div class="menu"><button id="fileBtn" aria-haspopup="true" aria-expanded="false" title="Open, save, another photo"><span id="projName"></span><i id="unsaved" hidden title="There are changes that are in no file"></i> ▾</button>
-<div id="fileMenu" class="pop" hidden><button id="openBtn">Open…</button><button id="saveBtn">Save…</button><button id="palmsBtn">The palms this app came with</button><button id="newBtn">New, from a photo…</button><button id="photoBtn">Another photo for this mask…</button></div></div>
+<div id="fileMenu" class="pop" hidden><button id="openBtn">Open…</button><button id="saveBtn">Save…</button><button id="palmsBtn">The palms this app came with</button><button id="newBtn">New, from a photo…</button><button id="photoBtn">Another photo for this mask…</button><button id="asideBtn" hidden>What was put aside, as files</button></div></div>
 <nav role="tablist"><button id="tabShow" role="tab">Show</button><button id="tabMask" role="tab">Mask</button></nav>
 <span id="air" class="air" role="status"></span>
 <button id="screen">Projector ↗</button><button id="black" class="danger">Blackout · B</button>
@@ -76,6 +76,7 @@ aside{overflow-y:auto;padding:14px 14px 30px 0;scrollbar-gutter:stable}aside>div
 <div class="row"><span id="approvedO" class="note"></span><button id="approve" class="push" title="The light lies on the palms: allow this projector and this mask">Approve</button></div></section>
 <section class="card" id="partCard"><div class="row"><h3 id="partName">Nothing selected</h3><button id="partOn" class="switch push" role="switch" aria-checked="false" title="A part that is off gets no light">Lit<i class="tgl"></i></button></div>
 <p class="note" id="partHint">Click a part in the picture or in the list. Scroll moves the picture, pinch or Ctrl + scroll zooms.</p>
+<p class="note" id="darkHint" hidden></p>
 <div id="partBody" hidden><label class="field"><span>Name</span><input id="nameIn" maxlength="200"></label>
 <label class="field"><span>Palm</span><select id="palmIn"></select></label><label class="field"><span>Is</span><select id="kindIn"><option value="leaf">Leaves</option><option value="trunk">Trunk</option></select></label>
 <div class="chips"><button id="bigger">Larger</button><button id="smaller">Smaller</button><button id="turnL" aria-label="Turn left">↺</button><button id="turnR" aria-label="Turn right">↻</button><button id="allOfPalm" title="Every part and rib of this palm">Whole palm</button><button id="joinBtn" title="The selected parts become one outline">Join</button><button id="delBtn" class="danger">Delete</button></div></div>
@@ -339,7 +340,7 @@ function grove(m,table,sway){
  const holes=new Uint8Array(N);for(const s of m.groups)if(s.g===2)fill(out(polygon(s,m.width[2])),holes,1,!!s.poly);
  const rows=table.surfaces.map((r,id)=>{
   const s=named(r.contour,s=>s.g===0);if(!s)missing.push(r.id);
-  return {...r,id,palm:table.palms.findIndex(p=>p.id===r.palm),on:r.on&&!!s&&m.on[0],outline:s&&out(polygon(s,m.width[0])),odd:!!s?.poly}
+  return {...r,id,palm:table.palms.findIndex(p=>p.id===r.palm),on:r.on&&!!s&&table.surfaces.findIndex(q=>q.contour===r.contour)===id,outline:s&&out(polygon(s,m.width[0])),odd:!!s?.poly}
  });
  const palms=table.palms.map(p=>({x:p.hub?X(p.hub[0]):0,y:p.hub?Y(p.hub[1]):0,r:0,mid:0,hub:!!p.hub})),clear=new Float32Array(N);
  // A soft edge inside the kept part: dark up to the inset, full after the fade. What the inset eats up is gone.
@@ -2697,7 +2698,7 @@ const shortHash=s=>{let a=0x811c9dc5,b=5381;for(let i=0;i<s.length;i++){const c=
 
 // Both maps of one mask, made together: where light may go, and the wood the creature walks on, which is only what may be lit.
 function groveMaps(ask){
- const g=grove(ask.m,ask.table,ask.sway),map=field(ask.m);for(let i=0;i<g.permit.length;i++){map.buf[4*i]=g.permit[i];map.buf[4*i+1]=0}
+ const g=grove(ask.m,ask.table,ask.sway),map=field({...ask.m,on:[true,true,true]});for(let i=0;i<g.permit.length;i++){map.buf[4*i]=g.permit[i];map.buf[4*i+1]=0}
  return {...g,map}
 }
 // The latest mask goes on the output when its maps are there. Until then, and when they cannot be made, the ones before stay.
@@ -2708,7 +2709,7 @@ function groveAsk(){
   if(groveAsked!==key)return;
   groveAsked='';if(error){groveFault='The map for the light could not be made: '+error;return}
   // A mask with nothing in it is a map too: everything is black.
-  groveFault='';groveNext={...g,key,hash,mask:ask.m};if(rigGL)rigLoad(groveNext);groveAir=groveNext;creatureMap();if(editing)editorTell()
+  groveFault='';groveNext={...g,key,hash,mask:ask.m};if(rigGL)rigLoad(groveNext);groveAir=groveNext;creatureMap();if(editing)mapTell()
  };
  const here=()=>setTimeout(()=>{let r;try{r={grove:groveMaps(ask)}}catch(e){r={error:e.message}}done(r)},0);
  try{
@@ -2841,7 +2842,8 @@ function showOutput(){
 // Blackout is the emergency stop. It is kept until it is lifted: a page that crashed and was loaded again must not light up what was dark.
 const DARK='palmlive.blackout',MASTER='palmlive.master',masterOf=v=>/^\d+$/.test(v??'')&&+v<=100?+v:100;
 let master=masterOf(keep.get(MASTER));
-$('black').onclick=()=>{black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active($('black'),black);$('black').textContent=black?'Restore · B':'Blackout · B'};
+$('black').onclick=()=>{$('black').blur();black=!black;try{black?keep.set(DARK,'1'):localStorage.removeItem(DARK)}catch{}active($('black'),black);$('black').textContent=black?'Restore · B':'Blackout · B'};
+if(keep.get(DARK))$('black').click();
 
 function setPlay(to){
  if(to==='show'){
@@ -2885,7 +2887,7 @@ function playerHealth(now=performance.now()){
 }
 // The creature over the palms: one of the kinds of Tree Live, inside the same gate as everything else. It walks on what may be lit and nowhere else. Its settings are those of the project (show.creatures), so both pages know the same creature.
 let cre=creatures0(),beastie=newCreature(7),creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown='watcher',creHand=null,creWas=null,creDue=false,creBag=[];
-const creNames={...Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),fox:'Flying Fox',crab:'Coconut Crab',spirit:'Palm Spirit'},creShowing=()=>cre.auto??creatureShow0(),creCastOf=()=>creShowing().kinds.length?creShowing().kinds:creatureKinds;
+const creNames={...Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),fox:'Flying Fox',crab:'Coconut Crab',spirit:'Palm Spirit'},creShowing=()=>cre.auto??creatureShow0(),creCastOf=()=>{const l=creShowing().kinds.filter(k=>creatureKinds.includes(k));return l.length?l:creatureKinds};
 const creatureLevel=()=>creHolds.length?creEase(creLevel)*creEase(creSwap):0;
 // A project came in. A kind this version does not know leaves the creature off.
 function creatureOpen(){
@@ -2951,12 +2953,13 @@ gpu.onpointermove=e=>{if(creHand)creHand=creAt(e)};gpu.onpointerup=gpu.onpointer
 let view={k:1,x:0,y:0},sel=[],spot=-1,selPalm='',tool='select',grab=null,stroke=null,undoList=[],redoList=[],space=false,photoImg=null,dimOn=true,dimOne=true,ribsOn=true,painting=false,paths=new WeakMap,nudgeAt=0;
 const draw=$('draw'),pen=draw.getContext('2d'),DRAWN={leaf:'Leaves',trunk:'Trunk',hole:'Cutout',rib:'Rib'},COLORS={leaf:'#6dff9e',trunk:'#ffb35c',hole:'#ff6d6d',rib:'#5fd2ff',line:'#8b9a9f',none:'#8b9a9f'};
 const groups=()=>proj.mask.groups,table=()=>proj.player,rowOf=s=>table().surfaces.find(r=>r.contour===s.n),guideOf=s=>table().guides.find(r=>r.line===s.n);
-const kindOf=s=>s.g===2?'hole':!s.poly?guideOf(s)?'rib':'line':rowOf(s)?.kind??'none',palmOf=s=>(rowOf(s)??guideOf(s))?.palm??'',palmName=id=>table().palms.find(p=>p.id===id)?.name??'';
+const kindOf=s=>s.g===2?'hole':s.g===1&&!s.poly?guideOf(s)?'rib':'line':rowOf(s)?.kind??'none',palmOf=s=>(rowOf(s)??guideOf(s))?.palm??'',palmName=id=>table().palms.find(p=>p.id===id)?.name??'';
 const step=()=>proj.mask.zoom*.9375,toOut=([x,y])=>[(x-1024)*step()+960+proj.mask.dx,(y-640)*step()+540+proj.mask.dy],toMask=([x,y])=>[(x-960-proj.mask.dx)/step()+1024,(y-540-proj.mask.dy)/step()+640];
 // How many units of the mask one dot of the screen is.
 const dot=()=>W/((draw.clientWidth||960)*view.k*step()),gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),round=p=>p.map(v=>Math.round(v*100)/100);
 const at=e=>{const b=draw.getBoundingClientRect(),s=(b.width||960)/W;return toMask([((e.clientX-b.left)/s-view.x)/view.k,((e.clientY-b.top)/s-view.y)/view.k])};
-function shape(s){let q=paths.get(s);if(!q){const l=sample(s.p,s.poly),path=new Path2D;l.forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));if(s.poly)path.closePath();const x=l.map(p=>p[0]),y=l.map(p=>p[1]);q={path,l,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]};paths.set(s,q)}return q}
+function shape(s){let q=paths.get(s);if(!q){// A trunk drawn as a line with a width is the band it covers.
+ const band=!s.poly&&s.g!==1,l=band?polygon(s,1):sample(s.p,s.poly),path=new Path2D;l.forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));if(s.poly||band)path.closePath();const x=l.map(p=>p[0]),y=l.map(p=>p[1]);q={path,l,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]};paths.set(s,q)}return q}
 const within=(s,p)=>{const b=shape(s).box;return p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]&&pen.isPointInPath(...upright(s,p),'evenodd')};
 // isPointInPath looks through the transform of the canvas, so the question is put where there is none.
 const upright=(s,p)=>{pen.setTransform(1,0,0,1,0,0);return [shape(s).path,p[0],p[1]]};
@@ -2965,17 +2968,18 @@ const toLine=(l,p,closed)=>{let best=Infinity;for(let i=closed?0:1;i<l.length;i+
 // Every change is one step of Undo. snap() goes before it and edited() after it.
 const stateNow=()=>JSON.stringify({mask:proj.mask,palms:table().palms,surfaces:table().surfaces,guides:table().guides,fit:table().fit});
 function stateBack(text){const {mask,...rest}=JSON.parse(text),names=sel.map(s=>s.n);proj.mask=mask;Object.assign(table(),rest);sel=groups().filter(s=>names.includes(s.n));spot=-1;selPalm=''}
-function snap(){undoList.push(stateNow());if(undoList.length>80)undoList.shift();redoList=[]}
+function snap(){nudgeAt=0;undoList.push(stateNow());if(undoList.length>80)undoList.shift();redoList=[]}
 function edited(){
  for(const s of sel)paths.delete(s);
  // What the file could not hold is taken back at once.
- try{maskShape(proj.mask,'The mask');playerShape(table(),'The table')}catch(e){if(undoList.length)stateBack(undoList.pop());say('Taken back. '+e.message)}
+ try{maskShape(proj.mask,'The mask');playerShape(table(),'The table')}catch(e){if(undoList.length)stateBack(undoList.pop());nudgeAt=0;say('Taken back. '+e.message)}
  groveAsk();changed();editorTell()
 }
 function change(run){snap();run();edited()}
-function history(from,to){if(!from.length||stroke||grab)return;to.push(stateNow());stateBack(from.pop());groveAsk();changed();editorTell()}
+function history(from,to){if(!from.length||stroke||grab)return;nudgeAt=0;to.push(stateNow());stateBack(from.pop());groveAsk();changed();editorTell()}
 const undo=()=>history(undoList,redoList),redo=()=>history(redoList,undoList);
-const freeName=n=>{let name=n,i=2;while(groups().some(s=>s.n===name))name=n+' '+i++;return name},freeId=(l,c)=>{let i=l.length+1;while(l.some(r=>r.id===c+i))i++;return c+i};
+// A name also counts as taken when only the table still has it: Tree Live leaves the row of a contour that was deleted there.
+const taken=(n,by)=>groups().some(s=>s!==by&&s.n===n)||table().surfaces.some(r=>r.contour===n&&n!==by?.n)||table().guides.some(r=>r.line===n&&n!==by?.n),freeName=n=>{let name=n,i=2;while(taken(name))name=n+' '+i++;return name},freeId=(l,c)=>{let i=l.length+1;while(l.some(r=>r.id===c+i))i++;return c+i};
 
 function photoShow(){photoImg=null;if(!proj.photo)return repaint();const i=new Image;i.onload=()=>{photoImg=i;repaint()};i.src='data:image/jpeg;base64,'+proj.photo}
 function editorOpen(){undoList=[];redoList=[];sel=[];spot=-1;selPalm='';stroke=grab=null;view={k:1,x:0,y:0};paths=new WeakMap;photoShow()}
@@ -2993,7 +2997,7 @@ function paint(){
  for(const s of groups()){
   const kind=kindOf(s),mine=sel.includes(s);if((kind==='rib'&&!ribsOn||kind==='line')&&!mine)continue;
   const lit=kind==='hole'||kind==='rib'||rowOf(s)?.on,color=COLORS[kind],{path}=shape(s);
-  if(s.poly){c.fillStyle=color;c.globalAlpha=mine?.26:lit?.1:.03;c.fill(path,'evenodd')}
+  if(s.poly||s.g!==1){c.fillStyle=color;c.globalAlpha=mine?.26:lit?.1:.03;c.fill(path,'evenodd')}
   c.globalAlpha=mine?1:lit?.85:.45;c.strokeStyle=mine?'#fff':color;c.lineWidth=(mine?2.2:1.3)*u;c.setLineDash(lit?[]:[5*u,5*u]);c.stroke(path)
  }
  c.setLineDash([]);c.globalAlpha=1;
@@ -3006,9 +3010,9 @@ const palmShown=()=>{const ids=new Set(sel.map(palmOf));return ids.size===1?tabl
 
 function pick(p){
  const reach=7*dot(),lines=ribsOn?groups().filter(s=>kindOf(s)==='rib'&&toLine(shape(s).l,p)<reach):[];if(lines.length)return lines.at(-1);
- const size=s=>{const b=shape(s).box;return (b[2]-b[0])*(b[3]-b[1])};return groups().filter(s=>s.poly&&within(s,p)).sort((a,b)=>size(a)-size(b))[0]
+ const size=s=>{const b=shape(s).box;return (b[2]-b[0])*(b[3]-b[1])};return groups().filter(s=>(s.poly||s.g!==1)&&within(s,p)).sort((a,b)=>size(a)-size(b))[0]
 }
-function select(l,palm=''){sel=l;spot=-1;selPalm=palm;editorTell()}
+function select(l,palm=''){nudgeAt=0;sel=l;spot=-1;selPalm=palm;editorTell()}
 draw.onpointerdown=e=>{
  if(e.button>1)return;draw.focus({preventScroll:true});try{draw.setPointerCapture(e.pointerId)}catch{}const p=at(e),from=[e.clientX,e.clientY];
  if(space||e.button===1){e.preventDefault();return grab={what:'pan',from,was:{...view}}}
@@ -3094,9 +3098,10 @@ function drawEnd(){
  setTool('select')
 }
 const middle=p=>[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];
+const FULL='There are '+PALMS_MAX+' palms already, the most there can be.',used=id=>table().surfaces.some(r=>r.palm===id)||table().guides.some(r=>r.palm===id);
 function addPalm(name,role='far'){
- const l=table().palms,used=id=>table().surfaces.some(r=>r.palm===id)||table().guides.some(r=>r.palm===id);
- if(l.length>=PALMS_MAX){const i=l.findIndex(p=>!used(p.id));if(i<0){say('There are '+PALMS_MAX+' palms already, the most there can be.');return l.at(-1)}l.splice(i,1)}
+ const l=table().palms;
+ if(l.length>=PALMS_MAX){const i=l.findIndex(p=>!used(p.id));if(i<0){say(FULL+' The part belongs to “'+l.at(-1).name+'”.');return l.at(-1)}l.splice(i,1)}
  let n=name,i=2;while(l.some(p=>p.name===n))n=name+' '+i++;const p={id:freeId(l,'p'),name:n,hub:null,role};l.push(p);return p
 }
 function palmFor(p,what){
@@ -3123,9 +3128,11 @@ function ribsFor(s,palm){
   if(!put([c[0]+d[0]*lo,c[1]+d[1]*lo],c,[c[0]+d[0]*hi,c[1]+d[1]*hi]))return;const left=bare();if(left.length>=open.length)return;open=left
  }
 }
+// Leaves that are to be lit and are far from every rib get theirs.
+function ribsForAll(){for(const s of sel){const r=rowOf(s),p=r&&table().palms.find(p=>p.id===r.palm);if(p&&r.on&&r.kind==='leaf')ribsFor(s,p)}}
 /** What the parts cover together, as outlines traced dot by dot: the holes in them come back as holes. Slits thinner than the soft edge of a cut are closed. */
 function united(l){
- const k=step(),b=l.map(s=>shape(s).box),x0=Math.min(...b.map(b=>b[0])),y0=Math.min(...b.map(b=>b[1])),w=Math.min(4000,Math.ceil((Math.max(...b.map(b=>b[2]))-x0)*k)+3),h=Math.min(4000,Math.ceil((Math.max(...b.map(b=>b[3]))-y0)*k)+3);
+ const b=l.map(s=>shape(s).box),x0=Math.min(...b.map(b=>b[0])),y0=Math.min(...b.map(b=>b[1])),x1=Math.max(...b.map(b=>b[2])),y1=Math.max(...b.map(b=>b[3])),k=Math.min(step(),4000/Math.max(x1-x0,y1-y0)),w=Math.ceil((x1-x0)*k)+3,h=Math.ceil((y1-y0)*k)+3;
  const c=make(w,h).getContext('2d',{willReadFrequently:true});c.setTransform(k,0,0,k,1-x0*k,1-y0*k);c.fillStyle=c.strokeStyle='#fff';c.lineWidth=2.5/k;for(const s of l){c.fill(shape(s).path,'evenodd')}
  const d=c.getImageData(0,0,w,h).data,on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[4*(y*w+x)+3]>127,next=new Map,put=(a,b)=>{const q=next.get(a);q?q.push(b):next.set(a,[b])},v=w+1;
  // Each side of a lit dot that has a dark one beside it, clockwise around the lit one.
@@ -3147,6 +3154,10 @@ function united(l){
 const joinable=()=>{const l=sel.filter(rowOf);return l.length>1&&l.every(s=>rowOf(s).kind===rowOf(l[0]).kind&&rowOf(s).on===rowOf(l[0]).on)?l:null};
 function join(){
  const l=joinable();if(!l)return;const {outer,holes}=united(l);if(!outer.length)return;
+ // A hole becomes a cutout, and a cutout darkens whatever stands in it.
+ const others=groups().filter(s=>!l.includes(s)&&s.g===0&&rowOf(s)),inIt=others.find(s=>holes.some(p=>{const hole={p,poly:true},[a,b,c,d]=shape(hole).box;let n=0,all=0;for(let y=0;y<24;y++)for(let x=0;x<24;x++){const q=[a+(x+.5)*(c-a)/24,b+(y+.5)*(d-b)/24];if(within(hole,q)){all++;if(within(s,q))n++}}return n>all*.03}));
+ if(inIt)return say('Not joined: “'+inIt.n+'” shows through a hole between them and would go dark.');
+
  change(()=>{
   const row=rowOf(l[0]),palm=palmName(row.palm),names=l.map(s=>s.n),place=groups().indexOf(l[0]);proj.mask.groups=groups().filter(s=>!l.includes(s));table().surfaces=table().surfaces.filter(r=>!names.includes(r.contour));
   sel=outer.map((p,i)=>{const s={n:freeName(palm+' · '+DRAWN[row.kind].toLowerCase()),g:0,poly:true,p};groups().splice(place+i,0,s);table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:row.kind,palm:row.palm,on:row.on});return s});
@@ -3164,7 +3175,7 @@ function drop(){
 function turn(scale,angle){
  if(!sel.length)return;
  change(()=>{const p=table().palms.find(q=>q.id===selPalm),b=sel.map(s=>shape(s).box),c=p?.hub??[(Math.min(...b.map(b=>b[0]))+Math.max(...b.map(b=>b[2])))/2,(Math.min(...b.map(b=>b[1]))+Math.max(...b.map(b=>b[3])))/2],x=Math.cos(angle)*scale,y=Math.sin(angle)*scale;
-  for(const s of sel)s.p=s.p.map(q=>[...round([c[0]+(q[0]-c[0])*x-(q[1]-c[1])*y,c[1]+(q[0]-c[0])*y+(q[1]-c[1])*x]),...q.slice(2)])})
+  for(const s of sel)s.p=s.p.map(q=>[...round([c[0]+(q[0]-c[0])*x-(q[1]-c[1])*y,c[1]+(q[0]-c[0])*y+(q[1]-c[1])*x]),...q.slice(2).map(r=>r*scale)])})
 }
 
 function setTool(t){tool=t;stroke=null;if(t==='rib')ribsOn=true;editorTell()}
@@ -3199,25 +3210,33 @@ const press=(id,run)=>$(id).onclick=()=>{$(id).blur();run()};
 press('undoBtn',undo);press('redoBtn',redo);press('zoomIn',()=>zoom(1.4));press('zoomOut',()=>zoom(1/1.4));press('zoomFit',()=>{view={k:1,x:0,y:0};repaint()});
 press('dimOn',()=>{dimOn=!dimOn;play=dimOn?'align':'setup';editorTell()});press('dimOne',()=>{dimOne=!dimOne;editorTell()});press('ribsOn',()=>{ribsOn=!ribsOn;editorTell()});
 press('bigger',()=>turn(1.03,0));press('smaller',()=>turn(1/1.03,0));press('turnL',()=>turn(1,-Math.PI/90));press('turnR',()=>turn(1,Math.PI/90));press('delBtn',()=>{spot=-1;drop()});
-press('joinBtn',join);press('partOn',()=>{const l=sel.map(rowOf).filter(Boolean);if(l.length)change(()=>{const on=!l.every(r=>r.on);for(const r of l)r.on=on})});
+press('joinBtn',join);press('partOn',()=>{const l=sel.map(rowOf).filter(Boolean);if(l.length)change(()=>{const on=!l.every(r=>r.on);for(const r of l)r.on=on;ribsForAll()})});
 press('allOfPalm',()=>{const p=palmShown();if(p)select(groups().filter(s=>palmOf(s)===p.id),p.id)});
-$('nameIn').onchange=()=>{const s=sel[0],n=$('nameIn').value.trim();if(!s||!n||n===s.n)return editorTell();if(groups().some(q=>q!==s&&q.n===n)){say('Another part has this name.');return editorTell()}change(()=>{const r=rowOf(s),g=guideOf(s);s.n=n;if(r)r.contour=n;if(g)g.line=n})};
+$('nameIn').onchange=()=>{const s=sel[0],n=$('nameIn').value.trim();if(!s||!n||n===s.n)return editorTell();if(taken(n,s)){say('Another part has this name.');return editorTell()}change(()=>{for(const r of table().surfaces)if(r.contour===s.n)r.contour=n;for(const g of table().guides)if(g.line===s.n)g.line=n;s.n=n})};
 $('palmIn').onchange=()=>{
- const to=$('palmIn').value;change(()=>{
+ const to=$('palmIn').value;$('palmIn').blur();if(to==='new'&&table().palms.length>=PALMS_MAX&&table().palms.every(p=>used(p.id))){say(FULL);return editorTell()}
+ change(()=>{
   const id=to==='new'?addPalm('Palm').id:to;
   for(const s of sel){
-   const r=rowOf(s)??guideOf(s);if(!id){table().surfaces=table().surfaces.filter(q=>q!==r);table().guides=table().guides.filter(q=>q!==r);continue}
-   if(r)r.palm=id;else if(s.g===0&&s.poly)table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:'leaf',palm:id,on:true});else if(!s.poly)table().guides.push({id:freeId(table().guides,'g'),line:s.n,palm:id})
+   const r=rowOf(s)??guideOf(s);if(!id){table().surfaces=table().surfaces.filter(q=>q.contour!==s.n);table().guides=table().guides.filter(q=>q.line!==s.n);continue}
+   if(r)r.palm=id;else if(s.g===0)table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:'leaf',palm:id,on:true});else if(!s.poly)table().guides.push({id:freeId(table().guides,'g'),line:s.n,palm:id})
   }
- });$('palmIn').blur()
+  ribsForAll()
+ })
 };
-$('kindIn').onchange=()=>{const l=sel.map(rowOf).filter(Boolean),kind=$('kindIn').value;change(()=>{for(const r of l)r.kind=kind;if(kind==='leaf')for(const s of sel)ribsFor(s,table().palms.find(p=>p.id===palmOf(s)))});$('kindIn').blur()};
+$('kindIn').onchange=()=>{const l=sel.map(rowOf).filter(Boolean),kind=$('kindIn').value;change(()=>{for(const r of l)r.kind=kind;ribsForAll()});$('kindIn').blur()};
 $('palmName').onchange=()=>{const p=palmShown(),n=$('palmName').value.trim();if(p&&n)change(()=>{p.name=n});else editorTell()};
 $('roleIn').onchange=()=>{const p=palmShown();if(p)change(()=>{p.role=$('roleIn').value});$('roleIn').blur()};
 for(const [id,key,by] of [['mx','dx',1],['my','dy',1],['mz','zoom',100]])$(id).onchange=()=>{const v=+$(id).value/by;if($(id).value!==''&&Number.isFinite(v)&&v!==proj.mask[key])change(()=>{proj.mask[key]=v});else editorTell()};
 for(const [id,key] of [['fitTrunk','trunk'],['fitLeaf','leaf'],['fitFade','fade']]){$(id).oninput=()=>$(id+'O').textContent=$(id).value+' px';$(id).onchange=()=>{$(id).blur();change(()=>{table().fit[key]=+$(id).value})}}
 $('photoLight').oninput=()=>{$('photoO').textContent=$('photoLight').value+'%';repaint()};$('photoLight').onchange=()=>$('photoLight').blur();$('photoLight').oninput();
 
+// What depends on the finished map. It comes a moment after an edit, when something may be being typed already.
+function mapTell(){
+ $('approvedO').textContent=!projecting()?'No projector window':approvalFault()||'Approved for this projector';$('approve').disabled=!projecting();
+ const dark=groveAir?.key===groveKey()?sel.filter(s=>rowOf(s)?.on&&!groveAir.lit[table().surfaces.indexOf(rowOf(s))]):[];
+ $('darkHint').hidden=!dark.length;$('darkHint').textContent=dark.length?(sel.length>1?dark.length+' of these get':'It gets')+' no light: too thin for its distance from the edge, behind another part, or far from every rib.':''
+}
 // Everything beside the picture, from what is.
 function editorTell(){
  if(!editing)return;repaint();
@@ -3225,7 +3244,7 @@ function editorTell(){
  for(const b of document.querySelectorAll('[data-tool]'))active(b,b.dataset.tool===tool);draw.style.cursor=tool==='select'?'default':'crosshair';
  $('undoBtn').disabled=!undoList.length;$('redoBtn').disabled=!redoList.length;sw('dimOn',dimOn);sw('dimOne',dimOne);sw('ribsOn',ribsOn);$('dimOne').disabled=!dimOn;
  alignPart=dimOne&&rows.length===1&&one?table().surfaces.indexOf(rows[0])+1:-1;
- $('approvedO').textContent=!projecting()?'No projector window':approvalFault()||'Approved for this projector';$('approve').disabled=!projecting();
+ mapTell();
  $('partName').textContent=!sel.length?'Nothing selected':one?{leaf:'Leaves',trunk:'Trunk',hole:'Cutout',rib:'Rib',line:'Line for the creatures',none:'Not a palm part'}[kindOf(one)]:p?p.name+' · '+sel.length+' parts':sel.length+' parts';
  $('partOn').hidden=!rows.length;sw('partOn',rows.length&&rows.every(r=>r.on));$('partHint').hidden=!!sel.length;$('partBody').hidden=!sel.length;$('nameIn').parentElement.hidden=!one;if(one)$('nameIn').value=one.n;
  $('palmIn').replaceChildren(...[['','— none, no light —'],...table().palms.map(p=>[p.id,p.name]),['new','New palm']].map(([v,t])=>new Option(t,v)));$('palmIn').value=same(sel.map(palmOf));$('palmIn').parentElement.hidden=sel.some(s=>s.g===2);
@@ -3244,16 +3263,25 @@ function store(mode,run){
   q.onsuccess=()=>{const db=q.result;try{const t=db.transaction('state',mode),r=run(t.objectStore('state'));t.oncomplete=()=>{db.close();done(r.result)};t.onerror=t.onabort=()=>{db.close();fail(t.error)}}catch(e){db.close();fail(e)}}
  })
 }
-let saveTimer=0,saving=Promise.resolve();
+let saveTimer=0,saving=Promise.resolve(),unread=false;
 const plain=()=>JSON.stringify({...proj,photo:null}),unsaved=()=>plain()+(proj.photo?.length??0)!==filed;
 function changed(){$('unsaved').hidden=!unsaved();clearTimeout(saveTimer);saveTimer=setTimeout(keepNow,300)}
-function keepNow(){clearTimeout(saveTimer);const kept={project:JSON.stringify(proj),filed};return saving=store('readwrite',s=>s.put(kept,'project')).catch(()=>say('This browser does not keep the project: save it to a file.'))}
+function keepNow(){clearTimeout(saveTimer);const kept={project:JSON.stringify(proj),filed};return saving=saving.then(()=>store('readwrite',s=>{
+  // What is there and could not be opened is put aside before anything is written over it.
+  if(unread){const old=s.get('project');old.onsuccess=()=>{if(!old.result)return;const list=s.get('aside');list.onsuccess=()=>{s.put([...list.result??[],old.result.project],'aside');s.put(kept,'project');$('asideBtn').hidden=false}};return old}
+  return s.put(kept,'project')})).then(()=>{unread=false}).catch(()=>say('This browser does not keep the project: save it to a file.'))}
 const markFiled=()=>{filed=plain()+(proj.photo?.length??0)};
 
-// A project comes in: black, stopped, and with the palms taken from the names and shapes of its outlines when it has none yet.
+// “Zone width” of Tree Live makes the outlines wider without moving their points. Here the points are what is seen and edited, so they go where the outline is; both pages draw the same as before.
+function maskFlat(p){
+ const m=structuredClone(p.mask);
+ for(const s of m.groups){const k=m.width[s.g];if(k===1||s.g===1)continue;if(!s.poly){for(const q of s.p)q[2]*=k;continue}const mid=i=>{const v=s.p.map(q=>q[i]);return (Math.min(...v)+Math.max(...v))/2},x=mid(0),y=mid(1);for(const q of s.p){q[0]=x+(q[0]-x)*k;if(s.g===2)q[1]=y+(q[1]-y)*k}}
+ m.width=[1,m.width[1],1];try{p.mask=maskShape(m,'The mask')}catch{}
+}
+// A project comes in: stopped, and with the mask open only its dim light, stopped, and with the palms taken from the names and shapes of its outlines when it has none yet.
 function openProject(o,isFiled=true){
- const p=upgradeProject(o);p.player??=playerFor(p.mask);proj=p;if(isFiled)markFiled();
- play='setup';groveAir=groveNext=null;groveAsked=groveFault='';creatureOpen();editorOpen();groveAsk();showAll()
+ const p=upgradeProject(o);maskFlat(p);p.player??=playerFor(p.mask);proj=p;if(isFiled)markFiled();
+ play=editing&&dimOn?'align':'setup';groveAir=groveNext=null;groveAsked=groveFault='';creatureOpen();editorOpen();groveAsk();showAll()
 }
 async function openText(text,name){
  if(playing())throw Error(ARMED);
@@ -3267,14 +3295,16 @@ $('fileBtn').onclick=()=>menu($('fileMenu').hidden);addEventListener('pointerdow
 $('openBtn').onclick=tryTo(()=>$('openFile').click());
 $('openFile').onchange=tryTo(async()=>{const f=$('openFile').files[0];$('openFile').value='';if(f&&mayLeave())await openText(await f.text(),f.name)});
 $('palmsBtn').onclick=tryTo(async()=>{if(mayLeave())await openText(PALMS,'Palms')});
+function download(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
 $('saveBtn').onclick=tryTo(async()=>{
  const text=JSON.stringify(upgradeProject(proj)),name=proj.name.replace(/[\\/:*?"<>|]/g,'-')+'.treelive';
  if(window.showSaveFilePicker){
   fileHandle??=await showSaveFilePicker({suggestedName:name,types:[{description:'Tree Live project',accept:{'application/json':['.treelive']}}]});
-  const w=await fileHandle.createWritable();await w.write(text);await w.close()
- }else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+  try{const w=await fileHandle.createWritable();await w.write(text);await w.close()}catch(e){fileHandle=null;throw Error('Not saved: '+e.message+' Save again to choose a file.')}
+ }else download(text,name);
  markFiled();await keepNow();changed();say('Saved “'+proj.name+'”.')
 });
+$('asideBtn').onclick=tryTo(async()=>{for(const [i,text] of (await store('readonly',s=>s.get('aside'))??[]).entries())download(text,'Put aside '+(i+1)+'.treelive')});
 async function readPhoto(file){
  const img=new Image,url=URL.createObjectURL(file);
  try{await new Promise((done,fail)=>{img.onload=done;img.onerror=()=>fail(Error('This photo could not be read. Use a JPEG or PNG.'));img.src=url})}finally{URL.revokeObjectURL(url)}
@@ -3283,7 +3313,7 @@ async function readPhoto(file){
 }
 $('newBtn').onclick=tryTo(()=>{filePick='new';$('photoFile').click()});$('photoBtn').onclick=tryTo(()=>{filePick='photo';$('photoFile').click()});
 $('photoFile').onchange=tryTo(async()=>{
- const f=$('photoFile').files[0];$('photoFile').value='';if(!f)return;const b64=await readPhoto(f);
+ const f=$('photoFile').files[0];$('photoFile').value='';if(!f)return;const b64=await readPhoto(f);if(playing())throw Error(ARMED);
  if(filePick==='photo'){proj.photo=b64;photoShow();changed();return say('The mask is as it was, over the new photo.')}
  if(!mayLeave())return;const p=newProject(f.name.replace(/\.[^.]*$/,'').slice(0,200).trim()||'Palms',b64);p.show.sliders.tempo=120;openProject(p,false);fileHandle=null;changed();setEditing(true);setTool('leaf');say('Draw around the crowns and the trunks.')
 });
@@ -3292,7 +3322,7 @@ function setEditing(on){
  if(on&&playing())return say(ARMED);
  editing=on;play=on&&dimOn?'align':'setup';(on?$('peek'):$('stage')).prepend(gpu);editorShow();showAll()
 }
-$('tabShow').onclick=()=>setEditing(false);$('tabMask').onclick=()=>setEditing(true);
+$('tabShow').onclick=()=>{if(editing)setEditing(false)};$('tabMask').onclick=()=>setEditing(true);
 function showAll(){
  $('projName').textContent=proj.name;$('unsaved').hidden=!unsaved();$('tabShow').setAttribute('aria-selected',!editing);$('tabMask').setAttribute('aria-selected',editing);$('tabMask').disabled=playing();
  $('showPane').hidden=editing;$('maskPane').hidden=$('draw').hidden=$('tools').hidden=!editing;playerShow();creatureTell();if(editing)editorTell()
@@ -3300,12 +3330,14 @@ function showAll(){
 
 // One place for the keys of both windows. While the show runs, B is Blackout, C and A are the creature, and nothing else does anything.
 function keyDown(e){
- const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName)&&e.target.type!=='range',cmd=e.metaKey||e.ctrlKey;
+ const tag=e.target?.tagName,typing=/^(INPUT|SELECT|TEXTAREA)$/.test(tag)&&e.target.type!=='range',cmd=e.metaKey||e.ctrlKey;
  // Loading a window again would show the projector white, or end the show.
  if((this===projection||playing())&&(e.code==='F5'||cmd&&e.code==='KeyR'))return e.preventDefault();
- if(e.code==='KeyB'&&!cmd&&!e.repeat&&!(typing&&e.target.type!=='number')){e.preventDefault();return $('black').click()}
+ if(e.code==='KeyB'&&!cmd&&!e.repeat&&!(tag==='INPUT'&&e.target.type==='text')){e.preventDefault();return $('black').click()}
  if(typing)return;
  if(cmd&&e.code==='KeyS'){e.preventDefault();return $('saveBtn').click()}
+ // The mask is edited in this window only.
+ if(this===projection)return;
  if(editing)return editorKey(e);
  if(cmd||e.repeat)return;if(e.code==='KeyC')$('creOn').click();if(e.code==='KeyA')$('creAct').click()
 }
@@ -3324,16 +3356,16 @@ function frame(now){
 function safeFrame(now){try{frame(now)}catch(e){lastFault=e.message;if(now-errAt>2000){errAt=now;console.error(e);say('Frame error: '+e.message)}}}
 // A browser stops requestAnimationFrame while the window is covered; a worker timer goes on.
 let rafAt=0;const loop=now=>{rafAt=now;requestAnimationFrame(loop);safeFrame(now)},tick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>13)safeFrame(now)};
-try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();lastFault='WebGL · context lost';say(lastFault)});
 gpu.addEventListener('webglcontextrestored',()=>{try{setup();lastFault='WebGL came back'}catch(e){lastFault=e.message;say(e.message)}});
 
 async function begin(){
- let kept=null;try{kept=await store('readonly',s=>s.get('project'))}catch{}
- try{if(!kept)throw 0;openProject(JSON.parse(kept.project),false);filed=kept.filed}catch{openProject(JSON.parse(PALMS));if(kept)say('The project kept in this browser is damaged. These are the palms the app came with.')}
- if(keep.get(DARK))$('black').click();
+ let kept=null;try{kept=await store('readonly',s=>s.get('project'))}catch{unread=true;say('This browser did not give back the project it keeps. These are the palms the app came with; the project is put aside.')}
+ store('readonly',s=>s.get('aside')).then(l=>{if(l?.length)$('asideBtn').hidden=false},()=>{});
+ try{if(!kept)throw 0;openProject(JSON.parse(kept.project),false);filed=kept.filed}catch{openProject(JSON.parse(PALMS));if(kept){unread=true;say('The project kept in this browser could not be opened. These are the palms the app came with; the project is put aside.')}}
  try{setup()}catch(e){gl=null;lastFault=e.message;say(e.message)}
- $('unsaved').hidden=!unsaved();window.ready=true;requestAnimationFrame(loop)
+ $('unsaved').hidden=!unsaved();window.ready=true;requestAnimationFrame(loop);
+ try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 }
 begin()
 </script></body></html>

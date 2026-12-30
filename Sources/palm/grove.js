@@ -41,7 +41,7 @@ function grove(m,table,sway){
  const holes=new Uint8Array(N);for(const s of m.groups)if(s.g===2)fill(out(polygon(s,m.width[2])),holes,1,!!s.poly);
  const rows=table.surfaces.map((r,id)=>{
   const s=named(r.contour,s=>s.g===0);if(!s)missing.push(r.id);
-  return {...r,id,palm:table.palms.findIndex(p=>p.id===r.palm),on:r.on&&!!s&&m.on[0],outline:s&&out(polygon(s,m.width[0])),odd:!!s?.poly}
+  return {...r,id,palm:table.palms.findIndex(p=>p.id===r.palm),on:r.on&&!!s&&table.surfaces.findIndex(q=>q.contour===r.contour)===id,outline:s&&out(polygon(s,m.width[0])),odd:!!s?.poly}
  });
  const palms=table.palms.map(p=>({x:p.hub?X(p.hub[0]):0,y:p.hub?Y(p.hub[1]):0,r:0,mid:0,hub:!!p.hub})),clear=new Float32Array(N);
  // A soft edge inside the kept part: dark up to the inset, full after the fade. What the inset eats up is gone.

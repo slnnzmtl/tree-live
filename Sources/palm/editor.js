@@ -3,12 +3,13 @@
 let view={k:1,x:0,y:0},sel=[],spot=-1,selPalm='',tool='select',grab=null,stroke=null,undoList=[],redoList=[],space=false,photoImg=null,dimOn=true,dimOne=true,ribsOn=true,painting=false,paths=new WeakMap,nudgeAt=0;
 const draw=$('draw'),pen=draw.getContext('2d'),DRAWN={leaf:'Leaves',trunk:'Trunk',hole:'Cutout',rib:'Rib'},COLORS={leaf:'#6dff9e',trunk:'#ffb35c',hole:'#ff6d6d',rib:'#5fd2ff',line:'#8b9a9f',none:'#8b9a9f'};
 const groups=()=>proj.mask.groups,table=()=>proj.player,rowOf=s=>table().surfaces.find(r=>r.contour===s.n),guideOf=s=>table().guides.find(r=>r.line===s.n);
-const kindOf=s=>s.g===2?'hole':!s.poly?guideOf(s)?'rib':'line':rowOf(s)?.kind??'none',palmOf=s=>(rowOf(s)??guideOf(s))?.palm??'',palmName=id=>table().palms.find(p=>p.id===id)?.name??'';
+const kindOf=s=>s.g===2?'hole':s.g===1&&!s.poly?guideOf(s)?'rib':'line':rowOf(s)?.kind??'none',palmOf=s=>(rowOf(s)??guideOf(s))?.palm??'',palmName=id=>table().palms.find(p=>p.id===id)?.name??'';
 const step=()=>proj.mask.zoom*.9375,toOut=([x,y])=>[(x-1024)*step()+960+proj.mask.dx,(y-640)*step()+540+proj.mask.dy],toMask=([x,y])=>[(x-960-proj.mask.dx)/step()+1024,(y-540-proj.mask.dy)/step()+640];
 // How many units of the mask one dot of the screen is.
 const dot=()=>W/((draw.clientWidth||960)*view.k*step()),gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),round=p=>p.map(v=>Math.round(v*100)/100);
 const at=e=>{const b=draw.getBoundingClientRect(),s=(b.width||960)/W;return toMask([((e.clientX-b.left)/s-view.x)/view.k,((e.clientY-b.top)/s-view.y)/view.k])};
-function shape(s){let q=paths.get(s);if(!q){const l=sample(s.p,s.poly),path=new Path2D;l.forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));if(s.poly)path.closePath();const x=l.map(p=>p[0]),y=l.map(p=>p[1]);q={path,l,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]};paths.set(s,q)}return q}
+function shape(s){let q=paths.get(s);if(!q){// A trunk drawn as a line with a width is the band it covers.
+ const band=!s.poly&&s.g!==1,l=band?polygon(s,1):sample(s.p,s.poly),path=new Path2D;l.forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));if(s.poly||band)path.closePath();const x=l.map(p=>p[0]),y=l.map(p=>p[1]);q={path,l,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]};paths.set(s,q)}return q}
 const within=(s,p)=>{const b=shape(s).box;return p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]&&pen.isPointInPath(...upright(s,p),'evenodd')};
 // isPointInPath looks through the transform of the canvas, so the question is put where there is none.
 const upright=(s,p)=>{pen.setTransform(1,0,0,1,0,0);return [shape(s).path,p[0],p[1]]};
@@ -17,17 +18,18 @@ const toLine=(l,p,closed)=>{let best=Infinity;for(let i=closed?0:1;i<l.length;i+
 // Every change is one step of Undo. snap() goes before it and edited() after it.
 const stateNow=()=>JSON.stringify({mask:proj.mask,palms:table().palms,surfaces:table().surfaces,guides:table().guides,fit:table().fit});
 function stateBack(text){const {mask,...rest}=JSON.parse(text),names=sel.map(s=>s.n);proj.mask=mask;Object.assign(table(),rest);sel=groups().filter(s=>names.includes(s.n));spot=-1;selPalm=''}
-function snap(){undoList.push(stateNow());if(undoList.length>80)undoList.shift();redoList=[]}
+function snap(){nudgeAt=0;undoList.push(stateNow());if(undoList.length>80)undoList.shift();redoList=[]}
 function edited(){
  for(const s of sel)paths.delete(s);
  // What the file could not hold is taken back at once.
- try{maskShape(proj.mask,'The mask');playerShape(table(),'The table')}catch(e){if(undoList.length)stateBack(undoList.pop());say('Taken back. '+e.message)}
+ try{maskShape(proj.mask,'The mask');playerShape(table(),'The table')}catch(e){if(undoList.length)stateBack(undoList.pop());nudgeAt=0;say('Taken back. '+e.message)}
  groveAsk();changed();editorTell()
 }
 function change(run){snap();run();edited()}
-function history(from,to){if(!from.length||stroke||grab)return;to.push(stateNow());stateBack(from.pop());groveAsk();changed();editorTell()}
+function history(from,to){if(!from.length||stroke||grab)return;nudgeAt=0;to.push(stateNow());stateBack(from.pop());groveAsk();changed();editorTell()}
 const undo=()=>history(undoList,redoList),redo=()=>history(redoList,undoList);
-const freeName=n=>{let name=n,i=2;while(groups().some(s=>s.n===name))name=n+' '+i++;return name},freeId=(l,c)=>{let i=l.length+1;while(l.some(r=>r.id===c+i))i++;return c+i};
+// A name also counts as taken when only the table still has it: Tree Live leaves the row of a contour that was deleted there.
+const taken=(n,by)=>groups().some(s=>s!==by&&s.n===n)||table().surfaces.some(r=>r.contour===n&&n!==by?.n)||table().guides.some(r=>r.line===n&&n!==by?.n),freeName=n=>{let name=n,i=2;while(taken(name))name=n+' '+i++;return name},freeId=(l,c)=>{let i=l.length+1;while(l.some(r=>r.id===c+i))i++;return c+i};
 
 function photoShow(){photoImg=null;if(!proj.photo)return repaint();const i=new Image;i.onload=()=>{photoImg=i;repaint()};i.src='data:image/jpeg;base64,'+proj.photo}
 function editorOpen(){undoList=[];redoList=[];sel=[];spot=-1;selPalm='';stroke=grab=null;view={k:1,x:0,y:0};paths=new WeakMap;photoShow()}
@@ -45,7 +47,7 @@ function paint(){
  for(const s of groups()){
   const kind=kindOf(s),mine=sel.includes(s);if((kind==='rib'&&!ribsOn||kind==='line')&&!mine)continue;
   const lit=kind==='hole'||kind==='rib'||rowOf(s)?.on,color=COLORS[kind],{path}=shape(s);
-  if(s.poly){c.fillStyle=color;c.globalAlpha=mine?.26:lit?.1:.03;c.fill(path,'evenodd')}
+  if(s.poly||s.g!==1){c.fillStyle=color;c.globalAlpha=mine?.26:lit?.1:.03;c.fill(path,'evenodd')}
   c.globalAlpha=mine?1:lit?.85:.45;c.strokeStyle=mine?'#fff':color;c.lineWidth=(mine?2.2:1.3)*u;c.setLineDash(lit?[]:[5*u,5*u]);c.stroke(path)
  }
  c.setLineDash([]);c.globalAlpha=1;
@@ -58,9 +60,9 @@ const palmShown=()=>{const ids=new Set(sel.map(palmOf));return ids.size===1?tabl
 
 function pick(p){
  const reach=7*dot(),lines=ribsOn?groups().filter(s=>kindOf(s)==='rib'&&toLine(shape(s).l,p)<reach):[];if(lines.length)return lines.at(-1);
- const size=s=>{const b=shape(s).box;return (b[2]-b[0])*(b[3]-b[1])};return groups().filter(s=>s.poly&&within(s,p)).sort((a,b)=>size(a)-size(b))[0]
+ const size=s=>{const b=shape(s).box;return (b[2]-b[0])*(b[3]-b[1])};return groups().filter(s=>(s.poly||s.g!==1)&&within(s,p)).sort((a,b)=>size(a)-size(b))[0]
 }
-function select(l,palm=''){sel=l;spot=-1;selPalm=palm;editorTell()}
+function select(l,palm=''){nudgeAt=0;sel=l;spot=-1;selPalm=palm;editorTell()}
 draw.onpointerdown=e=>{
  if(e.button>1)return;draw.focus({preventScroll:true});try{draw.setPointerCapture(e.pointerId)}catch{}const p=at(e),from=[e.clientX,e.clientY];
  if(space||e.button===1){e.preventDefault();return grab={what:'pan',from,was:{...view}}}
@@ -146,9 +148,10 @@ function drawEnd(){
  setTool('select')
 }
 const middle=p=>[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];
+const FULL='There are '+PALMS_MAX+' palms already, the most there can be.',used=id=>table().surfaces.some(r=>r.palm===id)||table().guides.some(r=>r.palm===id);
 function addPalm(name,role='far'){
- const l=table().palms,used=id=>table().surfaces.some(r=>r.palm===id)||table().guides.some(r=>r.palm===id);
- if(l.length>=PALMS_MAX){const i=l.findIndex(p=>!used(p.id));if(i<0){say('There are '+PALMS_MAX+' palms already, the most there can be.');return l.at(-1)}l.splice(i,1)}
+ const l=table().palms;
+ if(l.length>=PALMS_MAX){const i=l.findIndex(p=>!used(p.id));if(i<0){say(FULL+' The part belongs to “'+l.at(-1).name+'”.');return l.at(-1)}l.splice(i,1)}
  let n=name,i=2;while(l.some(p=>p.name===n))n=name+' '+i++;const p={id:freeId(l,'p'),name:n,hub:null,role};l.push(p);return p
 }
 function palmFor(p,what){
@@ -175,9 +178,11 @@ function ribsFor(s,palm){
   if(!put([c[0]+d[0]*lo,c[1]+d[1]*lo],c,[c[0]+d[0]*hi,c[1]+d[1]*hi]))return;const left=bare();if(left.length>=open.length)return;open=left
  }
 }
+// Leaves that are to be lit and are far from every rib get theirs.
+function ribsForAll(){for(const s of sel){const r=rowOf(s),p=r&&table().palms.find(p=>p.id===r.palm);if(p&&r.on&&r.kind==='leaf')ribsFor(s,p)}}
 /** What the parts cover together, as outlines traced dot by dot: the holes in them come back as holes. Slits thinner than the soft edge of a cut are closed. */
 function united(l){
- const k=step(),b=l.map(s=>shape(s).box),x0=Math.min(...b.map(b=>b[0])),y0=Math.min(...b.map(b=>b[1])),w=Math.min(4000,Math.ceil((Math.max(...b.map(b=>b[2]))-x0)*k)+3),h=Math.min(4000,Math.ceil((Math.max(...b.map(b=>b[3]))-y0)*k)+3);
+ const b=l.map(s=>shape(s).box),x0=Math.min(...b.map(b=>b[0])),y0=Math.min(...b.map(b=>b[1])),x1=Math.max(...b.map(b=>b[2])),y1=Math.max(...b.map(b=>b[3])),k=Math.min(step(),4000/Math.max(x1-x0,y1-y0)),w=Math.ceil((x1-x0)*k)+3,h=Math.ceil((y1-y0)*k)+3;
  const c=make(w,h).getContext('2d',{willReadFrequently:true});c.setTransform(k,0,0,k,1-x0*k,1-y0*k);c.fillStyle=c.strokeStyle='#fff';c.lineWidth=2.5/k;for(const s of l){c.fill(shape(s).path,'evenodd')}
  const d=c.getImageData(0,0,w,h).data,on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[4*(y*w+x)+3]>127,next=new Map,put=(a,b)=>{const q=next.get(a);q?q.push(b):next.set(a,[b])},v=w+1;
  // Each side of a lit dot that has a dark one beside it, clockwise around the lit one.
@@ -199,6 +204,10 @@ function united(l){
 const joinable=()=>{const l=sel.filter(rowOf);return l.length>1&&l.every(s=>rowOf(s).kind===rowOf(l[0]).kind&&rowOf(s).on===rowOf(l[0]).on)?l:null};
 function join(){
  const l=joinable();if(!l)return;const {outer,holes}=united(l);if(!outer.length)return;
+ // A hole becomes a cutout, and a cutout darkens whatever stands in it.
+ const others=groups().filter(s=>!l.includes(s)&&s.g===0&&rowOf(s)),inIt=others.find(s=>holes.some(p=>{const hole={p,poly:true},[a,b,c,d]=shape(hole).box;let n=0,all=0;for(let y=0;y<24;y++)for(let x=0;x<24;x++){const q=[a+(x+.5)*(c-a)/24,b+(y+.5)*(d-b)/24];if(within(hole,q)){all++;if(within(s,q))n++}}return n>all*.03}));
+ if(inIt)return say('Not joined: “'+inIt.n+'” shows through a hole between them and would go dark.');
+
  change(()=>{
   const row=rowOf(l[0]),palm=palmName(row.palm),names=l.map(s=>s.n),place=groups().indexOf(l[0]);proj.mask.groups=groups().filter(s=>!l.includes(s));table().surfaces=table().surfaces.filter(r=>!names.includes(r.contour));
   sel=outer.map((p,i)=>{const s={n:freeName(palm+' · '+DRAWN[row.kind].toLowerCase()),g:0,poly:true,p};groups().splice(place+i,0,s);table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:row.kind,palm:row.palm,on:row.on});return s});
@@ -216,7 +225,7 @@ function drop(){
 function turn(scale,angle){
  if(!sel.length)return;
  change(()=>{const p=table().palms.find(q=>q.id===selPalm),b=sel.map(s=>shape(s).box),c=p?.hub??[(Math.min(...b.map(b=>b[0]))+Math.max(...b.map(b=>b[2])))/2,(Math.min(...b.map(b=>b[1]))+Math.max(...b.map(b=>b[3])))/2],x=Math.cos(angle)*scale,y=Math.sin(angle)*scale;
-  for(const s of sel)s.p=s.p.map(q=>[...round([c[0]+(q[0]-c[0])*x-(q[1]-c[1])*y,c[1]+(q[0]-c[0])*y+(q[1]-c[1])*x]),...q.slice(2)])})
+  for(const s of sel)s.p=s.p.map(q=>[...round([c[0]+(q[0]-c[0])*x-(q[1]-c[1])*y,c[1]+(q[0]-c[0])*y+(q[1]-c[1])*x]),...q.slice(2).map(r=>r*scale)])})
 }
 
 function setTool(t){tool=t;stroke=null;if(t==='rib')ribsOn=true;editorTell()}
@@ -251,25 +260,33 @@ const press=(id,run)=>$(id).onclick=()=>{$(id).blur();run()};
 press('undoBtn',undo);press('redoBtn',redo);press('zoomIn',()=>zoom(1.4));press('zoomOut',()=>zoom(1/1.4));press('zoomFit',()=>{view={k:1,x:0,y:0};repaint()});
 press('dimOn',()=>{dimOn=!dimOn;play=dimOn?'align':'setup';editorTell()});press('dimOne',()=>{dimOne=!dimOne;editorTell()});press('ribsOn',()=>{ribsOn=!ribsOn;editorTell()});
 press('bigger',()=>turn(1.03,0));press('smaller',()=>turn(1/1.03,0));press('turnL',()=>turn(1,-Math.PI/90));press('turnR',()=>turn(1,Math.PI/90));press('delBtn',()=>{spot=-1;drop()});
-press('joinBtn',join);press('partOn',()=>{const l=sel.map(rowOf).filter(Boolean);if(l.length)change(()=>{const on=!l.every(r=>r.on);for(const r of l)r.on=on})});
+press('joinBtn',join);press('partOn',()=>{const l=sel.map(rowOf).filter(Boolean);if(l.length)change(()=>{const on=!l.every(r=>r.on);for(const r of l)r.on=on;ribsForAll()})});
 press('allOfPalm',()=>{const p=palmShown();if(p)select(groups().filter(s=>palmOf(s)===p.id),p.id)});
-$('nameIn').onchange=()=>{const s=sel[0],n=$('nameIn').value.trim();if(!s||!n||n===s.n)return editorTell();if(groups().some(q=>q!==s&&q.n===n)){say('Another part has this name.');return editorTell()}change(()=>{const r=rowOf(s),g=guideOf(s);s.n=n;if(r)r.contour=n;if(g)g.line=n})};
+$('nameIn').onchange=()=>{const s=sel[0],n=$('nameIn').value.trim();if(!s||!n||n===s.n)return editorTell();if(taken(n,s)){say('Another part has this name.');return editorTell()}change(()=>{for(const r of table().surfaces)if(r.contour===s.n)r.contour=n;for(const g of table().guides)if(g.line===s.n)g.line=n;s.n=n})};
 $('palmIn').onchange=()=>{
- const to=$('palmIn').value;change(()=>{
+ const to=$('palmIn').value;$('palmIn').blur();if(to==='new'&&table().palms.length>=PALMS_MAX&&table().palms.every(p=>used(p.id))){say(FULL);return editorTell()}
+ change(()=>{
   const id=to==='new'?addPalm('Palm').id:to;
   for(const s of sel){
-   const r=rowOf(s)??guideOf(s);if(!id){table().surfaces=table().surfaces.filter(q=>q!==r);table().guides=table().guides.filter(q=>q!==r);continue}
-   if(r)r.palm=id;else if(s.g===0&&s.poly)table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:'leaf',palm:id,on:true});else if(!s.poly)table().guides.push({id:freeId(table().guides,'g'),line:s.n,palm:id})
+   const r=rowOf(s)??guideOf(s);if(!id){table().surfaces=table().surfaces.filter(q=>q.contour!==s.n);table().guides=table().guides.filter(q=>q.line!==s.n);continue}
+   if(r)r.palm=id;else if(s.g===0)table().surfaces.push({id:freeId(table().surfaces,'s'),contour:s.n,kind:'leaf',palm:id,on:true});else if(!s.poly)table().guides.push({id:freeId(table().guides,'g'),line:s.n,palm:id})
   }
- });$('palmIn').blur()
+  ribsForAll()
+ })
 };
-$('kindIn').onchange=()=>{const l=sel.map(rowOf).filter(Boolean),kind=$('kindIn').value;change(()=>{for(const r of l)r.kind=kind;if(kind==='leaf')for(const s of sel)ribsFor(s,table().palms.find(p=>p.id===palmOf(s)))});$('kindIn').blur()};
+$('kindIn').onchange=()=>{const l=sel.map(rowOf).filter(Boolean),kind=$('kindIn').value;change(()=>{for(const r of l)r.kind=kind;ribsForAll()});$('kindIn').blur()};
 $('palmName').onchange=()=>{const p=palmShown(),n=$('palmName').value.trim();if(p&&n)change(()=>{p.name=n});else editorTell()};
 $('roleIn').onchange=()=>{const p=palmShown();if(p)change(()=>{p.role=$('roleIn').value});$('roleIn').blur()};
 for(const [id,key,by] of [['mx','dx',1],['my','dy',1],['mz','zoom',100]])$(id).onchange=()=>{const v=+$(id).value/by;if($(id).value!==''&&Number.isFinite(v)&&v!==proj.mask[key])change(()=>{proj.mask[key]=v});else editorTell()};
 for(const [id,key] of [['fitTrunk','trunk'],['fitLeaf','leaf'],['fitFade','fade']]){$(id).oninput=()=>$(id+'O').textContent=$(id).value+' px';$(id).onchange=()=>{$(id).blur();change(()=>{table().fit[key]=+$(id).value})}}
 $('photoLight').oninput=()=>{$('photoO').textContent=$('photoLight').value+'%';repaint()};$('photoLight').onchange=()=>$('photoLight').blur();$('photoLight').oninput();
 
+// What depends on the finished map. It comes a moment after an edit, when something may be being typed already.
+function mapTell(){
+ $('approvedO').textContent=!projecting()?'No projector window':approvalFault()||'Approved for this projector';$('approve').disabled=!projecting();
+ const dark=groveAir?.key===groveKey()?sel.filter(s=>rowOf(s)?.on&&!groveAir.lit[table().surfaces.indexOf(rowOf(s))]):[];
+ $('darkHint').hidden=!dark.length;$('darkHint').textContent=dark.length?(sel.length>1?dark.length+' of these get':'It gets')+' no light: too thin for its distance from the edge, behind another part, or far from every rib.':''
+}
 // Everything beside the picture, from what is.
 function editorTell(){
  if(!editing)return;repaint();
@@ -277,7 +294,7 @@ function editorTell(){
  for(const b of document.querySelectorAll('[data-tool]'))active(b,b.dataset.tool===tool);draw.style.cursor=tool==='select'?'default':'crosshair';
  $('undoBtn').disabled=!undoList.length;$('redoBtn').disabled=!redoList.length;sw('dimOn',dimOn);sw('dimOne',dimOne);sw('ribsOn',ribsOn);$('dimOne').disabled=!dimOn;
  alignPart=dimOne&&rows.length===1&&one?table().surfaces.indexOf(rows[0])+1:-1;
- $('approvedO').textContent=!projecting()?'No projector window':approvalFault()||'Approved for this projector';$('approve').disabled=!projecting();
+ mapTell();
  $('partName').textContent=!sel.length?'Nothing selected':one?{leaf:'Leaves',trunk:'Trunk',hole:'Cutout',rib:'Rib',line:'Line for the creatures',none:'Not a palm part'}[kindOf(one)]:p?p.name+' · '+sel.length+' parts':sel.length+' parts';
  $('partOn').hidden=!rows.length;sw('partOn',rows.length&&rows.every(r=>r.on));$('partHint').hidden=!!sel.length;$('partBody').hidden=!sel.length;$('nameIn').parentElement.hidden=!one;if(one)$('nameIn').value=one.n;
  $('palmIn').replaceChildren(...[['','— none, no light —'],...table().palms.map(p=>[p.id,p.name]),['new','New palm']].map(([v,t])=>new Option(t,v)));$('palmIn').value=same(sel.map(palmOf));$('palmIn').parentElement.hidden=sel.some(s=>s.g===2);

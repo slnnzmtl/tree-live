@@ -282,6 +282,68 @@ test("joined parts light what they lit apart, a palm moves as a whole, and names
   assert.deepEqual(await p.eval("[palmShown().hub[1]-hub[1],sel.find(s=>!s.poly).p[0][1]-tip[1]].map(v=>Math.round(v*9.375))"), [100, 100]);
 });
 
+test("what Tree Live leaves in a file is lit where the editor shows it, and as it shows it", async () => {
+  const p = await open();
+  // Zone width, a zone that is off, a row of a contour that is gone, a line with a width.
+  await p.eval(`window.wide=JSON.parse(PALMS);wide.mask.width=[1.3,1,1.2];wide.mask.on=[false,true,true];wide.player.surfaces.push({id:'old',contour:'Crown · leaves',kind:'leaf',palm:wide.player.palms[0].id,on:true});openProject(wide);setEditing(true);0`); await p.until(settled);
+  assert.deepEqual(await p.eval("proj.mask.width"), [1, 1, 1]); assert.equal(await p.eval("play"), "align", "the mask is open and its dim light is on");
+  const out = await p.eval("(()=>{const c=make(W,H).getContext('2d'),k=step();c.setTransform(k,0,0,k,960+proj.mask.dx-1024*k,540+proj.mask.dy-640*k);c.lineWidth=3/k;for(const s of groups())if(s.g===0){c.fill(shape(s).path,'evenodd');c.stroke(shape(s).path)}const d=c.getImageData(0,0,W,H).data;let out=0,lit=0;for(let i=0;i<W*H;i++)if(groveAir.permit[i]){lit++;if(!d[4*i+3])out++}return {out,lit}})()"); assert.equal(out.out, 0); assert.ok(out.lit > 1e6);
+  // A new part does not take the name of the old row, so its switch is its light.
+  await p.eval("table().palms[0].name='Crown';setTool('leaf')"); await p.eval("select([groups().find(s=>palmOf(s)===table().palms[0].id&&s.g===0)])"); await mouse(p, circle(1290, 350, 60)); await p.until(settled); assert.notEqual(await p.eval("sel[0].n"), "Crown · leaves"); assert.ok(await allowed(p, 1290, 350) > 0);
+  await p.eval("$('partOn').click()"); await p.until(settled); assert.equal(await allowed(p, 1290, 350), 0);
+  // Two rows for one part in the file: the first one counts.
+  await p.eval("change(()=>{table().surfaces.push({...rowOf(sel[0]),id:'twice',on:true})})"); await p.until(settled); assert.equal(await allowed(p, 1290, 350), 0);
+  // A line with a width is a part like the others.
+  await p.eval("setEditing(false);window.line=newProject('Line');line.mask.groups=[{n:'Trunk',g:0,poly:false,p:[[900,200,40],[900,700,40],[900,1100,40]]}];openProject(line);setEditing(true);0"); await p.until(settled); await mouse(p, [[844, 540]]); assert.equal(await p.eval("sel[0]?.n"), "Trunk"); assert.ok(await allowed(p, 844, 540) > 0);
+  assert.deepEqual(p.errors, []);
+});
+
+test("a filled contour without ribs is lit when it is switched on, and a part that stays dark says why", async () => {
+  const p = await open(); await p.eval("window.bare=newProject('Bare');bare.mask.groups=[{n:'Leaf',g:0,poly:true,p:[[400,300],[1500,300],[1500,900],[400,900]]}];openProject(bare);setEditing(true);select([groups()[0]]);if(!rowOf(sel[0])){$('palmIn').value='new';$('palmIn').onchange()}else if(!rowOf(sel[0]).on)$('partOn').click();0"); await p.until(settled);
+  assert.ok(await p.eval("groveAir.total") > 2e5); assert.equal(await p.eval("$('darkHint').hidden"), true);
+  await p.eval("$('fitLeaf').value=60;$('fitLeaf').onchange();setTool('leaf')"); await mouse(p, circle(1750, 200, 40)); await p.until(settled); assert.match(await p.eval("$('darkHint').hidden?'':$('darkHint').textContent"), /no light/);
+  assert.deepEqual(p.errors, []);
+});
+
+test("the editor keeps every step and leaves nothing half done", async () => {
+  const p = await edit(); await p.eval("select([groups().find(s=>s.n==='Front trunk left')]);window.was=stateNow();0");
+  // A move after Undo is a step of its own.
+  await p.press("ArrowRight"); await p.eval("undo()"); await p.press("ArrowRight"); assert.deepEqual(await p.eval("[undoList.length,redoList.length]"), [1, 0]); await p.eval("undo()"); assert.equal(await p.eval("stateNow()===was"), true);
+  // Text that is being typed stays when the map comes.
+  await p.eval("change(()=>{proj.mask.dx=3});$('nameIn').focus();$('nameIn').value='Half a na';0"); await p.until(settled); assert.equal(await p.eval("$('nameIn').value"), "Half a na"); await p.eval("$('nameIn').value=sel[0].n;$('nameIn').blur()");
+  // Leaves out of a trunk with a cutout selected beside it.
+  await p.eval("select([groups().find(s=>s.n==='Front trunk left'),groups().find(s=>s.g===2)]);$('kindIn').value='leaf';$('kindIn').onchange();0"); await p.until(settled); assert.equal(await p.eval("rowOf(groups().find(s=>s.n==='Front trunk left')).kind"), "leaf"); await p.eval("undo()");
+  // No thirteenth palm, and the part stays where it was.
+  await p.eval("change(()=>{while(table().palms.length<PALMS_MAX){const q=addPalm('More');table().surfaces.push({id:freeId(table().surfaces,'s'),contour:'gone '+q.id,kind:'leaf',palm:q.id,on:false})}});select([groups().find(s=>s.n==='Front trunk left')]);window.of=palmOf(sel[0]);$('palmIn').value='new';$('palmIn').onchange();0"); assert.equal(await p.eval("palmOf(sel[0])===of&&table().palms.length===PALMS_MAX"), true); assert.match(await p.eval("$('msg').textContent"), /the most there can be/);
+  assert.deepEqual(p.errors, []);
+});
+
+test("parts around another one are not joined, and parts larger than the picture are joined whole", async () => {
+  const p = await open(); const ring = (from, to) => JSON.stringify([...circle(1024, 640, 300, 30, from, to), ...circle(1024, 640, 200, 30, to, from)]);
+  await p.eval(`window.two=newProject('Ring');two.mask.groups=[{n:'A',g:0,poly:true,p:${ring(-1.7, 1.7)}},{n:'B',g:0,poly:true,p:${ring(1.4, 4.9)}},{n:'T',g:0,poly:true,p:[[1000,500],[1050,500],[1050,780],[1000,780]]}];openProject(two);setEditing(true);table().palms=[{id:'p1',name:'P',hub:null,role:'far'}];table().surfaces=['A','B','T'].map((n,i)=>({id:'s'+(i+1),contour:n,kind:n==='T'?'trunk':'leaf',palm:'p1',on:true}));select(groups().slice(0,2));$('joinBtn').click();0`);
+  assert.equal(await p.eval("groups().length"), 3); assert.match(await p.eval("$('msg').textContent"), /Not joined: “T”/);
+  await p.eval("select([groups()[2]]);drop();select(groups().slice(0,2));$('joinBtn').click();0"); assert.deepEqual(await p.eval("groups().map(s=>s.g)"), [0, 2]);
+  await p.eval("undo();change(()=>{proj.mask.zoom=4;groups()[0].p=[[0,0],[1500,0],[1500,90],[0,90]];groups()[1].p=[[1400,0],[2900,0],[2900,90],[1400,90]]});select(groups().slice(0,2));window.ends=[shape(sel[0]).box[0],shape(sel[1]).box[2]];$('joinBtn').click();0");
+  assert.equal(await p.eval("groups().filter(s=>s.g===0).length"), 1); assert.ok(await p.eval("Math.abs(shape(groups()[0]).box[0]-ends[0])<4&&Math.abs(shape(groups()[0]).box[2]-ends[1])<4")); assert.deepEqual(p.errors, []);
+});
+
+test("only Stop ends the show, Blackout is not lifted by the space bar, and a creature from a newer version does not stop it", async () => {
+  const p = await open(); await p.eval("setPlay('show');$('tabShow').click()"); assert.equal(await p.eval("play"), "show");
+  await p.eval("$('black').focus();$('black').click()"); assert.equal(await p.eval("document.activeElement===$('black')"), false); await p.eval("$('black').click()");
+  await p.eval("creSet({on:true,mode:'auto'});proj.show.creatures.auto={...creatureShow0(),cast:32,kinds:['watcher','dragon']};cre.auto=proj.show.creatures.auto;proj.show.sliders.tempo=0;palmBeat=31;creWas=31;palmBeat=33;creatureFrame(.05);for(let i=0;i<60;i++)creatureFrame(.05);0"); assert.equal(await p.eval("cre.kind"), "watcher"); assert.ok((await p.eval("light()")).lit > 0);
+  // B in a list is Blackout, in a name it is a letter. The mask is not edited from the projector window.
+  await p.eval("setPlay('setup');setTempo(120);setEditing(true);select([groups().find(s=>s.n==='Front trunk left')]);window.key=(id,code,w)=>keyDown.call(w??window,{code,target:$(id),preventDefault(){}});key('roleIn','KeyB')"); assert.equal(await p.eval("black"), true); await p.eval("key('roleIn','KeyB');key('nameIn','KeyB')"); assert.equal(await p.eval("black"), false);
+  await p.eval("projection=document.createElement('iframe');window.n=groups().length;key('stage','Delete',projection);key('stage','Space',projection);projection=null;0"); assert.deepEqual(await p.eval("[groups().length===n,space]"), [true, false]);
+  assert.deepEqual(p.errors, []);
+});
+
+test("a kept project that cannot be opened is put aside and not written over", async () => {
+  const p = await open(); await p.eval("keepNow().then(()=>store('readwrite',s=>{s.delete('aside');return s.put({project:'{\"format\":\"newer\"}',filed:''},'project')})).then(()=>0)"); await p.reload(); await stand(); await p.until(settled);
+  assert.equal(await p.eval("proj.name"), "Palms"); assert.match(await p.eval("$('msg').textContent"), /put aside/);
+  await p.eval("changed();keepNow().then(()=>keepNow()).then(()=>0)"); assert.deepEqual(await p.eval("store('readonly',s=>s.get('aside'))"), ['{"format":"newer"}']); assert.equal(await p.eval("$('asideBtn').hidden"), false); assert.match(await p.eval("store('readonly',s=>s.get('project')).then(k=>k.project)"), /treelive/);
+  await p.eval("store('readwrite',s=>s.delete('aside')).then(()=>0)"); assert.deepEqual(p.errors, []);
+});
+
 test("a mask and its photo are there after a reload, black and stopped, with Blackout still on, and a saved file opens in Tree Live's reader", async () => {
   const p = await edit(); await p.eval("change(()=>{proj.mask.dx=33;proj.name='Night'});$('black').click();0"); await p.eval("keepNow().then(()=>0)"); await p.reload(); await stand(); await p.until(settled);
   assert.deepEqual(await p.eval("[proj.name,proj.mask.dx,!!proj.photo,editing,play,black,unsaved(),light().lit]"), ["Night", 33, true, false, "setup", true, true, 0]);

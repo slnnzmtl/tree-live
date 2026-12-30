@@ -3,7 +3,7 @@
 </style></head><body>
 <header><strong>PALM LIVE</strong>
 <div class="menu"><button id="fileBtn" aria-haspopup="true" aria-expanded="false" title="Open, save, another photo"><span id="projName"></span><i id="unsaved" hidden title="There are changes that are in no file"></i> ▾</button>
-<div id="fileMenu" class="pop" hidden><button id="openBtn">Open…</button><button id="saveBtn">Save…</button><button id="palmsBtn">The palms this app came with</button><button id="newBtn">New, from a photo…</button><button id="photoBtn">Another photo for this mask…</button></div></div>
+<div id="fileMenu" class="pop" hidden><button id="openBtn">Open…</button><button id="saveBtn">Save…</button><button id="palmsBtn">The palms this app came with</button><button id="newBtn">New, from a photo…</button><button id="photoBtn">Another photo for this mask…</button><button id="asideBtn" hidden>What was put aside, as files</button></div></div>
 <nav role="tablist"><button id="tabShow" role="tab">Show</button><button id="tabMask" role="tab">Mask</button></nav>
 <span id="air" class="air" role="status"></span>
 <button id="screen">Projector ↗</button><button id="black" class="danger">Blackout · B</button>
@@ -42,6 +42,7 @@
 <div class="row"><span id="approvedO" class="note"></span><button id="approve" class="push" title="The light lies on the palms: allow this projector and this mask">Approve</button></div></section>
 <section class="card" id="partCard"><div class="row"><h3 id="partName">Nothing selected</h3><button id="partOn" class="switch push" role="switch" aria-checked="false" title="A part that is off gets no light">Lit<i class="tgl"></i></button></div>
 <p class="note" id="partHint">Click a part in the picture or in the list. Scroll moves the picture, pinch or Ctrl + scroll zooms.</p>
+<p class="note" id="darkHint" hidden></p>
 <div id="partBody" hidden><label class="field"><span>Name</span><input id="nameIn" maxlength="200"></label>
 <label class="field"><span>Palm</span><select id="palmIn"></select></label><label class="field"><span>Is</span><select id="kindIn"><option value="leaf">Leaves</option><option value="trunk">Trunk</option></select></label>
 <div class="chips"><button id="bigger">Larger</button><button id="smaller">Smaller</button><button id="turnL" aria-label="Turn left">↺</button><button id="turnR" aria-label="Turn right">↻</button><button id="allOfPalm" title="Every part and rib of this palm">Whole palm</button><button id="joinBtn" title="The selected parts become one outline">Join</button><button id="delBtn" class="danger">Delete</button></div></div>
