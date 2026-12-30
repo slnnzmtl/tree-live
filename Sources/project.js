@@ -81,24 +81,45 @@ const BANKS_MAX=8,banksShape=listOf((v,at)=>{
 // The creature over the tree. A show that leaves it as the program starts it, off, does without the field. A kind from a newer version is let through: it opens switched off, see applyCreatures.
 // What came later may be missing: then it is as the program starts it.
 const later=(key,check)=>(v,at)=>v===undefined?creatures0()[key]:check(v,at);
+// The show on Auto that Palm Live knows is a block of its own, left out while everything in it is off. A file with only that block says there when the creature acts.
+const creatureKind=is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40);
+const creatureAuto=(v,at)=>{const o=fields({acts:oneOf(creatureEvery),bass:yesNo,cast:oneOf(creatureCasts),order:oneOf(creatureOrders),kinds:listOf(creatureKind,0,100)})(v,at);is('kinds, each once',l=>new Set(l).size===l.length)(o.kinds,at+'.kinds');return o};
+const withShow=check=>(v,at)=>{
+ const o=check(v,at);if(v.auto===undefined)return o;
+ const a=creatureAuto(v.auto,at+'.auto');if(v.acts===undefined)o.acts=actsOfShow(a);if(JSON.stringify(a)!==JSON.stringify(creatureShow0()))o.auto=a;return o
+};
 // How far a kick moves it is the one thing a new show starts with and an older file does not get: it would look different.
-const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo,color:later('color',oneOf(creatureColors)),hue:later('hue',inRange(...creatureRanges.hue)),onBeat:later('onBeat',yesNo),hitsTree:later('hitsTree',yesNo),mood:later('mood',oneOf(creatureMoods)),acts:later('acts',oneOf(creatureActs)),response:(v,at)=>v===undefined?0:inRange(...creatureRanges.response)(v,at)});
+const creaturesShape=withShow(fields({on:yesNo,kind:creatureKind,mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo,color:later('color',oneOf(creatureColors)),hue:later('hue',inRange(...creatureRanges.hue)),onBeat:later('onBeat',yesNo),hitsTree:later('hitsTree',yesNo),mood:later('mood',oneOf(creatureMoods)),acts:later('acts',oneOf(creatureActs)),response:(v,at)=>v===undefined?0:inRange(...creatureRanges.response)(v,at)}));
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
 // “Stage response”: a show without it, at 0, has no field.
 const stageShape=inRange(0,100),putStage=(show,v)=>{if(v)show.stage=v;else delete show.stage};
+// Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
+const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
  tree:queued(fields({sound:yesNo,bassImpulse:yesNo,...laneShape(programs.length),...treeHand,manual:queued(fields(treeHand))})),
- background:queued(fields({on:yesNo,mode:whole(0,backNames.length-1),follow:yesNo,sound:yesNo,sets:listOf(fields(Object.fromEntries(backSliders.map((k,i)=>[k,inRange(...backRanges[i])]))),backNames.length),
-  ...laneShape(backPrograms.length),memo:listOf(yesNo,2),...backHand,pairs:listOf(whole(0,backNames.length-1),names.length),shifts:listOf(inRange(-180,180),names.length),manual:queued(fields(backHand))})),
+ background:insideToo(queued(fields({on:yesNo,mode:whole(0,backNames.length-1),follow:yesNo,sound:yesNo,sets:listOf(fields(Object.fromEntries(backSliders.map((k,i)=>[k,inRange(...backRanges[i])]))),backNames.length),
+  ...laneShape(backPrograms.length),memo:listOf(yesNo,2),...backHand,pairs:listOf(whole(0,backNames.length-1),names.length),shifts:listOf(inRange(-180,180),names.length),manual:queued(fields(backHand))}))),
  accents:fields({entry:oneOf(fxChoices.entry),rate:oneOf(fxChoices.rate),duty:inRange(5,90),dark:inRange(0,100),color:oneOf(fxChoices.color),layer:oneOf(fxChoices.layer)}),
  parts:fields({tree:yesNo,circles:yesNo})
 };
-const projectShape=fields({
+// What Palm Live knows about a mask: which contours are palms, what the light follows on them, and how far inside it stays. Only a project that was in Palm Live carries the field; Tree Live keeps it as it is.
+const slug=is('1 to 12 small letters and digits',v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v));
+const eachOnce=(l,at)=>{is('ids, each once',l=>new Set(l.map(x=>x.id)).size===l.length)(l,at);return l};
+const playerShape=(v,at)=>{
+ const o=fields({fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
+  palms:listOf(fields({id:slug,name:label(1),hub:orNull(listOf(place,2)),role:oneOf(palmRoles)}),0,PALMS_MAX),
+  surfaces:listOf(fields({id:slug,contour:label(0),kind:oneOf(['trunk','leaf']),palm:slug,on:yesNo}),0,150),guides:listOf(fields({id:slug,line:label(0),palm:slug}),0,100)})(v,at);
+ for(const k of ['palms','surfaces','guides'])eachOnce(o[k],at+'.'+k);
+ for(const k of ['surfaces','guides'])o[k].forEach((r,i)=>is('one of the palms',p=>o.palms.some(q=>q.id===p))(r.palm,at+'.'+k+'['+i+'].palm'));
+ return o
+};
+const withPlayer=check=>(v,at)=>{const p=check(v,at);if(v.player!==undefined)p.player=playerShape(v.player,'player');return p};
+const projectShape=withPlayer(fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
  output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));if(v.stage!==undefined)putStage(s,stageShape(v.stage,at+'.stage'));return s}
-});
+}));
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
 // Version 1 had no items: every scene of a queue takes the queue's length and its own pair.
@@ -149,13 +170,13 @@ const treeTo=s=>({...queueTo(s.route,s.items),order:s.order,auto:String(s.span),
 const backHandFrom=s=>({...queueFrom(s.route,s.own,false),order:s.order,link:s.link,span:+s.span,motion:s.motion,period:+s.period,depth:s.depth,fade:+s.fade});
 function backFrom(o){
  const a=o.auto;
- return {on:o.on,mode:o.mode,follow:o.follow,sound:o.snd,sets:o.sets.map(s=>Object.fromEntries(backSliders.map((k,i)=>[k,s[i]]))),
+ return {on:o.on,...(o.inside===true?{inside:true}:{}),mode:o.mode,follow:o.follow,sound:o.snd,sets:o.sets.map(s=>Object.fromEntries(backSliders.map((k,i)=>[k,s[i]]))),
   seq:a.seq,mod:a.mod,profile:a.profile,dirty:a.dirty,memo:a.memo.slice(),...backHandFrom(a),pairs:a.pairs.slice(),shifts:a.shifts.slice(),manual:backHandFrom(a.man)}
 }
 const backHandOf=({route,items,order,link,span,motion,period,depth,fade})=>({route,items,order,link,span,motion,period,depth,fade});
 function backTo(b){
  const {seq,mod,profile,dirty,memo,pairs,shifts,manual}=b,hand=({items,...s})=>({...s,...queueTo(s.route,items)});
- return clone({on:b.on,mode:b.mode,follow:b.follow,snd:b.sound,sets:b.sets.map(s=>backSliders.map(k=>s[k])),auto:{seq,mod,memo,profile,dirty,...hand(backHandOf(b)),pairs,shifts,man:hand(manual)}})
+ return clone({on:b.on,...(b.inside?{inside:true}:{}),mode:b.mode,follow:b.follow,snd:b.sound,sets:b.sets.map(s=>backSliders.map(k=>s[k])),auto:{seq,mod,memo,profile,dirty,...hand(backHandOf(b)),pairs,shifts,man:hand(manual)}})
 }
 // What applyConfig takes. The strobe is off: a project has no place for it.
 function projectSettings(p){
@@ -283,7 +304,7 @@ function validBackMan(s){
 function validBack(o){
  try{
   const a=o.auto;
-  return typeof o.on==='boolean'&&typeof o.follow==='boolean'&&typeof o.snd==='boolean'&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<backDefaults.length&&Array.isArray(o.sets)&&o.sets.length===backDefaults.length&&o.sets.every(s=>Array.isArray(s)&&s.length===backIds.length&&s.every((v,i)=>Number.isFinite(v)&&v>=backRanges[i][0]&&v<=backRanges[i][1]))&&
+  return typeof o.on==='boolean'&&typeof o.follow==='boolean'&&typeof o.snd==='boolean'&&(o.inside===undefined||typeof o.inside==='boolean')&&Number.isInteger(o.mode)&&o.mode>=0&&o.mode<backDefaults.length&&Array.isArray(o.sets)&&o.sets.length===backDefaults.length&&o.sets.every(s=>Array.isArray(s)&&s.length===backIds.length&&s.every((v,i)=>Number.isFinite(v)&&v>=backRanges[i][0]&&v<=backRanges[i][1]))&&
    typeof a.seq==='boolean'&&typeof a.mod==='boolean'&&typeof a.dirty==='boolean'&&a.memo.every(x=>typeof x==='boolean')&&validBackMan(a)&&validBackMan(a.man)&&
    backInts(a.pairs,backNames.length)&&a.pairs.length===names.length&&Array.isArray(a.shifts)&&a.shifts.length===names.length&&a.shifts.every(x=>Number.isFinite(x)&&x>=-180&&x<=180)&&Number.isInteger(a.profile)&&a.profile>=-1&&a.profile<backPrograms.length
  }catch{return false}

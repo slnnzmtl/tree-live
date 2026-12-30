@@ -533,7 +533,7 @@ test("each layout of Live fits the window from 1280 × 720 on, with nothing cut 
 test("a strobe held with the mouse ends with the release, also when the layout changes meanwhile", async () => {
   const p = await openPage({ still: true, keepMaps: true, dir });
   try {
-    for (const [from, to] of [["standard", "performance"], ["performance", "preview"], ["preview", "standard"]]) {
+    for (const [from, to] of [["standard", "performance"], ["performance", "preview"], ["preview", "simple"], ["simple", "standard"]]) {
       await p.eval(`setLayout('${from}');strobeHold=false`);
       const down = await p.eval(`(()=>{$('strobeF').dispatchEvent(new PointerEvent('pointerdown',{pointerId:7,bubbles:true}));return strobeHold})()`);
       assert.equal(down, true);
@@ -594,6 +594,8 @@ test("L goes through the layouts, the choice is remembered, and Details stay ope
     await p.press("KeyL");
     await p.width(1360, 855);
     await p.until("layoutNow()==='preview'");
+    await p.press("KeyL");
+    assert.deepEqual(await now(), ["simple", "simple"]);
     await p.press("KeyL");
     assert.deepEqual(await p.eval("[[...$('mixer').children].map(e=>e.className+e.id),[...document.querySelector('article').children].map(e=>e.id),[...document.querySelector('.stageRow').children].map(e=>e.className)]"), before);
     await p.eval("localStorage.setItem('treelive2.layout','round')");

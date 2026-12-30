@@ -133,11 +133,11 @@
    "tip5": "output pixels",
    "tip6": "output pixels"
   }},
-  {"name": "clk", "about": "Clock offsets of what is being left", "fields": {
+  {"name": "clk", "about": "Clock offsets of what is being left, and where the background goes", "fields": {
    "scene": "added to clockData.time for the previous scene",
    "back": "added to backA.time for the previous background",
    "reach": "longest connected path along the wood from the root, output pixels; 0 is taken as 2193",
-   "spare2": "unused, 0"
+   "inside": "1 draws the background on the wood instead of around it"
   }},
   {"name": "creA", "about": "Creature: what and where", "fields": {
    "kind": "0 none, 1 watcher, 2 and up the other kinds in the order of creatureKinds in lists.js, drawn from a list of plates",

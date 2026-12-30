@@ -1,10 +1,7 @@
 // The creature in Live: its settings (cre, saved with the show), what a hand is doing right now (creHeld, creDrag, creBy; never saved) and its pose (beastie, in creature-sim.js). One step a frame; the preview, the stills and the next look never move it.
 let cre=creatures0(),beastie=newCreature(7),creLocked=false,creMap=null,creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown=cre.kind;
 // creHeld: the keys that are down, true for those that move the gaze. creBy: what holds the charge. creDrag: the pointer on the picture and what it does.
-const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames=Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),creActs={watcher:'Stare',weaver:'Web',serpent:'Coil',centipede:'Rift',mantis:'Cut',kraken:'Maelstrom',skull:'Gate',scorpion:'Lightning',parasite:'Bloom',leviathan:'Eclipse',wraith:'Procession',swarm:'Moth',santa:'Midnight',mermaid:'Tsunami',leshiy:'Awaken'};
-// The shapes of the plated kinds, made when the first of the two renderers asks for them; creThings is what this frame does with them, empty while none shows, and for the Watcher outside of its act.
-let creMesh=null,creList=null,creThings=new Float32Array(0);
-const creatureMesh=()=>creMesh??=creatureParts(creatureArt.parts,creatureArt.inks);
+const creHeld=new Map,creMoves={KeyH:[-1,0],KeyK:[1,0],KeyU:[0,-1],KeyJ:[0,1]},creNames={...Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),fox:'Flying Fox',crab:'Coconut Crab',spirit:'Palm Spirit'},creActs={watcher:'Stare',weaver:'Web',serpent:'Coil',centipede:'Rift',mantis:'Cut',kraken:'Maelstrom',skull:'Gate',scorpion:'Lightning',parasite:'Bloom',leviathan:'Eclipse',wraith:'Procession',swarm:'Moth',santa:'Midnight',mermaid:'Tsunami',leshiy:'Awaken',gecko:'Tongue',fox:'Dusk',crab:'Crack',spirit:'Monsoon'};
 let creWord='',creBy=null,creDrag=null,crePlan=null,creFold=false,creMore=false,creBarShown='',creSwallow=null;
 const NO_WOOD='Apply a map with wood first.';
 const creInLive=()=>!editing&&!sequencing,creManual=()=>cre.mode==='manual';
@@ -28,6 +25,7 @@ function creSet(o){
  if('mode' in o&&o.mode!==cre.mode){creDrop();creatureLetGoPlan()}
  if('kind' in o&&o.kind!==cre.kind)creDrop();
  if(o.on===false)creDrop();
+ if('acts' in o&&cre.auto)creatureShowTo(cre,showOfActs(o.acts));
  Object.assign(cre,o);creShow()
 }
 // Auto begins by standing still where it is, and the hand takes over there too.
@@ -134,7 +132,7 @@ for(const id in creSliders){
 function creShow(){
  for(const id in creSliders){const v=String(cre[creSliders[id]]);if($(id).value!==v)$(id).value=v;$(id+'O').textContent=v+(id==='creHue'?'°':'%')}
  for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':'),on=cre[key]===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
- for(const id in creSwitches)sw(id,cre[creSwitches[id]]);creBarShown='';creBar()
+ for(const id in creSwitches)sw(id,cre[creSwitches[id]]);creShowSet();creBarShown='';creBar()
 }
 /** Called once a frame too: the row says what is true now. */
 function creBar(){
@@ -154,10 +152,10 @@ function creBar(){
  $('creHint').textContent=!wood?NO_WOOD:!creManual()?'Drag the picture, or press H J K U, to take over.':!cre.on?'Press C to bring it in.':'Point to look, drag to move, H J K U move it, Shift with them moves the gaze.';
  document.body.classList.toggle('creHand',ready);creFit()
 }
-// The row under the picture. What it has no room for goes, the least needed first: the name of the output, the lock and the lunge, then the mode; those are in the menu.
+// The row under the picture. What it has no room for goes, the least needed first: the name of the output, the lock and the lunge, then the mode; those are in the menu. At last only the layout that is on is named, and a click on it goes to the next.
 function creFit(){
  const bar=$('monBar');if(!bar.clientWidth)return;
- const steps=['noTag','noActs','noKeys','noMode','small','tiny'];
+ const steps=['noTag','noActs','noKeys','noMode','small','tiny','lean'];
  for(let i=0;i<=steps.length;i++){
   bar.className=steps.slice(0,i).join(' ');
   const own=[...bar.children].filter(e=>e.id!=='msg'&&e.getClientRects().length),need=own.reduce((n,e)=>n+(e.id==='outTag'?e.scrollWidth:e.offsetWidth)+8,-8);if(need<=bar.clientWidth)break
@@ -173,10 +171,11 @@ function crePlace(){
  m.style.maxHeight=Math.max(120,down?below:above)+'px';m.style.left=Math.max(8,Math.min(b.left,innerWidth-m.offsetWidth-8))+'px';
  m.style.top=(down?b.bottom+6:Math.max(top,b.top-6-Math.min(h,above)))+'px'
 }
-// In Preview the side column is away, so the rest of the settings comes into the menu. It is moved, never copied.
+// In Preview and in Simple the side column is away, so the rest of the settings comes into the menu. It is moved, never copied.
 const creBlock=$('creBlk'),creBlockAt=document.createComment('creatures');creBlock.before(creBlockAt);
+const creBare=()=>['preview','simple'].includes(layoutNow());
 function creMoreShow(on){
- creMore=on&&creFold&&layoutNow()==='preview';const put=creMore?$('creMoreBox'):null;
+ creMore=on&&creFold&&creBare();const put=creMore?$('creMoreBox'):null;
  if(put){if(creBlock.parentNode!==put)put.append(creBlock)}else if(creBlockAt.nextSibling!==creBlock)creBlockAt.after(creBlock);
  $('creMoreBtn').setAttribute('aria-expanded',creMore);$('creMoreBtn').textContent=creMore?'Less':'More'
 }
@@ -186,7 +185,7 @@ function creMenu(on,back=false){
 }
 $('creName').onclick=e=>{creMenu(!creFold);if(e.detail)$('creName').blur();else if(creFold)$('creMenu').querySelector('button').focus()};
 $('creMoreBtn').onclick=e=>{
- if(layoutNow()==='preview'){creMoreShow(!creMore);fillBars();crePlace()}
+ if(creBare()){creMoreShow(!creMore);fillBars();crePlace()}
  else{creMenu(false);showPane('fxPane');$('creFoldBtn').setAttribute('aria-expanded',true);$('creBody').hidden=false;creBlock.scrollIntoView({block:'nearest'})}
  if(e.detail)$('creMoreBtn').blur()
 };
@@ -201,6 +200,33 @@ function creFelt(){
  // Without sound a beat has come when the show went over it since the frame before. After the creature was away, or behind a draft, none has: the beats that went by meanwhile are not one that has just come.
  const fed=stream||native||demo,on=creBeatWas!==null&&Math.floor(beat+1e-6)>Math.floor(creBeatWas+1e-6)&&beat-creBeatWas<.5;creBeatWas=beat;
  return {kick:!cre.sound||!cre.response?0:creMoment(beastie,{kick:fed?music.kick:on?.8:0,beat,back:!!fed&&music.events.dropCandidate,drop:!!fed&&music.events.dropConfirmed}),pulse:fed&&music.state!=='none'?music.beat:60/num('tempo'),response:cre.sound?cre.response/100:0}
+}
+// On Auto another creature takes its place every so many beats of the show, so “Beat 1” starts the count again. It counts only while the creature is on the output and moving.
+let creWas=null,creDue=false,creBag=[];
+const creCastOf=()=>{const l=creatureShowing(cre).kinds.filter(k=>creatureKinds.includes(k));return l.length?creatureKinds.filter(k=>l.includes(k)):creatureKinds};
+function creShowTo(o){creatureShowTo(cre,o);creBag=[];creDue=false;creShow()}
+/** Who comes next: down the list, or from a shuffled bag in which everyone is once. */
+function creNextKind(){
+ const list=creCastOf();if(creatureShowing(cre).order==='set')return list[(list.indexOf(cre.kind)+1)%list.length];
+ creBag=creBag.filter(k=>list.includes(k)&&k!==cre.kind);
+ if(!creBag.length){creBag=list.filter(k=>k!==cre.kind);for(let i=creBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[creBag[i],creBag[j]]=[creBag[j],creBag[i]]}}
+ return creBag.pop()??cre.kind
+}
+function creChange(){
+ const every=cre.auto?.cast;if(!every||!creAlone()){creWas=null;creDue=false;return}
+ const was=creWas;creWas=beat;if(was===null)return;
+ if(beat<was){creDue=false;return}
+ if(Math.floor(beat/every)>Math.floor(was/every))creDue=true;
+ // The next one comes when the act of this one is over.
+ if(creDue&&!beastie.attack&&!beastie.charging){creDue=false;const kind=creNextKind();if(kind!==cre.kind)creSet({kind})}
+}
+for(const k of creatureKinds){const b=document.createElement('button');b.dataset.kind=k;b.textContent=creNames[k];b.title=creNames[k]+' takes part when creatures change';$('creCast').append(b);creHit(b,()=>{const l=creCastOf(),next=l.includes(k)?l.filter(x=>x!==k):creatureKinds.filter(x=>x===k||l.includes(x));if(next.length)creShowTo({kinds:next.length===creatureKinds.length?[]:next})})}
+for(const b of document.querySelectorAll('[data-show]')){const [key,v]=b.dataset.show.split(':');creHit(b,()=>creShowTo({[key]:key==='order'?v:+v}))}
+function creShowSet(){
+ const A=creatureShowing(cre),cast=creCastOf(),press=(b,on)=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)};
+ for(const b of document.querySelectorAll('[data-show]')){const [key,v]=b.dataset.show.split(':');press(b,String(A[key])===v)}
+ for(const b of $('creCast').children)press(b,cast.includes(b.dataset.kind));
+ $('creAutoSay').textContent=!cre.on?'the creature is off · C':creManual()?'waits for Auto · M':'on Auto'
 }
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
@@ -218,7 +244,7 @@ function creatureFrame(dt,moving){
   // The impulse of the tree, as from its own button, at the moment the act is strongest.
   if(cre.hitsTree&&beastie.peaks!==peaks)drop=1
  }
- creBar()
+ creChange();creBar()
 }
 /** How far its colours are turned, in turns, -.5 to .5: by the slider, and with “Match” or “Contrast” to the hue of the tree or the one across from it. A change of scene takes it there with the transition, the short way round. */
 function creTurned(){
@@ -232,14 +258,8 @@ function creTurned(){
 }
 /** Its numbers for the frame: all 0 while nothing of it shows. The list of its plates goes into creThings. */
 function creatureNumbers(clean){
- const none=[0,0,0,0],out={creA:none,creB:none,creC:none,creD:none};for(let i=1;i<9;i++)out['creP'+i]=none;creThings=creThings.subarray(0,0);
- const level=creEase(creLevel)*creEase(creSwap),c=beastie;if(clean||level<=0||!c.body||!creHolds.length)return out;
- if(!creatureSeated(c,creShown))return out;
- const at=creatureArt.creatureThrown(c,creShown),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
- out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
+ const fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  // The bass lights it, or the beat while there is no sound. Mids and highs do nothing to it, and where it goes is never in the sound.
- out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,0,creTurned()];
- for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
- creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);return Object.assign(out,creatureArt.extra(creShown,c,cre.surface==='wood',creThings.length>0))
+ return creaturePose(beastie,{kind:creShown,level:clean||!creHolds.length?0:creEase(creLevel)*creEase(creSwap),gain:cre.gain/100,wood:cre.surface==='wood',routes:creRoutes,sound:[!cre.sound?0:fed?levels[0]:tick,0],turn:creTurned})
 }
 creShow();

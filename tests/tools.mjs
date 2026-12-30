@@ -31,11 +31,12 @@ export function run(cmd, args, options = {}) {
 /** A copy of Sources, so that building never writes into the checkout. */
 export function copySources() {
   const to = path.join(tempDir(), "Sources");
+  fs.cpSync(path.join(ROOT, "Palms"), path.join(to, "../Palms"), { recursive: true });
   fs.cpSync(SOURCES, to, { recursive: true, filter: (f) => !["dist", "TreeLive", "check"].includes(path.relative(SOURCES, f)) });
   return to;
 }
 
-/** Build Tree-Live.html from Sources and return the folder that holds it. */
+/** Build both pages from Sources and return the folder that holds it. */
 export function buildPage() {
   const out = tempDir();
   execFileSync(process.execPath, ["build.cjs", out], { cwd: SOURCES });
@@ -119,12 +120,14 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *                      all cores for a good part of a second; for tests that look at the picture and not at its size
  *   keepMaps: true     computes the map of a mask once. It takes half a second of CPU, and a test file that starts every test
  *                      from the same tree asks for the same two each time; not for tests of how a map is computed or applied
+ *   file, ready       another page of the build, and what is true once it runs
+ *   asFile: true       opens the page from the disk, as people do, and not from a server: the browser allows it less
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, still = false, shaders = false, small = false, keepMaps = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, shaders = false, small = false, keepMaps = false, asFile = false, storage = {}, file = "Tree-Live.html", ready = READY, width = 1360, height = 855, dir = buildPage() } = {}) {
   const browser = chromium();
-  let html = fs.readFileSync(path.join(dir, "Tree-Live.html"), "utf8");
+  let html = fs.readFileSync(path.join(dir, file), "utf8");
   if (small) {
     const full = '<canvas width="1920" height="1080" id="gpu">';
     if (!html.includes(full)) throw new Error(`small: the page has no ${full}`);
@@ -236,7 +239,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       const again = new Promise((r) => { loaded = r; });
       await send("Page.reload");
       await again;
-      await page.until(READY);
+      await page.until(ready);
     },
     async shot(file) {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
@@ -252,8 +255,8 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
     await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") + (still && !shaders ? NO_SHADERS : "") + (keepMaps ? KEEP_MAPS : "") });
-    await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
-    await page.until(READY);
+    await send("Page.navigate", { url: asFile ? "file://" + path.join(dir, file) : `http://127.0.0.1:${server.address().port}/` });
+    await page.until(ready);
   } catch (e) { page.close(); throw e; }
   return page;
 }

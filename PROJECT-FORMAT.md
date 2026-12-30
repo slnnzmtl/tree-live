@@ -25,6 +25,7 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual` |
 | `circles` | the circles around the tree |
 | `show` | everything else |
+| `player`, optional | the palms of Palm-Live.html, see below. Left out by a project that has none. Tree Live keeps the field as it is; one from before Palm Live opens the file without it, and drops it when it saves |
 
 ## `mask`
 
@@ -104,6 +105,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | Field | Value |
 |---|---|
 | `on` | the layer is on |
+| `inside`, optional | `true`: the background is drawn on the wood instead of around it. Left out otherwise. The version stays: an older Tree Live opens the file with the background around the wood, and drops the field when it saves |
 | `mode` | the background, 0 to 16 |
 | `follow` | the colour follows the tree |
 | `sound` | the background answers sound |
@@ -127,7 +129,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | Field | |
 |---|---|
 | `on` | shown or not |
-| `kind` | `watcher`, `weaver`, `serpent`, `centipede`, `mantis`, `kraken`, `skull`, `scorpion`, `parasite`, `leviathan`, `wraith`, `swarm`, `santa`, `mermaid` or `leshiy`. Another name of 1 to 40 characters is taken for one of a newer version: the file opens, the creature is off, and a message says so |
+| `kind` | `watcher`, `weaver`, `serpent`, `centipede`, `mantis`, `kraken`, `skull`, `scorpion`, `parasite`, `leviathan`, `wraith`, `swarm`, `santa`, `mermaid`, `leshiy`, `gecko`, `fox` (Flying Fox), `crab` (Coconut Crab) or `spirit` (Palm Spirit). Another name of 1 to 40 characters is taken for one of a newer version: the file opens, the creature is off, and a message says so |
 | `mode` | `manual` or `auto` |
 | `surface` | `stage`, over the whole picture, or `wood`, on the wood alone |
 | `size` | 50 to 165 percent |
@@ -141,12 +143,28 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `mood` | optional: how it goes about in Auto, `calm`, `prowl` or `hunt`. Missing: `calm` |
 | `acts` | optional: when it acts by itself in Auto, `never`, every `8`, `16`, `32` or `64` beats, `scene` or `bass`. Missing: `never` |
 | `response` | optional: “Physical response”, how far a kick moves its body and limbs, 0 to 150 percent. Missing: 0, so that an older file looks as it did; a new show starts with 100 |
+| `auto` | optional: what Palm Live lets it do by itself while `mode` is `auto`; left out while everything in it is off. `acts`: `0`, `16`, `32` or `64`, its act every so many beats; `bass`: `true` or `false`, its act on a bass hit. Tree Live reads these two only when `acts` above is missing, and writes a changed `acts` into them as near as they can hold it; `cast`: `0`, `32`, `64` or `128`, another kind every so many beats; `order`: `set` (down the list of kinds) or `random`; `kinds`: the kinds that take part, each once, all of them when empty |
 
 An older Tree Live opens a file with the optional fields without them, and drops them when it saves.
 
 Where it stands, where it looks and what a hand is doing with it are never saved.
 
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
+
+## `player`
+
+What Palm Live knows about the mask. It names contours of the mask; Palm Live changes both together.
+
+| Field | Value |
+|---|---|
+| `fit` | `trunk` 1 to 30, `leaf` 1 to 60: how far inside its outline the light stays; `fade` 1 to 20: the soft edge inside of that. Output pixels |
+| `wind` | `calm`, `breeze` or `wind` |
+| `intensity` | 0 to 100 |
+| `palms` | 0 to 12 of `id`, `name`, `hub` (the middle of the crown as `[x, y]` in the coordinates of the mask, before its shift and zoom, or `null` for a palm without a crown of its own) and `role`: `left` and `right` are the two trunks in front, `reveal` the main crown, `echo` the one that answers it, `far` the others |
+| `surfaces` | 0 to 150 of `id`, `contour` (the name of a contour of the mask), `kind` `trunk` or `leaf`, `palm` (an `id` of `palms`) and `on`. Only these get light. One whose contour is not in the mask, or is there twice, gets none |
+| `guides` | 0 to 100 of `id`, `line` (the name of a branch of the mask, a rib) and `palm`. They steer the movement and give no light |
+
+An `id` is unique in its list. That an alignment was approved is not in the file: it belongs to the computer and its projector.
 
 ## Files of 2.0 and older
 

@@ -174,13 +174,13 @@ test("the acts that used to end at once are still seen at two thirds of their ti
 });
 
 test("each act is strongest at its own moment, is over in time, and leaves the creature as it was", () => {
-  const at0 = { watcher: .28, weaver: .3, serpent: .28, centipede: .26, mantis: .28, kraken: .63, skull: .65, scorpion: .33, parasite: .7, leviathan: .64, wraith: .77, swarm: .53, santa: .58, mermaid: .61, leshiy: .76 };
+  const at0 = { watcher: .28, weaver: .3, serpent: .28, centipede: .26, mantis: .28, kraken: .63, skull: .65, scorpion: .33, parasite: .7, leviathan: .64, wraith: .77, swarm: .53, santa: .58, mermaid: .61, leshiy: .76, gecko: .29, fox: .72, crab: .3, spirit: .75 };
   for (const kind of KINDS) {
     const act = S.creActsOf[kind], c = S.newCreature(1), o = how({ kind }); c.target = [1500, 400]; run(c, 1.5, o); S.creatureCharge(c); run(c, 1, o); S.creatureFire(c);
     let most = 0, at = 0, rang = 0; run(c, act.span + .2, o, 120, (t) => { if (c.hit > most) { most = c.hit; at = t + 1 / 120; } if (c.waves.length) rang = t; });
     assert.ok(most > .98 && Math.abs(at - at0[kind]) < .03, `${kind} ${most} at ${at} s`); assert.equal(c.attack, null, kind); assert.ok(rang > act.span - .05, kind); assert.deepEqual(c.waves, []);
     run(c, 1, o); assert.ok(c.hit < .001 && c.hit2 < .001 && c.shrink < .001 && c.effort < .001, kind);
-    if (kind === "swarm") near(S.creatureAt(c), [1500, 400], 3, "it gathers where it looked"); else if (kind !== "weaver") { const still = S.newCreature(1); still.target = [1500, 400]; run(still, 1.5, o); near(S.creatureAt(c), S.creatureAt(still), 3, kind); }
+    if (S.creActsOf[kind].flies) near(kind === "fox" ? c.body : S.creatureAt(c), [1500, 400], 3, "it gathers where it looked"); else if (kind !== "weaver") { const still = S.newCreature(1); still.target = [1500, 400]; run(still, 1.5, o); near(S.creatureAt(c), S.creatureAt(still), 3, kind); }
   }
 });
 
@@ -211,7 +211,7 @@ test("in any pose the list of plates is sound and fits: every size, no wood in r
 const partsOf = (l, name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push([l[i + 8], l[i + 9]]); return out; };
 test("a mask with as many branches as the format takes leaves every creature whole", () => {
   const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
-  const last = { weaver: "weaverBrow", serpent: "serpentEye", centipede: "centipedeCrest", mantis: "mantisFace", kraken: "krakenFace", skull: "skullMark", leviathan: "leviathanThroat", wraith: "wraithFace", parasite: "parasiteMouth", scorpion: "scorpionEye", santa: "santaBrim", mermaid: "mermaidHead", leshiy: "leshiyNose" };
+  const last = { weaver: "weaverBrow", serpent: "serpentEye", centipede: "centipedeCrest", mantis: "mantisFace", kraken: "krakenFace", skull: "skullMark", leviathan: "leviathanThroat", wraith: "wraithFace", parasite: "parasiteMouth", scorpion: "scorpionEye", santa: "santaBrim", mermaid: "mermaidHead", leshiy: "leshiyNose", gecko: "geckoHead", fox: "foxHead", crab: "crabFace", spirit: "spiritLids" };
   for (const kind of KINDS) for (const size of [100, 165]) {
     const c = S.newCreature(4), o = how({ kind, size }); run(c, 1, o); let most = 0;
     for (let k = 0; k < 3; k++) { S.creatureCharge(c); run(c, .8, o); S.creatureFire(c); run(c, .9, o, 30, () => { const l = plates(c, kind, ways), n = l.length / 16; most = Math.max(most, n); assert.ok(n < 4096, `${kind} ${n}`); if (last[kind]) assert.ok(partsOf(l, last[kind]).length, `${kind} has its body`); let corners = 0; for (let i = 0; i < n; i++) corners += X.mesh.table[l[16 * i]][1]; assert.ok(corners <= out.length, `${kind} ${corners}`); }); }
@@ -241,7 +241,7 @@ test("an act does not end the ring of the one before", () => {
 
 test("acts sent out one after the other never take the place of the body, on a mask with many branches either", () => {
   const ways = Array.from({ length: 150 }, (_, i) => Array.from({ length: 12 }, (_, j) => [100 + (i % 15) * 120 + j * 4, 60 + Math.floor(i / 15) * 60 + j * 34])), out = new Uint32Array(1 << 18);
-  for (const [kind, name] of [["weaver", "weaverBrow"], ["serpent", "serpentEye"], ["centipede", "centipedeCrest"], ["mantis", "mantisFace"], ["kraken", "krakenFace"], ["skull", "skullMark"], ["scorpion", "scorpionEye"], ["parasite", "parasiteMouth"], ["leviathan", "leviathanThroat"], ["wraith", "wraithFace"], ["santa", "santaBrim"], ["mermaid", "bubble"], ["leshiy", "leshiySlitLids"]]) for (const branches of [routes, ways]) for (const wait of [.1, .02]) {
+  for (const [kind, name] of [["weaver", "weaverBrow"], ["serpent", "serpentEye"], ["centipede", "centipedeCrest"], ["mantis", "mantisFace"], ["kraken", "krakenFace"], ["skull", "skullMark"], ["scorpion", "scorpionEye"], ["parasite", "parasiteMouth"], ["leviathan", "leviathanThroat"], ["wraith", "wraithFace"], ["santa", "santaBrim"], ["mermaid", "bubble"], ["leshiy", "leshiySlitLids"], ["gecko", "geckoHead"], ["fox", "foxHead"], ["crab", "crabFace"], ["spirit", "spiritLids"]]) for (const branches of [routes, ways]) for (const wait of [.1, .02]) {
     const c = S.newCreature(4), o = how({ kind }); run(c, 1, o); let most = 0, body;
     for (let k = 0; k < 24; k++) {
       S.creatureCharge(c); run(c, wait, o); S.creatureFire(c); run(c, wait, o); const l = plates(c, kind, branches), n = l.length / 16, there = partsOf(l, name).length; body ??= there; most = Math.max(most, n);
@@ -259,10 +259,10 @@ test("the light of the Leshiy runs along every branch from the end nearer to the
   run(c, .6, o); assert.ok(ends().some((p) => Math.abs(p[1] - 600) < 30), "to its end"); run(c, 1.3, o); assert.equal(ends().length, 0, "and it goes out");
 });
 
-test("the eyes of the Leshiy stay inside their lids wherever it looks", () => {
+test("the eyes of the Leshiy and of the Palm Spirit stay inside their lids wherever it looks", () => {
   const { mesh } = X, head = (() => { let h = 4 + 2 * mesh.table.length; while (h % 4) h++; return h; })(), triangles = (name) => { const [from, n] = mesh.table[mesh.index[name]], v = (i) => [mesh.data[head + 8 * (from + i)], mesh.data[head + 8 * (from + i) + 1]]; return Array.from({ length: n / 3 }, (_, i) => [v(3 * i), v(3 * i + 1), v(3 * i + 2)]); };
   const inside = (p, list) => list.some(([a, b, c]) => { const s = [[a, b], [b, c], [c, a]].map(([q, r]) => (r[0] - q[0]) * (p[1] - q[1]) - (r[1] - q[1]) * (p[0] - q[0])); return s.every((v) => v >= -1e-3) || s.every((v) => v <= 1e-3); });
-  for (const [opening, lids, r, at] of [["leshiySocket", "leshiyLids", 28.2, ([x, y]) => [25 * x, 5 * y]], ["leshiySlit", "leshiySlitLids", 61, ([x, y]) => [-15 * y, 14 * x]]]) {
+  for (const [opening, lids, r, at] of [["leshiySocket", "leshiyLids", 28.2, ([x, y]) => [25 * x, 5 * y]], ["leshiySlit", "leshiySlitLids", 61, ([x, y]) => [-15 * y, 14 * x]], ["spiritEye", "spiritLids", 35, ([x, y]) => [24 * x, 13 * y]]]) {
     const all = [...triangles(opening), ...triangles(lids)];
     for (let k = 0; k <= 16; k++) { const look = k ? [Math.cos(k * Math.PI / 8), Math.sin(k * Math.PI / 8)] : [0, 0], [x, y] = at(look); for (let i = 0; i < 90; i++) for (const f of [1, .9]) { const a = i * Math.PI / 45, p = [x + f * r * Math.cos(a), y + f * r * Math.sin(a)]; assert.ok(inside(p, all), `${opening}: ${p.map(Math.round)} shows when it looks to ${look}`); } }
   }
@@ -285,7 +285,7 @@ test("the Leshiy wakes: the eye on the forehead opens with the charge, its lids 
 });
 
 // Something of each act that shows through the middle of it.
-const BIG = { watcher: "watcherSheet", weaver: "weaverSheet", serpent: "serpentSheet", centipede: "centipedeSheet", mantis: "shardcdff30", kraken: "krakenSheet", skull: "gate", scorpion: "scorpionSheet", parasite: "bloodFlower", leviathan: "leviathanSheet", wraith: "wraithSheet", swarm: "swarmSheet", santa: "year2", mermaid: "breaker", leshiy: "leaf" };
+const BIG = { watcher: "watcherSheet", weaver: "weaverSheet", serpent: "serpentSheet", centipede: "centipedeSheet", mantis: "shardcdff30", kraken: "krakenSheet", skull: "gate", scorpion: "scorpionSheet", parasite: "bloodFlower", leviathan: "leviathanSheet", wraith: "wraithSheet", swarm: "swarmSheet", santa: "year2", mermaid: "breaker", leshiy: "leaf", gecko: "geckoSheet", fox: "foxSheet", crab: "crabSheet", spirit: "spiritSheet" };
 const loudest = (l, name) => { const k = X.mesh.index[name]; let most = 0; for (let i = 0; i < l.length; i += 16) if (l[i] === k) most = Math.max(most, l[i + 1]); return most; };
 
 test("the big acts last longer the more they were charged, run on under the next charge, and give way to the next act without a jump", () => {
@@ -325,7 +325,7 @@ test("a list keeps places for what comes later, and never holds more corners tha
 });
 
 test("each big act has its light on the wood behind the creature and its rain, drops or sparks before it", () => {
-  for (const [kind, body, front] of [["serpent", "serpentEye", "pip"], ["kraken", "krakenFace", "spray"], ["skull", "skullMark", "soul"], ["wraith", "wraithFace", "shard98efff"], ["santa", "santaFace", "crystal"], ["mermaid", "mermaidBody", "drop"], ["leshiy", "leshiyFace", "glint"]]) {
+  for (const [kind, body, front] of [["serpent", "serpentEye", "pip"], ["kraken", "krakenFace", "spray"], ["skull", "skullMark", "soul"], ["wraith", "wraithFace", "shard98efff"], ["santa", "santaFace", "crystal"], ["mermaid", "mermaidBody", "drop"], ["leshiy", "leshiyFace", "glint"], ["gecko", "geckoBody", "pip"], ["fox", "foxHead", "fruitBat"], ["crab", "crabFace", "shard98efff"], ["spirit", "spiritEye", "strip1"]]) {
     const c = S.newCreature(1), o = how({ kind }), order = () => { const l = plates(c, kind), at = (name) => { const k = X.mesh.index[name], out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === k) out.push(i / 16); return out; }; return { body: at(body)[0], front: at(front), sheet: kind === "leshiy" ? null : at(kind + "Sheet"), l }; };
     run(c, 1, o); const rest = order(), before = rest.front.filter((i) => i > rest.body).length; S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, S.creActsOf[kind].span * .5, o);
     const now = order(); assert.ok(now.front.filter((i) => i > now.body).length > before + 10, `${kind} before it`);
@@ -363,9 +363,69 @@ test("the star of the Swarm has seven points, never six", () => {
   assert.ok(seen > 20);
 });
 
+test("the Gecko runs head first on feet that stay where they are planted, and hangs head down when it rests", () => {
+  const c = S.newCreature(3), o = how({ kind: "gecko", dir: [1, 0] }); let steps = 0, slid = 0, was = null;
+  run(c, 2, o, 120, () => { const now = c.grips.map((g) => [...g.p, g.t === 1 && !!g.to]); if (was) now.forEach(([x, y, planted], i) => { if (planted && was[i][2]) slid = Math.max(slid, Math.hypot(x - was[i][0], y - was[i][1])); else if (planted) steps++; }); was = now; });
+  assert.equal(slid, 0); assert.ok(steps > 6, String(steps)); assert.ok(Math.abs(c.heading) < .2, `it heads right: ${c.heading}`);
+  run(c, 5, Object.assign(o, { dir: [0, 0] })); assert.ok(Math.abs(c.heading - Math.PI / 2) < .05, `head down: ${c.heading}`);
+  // The tail keeps its links and bends only so far.
+  run(c, 4, o, 60, (t) => { o.dir = [[1, 0], [0, 1], [-1, 0], [0, -1]][Math.floor(t * 2) % 4]; let last; for (let i = 1; i < c.spine.length; i++) { const [p, q] = [c.spine[i - 1], c.spine[i]], a = Math.atan2(q[1] - p[1], q[0] - p[0]); near([Math.hypot(q[0] - p[0], q[1] - p[1])], [13.5], .01); if (last !== undefined) assert.ok(Math.abs(Math.atan2(Math.sin(a - last), Math.cos(a - last))) < .271); last = a; } });
+});
+
+test("the tongue of the Gecko reaches the point it looked at when let go, and is gone at the end", () => {
+  const c = S.newCreature(1), o = how({ kind: "gecko" }), tip = () => partsOf(plates(c, "gecko"), "geckoTip")[0]; c.target = [1400, 400]; run(c, 1.5, o); assert.equal(tip(), undefined);
+  S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); c.target = [300, 900]; run(c, .5, o); near(tip(), [1400, 400], 4); run(c, 1.4, o); assert.equal(tip(), undefined);
+});
+
+test("the Flying Fox opens its wings in the air and ends every glide on a hold, on the stage too", () => {
+  const c = S.newCreature(5), o = how({ kind: "fox", mode: "auto" }); let landed = 0, was = "still";
+  run(c, 60, o, 60, () => { if (c.auto.state === "move" && c.auto.left < 4.3 && c.auto.left > 4) assert.ok(c.open > .6, `open in the air: ${c.open}`); if (was === "still" && c.auto.state === "look") { landed++; assert.ok(c.open < .05, `folded: ${c.open}`); assert.ok(holds.includes(c.seat)); near(c.center, c.seat, 2, "it hangs from its hold"); } was = c.auto.state; });
+  assert.ok(landed > 5, String(landed));
+  // Left anywhere by a hand, it finds the nearest hold; its act takes it to one too.
+  run(c, 1.5, Object.assign(o, { mode: "manual", goal: [1500, 300] })); run(c, 2, Object.assign(o, { goal: null })); near(c.center, c.seat, 2); c.target = [500, 400]; S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, 4, o); near(c.center, c.seat, 2); assert.ok(c.open < .05);
+});
+
+test("the cracks of the Coconut Crab run along the fronds, from the end nearer to the blow, and go out", () => {
+  const c = S.newCreature(1), o = how({ kind: "crab" }); c.target = [1500, 300]; run(c, 1.5, o); S.creatureCharge(c); run(c, .9, o); S.creatureFire(c);
+  const ways = [[[1500, 300], [1500, 400], [1500, 500], [1500, 600]], [[300, 900], [300, 800], [300, 700], [300, 600]]], line = X.mesh.index.strip1, wide = (l, i) => l[i + 12];
+  // The broad light under a crack: lines as wide as nothing else of it, near one of the two ways.
+  const cracks = () => { const without = new Set(near2(plates(c, "crab", []))); return near2(plates(c, "crab", ways)).filter((p) => !without.has(p)).map((p) => p.split(",").map(Number)); };
+  const near2 = (l) => { const out = []; for (let i = 0; i < l.length; i += 16) if (l[i] === line && Math.abs(wide(l, i) - 10.5) < 1.2) out.push(`${l[i + 10]},${l[i + 11]}`); return out; };
+  run(c, .34, o); const early = cracks(); assert.ok(early.length > 0, "it begins at the near one"); for (const [x, y] of early) assert.ok(Math.abs(x - 1500) < 14 && y > 290 && y < 610 || Math.abs(x - 300) < 14, `${x},${y}`);
+  run(c, .5, o); const all = cracks(); assert.ok(all.some(([x, y]) => Math.abs(x - 1500) < 14 && y > 580) && all.some(([x]) => Math.abs(x - 300) < 14), "along both"); run(c, 1.3, o); assert.equal(cracks().length, 0);
+});
+
+test("the claw of the Coconut Crab that is nearer to the point strikes towards it, and the other stays up", () => {
+  for (const side of [-1, 1]) {
+    const c = S.newCreature(1), o = how({ kind: "crab" }), hands = () => partsOf(plates(c, "crab"), "crabHand"), [x, y] = [960, 540]; run(c, .1, o); c.target = [c.center[0] + side * 400, c.center[1] + 40]; run(c, 1.5, o); const rest = hands(), to = c.target.slice();
+    S.creatureCharge(c); run(c, 1, o); S.creatureFire(c); run(c, .32, o); const now = hands(), k = side < 0 ? 0 : 1, far = (p) => Math.hypot(p[0] - to[0], p[1] - to[1]); assert.ok(far(now[k]) < 60, `${side}: ${far(now[k])}`); assert.ok(Math.hypot(now[1 - k][0] - rest[1 - k][0], now[1 - k][1] - rest[1 - k][1]) < 90, "the other"); void [x, y];
+  }
+});
+
+test("the Palm Spirit never slides from palm to palm: it goes out in one place and comes up in the other", () => {
+  const c = S.newCreature(4), o = how({ kind: "spirit", mode: "auto" }); let was = null, jumps = 0, veil = 1; run(c, 1, o);
+  run(c, 60, o, 60, () => { const d = was ? Math.hypot(c.center[0] - was[0], c.center[1] - was[1]) : 0; if (d > 40) { jumps++; assert.ok(veil < .1 || c.veil < .1, `it jumped at ${veil}`); } assert.ok(Math.abs(c.veil - veil) < .08, "no blink"); was = c.center.slice(); veil = c.veil; });
+  assert.ok(jumps >= 3, String(jumps)); run(c, 3, Object.assign(o, { mode: "manual" })); assert.equal(c.veil, 1, "at rest it is all there");
+});
+
+test("the four of the palms never stand still: lights run down the Gecko, and the eyes on the wings, the wheel of the Crab and the rings of the Palm Spirit turn", () => {
+  const items = (l, ...names) => { const ks = names.map((n) => X.mesh.index[n]), out = []; assert.ok(ks.every((k) => k !== undefined), names.join()); for (let i = 0; i < l.length; i += 16) if (ks.includes(l[i])) out.push({ alpha: l[i + 1], turn: Math.atan2(l[i + 5], l[i + 4]), at: [l[i + 8], l[i + 9]] }); return out; };
+  const rest = (kind, o = {}) => { const c = S.newCreature(2), h = how({ kind, ...o }); c.target = [1300, 420]; run(c, 3, h); return [c, h]; }, turned = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  // The Gecko: the brightest mark on its back is farther from the head with every step, until the next one starts at the head.
+  { const [c, h] = rest("gecko"); let was = null, on = 0, back = 0; run(c, 2, h, 60, () => { const l = plates(c, "gecko"), head = items(l, "geckoHead")[0].at, marks = items(l, "geckoMark0", "geckoMark1", "geckoMark2"); assert.ok(marks.length >= 6, String(marks.length)); const d = far(marks.reduce((a, b) => b.alpha > a.alpha ? b : a).at, head); if (was !== null) { if (d > was + 1) on++; else if (d < was - 1) back++; } was = d; }); assert.ok(on >= 6 && back >= 1 && back <= on / 3, `${on} on, ${back} back`); }
+  // The Flying Fox: the eye on each wing turns while it glides, and the one it wraps itself in while it hangs.
+  { const [c, h] = rest("fox"), spot = () => items(plates(c, "fox"), "foxSpot"); assert.ok(c.open < .05); const a = spot(); assert.equal(a.length, 1, "one eye as it hangs"); run(c, .1, h); assert.ok(Math.abs(turned(a[0].turn, spot()[0].turn)) > .05);
+    h.goal = [1500, 300]; run(c, .5, h); const b = spot(); assert.equal(b.length, 2, "one on each wing"); assert.ok(items(plates(c, "fox"), "foxEcho").length >= 2, "the wings echo"); }
+  // The Coconut Crab: the wheel on its back turns one way and its middle the other.
+  { const [c, h] = rest("crab"), at = () => { const l = plates(c, "crab"); return [items(l, "crabWheel")[0].turn, items(l, "crabCore")[0].turn]; }, a = at(); run(c, .1, h); const b = at(), [wheel, core] = [0, 1].map((i) => turned(a[i], b[i])); assert.ok(Math.abs(wheel) > .01 && Math.abs(core) > .05 && wheel * core < 0, `${wheel} ${core}`); }
+  // The Palm Spirit: its iris turns, and of its rings of fronds the outer and the next go round opposite ways.
+  { const [c, h] = rest("spirit"), at = () => { const l = plates(c, "spirit"), eye = items(l, "spiritEye")[0].at, rings = new Map(); for (const f of items(l, "spiritFrond", "spiritDark")) { const d = Math.round(far(f.at, eye) / 6); if (!rings.has(d)) rings.set(d, Math.atan2(f.at[1] - eye[1], f.at[0] - eye[0])); } return [items(l, "spiritIris")[0].turn, ...[...rings].sort((p, q) => q[0] - p[0]).map((r) => r[1])]; };
+    const a = at(); run(c, .1, h); const b = at(); assert.ok(a.length >= 3, "two rings at least"); const [iris, outer, next] = [0, 1, 2].map((i) => turned(a[i], b[i])); assert.ok(Math.abs(iris) > .05, "the iris"); assert.ok(outer * next < 0 && Math.abs(outer) > .005 && Math.abs(next) > .005, `${outer} ${next}`); }
+});
+
 test("by itself a creature goes about, looks around and never lunges; the same seed lives the same life", () => {
   // One of each way to go about: on arms, on legs, on its belly, in the air.
-  for (const kind of ["watcher", "weaver", "serpent", "skull"]) {
+  for (const kind of ["watcher", "weaver", "serpent", "skull", "gecko", "fox", "crab", "spirit"]) {
     const life = () => { const c = S.newCreature(5), seen = new Set; let way = 0, was; run(c, 40, how({ kind, mode: "auto" }), 60, () => { seen.add(c.auto.state); assert.equal(c.attack, null); assert.equal(c.charge, 0); const at = S.creatureAt(c); if (was) way += Math.hypot(at[0] - was[0], at[1] - was[1]); was = at; }); return [way, was, [...seen].sort()]; };
     const a = life(); assert.ok(a[0] > 800, kind); assert.deepEqual(a[2], ["look", "move", "recover", "still"]); assert.deepEqual(a, life());
   }
@@ -651,7 +711,7 @@ test("the keys of the creature lead it, by their place on the keyboard, and only
   await p.down("KeyK"); await p.eval("go(.5)"); await p.up("KeyK"); await p.eval("go(.5)"); const right = await p.eval(x); assert.ok(right > was + 150, `${was} ${right}`);
   await p.eval("go(1)"); assert.equal(await p.eval(x), right, "let go, it stands");
   await p.press("KeyC"); assert.equal(await p.eval("cre.on"), false); await p.press("KeyC"); assert.equal(await p.eval("cre.on"), true); await p.eval("go(1)");
-  await p.press("Period"); assert.equal(await p.eval("cre.kind"), "weaver"); await p.press("Comma"); await p.press("Comma"); assert.equal(await p.eval("cre.kind"), "leshiy"); assert.equal(await p.eval(x), right);
+  await p.press("Period"); assert.equal(await p.eval("cre.kind"), "weaver"); await p.press("Comma"); await p.press("Comma"); assert.equal(await p.eval("cre.kind"), KINDS.at(-1)); assert.equal(await p.eval(x), right);
   await p.press("KeyM"); assert.equal(await p.eval("cre.mode"), "auto"); await p.eval("go(3)"); const auto = await p.eval(x); await p.press("KeyJ"); assert.equal(await p.eval("cre.mode"), "manual"); assert.ok(Math.abs(await p.eval(x) - auto) < 2, "no jump");
   await p.eval("go(.5);beastie.target=[900,500];0"); await p.down("KeyK", { shift: true }); await p.eval("go(.2)"); await p.up("KeyK"); assert.equal(await p.eval("creLocked&&beastie.target[0]>1000"), true, "Shift moves the gaze and locks it");
   await p.press("KeyR"); assert.equal(await p.eval("creLocked"), false); await p.eval("go(6)"); assert.ok(await p.eval("creGap(beastie.body,creatureHome(creHolds))<6"), "home");
@@ -722,7 +782,7 @@ test("in Auto it acts when it is told to: on the beat, with the scene or on the 
 test("the pointer on the output picture leads the gaze and pulls the body, at any size of the picture", async () => {
   const p = await open(); await p.eval(fresh); const box = () => p.eval("(()=>{const r=gpu.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()");
   const send = (type, x, y, o = {}) => p.eval(`$('gpu').dispatchEvent(new PointerEvent('${type}',{bubbles:true,pointerId:1,clientX:${x},clientY:${y},...${JSON.stringify(o)}}));0`);
-  for (const k of ["standard", "performance", "preview"]) {
+  for (const k of ["standard", "performance", "preview", "simple"]) {
     await p.eval(`setLayout('${k}');creFit();0`); const [l, t, w, h] = await box(); await send("pointermove", l + w * .75, t + h * .25); near(await p.eval("beastie.target"), [1440, 270], 3, k);
   }
   const [l, t, w, h] = await box(); await p.press("KeyY"); await send("pointermove", l + w * .1, t + h * .1); near(await p.eval("beastie.target"), [1440, 270], 3, "locked");
@@ -826,15 +886,15 @@ test("the app gets the shapes before its first map, and with each frame the plat
 
 test("the row and the menu of the creature fit in every layout, and the picture keeps its size", async () => {
   const p = await open(); await p.eval(fresh);
-  for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [1001, 700], [1000, 700]]) for (const k of ["standard", "performance", "preview"]) {
+  for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080], [1001, 700], [1000, 700]]) for (const k of ["standard", "performance", "preview", "simple"]) {
     const at = `${k} at ${w}×${h}`; await p.width(w, h); await p.until(`document.body.classList.contains('lay-'+layoutNow())&&layoutRoom.matches===${w > 1000}&&$('monBar').clientWidth>100`); await p.eval(`setLayout('${k}');applyCreatures();go(.1);0`); const size = "(()=>{const r=document.querySelector('.monitor').getBoundingClientRect();return [r.width,r.height].join()})()", before = await p.eval(size);
     for (const set of ["{on:true}", "{on:true,kind:'centipede'}", "{on:true,kind:'leviathan'}", "{on:true,mode:'auto'}"]) {
       await p.eval(`applyCreatures({...creatures0(),...${set}});go(.5);creBarShown='';creBar();0`); assert.equal(await p.eval(size), before, at);
       const bad = await p.eval("(()=>{const b=$('monBar').getBoundingClientRect(),l=[...$('creBar').children,$('outTag'),$('layoutPick')].filter(e=>e.getClientRects().length).map(e=>[e.id,e.getBoundingClientRect(),e]);return l.flatMap(([id,r,e],i)=>[...(r.left<b.left-1||r.right>b.right+1||(e.tagName==='BUTTON'&&e.scrollWidth>e.clientWidth+1)?[id+' cut']:[]),...l.slice(i+1).filter(([,q])=>r.left<q.right-.5&&q.left<r.right-.5).map(([o])=>id+' on '+o)])})()"); assert.deepEqual(bad, [], `${at} ${set}`);
       assert.ok(await p.eval("['creOn','creName'].every(id=>$(id).getClientRects().length)"), at);
     }
-    await p.eval("$('creName').click();0"); if (k === "preview" && w > 1000) await p.eval("$('creMoreBtn').click();0");
-    const m = await p.eval("(()=>{const r=$('creMenu').getBoundingClientRect(),b=$('black').getBoundingClientRect();return {in:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,w:r.width,clear:r.top>=b.bottom||r.left>=b.right||r.right<=b.left,h:r.height,all:$('creMenu').scrollHeight<=$('creMenu').clientHeight+1,wide:$('creMenu').scrollWidth<=$('creMenu').clientWidth+1}})()"); assert.ok(m.in && m.clear && m.wide && (m.all || w <= 1001 || k === 'preview') && m.w >= 300 && m.w <= 340 && m.h > 100, `${at} ${JSON.stringify(m)}`);
+    await p.eval("$('creName').click();0"); if (["preview", "simple"].includes(k) && w > 1000) await p.eval("$('creMoreBtn').click();0");
+    const m = await p.eval("(()=>{const r=$('creMenu').getBoundingClientRect(),b=$('black').getBoundingClientRect();return {in:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,w:r.width,clear:r.top>=b.bottom||r.left>=b.right||r.right<=b.left,h:r.height,all:$('creMenu').scrollHeight<=$('creMenu').clientHeight+1,wide:$('creMenu').scrollWidth<=$('creMenu').clientWidth+1}})()"); assert.ok(m.in && m.clear && m.wide && (m.all || w <= 1001 || ['preview','simple'].includes(k)) && m.w >= 300 && m.w <= 340 && m.h > 100, `${at} ${JSON.stringify(m)}`);
     await p.press("Escape"); assert.equal(await p.eval("$('creMenu').hidden&&$('fxPane').contains($('creBlk'))"), true, at);
   }
   await p.width(1440, 900); assert.deepEqual(p.errors, []);

@@ -8,9 +8,9 @@ import { ROOT, SOURCES, buildPage, copySources, run, tempDir } from "./tools.mjs
 const read = (...p) => fs.readFileSync(path.join(...p), "utf8");
 const plist = (key) => new RegExp(`<key>${key}</key><string>(.*?)</string>`).exec(read(SOURCES, "Info.plist"))[1];
 
-test("the committed Tree-Live.html is what Sources builds", () => {
-  const same = read(buildPage(), "Tree-Live.html") === read(ROOT, "Tree-Live.html");
-  assert.ok(same, "Tree-Live.html is out of date. Run: (cd Sources && node build.cjs ..)");
+test("the committed pages are what Sources builds", () => {
+  const built = buildPage();
+  for (const page of ["Tree-Live.html", "Palm-Live.html"]) assert.ok(read(built, page) === read(ROOT, page), `${page} is out of date. Run: (cd Sources && node build.cjs ..)`);
 });
 
 test("a build with a wrong include marker stops and says which", () => {
@@ -45,7 +45,7 @@ test("a build with a wrong include marker stops and says which", () => {
 });
 
 test("the page and the app speak English only", () => {
-  const texts = { "Tree-Live.html": read(buildPage(), "Tree-Live.html"), ...Object.fromEntries(["main.mm", "Info.plist"].map((f) => [f, read(SOURCES, f)])) };
+  const built = buildPage(), texts = { "Tree-Live.html": read(built, "Tree-Live.html"), "Palm-Live.html": read(built, "Palm-Live.html"), ...Object.fromEntries(["main.mm", "Info.plist"].map((f) => [f, read(SOURCES, f)])) };
   for (const [name, text] of Object.entries(texts)) assert.equal(/.{0,40}[\u0400-\u04ff].{0,40}/.exec(text)?.[0], undefined, name);
   assert.match(texts["Tree-Live.html"], /<html lang="en">/);
 });

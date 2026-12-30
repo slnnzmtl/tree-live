@@ -19,7 +19,7 @@ OUT="$ROOT/output/release-$VERSION"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 SKIP_CHECK=1 bash Sources/package.sh "$WORK/built"  # this commit has passed them, see above
-cmp "$WORK/built/Tree-Live.html" Tree-Live.html || fail "Tree-Live.html is out of date."
+for PAGE in Tree-Live.html Palm-Live.html; do cmp "$WORK/built/$PAGE" "$PAGE" || fail "$PAGE is out of date."; done
 ARCH="$(lipo -archs "$WORK/built/TreeLive.app/Contents/MacOS/TreeLive")"
 ZIP="TreeLive-$VERSION-mac-${ARCH// /-}.zip"
 ditto -c -k --sequesterRsrc --keepParent "$WORK/built/TreeLive.app" "$WORK/built/$ZIP"
@@ -33,5 +33,5 @@ git rev-parse HEAD > "$WORK/built/commit.txt"
 mkdir -p "$(dirname "$OUT")"
 mv "$WORK/built" "$OUT"
 echo "Folder:  $OUT"
-(cd "$OUT" && shasum -a 256 "$ZIP" Tree-Live.html)
+(cd "$OUT" && shasum -a 256 "$ZIP" Tree-Live.html Palm-Live.html)
 echo "Commit:  $(cat "$OUT/commit.txt")"

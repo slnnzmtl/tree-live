@@ -8,15 +8,24 @@ const creLimbs={
  mantis:{at:[2.98,2.35,.16,.79],reach:390,lifted:1,step:.17,arc:78},
  kraken:{at:Array.from({length:7},(_,i)=>-1.39+i*CRE_TAU/7),reach:455,lifted:2,step:.31,arc:70},
  scorpion:{at:[-2.08,-2.68,2.98,2.35,-1.06,-.46,.16,.79],reach:362,lifted:3,step:.17,arc:78},
- wraith:{at:[-1.39+5*CRE_TAU/7,-1.39+CRE_TAU/7],reach:455,lifted:1,step:.31,arc:70}
+ wraith:{at:[-1.39+5*CRE_TAU/7,-1.39+CRE_TAU/7],reach:455,lifted:1,step:.31,arc:70},
+ // Four feet that turn with the body: front, front, hind, hind.
+ gecko:{at:[-.72,.72,-2.42,2.42],reach:205,lifted:2,step:.13,arc:34,turns:true},
+ crab:{at:[-2.3,-2.78,3.02,2.52,-.84,-.36,.12,.62],reach:330,lifted:2,step:.36,arc:46}
 };
 const creSpined={serpent:true,centipede:true};
+// The Gecko has a tail that follows its hips; the Flying Fox hangs from a hold whenever it is not in the air.
+const creTailed={gecko:{links:22,link:13.5,root:96,bend:.27}},creHangs={fox:true};
+// The Palm Spirit does not walk: it goes out where it is and comes up where it is wanted, when that is farther than this.
+const creFades={spirit:90},CRE_VEIL=.03;
 // What letting go does, by kind. push: how much of the way of a lunge the body goes. span: how long the act takes after a full charge, in seconds; after a short one it is quicker. peak: where in it the body is strongest. tap: how much of the act's own pose a strike takes, for those that would grow over the picture. What it does to the picture is a wave: it runs on when the next charge begins, and gives way to the next act.
 const creActsOf={
  watcher:{push:.19,span:1.86,peak:.15},weaver:{push:.49,span:2,peak:.15},serpent:{push:1,span:1.84,peak:.15},centipede:{push:1,span:1.72,peak:.15},
  mantis:{push:.28,span:1.67,peak:.17,second:.26},kraken:{push:.07,span:2.18,peak:.29},skull:{push:0,span:2.16,peak:.3},scorpion:{push:.08,span:1.83,peak:.18},
  parasite:{push:0,span:2.18,peak:.32,shrink:true},leviathan:{push:0,span:2.13,peak:.3,turn:true,tap:.16},wraith:{push:0,span:2.26,peak:.34},swarm:{push:0,span:2.19,peak:.24,flies:true},
- santa:{push:0,span:2.65,peak:.22,turn:true},mermaid:{push:.16,span:2.18,peak:.28},leshiy:{push:0,span:2.45,peak:.31}
+ santa:{push:0,span:2.65,peak:.22,turn:true},mermaid:{push:.16,span:2.18,peak:.28},leshiy:{push:0,span:2.45,peak:.31},
+ gecko:{push:.1,span:1.8,peak:.16},fox:{push:0,span:2.4,peak:.3,flies:true},
+ crab:{push:.12,span:1.9,peak:.16},spirit:{push:0,span:2.5,peak:.3}
 };
 // A charge let go within this share is a tap: 0.18 s of the 0.75 s it takes to be full. It is a strike: every kind lunges, and a ring of light runs over the wood, but nothing fills the picture, so it can come on every beat.
 const CRE_TAP=.24,CRE_STRIKE={span:.56,peak:.13,ring:.8};
@@ -26,7 +35,8 @@ const creaturePeak=(kind,charge,strike)=>strike?CRE_STRIKE.peak:creActsOf[kind].
 const creBuilds={
  watcher:{loose:.42,heavy:1,side:.5},weaver:{loose:.5,heavy:.72,side:.8},serpent:{loose:.4,heavy:1,side:1},centipede:{loose:.46,heavy:.9,side:.7},mantis:{loose:.78,heavy:.62,side:1},
  kraken:{loose:.38,heavy:1.12,side:.6},skull:{loose:.72,heavy:1.05,side:.35},scorpion:{loose:.5,heavy:.88,side:.7},parasite:{loose:.55,heavy:1,side:.4},leviathan:{loose:.68,heavy:1.1,side:.3},
- wraith:{loose:.3,heavy:.95,side:.7},swarm:{loose:.48,heavy:.85,side:.5},santa:{loose:.52,heavy:1,side:.6},mermaid:{loose:.4,heavy:1.05,side:1},leshiy:{loose:.82,heavy:1.2,side:.4}
+ wraith:{loose:.3,heavy:.95,side:.7},swarm:{loose:.48,heavy:.85,side:.5},santa:{loose:.52,heavy:1,side:.6},mermaid:{loose:.4,heavy:1.05,side:1},leshiy:{loose:.82,heavy:1.2,side:.4},
+ gecko:{loose:.4,heavy:.9,side:.7},fox:{loose:.42,heavy:.85,side:.8},crab:{loose:.25,heavy:1.15,side:.6},spirit:{loose:.6,heavy:.9,side:.7}
 };
 // How long what a kick did is kept, in steps: a part far from the middle feels it later.
 const CRE_FELT=54;
@@ -71,7 +81,7 @@ function creatureHome(holds){
 const creStill=()=>({jolt:[0,0],sway:[0,0],felt:[],swayed:[],lead:Array(8).fill(1),kicks:0,response:0,barAt:null,tookAt:null,heardAt:null});
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
-  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],rings:[],release:null,peaks:0,...creStill(),went:0,cue:0,cueAt:null,pull:0,aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],rings:[],release:null,peaks:0,...creStill(),went:0,cue:0,cueAt:null,pull:0,aim:null,side:1,open:0,veil:1,auto:{state:'still',left:1,goal:null,want:null}}
 }
 // push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
 const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
@@ -201,21 +211,32 @@ function creStep(c,h,how,beat){
  // Where a tail, an arm or the insects point: the gaze, and during the act the place it is meant for.
  const point=c.attack?c.attack.point:c.target;c.aim??=point.slice();c.aim=[c.aim[0]+(point[0]-c.aim[0])*near(.05),c.aim[1]+(point[1]-c.aim[1])*near(.05)];c.side+=(Math.tanh(c.look[0]*4)-c.side)*near(.17);
  // On the wood alone the body sits on a branch. It changes to another only when that one is clearly nearer, so it does not flutter between two.
+ // Something that hangs does so too, wherever it is drawn, once it is no longer in the air.
+ const air=c.attack&&act.flies||Math.hypot(...c.vel)>45*Math.max(.3,pace);c.open+=((air?1:0)-c.open)*near(air?.13:.3);
  let aim=c.body;
- if(how.surface==='wood'){
+ if(how.surface==='wood'||creHangs[kind]&&!air){
   const cost=p=>creGap(p,c.body)-1.2*Math.min(p[2],70);let best=null,least=Infinity;for(const p of holds){const v=cost(p);if(v<least){least=v;best=p}}
   if(!c.seat||least<cost(c.seat)-36)c.seat=best;
   const off=creGap(c.seat,c.body);if(off>220)c.body=[c.seat[0]+(c.body[0]-c.seat[0])*220/off,c.seat[1]+(c.body[1]-c.seat[1])*220/off];
   aim=c.seat
  }else c.seat=null;
  // The eye is quicker than the body it sits in.
- const m=near(.12);c.center=[c.center[0]+(aim[0]-c.center[0])*m,c.center[1]+(aim[1]-c.center[1])*m];
+ const m=near(.12),fades=creFades[kind];
+ if(fades){
+  // On its way it stays where it was until it is out, and it comes up again only where it stops.
+  const gone=c.veil===CRE_VEIL;if(gone)c.center=aim.slice(0,2);
+  c.veil=creGap(aim,c.center)>fades||air&&c.veil<1?Math.max(CRE_VEIL,c.veil-h/.4):Math.min(1,c.veil+h/.6)
+ }else c.veil=1;
+ if(!fades||!air&&creGap(aim,c.center)<=fades)c.center=[c.center[0]+(aim[0]-c.center[0])*m,c.center[1]+(aim[1]-c.center[1])*m];
  c.slackT+=h;const rest=1-creEase(Math.min(1,c.slackT/c.slackIn));c.push=[dir[0]*out*c.scale+c.slack[0]*rest,dir[1]*out*c.scale+c.slack[1]*rest];
  const gx=c.target[0]-c.center[0]-c.push[0],gy=c.target[1]-c.center[1]-c.push[1],g=Math.hypot(gx,gy),u=creUnit(gx,gy),r=Math.min(1,g/175),e=near(.055);
  c.look=[c.look[0]+(u[0]*r-c.look[0])*e,c.look[1]+(u[1]*r-c.look[1])*e];
  // A heavy head comes after the gaze.
  const slow=near(.24);c.nod=[c.nod[0]+(c.look[0]-c.nod[0])*slow,c.nod[1]+(c.look[1]-c.nod[1])*slow];
+ // A body on feet that turn with it goes head first, and hangs head down when it rests.
+ if(creLimbs[kind]?.turns){const v=Math.hypot(...c.vel),to=c.attack?Math.atan2(c.attack.dir[1],c.attack.dir[0]):v>40?Math.atan2(c.vel[1],c.vel[0]):Math.PI/2,most=(c.attack?3:v>40?6:.9)*h;c.heading=creTurn(c.heading+creClamp(creTurn(to-c.heading),-most,most))}
  if(creLimbs[kind])creFeet(c,h,kind,holds);else if(creSpined[kind])creSpine(c,h);
+ if(creTailed[kind])creTail(c,creTailed[kind]);
  // The abdomen of the weaver hangs behind on a spring.
  const at=creatureAt(c);for(const k of [0,1]){c.bellyVel[k]+=((at[k]+(k?-104*c.scale:0)-c.belly[k])*160-c.bellyVel[k]*17)*h;c.belly[k]+=c.bellyVel[k]*h}
  // A pounce does not tear it off.
@@ -261,7 +282,8 @@ function creFeet(c,h,kind,holds){
  const L=creLimbs[kind],s=c.scale,at=creatureAt(c),far=L.reach*1.42*s,want=[],search=c.tick++%4===0||!c.grips.length;let up=0;
  // Holds are looked for thirty times a second: a limb decides no faster than that.
  const taken=(p,i)=>c.grips.some((g,j)=>j!==i&&g.to&&creGap(g.to,p)<55*s);
- L.at.forEach((a,i)=>{
+ L.at.forEach((a0,i)=>{
+  const a=L.turns?a0+c.heading:a0;
   const ux=Math.cos(a),uy=Math.sin(a),reach=L.reach*s,mark=[c.center[0]+ux*reach+c.vel[0]*.12,c.center[1]+uy*reach+c.vel[1]*.12];
   const cost=p=>creGap(p,mark)+.5*Math.abs(creGap(p,c.center)-reach);
   let best=null,least=Infinity;if(search&&!(c.grips[i]?.t<1))for(const p of holds){if(Math.abs(p[0]-mark[0])>reach||Math.abs(p[1]-mark[1])>reach)continue;const v=cost(p);if(v<least&&creGap(p,c.center)<far&&!taken(p,i)){least=v;best=p}}
@@ -287,6 +309,13 @@ function creSpine(c,h){
  c.heading=creTurn(c.heading+creClamp(turn,-h*5,h*5));
  let a=c.heading+Math.PI;
  for(let i=1;i<S.length;i++){const p=S[i-1],q=S[i];a+=creClamp(creTurn(Math.atan2(q[1]-p[1],q[0]-p[0])-a),-.195,.195);S[i]=[p[0]+Math.cos(a)*link,p[1]+Math.sin(a)*link]}
+}
+// A tail: links behind the hips, each drawn after the one before it, that bend only so far.
+function creTail(c,{links,link,root,bend}){
+ const at=creatureAt(c),s=c.scale,S=c.spine,back=c.heading+Math.PI,x=Math.cos(back),y=Math.sin(back),hip=[at[0]+x*root*s,at[1]+y*root*s];
+ if(!S.length)for(let i=0;i<=links;i++)S.push([hip[0]+x*link*i*s,hip[1]+y*link*i*s]);
+ S[0]=hip;let a=back;
+ for(let i=1;i<S.length;i++){const p=S[i-1],q=S[i],free=creGap(p,q)>1e-6?creTurn(Math.atan2(q[1]-p[1],q[0]-p[0])-a):0;a+=creClamp(free,-bend,bend);S[i]=[p[0]+Math.cos(a)*link*s,p[1]+Math.sin(a)*link*s]}
 }
 /** Has it the limbs or the spine its kind needs? */
 const creatureSeated=(c,kind)=>!!c.body&&(creLimbs[kind]?c.grips.length>0:!creSpined[kind]||c.spine.length>0);

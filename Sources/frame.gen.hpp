@@ -94,7 +94,7 @@ enum FrameSlot{
  F_clk_scene=88, // added to clockData.time for the previous scene
  F_clk_back=89, // added to backA.time for the previous background
  F_clk_reach=90, // longest connected path along the wood from the root, output pixels; 0 is taken as 2193
- F_clk_spare2=91, // unused, 0
+ F_clk_inside=91, // 1 draws the background on the wood instead of around it
  F_creA_kind=92, // 0 none, 1 watcher, 2 and up the other kinds in the order of creatureKinds in lists.js, drawn from a list of plates
  F_creA_level=93, // how much of it shows, 0 to 1
  F_creA_x=94, // centre x, output pixels

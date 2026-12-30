@@ -30,7 +30,7 @@ function snapshot(){
  p.show.tree.bassImpulse=bassHit;putCreatures(p.show,creSaved());return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
-const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,scene:0,background:{...p.show.background,mode:0}}});
+const print=p=>JSON.stringify({...p,photo:null,show:{...p.show,...(p.show.creatures?.auto?.cast?{creatures:{...p.show.creatures,kind:''}}:{}),scene:0,background:{...p.show.background,mode:0}}});
 const unsaved=e=>'Part of the project cannot be saved: '+e.message.replace(/^This settings file is damaged: |\.$/g,'')+'.';
 function autosave(){
  let p,dirty=true;fault=blocked='';
