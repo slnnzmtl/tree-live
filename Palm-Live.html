@@ -3077,6 +3077,9 @@ function screenKey(){const w=projection,s=w.screen;return [dots(w,s.width),dots(
 function screenFault(){
  try{
   const w=projection,s=w.screen;if(Math.abs(dots(w,s.width)-W)>1||Math.abs(dots(w,s.height)-H)>1)return 'The projector display is '+dots(w,s.width)+' × '+dots(w,s.height)+'. Set it to '+W+' × '+H;
+  // Full screen by the green button keeps the browser's bar over the page: the window covers the display, the page does not.
+  const covers=Math.abs(w.outerWidth-s.width)<=1&&Math.abs(w.outerHeight-s.height)<=1;
+  if(covers&&s.height-w.innerHeight>1&&Math.abs(w.innerWidth-s.width)<=1)return "The browser's bar is in the way. Double-click the projector picture";
   if(Math.abs(w.innerWidth-s.width)>1||Math.abs(w.innerHeight-s.height)>1)return 'The projector window is not full screen'
  }catch{return 'The projector window does not answer'}
  return ''

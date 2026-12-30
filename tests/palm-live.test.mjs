@@ -163,6 +163,13 @@ test("the projector needs an approved alignment for this display and this map, i
   for (const [change, back, why] of [["rig.width=1280;rig.height=720", "rig.width=1920;rig.height=1080", /Set it to 1920 × 1080/], ["beam.style.width='900px'", "beam.style.width='1920px'", /not full screen/], ["rig.left=0", "rig.left=1440", /display changed/i]]) {
     await p.eval(change + ";0"); const [reason, lit] = await p.eval(say); assert.match(reason, why); assert.equal(lit, false); await p.eval(back + ";0"); assert.deepEqual(await p.eval(say), ["", true]);
   }
+  // A window that covers the display, with a bar of the browser over the page: still black, and the words name the bar. One that does not cover it is only not full screen.
+  await p.eval("window.outer=1080;Object.defineProperty(projection,'outerHeight',{get:()=>outer,configurable:true});Object.defineProperty(projection,'outerWidth',{value:1920,configurable:true});beam.style.height='1040px';0");
+  const bar = "The browser's bar is in the way. Double-click the projector picture";
+  assert.deepEqual(await p.eval(say), [bar, false]);
+  await p.eval("setPlay('setup');setPlay('show');0"); assert.deepEqual(await p.eval("[play,$('msg').textContent]"), ["setup", `Not started. ${bar}.`]);
+  await p.eval("outer=1056;0"); assert.equal(await p.eval("screenFault()"), "The projector window is not full screen");
+  await p.eval("beam.style.height='1080px';setPlay('show');0"); assert.deepEqual(await p.eval(say), ["", true]);
   // A projector window that was loaded again is white and empty: it is black and guarded again with the next frame, and the show goes on.
   await p.eval("window.oldDoc=projection.document;projection.location.reload();0"); await p.until("projection.document!==oldDoc&&projection.document.readyState==='complete'");
   await p.eval("Object.defineProperty(projection,'screen',{value:rig,configurable:true});showOutput();drawn(performance.now());0");
