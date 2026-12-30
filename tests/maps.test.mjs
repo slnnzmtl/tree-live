@@ -43,8 +43,8 @@ test("until the app has a new map, page and frames stay with the one before, and
 
 test("Apply after Apply: every map that arrives is newer than the one shown, the last one stays, and Previous map comes with a new number", async () => {
   await fresh();
-  for (const n of [5, 6, 7]) await change(n);
-  await page.until("mapNos().length===3");
+  // One after the other: a map that is replaced while it is still being packed is not sent at all.
+  for (const [i, n] of [5, 6, 7].entries()) { await change(n); await page.until(`mapNos().length===${i + 1}`); }
   const [a, b, c] = await page.eval("mapNos()");
   assert.ok(a < b && b < c);
   await page.eval(`mapReady(${b});0`);
