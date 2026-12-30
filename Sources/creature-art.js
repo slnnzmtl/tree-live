@@ -26,7 +26,7 @@ const creatureArt=(()=>{
  const inks=[arm,vein,root,veil,orange,tongue,slash,flash,feeler,twig,tail,talonTip,bronzeClaw,boneWave,bloodWave];
  // Colours of the tail of the Mermaid, piece by piece: one gradient lies over the whole of it as it hangs at rest.
  const blend=(colors,u)=>{const x=clamp(u,0,1)*(colors.length-1),i=min(colors.length-2,floor(x)),at=(c,k)=>parseInt(c.slice(1+2*k,3+2*k),16);return '#'+[0,1,2].map(k=>Math.round(at(colors[i],k)+(at(colors[i+1],k)-at(colors[i],k))*(x-i)).toString(16).padStart(2,'0')).join('')};
- const TAIL=41,tailWay=(swim,lift)=>{const out=[];let p=[0,0];for(let j=0;j<=TAIL;j++){const u=j/TAIL,a=1.55-1.5*u-.95*sin(swim-u*5)*u-.64*u+lift*u*.12;if(j)p=add(p,polar(a),14.3);out.push({p,a,d:polar(a),r:76*pow(1-u,1.24)+12+u*6})}return out};
+ const TAIL=41,tailWay=(swim,lift,bend)=>{const out=[];let p=[0,0];for(let j=0;j<=TAIL;j++){const u=j/TAIL,a=1.55-1.5*u-.95*sin(swim-u*5)*u-.64*u+lift*u*.12+(bend?bend(u):0);if(j)p=add(p,polar(a),14.3);out.push({p,a,d:polar(a),r:76*pow(1-u,1.24)+12+u*6})}return out};
  const tailInks=tailWay(0,0).slice(0,TAIL).map(({p,d,r})=>[-1,-.5,0,.5,1].map(k=>{const [x,y]=add(p,normal(d),k*r);return blend(ocean,((x+48)*194+y*342)/(194**2+342**2))}));
  const scaleLight='#dbfeee',scaleDark='#0d3c72',tailEdge='#50eddb',hairs=['#161034','#543c9a','#225f86','#ae84fe'],rocketTrail='#ffd56c',sparks=['#fff6a0','#ff603e','#8afffa'],glows=['#7ffa422e','#8cfa41a8','#fffdbc'],lidLines=['#301205','#fed987'];
  inks.push(...tailInks,scaleLight,scaleDark,tailEdge,...hairs,rocketTrail,...sparks,...glows,...lidLines);
@@ -385,32 +385,42 @@ const creatureArt=(()=>{
  // How much of a wave shows, and how strongly any of them does something between those moments.
  const shows=w=>1-smooth(clamp(w.gone,0,1)),during=(c,...at)=>c.waves.reduce((most,w)=>max(most,gate(w.t/w.span,...at)*shows(w)),0);
  const grip=(c,i,p)=>c.grips[i]||{p,lift:0};
+ // What a kick does: how far a part is thrown that feels it so many ms late, down and out, and across; which limb takes the most; and how mids and highs make the ends tremble. All 0 at rest and with “Physical response” at 0.
+ const jolt=(c,ms)=>creJolt(c,ms/1000),sway=(c,ms)=>creJolt(c,ms/1000,true),shake=(c,i)=>c.response*c.tremble*sin(c.clock*41+i*2.4);
+ // The body gives way against its feet, which stay where they are.
+ const thrown=(c,kind)=>{const [x,y]=throws[kind];return [sway(c,40)*x*c.scale,jolt(c,40)*y*c.scale]};
+ const throws={watcher:[24,30],weaver:[34,44],serpent:[0,0],centipede:[0,0],mantis:[30,26],kraken:[22,34],skull:[16,30],scorpion:[24,-26],parasite:[12,20],leviathan:[10,14],wraith:[24,-34],swarm:[0,0],santa:[26,-46],mermaid:[28,-24],leshiy:[14,26]};
  const spineAngle=(S,i)=>angle(sub(S[max(0,i-1)],S[min(S.length-1,i+1)]));
 
  function weaver(L,c,p0){
   const s=c.scale,look=c.look,e=c.effort,torso=add(p0,[look[0]*13,look[1]*11+e*18],s);
   const limb=(a,b,r,side,spurs)=>{const l=dist(a,b);if(l>.1)L.at(a[0],a[1],angle(sub(b,a)),l/100,()=>L.part(spurs?'scytheSpurs':'scythe'),side*r/20)};
   c.grips.forEach((g,i)=>{
-   const side=i<4?-1:1,j=i%4,hip=add(torso,[side*48,-42+j*33],s),lift=58*g.lift+e*54;
-   const knee=add(mix(hip,g.p,.39),[side*(72+31*sin(j*1.15)),[-145,-99,95,164][j]+(j<2?-lift:lift)],s),ankle=add(mix(knee,g.p,.62),[side*(42+g.lift*30),j<2?-46:56],s),claw=add(mix(ankle,g.p,.78),[side*19,-9],s);
+   const side=i<4?-1:1,j=i%4,hip=add(torso,[side*48,-42+j*33],s),kick=jolt(c,20+14*j)*c.lead[i],lift=58*g.lift+e*54+104*kick+9*shake(c,i);
+   const knee=add(mix(hip,g.p,.39),[side*(72+31*sin(j*1.15)+58*kick),[-145,-99,95,164][j]+(j<2?-lift:lift)],s),ankle=add(mix(knee,g.p,.62),[side*(42+g.lift*30),j<2?-46:56],s),claw=add(mix(ankle,g.p,.78),[side*19,-9],s);
    limb(claw,g.p,6*s,-side,false);limb(ankle,claw,13*s,side,false);limb(knee,ankle,20*s,side,true);limb(hip,knee,27*s,side,true);
    L.at(knee[0],knee[1],angle(sub(knee,hip)),s,()=>L.part('weaverKnee'),s*side)
   });
-  L.stamp('shade',c.belly,200*s);
-  L.at(c.belly[0],c.belly[1],-.00024*c.vel[0],s*(1+.012*sin(c.clock*1.7)),()=>{L.part('weaverBelly');L.stamp('ember',[0,-9],90+28*e);L.part('weaverGlass')});
-  L.at(torso[0],torso[1],-.19*look[0],s,()=>{
+  const belly=add(c.belly,[-52*sway(c,95),72*jolt(c,95)],s);L.stamp('shade',belly,200*s);
+  L.at(belly[0],belly[1],-.00024*c.vel[0]+.16*sway(c,110),s*(1+.012*sin(c.clock*1.7)),()=>{L.part('weaverBelly');L.stamp('ember',[0,-9],90+28*e);L.part('weaverGlass')});
+  L.at(torso[0],torso[1],-.19*look[0]+.12*sway(c,30),s,()=>{
    L.stamp('shade',[0,24],142);L.part('weaverSkull');
    L.paired(side=>{
-    L.part('weaverCheek');L.at(43,78,-.42*e-.043*sin(3*c.clock+side),1,()=>L.part('weaverFang'));L.part('weaverBrow');L.stamp('ember',[32,65],54+21*e);L.part('weaverEyes');L.at(side*look[0]*6,look[1]*3,0,1,()=>L.part('weaverPupil'))
+    L.part('weaverCheek');L.at(43,78,-.42*e-.043*sin(3*c.clock+side)-.5*jolt(c,0),1,()=>L.part('weaverFang'));L.part('weaverBrow');L.stamp('ember',[32,65],54+21*e);L.part('weaverEyes');L.at(side*look[0]*6,look[1]*3,0,1,()=>L.part('weaverPupil'))
    });L.part('weaverNose')
   })
  }
+ // The spine with a kick running down it: every link is thrown aside as much as the head was, so many ms later. The head is thrown back.
+ const ripple=(c,wide,late)=>{
+  if(!c.response||!c.felt.length)return c.spine;const s=c.scale,back=jolt(c,15)*30*s;
+  return c.spine.map((p,i)=>{const a=spineAngle(c.spine,i),k=wide*s*(sway(c,15+i*late)*min(1,.35+i/14)+.12*shake(c,i*.7)),b=back*max(0,1-i/9);return [p[0]-sin(a)*k-cos(a)*b,p[1]+cos(a)*k-sin(a)*b]})
+ };
  function serpent(L,c,p0){
-  const s=c.scale,S=c.spine,n=79,e=c.effort,look=c.look,radius=u=>s*(4+63*(1-u*u)*(.59+.41*min(1,u*4)));
+  const s=c.scale,S=ripple(c,58,4.2),n=79,e=c.effort,look=c.look,radius=u=>s*(4+63*(1-u*u)*(.59+.41*min(1,u*4)))*(1+.42*jolt(c,u*330));p0=S[0];
   for(let i=n-1;i>=1;i--)L.stamp('serpentCore',S[i],radius(i/(n-1))*.93);
   for(let i=n-1;i>=1;i--){const r=radius(i/(n-1));L.at(S[i][0],S[i][1],spineAngle(S,i),max(38*s,r*.69)/100,()=>L.part('scales'+i%6),r/100)}
-  const spread=e+.035*sin(c.clock*2),strike=c.hit;
-  L.at(p0[0],p0[1],c.heading,s,()=>{
+  const spread=e+.035*sin(c.clock*2)+.62*jolt(c,25),strike=c.hit+.8*jolt(c,0);
+  L.at(p0[0],p0[1],c.heading+.2*sway(c,20),s,()=>{
    L.paired(()=>L.at(0,0,0,1,()=>L.part('serpentHood'),.81+.77*spread),true);
    const flick=clamp((sin(c.clock*3.2)-.55)/.45,0,1)*(1-strike);
    if(flick>.01){L.line([113,0],[135+65*flick,6*sin(c.clock*31)],tongue,3.7);for(const k of [-1,1])L.line([135+65*flick,6*sin(c.clock*31)],[135+110*flick,k*16*flick],tongue,3.7,1.5)}
@@ -422,79 +432,80 @@ const creatureArt=(()=>{
   })
  }
  function centipede(L,c,p0){
-  const s=c.scale,S=c.spine,hit=c.hit,open=c.effort*(1-hit),t=c.clock;
+  // The links are pressed together one after the other: each slides towards the head along the way the spine lies.
+  const s=c.scale,R=ripple(c,26,3.4),S=c.response?R.map((_,i)=>{const x=clamp(i-4.4*jolt(c,10+i*3.4)*min(1,i/8),0,R.length-1),k=min(R.length-2,floor(x));return mix(R[k],R[k+1],x-k)}):R,hit=c.hit,open=c.effort*(1-hit)+.9*jolt(c,0),t=c.clock;p0=S[0];
   for(let i=76;i>0;i-=2){
    const u=i/78,size=s*(.46+.54*sin(PI*(.18+.82*u)))*(1-.48*u**4);
    L.at(S[i][0],S[i][1],spineAngle(S,i),size,()=>L.paired(sign=>{
-    const w=9*t-i*.53+sign*PI*.5,swing=sin(w)*29,knee=[-18+swing,85+cos(w)*10],ankle=[-43+swing*1.4,122+12*cos(w)];
+    const w=9*t-i*.53+sign*PI*.5,swing=sin(w)*29,out=jolt(c,10+i*3.4)*c.lead[i/2%8]*38,knee=[-18+swing,85+cos(w)*10+out*.6],ankle=[-43+swing*1.4-out*.8,122+12*cos(w)+out];
     bone(L,[0,30],knee,8,'violetLeg');bone(L,knee,ankle,5,'bronzeLeg');L.ribbon([ankle,add(ankle,[-10,10]),add(ankle,[-20,16]),add(ankle,[-32,16])],bronzeClaw,3,{w1:1,steps:6})
    },true))
   }
   for(let i=77;i>0;i-=2)L.at(S[i][0],S[i][1],spineAngle(S,i),s*(1-.64*(i/78)**4),()=>L.part(i%8===1?'segmentLit':'segment'));
   L.at(p0[0],p0[1],c.heading,s,()=>{
    L.paired(side=>{
-    L.ribbon([[52,25],[111,35],[139,165],[233,147+19*sin(t*4+side)]],orange,3.2,{w1:1.4});L.at(58,42,.6*open-.12*hit,1,()=>L.part('centipedeFang'));L.part('centipedeCheek')
+    L.ribbon([[52,25],[111,35],[139,165+52*jolt(c,30)],[233-40*jolt(c,70),147+19*sin(t*4+side)+96*jolt(c,70)]],orange,3.2,{w1:1.4});L.at(58,42,.6*open-.12*hit,1,()=>L.part('centipedeFang'));L.part('centipedeCheek')
    },true);L.part('centipedeCrest')
   })
  }
  function mantis(L,c,p0){
   const s=c.scale,b=c.hit,look=c.look,e=c.effort;
-  c.grips.forEach((g,i)=>{const side=i<2?-1:1,p=add(p0,[side*32,90],s),k=add(mix(p,g.p,.5),[side*89,i%2===0?-147-62*g.lift:94+48*g.lift],s);bone(L,p,k,17*s,'jadeLeg');bone(L,k,g.p,10*s,'ivoryLeg')});
-  L.at(p0[0],p0[1],look[0]*.1,s,()=>{
+  c.grips.forEach((g,i)=>{const side=i<2?-1:1,p=add(p0,[side*32,90],s),k=add(mix(p,g.p,.5),[side*(89+30*jolt(c,30)*c.lead[i]),i%2===0?-147-62*g.lift-44*jolt(c,30)*c.lead[i]:94+48*g.lift+34*jolt(c,30)*c.lead[i]],s);bone(L,p,k,17*s,'jadeLeg');bone(L,k,g.p,10*s,'ivoryLeg')});
+  L.at(p0[0],p0[1],look[0]*.1+.09*sway(c,30),s,()=>{
    L.paired(side=>{
-    L.part('mantisWing');const strike=side===1?b:c.hit2,elbow=[214-55*e+135*strike,83-32*e-74*strike],wrist=[320-93*e+100*strike,-165-51*e+221*strike];
+    L.at(0,0,-.16*jolt(c,70),1,()=>L.part('mantisWing'));const strike=(side===1?b:c.hit2)+(.34+.3*side*(c.led%2?-1:1))*jolt(c,side===1?0:25)+.03*shake(c,side),elbow=[214-55*e+135*strike,83-32*e-74*strike],wrist=[320-93*e+100*strike,-165-51*e+221*strike];
     bone(L,[14,-61],elbow,24,'ivoryArm');bone(L,elbow,wrist,33,'jadeArm');joint(L,elbow,17,'jadeJoint');
     L.at(wrist[0],wrist[1],.45*e-1.43*strike,1,()=>{L.part('mantisBlade');joint(L,[0,0],17,'acidJoint')});
     if(b>.03){const cut=[[502,-323],[293,9],[50,195],[-402,293]];L.ribbon(cut,slash,8*b,{alpha:b*.78,steps:44});L.ribbon(cut,flash,2,{alpha:b*.78,steps:44})}
    });
-   L.part('mantisBody');const head=[look[0]*41,-195+look[1]*36+e*23];bone(L,[0,-94],head,26,'jadeNeck');for(let j=0;j<4;j++)joint(L,[look[0]*j*8,-110-17*j],13,'jadeJoint');
-   L.at(head[0],head[1],look[0]*.33,1,()=>L.paired(side=>{L.ribbon([[32,-35],[82,-66],[73,-175],[197,-220+12*sin(3*c.clock+side)]],feeler,3,{w1:1.4});L.part('mantisFace')}))
+   L.part('mantisBody');const head=[look[0]*41-44*sway(c,60),-195+look[1]*36+e*23+30*jolt(c,60)];bone(L,[0,-94],head,26,'jadeNeck');for(let j=0;j<4;j++)joint(L,[look[0]*j*8,-110-17*j],13,'jadeJoint');
+   L.at(head[0],head[1],look[0]*.33,1,()=>L.paired(side=>{L.ribbon([[32,-35],[82,-66],[73-20*jolt(c,60),-175],[197-60*jolt(c,100),-220+12*sin(3*c.clock+side)+92*jolt(c,100)]],feeler,3,{w1:1.4});L.part('mantisFace')}))
   })
  }
  const turned=(d,a)=>[d[0]*cos(a)-d[1]*sin(a),d[0]*sin(a)+d[1]*cos(a)];
  function kraken(L,c,p0){
   const s=c.scale,b=c.hit,look=c.look,t=c.clock,target=c.aim,spin=c.went*5.3*b;if(b>.003)L.stamp('shade',p0,s*364*b);
   for(let i=0;i<8;i++){
-   const a=-1.39+i*tau/7,lead=i===7,g=grip(c,i,p0),aim=lead?target:g.p,reach=lead?min(dist(p0,aim),785*s):0,v=toward(p0,aim),d=lead?add(v,polar(a),1-hypot(v[0],v[1])):polar(a),n=normal(d),wobble=sin(1.7*t+i*1.8);
-   const tip=lead?add(p0,unit(sub(aim,p0)),reach):mix(aim,add(p0,polar(a+spin),s*835),b),p=add(p0,polar(lead?.35:a,75*s)),q=add(add(p0,turned(d,spin*.46),(194+215*b)*s),n,(190*wobble-70)*s),r=add(add(tip,n,(182+102*wobble)*s),d,(126-200*b)*s);
+   const a=-1.39+i*tau/7,lead=i===7,g=grip(c,i,p0),aim=lead?target:g.p,reach=lead?min(dist(p0,aim),785*s):0,v=toward(p0,aim),d=lead?add(v,polar(a),1-hypot(v[0],v[1])):polar(a),n=normal(d),wobble=sin(1.7*t+i*1.8),g1=c.lead[i],in1=jolt(c,65)*g1,out1=jolt(c,130)*g1;
+   const tip=lead?add(p0,unit(sub(aim,p0)),reach):mix(aim,add(p0,polar(a+spin),s*835),b),p=add(p0,polar(lead?.35:a,75*s)),q=add(add(p0,turned(d,spin*.46),(194+215*b)*s),n,(190*wobble-70+130*in1)*s),r=add(add(tip,n,(182+102*wobble-190*out1+10*shake(c,i))*s),d,(126-200*b)*s);
    const C=[p,q,r,tip],w0=(lead?60:49)*s;L.ribbon(C,arm,2*w0,{w1:2*1.6,steps:44,arm:1,phase:(3*t-i)%tau});
-   for(let j=0;j<=44;j+=2){const u=j/44,m=cubic(C,u),k=normal(unit(sub(cubic(C,u+.002),m))),w=w0*(1-u**1.1)*(1+.1*sin(24*u-3*t+i))+1;if(w*.245>.7)L.stamp('cup',add(m,k,.43*w),w*.245)}
+   for(let j=0;j<=44;j+=2){const u=j/44,m=cubic(C,u),k=normal(unit(sub(cubic(C,u+.002),m))),w=w0*(1-u**1.1)*(1+.1*sin(24*u-3*t+i))*(1+.5*jolt(c,60+u*150)*g1)+1;if(w*.245>.7)L.stamp('cup',add(m,k,.43*w),w*.245)}
    if(lead)L.stamp('aura',tip,55*s)
   }
-  L.at(p0[0],p0[1],look[0]*.14,s*(1+.045*sin(2*t)+.18*c.effort),()=>{L.stamp('shade',[0,-24],216);L.part('krakenMantle');L.paired(()=>L.at(81+look[0]*9,44,0,1,()=>L.part('krakenPupil')));L.part('krakenFace')})
+  L.at(p0[0],p0[1],look[0]*.14+.13*sway(c,40),s*(1+.045*sin(2*t)+.18*c.effort),()=>{L.stamp('shade',[0,-24],216);L.at(0,0,0,1+.16*jolt(c,20),()=>L.part('krakenMantle'),1-.2*jolt(c,20));L.paired(()=>L.at(81+look[0]*9,44,0,1,()=>L.part('krakenPupil')));L.part('krakenFace')})
  }
  function vortex(L,p,r,spin,t){
   L.at(p[0],p[1],spin,r/100,()=>{L.part('vortexHole');for(let j=0;j<8;j++){const u=(j/8+t*.66)%1;L.at(0,0,spin*.6+u*3,.12+.88*(1-u),()=>{for(let k=0;k<6;k++)L.at(0,0,(k+1)*tau/6,1,()=>L.part('vortex'+k%3,sin(PI*u)))})}})
  }
  function skull(L,c,p0){
-  const b=c.hit,open=c.effort*.38+b*.88,look=c.look,jaw=75+open*127;
+  const b=c.hit,open=c.effort*.38+b*.88+.62*jolt(c,0),look=c.look,jaw=75+open*127;
   L.at(p0[0],p0[1]+4*sin(c.clock*2.1),look[0]*.095,c.scale*(1+b*.14),()=>{
-   L.stamp('shade',[0,0],360);L.part('skullHorns');vortex(L,[look[0]*22,109+open*54],54+102*open,c.clock*.92,c.clock);L.paired(()=>bone(L,[132,13],[116,jaw+28],16,'jaw'));L.at(0,jaw,0,1,()=>L.part('skullJaw'));
-   L.at(look[0]*39,look[1]*24,0,1-.09*abs(look[0]),()=>{
+   L.stamp('shade',[0,0],360);L.at(0,-26*jolt(c,80),.1*sway(c,80),1,()=>L.part('skullHorns'));vortex(L,[look[0]*22,109+open*54],54+102*open,c.clock*.92,c.clock);L.paired(()=>bone(L,[132,13],[116,jaw+28],16,'jaw'));L.at(0,jaw,0,1,()=>L.part('skullJaw'));
+   L.at(look[0]*39+20*sway(c,30),look[1]*24-40*jolt(c,30),.07*sway(c,30),1-.09*abs(look[0]),()=>{
     L.part('skullDome');L.paired(side=>{L.part('skullSocket');L.stamp('ember',[91,-43],116);L.at(87+side*16*look[0],-43+look[1]*11,-.32,1,()=>L.part('skullEye'));L.part('skullCheek')});L.stamp('ember',[0,-172],87);L.part('skullMark')
    },1)
   })
  }
  function scorpion(L,c,p0){
   const b=c.hit,s=c.scale,hit=c.aim,look=c.look;for(const w of c.waves){const t=w.t/w.span;if(t>.2)L.fade(shows(w),()=>pulse(L,w.at,(t-.18)*1480,128*w.power*(1-t),boneWave))}
-  c.grips.forEach((g,i)=>{const side=i<4?-1:1,p=add(p0,[side*34,42*(i%4)-63],s),knee=add(mix(p,g.p,.46),[side*65,-87-28*g.lift],s);bone(L,p,knee,19*s,'scorpionLeg');bone(L,knee,g.p,12*s,'scorpionFoot');joint(L,knee,13*s,'bronzeJoint')});
-  const side=c.side,tip=add(p0,[(206+130*abs(look[0]))*side,-195+105*look[1]-75*c.effort],s),axis=unit(sub(hit,tip)),end=mix(tip,add(hit,axis,-82*s),b),curve=[add(p0,[0,-76],s),add(p0,[-364*side-48,-478],s),add(end,[50*side,-214],s),end];
+  c.grips.forEach((g,i)=>{const side=i<4?-1:1,p=add(p0,[side*34,42*(i%4)-63],s),knee=add(mix(p,g.p,.46),[side*(65+26*jolt(c,30)*c.lead[i]),-87-28*g.lift-40*jolt(c,30)*c.lead[i]],s);bone(L,p,knee,19*s,'scorpionLeg');bone(L,knee,g.p,12*s,'scorpionFoot');joint(L,knee,13*s,'bronzeJoint')});
+  const side=c.side,tip=add(p0,[(206+130*abs(look[0]))*side-84*side*jolt(c,75),-195+105*look[1]-75*c.effort-92*jolt(c,75)],s),axis=unit(sub(hit,tip)),end=mix(tip,add(hit,axis,-82*s),b),curve=[add(p0,[0,-76],s),add(p0,[-364*side-48-120*side*jolt(c,35),-478+70*jolt(c,35)],s),add(end,[50*side,-214],s),end];
   L.ribbon(curve,tail,32*s,{steps:44});
   for(let i=0;i<=14;i++){const u=i/14,p=cubic(curve,u);L.at(p[0],p[1],angle(sub(cubic(curve,u+.01),p)),s*(1.15-.48*u),()=>L.part('scorpionTail'))}
   L.at(end[0],end[1],angle(axis),s,()=>{L.stamp('ember',[0,0],108);L.part('scorpionSting')});
   L.at(p0[0],p0[1],look[0]*.16,s,()=>{
    L.part('scorpionBack');
-   L.paired(k=>{const wrist=[240+67*c.effort,122+50*b];bone(L,[41,27],[203,-6],37,'clawArm');bone(L,[203,-6],wrist,29,'clawWrist');L.at(wrist[0],wrist[1],.3+k*.1*look[0],1,()=>{L.part('scorpionHand');L.at(-29,44,.33+.47*c.effort-.7*b,1,()=>L.part('scorpionThumb'))});L.part('scorpionEye')})
+   L.paired(k=>{const mine=1+.4*k*(c.led%2?-1:1),wrist=[240+67*c.effort+52*jolt(c,20)*mine,122+50*b-46*jolt(c,20)*mine];bone(L,[41,27],[203,-6],37,'clawArm');bone(L,[203,-6],wrist,29,'clawWrist');L.at(wrist[0],wrist[1],.3+k*.1*look[0],1,()=>{L.part('scorpionHand');L.at(-29,44,.33+.47*c.effort-.7*b+.7*jolt(c,0)*mine,1,()=>L.part('scorpionThumb'))});L.part('scorpionEye')})
   })
  }
  function parasite(L,c,p0,routes){
-  L.keep(0,0);const s=c.scale,t=c.clock,b=c.hit,look=c.look,beats=max(0,sin(6*t))**6+.51*max(0,sin(6*t-1.8))**14,radius=(600+c.effort*220+b*1320)*(1-c.shrink)*s,aim=toward(p0,c.aim),heart=add(p0,look,62*s),many=routes.reduce((n,r)=>n+r.length,0)>700;
+  L.keep(0,0);const s=c.scale,t=c.clock,b=c.hit,look=c.look,beats=max(0,sin(6*t))**6+.51*max(0,sin(6*t-1.8))**14,radius=(600+c.effort*220+b*1320)*(1-c.shrink)*s*(1+.2*jolt(c,110)),aim=toward(p0,c.aim),heart=add(p0,look,62*s),many=routes.reduce((n,r)=>n+r.length,0)>700;
   routes.forEach((route,i)=>{
    const back=dist(heart,route[0])>=dist(heart,route.at(-1)),near=back?route.at(-1):route[0],d=unit(sub(near,heart)),a=angle(d),len=dist(near,heart),reach=radius*(.85+.32*(d[0]*aim[0]+d[1]*aim[1]))+17*sin(3*t+i);
    if(reach<15||len>reach+260||!L.room(200))return;
    const pt=add(heart,d,min(reach,len)),m=add(heart,polar(a+sin(i*52)*.76,min(280,len*.62)*s)),w=(.5+.5*clamp((reach-len+250)/240,0,1))*(i%3===0?19:11)*s;
-   L.ribbon([heart,m,add(pt,polar(i*7+t*.22,83*s)),pt],vein,w*1.6,{steps:44});if(len>reach)return;
-   const N=route.length,at=k=>route[clamp(back?N-1-k:k,0,N-1)],size=total=>(1+.3*sin(total*.048-t*6))*w*clamp((reach-total)/100,.12,1);let total=len;
+   L.ribbon([heart,add(m,normal(d),64*s*sway(c,60)*c.lead[i%8]),add(pt,polar(i*7+t*.22,83*s)),pt],vein,w*1.6*(1+.7*jolt(c,50)),{steps:44});if(len>reach)return;
+   const N=route.length,at=k=>route[clamp(back?N-1-k:k,0,N-1)],size=total=>(1+.3*sin(total*.048-t*6))*(1+1.1*jolt(c,60+total*.22))*w*clamp((reach-total)/100,.12,1);let total=len;
    for(let j=1;j<N;j++){
     const p=at(j),prev=at(j-1),was=total;total+=dist(p,prev);if(total>=reach||!L.room(200))break;
     // A smooth way through the points, a ribbon each.
@@ -503,8 +514,8 @@ const creatureArt=(()=>{
     if(many)continue;const bud=add(p,polar(i+j*3,32*s));L.line(p,bud,twig,2.2*s);L.line(bud,add(bud,polar(i+j*3+.66,22*s)),twig,2.2*s,.8*s);L.stamp('node',p,.4*size(total));if(j%4===0)L.stamp('ember',p,29*s)
    }
   });
-  L.at(heart[0],heart[1],.05*sin(t*2),s*(1+.085*beats+.12*c.effort+.36*c.shrink),()=>{
-   L.stamp('ember',[0,0],268);L.paired(side=>{L.part('parasiteLobe');L.at(85,side*13-43,-.45,1,()=>{L.part('parasiteEye');L.at(side*look[0]*8,look[1]*3,0,1,()=>L.part('parasitePupil'))})});L.part('parasiteMouth')
+  L.at(heart[0],heart[1],.05*sin(t*2)+.1*sway(c,30),s*(1+.085*beats+.12*c.effort+.36*c.shrink),()=>{
+   L.stamp('ember',[0,0],268);L.paired(side=>{const own=jolt(c,side<0?0:70);L.at(24*own,-16*own,.1*own,1+.2*own,()=>L.part('parasiteLobe'));L.at(85+24*own,side*13-43-16*own,-.45,1,()=>{L.part('parasiteEye');L.at(side*look[0]*8,look[1]*3,0,1,()=>L.part('parasitePupil'))})});L.at(0,0,0,1,()=>L.part('parasiteMouth'),1+.22*jolt(c,25))
   });
   for(const w of c.waves){const t=w.t/w.span;L.fade(shows(w),()=>pulse(L,w.from,t*1670,200*w.power*(1-t),bloodWave))}
  }
@@ -512,10 +523,10 @@ const creatureArt=(()=>{
   const b=c.hit,e=c.effort,t=c.clock;
   L.at(p0[0],p0[1],0,c.scale*(1-.18*e+b*1.85)*(1-.974*during(c,.37,.695,.76,.995)),()=>{
    const shift=[c.look[0]*56,c.look[1]*56];L.stamp('shade',[0,0],540);L.stamp('violet',[0,0],473);
-   for(let i=0;i<32;i++)L.at(0,0,tau*i/32+t*.058,i%4===0?1:.86,()=>L.part('leviathanSpine'),1);
+   for(let i=0;i<32;i++)L.at(0,0,tau*i/32+t*.058+.05*sway(c,0),(i%4===0?1:.86)+.13*jolt(c,0)*c.lead[i%8],()=>L.part('leviathanSpine'),1);
    L.part('leviathanDisc');
-   for(let j=4;j>=0;j--){const u=j/5,n=19-j*2;L.at(shift[0]*u,shift[1]*u,(j%2?1:-1)*(t*.28+e*1.4+c.turn),(1-u*.91)*(1+.027*sin(4*t-1.5*j)),()=>{
-    L.part('leviathanBed');for(let i=0;i<n;i++)L.at(0,0,(i+1)*tau/n,1,()=>{L.part('leviathanPlate');L.at(230,0,.08+e*.77-b*.32,1,()=>L.part('leviathanTooth'))});L.part('leviathanRim')
+   for(let j=4;j>=0;j--){const u=j/5,n=19-j*2;L.at(shift[0]*u,shift[1]*u,(j%2?1:-1)*(t*.28+e*1.4+c.turn+.2*jolt(c,20+j*28)),(1-u*.91)*(1+.027*sin(4*t-1.5*j)-.13*jolt(c,20+j*28)),()=>{
+    L.part('leviathanBed');for(let i=0;i<n;i++)L.at(0,0,(i+1)*tau/n,1,()=>{L.part('leviathanPlate');L.at(230,0,.08+e*.77-b*.32+.75*jolt(c,10+j*28)*c.lead[i%8],1,()=>L.part('leviathanTooth'))});L.part('leviathanRim')
    })}
    L.stamp('violet',shift,112);L.at(shift[0],shift[1],0,1,()=>L.part('leviathanThroat'))
   })
@@ -527,16 +538,16 @@ const creatureArt=(()=>{
   },s)
  }
  function wraith(L,c,p0){
-  const b=c.hit,rise=.56*c.effort+b*.72,s=c.scale,t=c.clock,look=c.look,p=add(p0,[0,-26*rise+14*sin(t*1.9)],s);
+  const b=c.hit,rise=.56*c.effort+b*.72,s=c.scale,t=c.clock,look=c.look,p=add(p0,[0,-26*rise+14*sin(t*1.9)],s),ribs=jolt(c,35);
   for(const side of [-1,1]){
-   const shoulder=add(p,[side*103,-58],s),elbow=add(p,[side*(263+85*rise),132-136*rise],s),hand=mix(grip(c,side===1?1:0,elbow).p,add(p,[side*539,-290],s),clamp(.94*rise,0,1));
+   const shoulder=add(p,[side*103,-58],s),elbow=add(p,[side*(263+85*rise+52*jolt(c,70)),132-136*rise-84*jolt(c,70)*(1+.4*side*(c.led%2?-1:1))],s),hand=mix(grip(c,side===1?1:0,elbow).p,add(p,[side*539,-290],s),clamp(.94*rise,0,1));
    bone(L,shoulder,elbow,24*s,'iceArm');for(const i of [-1,1])bone(L,add(elbow,[9*i,0],s),add(hand,[0,11*i],s),9*s,'iceHand');talon(L,hand,side,rise,s);
-   for(let i=0;i<8;i++){const from=add(shoulder,[i*14*side,0],s),tip=add(p,[side*(73+22*i+49*sin(t+i*.61)),286+114*cos(i*1.1+t*.7)],s);L.ribbon([from,add(from,[side*163,83],s),add(tip,[-side*121,-149],s),tip],veil,(12-i)*s,{steps:16})}
+   for(let i=0;i<8;i++){const from=add(shoulder,[i*14*side,0],s),tip=add(p,[side*(73+22*i+49*sin(t+i*.61))+70*sway(c,150),286+114*cos(i*1.1+t*.7)+(110*jolt(c,150)+9*shake(c,i))*c.lead[i]],s);L.ribbon([from,add(from,[side*163,83],s),add(tip,[-side*121,-149],s),tip],veil,(12-i)*s,{steps:16})}
   }
-  L.at(p[0],p[1],-look[0]*.06,s,()=>{
-   L.stamp('blue',[0,-54],260);for(let i=0;i<14;i++)L.at(0,-112+i*30,0,1-i*.036,()=>L.part('wraithSpine'));
-   L.paired(()=>{for(let i=0;i<8;i++){const k=1-i*.063;L.at(0,-72+29*i,-.33*rise+.035*sin(t*2+i*.3),k*(1+.31*rise),()=>L.part('wraithRib'),k)}});
-   L.stamp('blue',[0,17],98);L.part('wraithHeart');L.at(look[0]*37,-173+look[1]*29,.15*look[0],1,()=>{L.paired(()=>L.at(0,0,-.24*rise,1,()=>L.part('wraithAntler')));L.part('wraithFace')})
+  L.at(p[0],p[1],-look[0]*.06+.08*sway(c,40),s,()=>{
+   L.stamp('blue',[0,-54],260);for(let i=0;i<14;i++)L.at(30*sway(c,40+i*12)*i/13,-112+i*(30+4*jolt(c,40+i*12)),0,1-i*.036,()=>L.part('wraithSpine'));
+   L.paired(()=>{for(let i=0;i<8;i++){const k=1-i*.063;L.at(0,-72+29*i,-.33*rise+.035*sin(t*2+i*.3)-.24*ribs,k*(1+.31*rise+.24*ribs),()=>L.part('wraithRib'),k)}});
+   L.stamp('blue',[0,17],98);L.part('wraithHeart');L.at(look[0]*37+22*sway(c,60),-173+look[1]*29-30*jolt(c,60),.15*look[0]+.1*sway(c,60),1,()=>{L.paired(()=>L.at(0,0,-.24*rise-.3*jolt(c,95),1,()=>L.part('wraithAntler')));L.part('wraithFace')})
   })
  }
  // Every insect keeps its number, so the same ones move between the eye, the skull, the star and the branches. The star has seven points.
@@ -554,7 +565,7 @@ const creatureArt=(()=>{
   L.stamp('violet',p0,390*s,390*s,(1-b)*(.23+.77*iris));if(iris>0&&b<.99)L.stamp('swarmHole',p0,74*s*iris*(1-b));
   insects.forEach((dot,i)=>{
    const route=routes.length?routes[i%routes.length]:[p0],along=(.5+.5*sin(dot.h+t*1.8))*(route.length-1),j=floor(along),at=f=>f===3&&routes.length?mix(route[j],route[min(route.length-1,j+1)],along-j):add(p0,dot.forms[f===3?2:f],s);
-   let pos=mix(at(form),at(next),fade);const d=sub(c.aim,pos);pos=add(pos,d,.52*Math.exp(-hypot(d[0],d[1])/(192*s))*(1-min(1,e)));pos=add(pos,polar(dot.h+t*(2+i%4),s*(6+i%12)));pos=add(pos,dot.scatter,s*(b+.18*e*(1-b)));
+   let pos=mix(at(form),at(next),fade);const d=sub(c.aim,pos);pos=add(pos,d,.52*Math.exp(-hypot(d[0],d[1])/(192*s))*(1-min(1,e)));pos=add(pos,polar(dot.h+t*(2+i%4),s*(6+i%12)));pos=add(pos,dot.scatter,s*(b+.18*e*(1-b)+.17*jolt(c,(i*37)%107)*c.lead[i%8]));
    // During the act they gather into a moth, and then dive to where it looked.
    for(const w of c.waves){
     const u=w.t/w.span,k=shows(w),q=add(w.from,mothPoint(i,.79+.21*w.power,u)),dive=gate(u,.63,.81,.838,.995)*k;pos=mix(mix(pos,q,gate(u,.09,.33,.59,.91)*k),add(w.at,polar(dot.h,64*noise(i))),dive);
@@ -582,18 +593,18 @@ const creatureArt=(()=>{
  }
  function santa(L,c,p0){
   // He makes way for the year: smaller, and lower, but not out of the picture.
-  const away=reveal(c),s=c.scale*(1-.39*away),t=c.clock,look=c.look,h=c.effort*.8+c.hit*.35,home=bob(c,p0),at=[home[0],home[1]+away*clamp(860-home[1],0,250)],wand=[330+look[0]*104,-208+look[1]*115-91*h];
+  const away=reveal(c),s=c.scale*(1-.39*away),t=c.clock,look=c.look,h=c.effort*.8+c.hit*.35+.5*jolt(c,30),home=bob(c,p0),at=[home[0],home[1]+away*clamp(860-home[1],0,250)],wand=[330+look[0]*104,-208+look[1]*115-91*h];
   // Snow over the whole picture.
   for(let i=0;i<66;i++){const p=[(i*457.1+49*sin(i+t)+1920)%1920,(i*381+(41+i%5*22)*t)%1140-30];if(i%9===0)L.at(p[0],p[1],t*.47+i,(11+i%8)/100,()=>L.part('crystal'));else L.stamp('flake',p,1+i%3)}
   L.at(at[0],at[1],0,s,()=>{
-   L.stamp('shade',[0,0],450);L.paired(()=>L.part('santaMantle'));L.part('santaBuckle');L.at(0,272,t*.23,.23,()=>L.part('crystal'));
+   L.stamp('shade',[0,0],450);L.paired(()=>L.at(0,0,-.14*jolt(c,60),1,()=>L.part('santaMantle')));L.at(0,26*jolt(c,90),0,1,()=>L.part('santaBuckle'));L.at(0,272+26*jolt(c,90),t*.23,.23,()=>L.part('crystal'));
    const grip=[306+look[0]*47,76-78*h];bone(L,[146,90],grip,68,'santaArm');bone(L,wand,add(grip,unit(sub(grip,wand)),367),21,'santaStaff');joint(L,grip,48,'crimsonJoint');L.at(grip[0],grip[1],0,1,()=>L.part('santaCuff'));
    L.stamp('honey',wand,143+62*h);L.at(wand[0],wand[1],0,1,()=>L.part('santaRing'));L.at(wand[0],wand[1],.26*t+c.turn/2,.85+.24*h,()=>L.part('crystal'));
-   L.at(look[0]*32,-75+look[1]*16,.1*look[0],1,()=>{
-    L.paired(()=>L.part('santaFur'));L.part('santaCap');L.at(248+sin(t*2)*12,-80+sin(t*3)*7,t*.21,1,()=>{joint(L,[0,0],44,'frostJoint');L.at(0,0,.2,.46,()=>L.part('crystal'))});L.part('santaFace');
+   L.at(look[0]*32+18*sway(c,50),-75+look[1]*16+62*jolt(c,50),.1*look[0]+.2*sway(c,50),1,()=>{
+    L.paired(()=>L.part('santaFur'));L.part('santaCap');L.at(248+sin(t*2)*12+42*sway(c,130),-80+sin(t*3)*7+86*jolt(c,130),t*.21,1,()=>{joint(L,[0,0],44,'frostJoint');L.at(0,0,.2,.46,()=>L.part('crystal'))});L.part('santaFace');
     L.paired(side=>{
      L.part('santaSocket');L.stamp('blue',[65,-21],66);L.at(look[0]*side*10,look[1]*6,0,1,()=>L.part('santaEye'));L.part('santaBrow');
-     for(let j=0;j<5;j++)L.at(123-j*26,30+j*11,-.19+.15*sin(j+t*1.7),1,()=>L.part('santaLock'),.64+j*.105);L.part('santaMoustache')
+     for(let j=0;j<5;j++)L.at(123-j*26,30+j*11,-.19+.15*sin(j+t*1.7)-.42*jolt(c,70+j*14),1,()=>L.part('santaLock'),.64+j*.105);L.at(0,0,-.2*jolt(c,60),1,()=>L.part('santaMoustache'))
     });
     L.part('santaNose');L.part('santaBrim');L.at(0,-127,t*.24,.28,()=>L.part('crystal'))
    })
@@ -602,12 +613,12 @@ const creatureArt=(()=>{
  }
  function mermaid(L,c,p0){
   const s=c.scale,b=c.hit,t=c.clock,e=c.effort,look=c.look,swim=t*2.05,at=bob(c,p0);
-  L.at(at[0],at[1]-83*s,sin(swim)*.11-.16*look[0],s*(.94-.075*b),()=>{
+  L.at(at[0],at[1]-83*s,sin(swim)*.11-.16*look[0]+.1*sway(c,40),s*(.94-.075*b),()=>{
    for(let i=-8;i<=8;i++){
-    const trail=sin(t*1.8+i*.32),way=[[i*6,-278],[i<0?-142:142,-257],[i*26-111*trail,-93],[i*41+78*trail-c.vel[0]*.16,75+102*cos(i*2)+e*90]];
+    const trail=sin(t*1.8+i*.32),way=[[i*6,-278],[i<0?-142:142,-257],[i*26-111*trail-60*sway(c,90),-93-40*jolt(c,90)],[i*41+78*trail-c.vel[0]*.16-110*sway(c,150)+8*shake(c,i),75+102*cos(i*2)+e*90-120*jolt(c,150)]];
     L.ribbon(way,hairs[0],38);L.ribbon(way,hairs[i%2?1:2],24);L.ribbon(way,hairs[3],3)
    }
-   const tail=tailWay(swim,b),end=tail[TAIL],edge=(j,k)=>add(tail[j].p,normal(tail[j].d),k*tail[j].r);
+   const tail=tailWay(swim,b,u=>1.15*sway(c,30+u*150)*u),end=tail[TAIL],edge=(j,k)=>add(tail[j].p,normal(tail[j].d),k*tail[j].r);
    L.at(end.p[0],end.p[1],end.a,.94+b*.12,()=>L.paired(()=>L.part('mermaidFluke'),true));
    for(let j=0;j<TAIL;j++){const a=tail[j],d=tail[j+1];L.ribbon([a.p,add(a.p,a.d,4.77),add(d.p,d.d,-4.77),d.p],tailInks[j],2*a.r,{w1:2*d.r,steps:1})}
    for(let j=0;j<TAIL;j++)for(const k of [-1,1])L.line(edge(j,k),edge(j+1,k),tailEdge,3);
@@ -616,11 +627,11 @@ const creatureArt=(()=>{
     for(let i=0;i<n;i++){const f=mix(a,d,i/n),g=mix(a,d,(i+1)/n),m=add(mix(f,g,.5),v,13-j*.16),color=(i+j)%5===0?scaleLight:scaleDark;L.line(f,m,color,2.8);L.line(m,g,color,2.8)}
    }
    L.paired(side=>{
-    const wrist=[298+32*look[0]*side,-121-128*e-42*b+60*sin(swim+side)],elbow=[152,-39-91*e+21*sin(swim+side)];
+    const own=jolt(c,55)*(1+.4*side*(c.led%2?-1:1)),wrist=[298+32*look[0]*side+34*own,-121-128*e-42*b+60*sin(swim+side)-96*own],elbow=[152+14*own,-39-91*e+21*sin(swim+side)-44*own];
     bone(L,[73,-170],elbow,27,'mermaidArm');joint(L,elbow,20,'iceJoint');bone(L,elbow,wrist,20,'mermaidWrist');
     L.at(wrist[0],wrist[1],-.68-e*.4,1,()=>{L.part('mermaidHand');L.stamp('aura',[61,-37],67+e*69);L.at(61,-37,t,1.4+1.4*e,()=>L.part('pearl'))})
    });
-   L.part('mermaidBody');L.at(look[0]*16,-258+14*look[1],.19*look[0],1,()=>L.part('mermaidHead'))
+   L.part('mermaidBody');L.at(look[0]*16+14*sway(c,60),-258+14*look[1]+18*jolt(c,60),.19*look[0]+.16*sway(c,60),1,()=>L.part('mermaidHead'))
   });
   for(let i=0;i<40;i++){const u=(i*.328+t*.25)%1;L.stamp('bubble',add(at,[(344+64*sin(i+swim))*(i%2?1:-1),301-632*u],s),(3+i%7)*sin(u*PI)*s)}
  }
@@ -641,19 +652,19 @@ const creatureArt=(()=>{
   }
  }
  function leshiy(L,c,p0,routes){
-  const s=c.scale*.92,t=c.clock,b=c.hit,e=c.effort,look=c.look,[turn,nod]=c.nod,at=bob(c,p0),breath=sin(t*1.52),open=clamp(e*.92+b,0,1),drift=clamp(c.vel[0]/1000,-1,1);
+  const s=c.scale*.92,t=c.clock,b=c.hit,e=c.effort,look=c.look,[turn,nod]=c.nod,at=bob(c,p0),breath=sin(t*1.52),open=clamp(e*.92+b+.5*jolt(c,40),0,1),drift=clamp(c.vel[0]/1000,-1,1);
   for(const w of c.waves)awake(L,w,routes);
   L.at(at[0],at[1],.018*breath,s,()=>{
    L.stamp('shade',[0,-15],529);
    // The crown, the roots and the mask turn on their own, one after the other.
    L.paired(side=>{
-    L.at(0,21+5*breath,.068*e+.018*sin(t+side)-.022*b+turn*side*.03,1+.047*b,()=>L.part(side<0?'leshiyCrownLeft':'leshiyCrownRight'));
-    for(let j=4;j>=0;j--)L.at(96+j*26,55-j*16,-.09-j*.157-side*.22*drift+.053*sin(1.7*t+j+side)-.24*b,.76+.24*cos(j*.86),()=>L.part('leshiyRoot'+(j+2+(side===1?2:0))%5))
+    L.at(0,21+5*breath-24*jolt(c,130),.068*e+.018*sin(t+side)-.022*b+turn*side*.03-.1*jolt(c,130),1+.047*b,()=>L.part(side<0?'leshiyCrownLeft':'leshiyCrownRight'));
+    for(let j=4;j>=0;j--)L.at(96+j*26,55-j*16,-.09-j*.157-side*.22*drift+.053*sin(1.7*t+j+side)-.24*b-.2*jolt(c,90+j*16)*c.lead[(j+(side>0?4:0))%8],.76+.24*cos(j*.86),()=>L.part('leshiyRoot'+(j+2+(side===1?2:0))%5))
    });
-   L.at(33*turn,-18+nod*24+breath*9+35*e-21*b,.067*turn,1+.045*b,()=>{
+   L.at(33*turn+16*sway(c,30),-18+nod*24+breath*9+35*e-21*b+34*jolt(c,30),.067*turn+.05*sway(c,30),1+.045*b,()=>{
     L.part('leshiyFace');
     L.paired(side=>{
-     for(let j=0;j<5;j++)L.at(13+j*32,123-8*j+41*b,-.05-.081*j+.067*sin(.91*t+side+j)-side*drift*.14-b*j*.049,.98-j*.078,()=>L.part('leshiyRoot'+j));
+     for(let j=0;j<5;j++)L.at(13+j*32,123-8*j+41*b+30*jolt(c,70),-.05-.081*j+.067*sin(.91*t+side+j)-side*drift*.14-b*j*.049-(.1+.05*j)*jolt(c,70+j*18),.98-j*.078,()=>L.part('leshiyRoot'+j));
      L.at(22,77,-1.17+.08*sin(t)-.12*b,.51,()=>L.part('leshiyRoot2'));L.at(21,81,-.82+.04*breath,.53,()=>L.part('leshiyRoot1'))
     });
     L.part('leshiyMouth');if(b>.01)L.stamp('lichen',[0,124],87*b,31*b);
@@ -661,7 +672,7 @@ const creatureArt=(()=>{
      const lid=clamp(65*(1-cos(t*1.17+1)),.035,1),x=side*look[0]*25,y=5*look[1];
      L.at(95+x,-18+8*look[1],-.25,1,()=>L.stamp('lichen',[0,0],116+64*open,65+39*open));
      L.at(94,-22,-.31,1,()=>{L.part('leshiySocket');L.stamp('leshiyIris',[x,y],.285);L.stamp('leshiyPupil',[x,y],14-5*open);L.stamp('leshiyGlint',[x-6,y-6],5);L.part('leshiyLids')},lid*(.78+.48*open));
-     L.at(9,-49-9*b+7*e,.04*breath+.04*side*turn,1,()=>L.part('leshiyBrow'))
+     L.at(9,-49-9*b+7*e-15*jolt(c,0),.04*breath+.04*side*turn-.1*jolt(c,0),1,()=>L.part('leshiyBrow'))
     });
     L.at(14*turn,0,-.056*turn,1,()=>L.part('leshiyNose'));
     // The eye on the forehead stands upright and opens with the charge.
@@ -912,20 +923,22 @@ const creatureArt=(()=>{
  // What the figure itself takes, things and corners, with some to spare: the act never takes its place.
  const bodies={watcher:[0,0],weaver:[80,20000],serpent:[200,104000],centipede:[300,49000],mantis:[45,9500],kraken:[220,62000],skull:[80,9500],scorpion:[70,13500],parasite:[1600,100000],leviathan:[220,50000],wraith:[110,19000],swarm:[990,60000],santa:[150,30000],mermaid:[900,32000],leshiy:[180,120000]};
  const rigs={weaver,serpent,centipede,mantis,kraken,skull,scorpion,parasite,leviathan,wraith,swarm,santa,mermaid,leshiy};
- return {parts,inks,
+ /** Where the body is drawn: with the lunge and with what a kick does to it. */
+ const creatureThrown=(c,kind)=>add(creatureAt(c),thrown(c,kind));
+ return {parts,inks,creatureThrown,
   /**
-   * What the second pass needs beside the list, as numbers of the frame. The Watcher: how far its eye has grown, and whether there is a list.
+   * What the second pass needs beside the list, as numbers of the frame. The Watcher: how far its eye has grown, whether there is a list, and a kick on its way from the pupil to the tips of its limbs.
    * The Mantis: where its cuts cross, how far they gape and how much of that shows. On the wood alone the picture stays whole.
    */
   extra(kind,c,wood,listed){
-   if(kind==='watcher')return {creP8:[c.waves.reduce((most,w)=>max(most,gate(w.t/w.span,0,.16,.7,.99)*w.power*shows(w)),0),0,+listed,0]};
+   if(kind==='watcher')return {creP8:[c.waves.reduce((most,w)=>max(most,gate(w.t/w.span,0,.16,.7,.99)*w.power*shows(w)),0),jolt(c,0),+listed,jolt(c,25)],...(c.response?{creP5:c.lead.slice(0,4),creP6:[...c.lead.slice(4,7),sway(c,70)],creP7:[jolt(c,45),jolt(c,70),jolt(c,120),jolt(c,180)]}:{})};
    if(kind!=='mantis'||wood)return {};
    // While one act gives way to the next the cut slides over, by how far each of the two gapes.
    let at=[0,0],sum=0,most=0;for(const w of c.waves){const b=gate(w.t/w.span,.11,.3,.74,.98)*w.power*shows(w);at=add(at,cross(w),b);sum+=b;most=max(most,b)}
    return most?{creP1:[at[0]/sum,at[1]/sum,most,smooth(min(1,most*16))]}:{}
   },
   /** Puts a creature on the list, in the order it is drawn. routes: the branches, see creatureRoutes. */
-  draw(L,kind,c,routes){const at=creatureAt(c),s=c.scale;L.clear();L.keep(...bodies[kind]);cue(L,c,kind,routes);strikes(L,c,kind);spectacle(L,c,kind,routes,false);
+  draw(L,kind,c,routes){const at=creatureThrown(c,kind),s=c.scale;L.clear();L.keep(...bodies[kind]);cue(L,c,kind,routes);strikes(L,c,kind);spectacle(L,c,kind,routes,false);
    // The Watcher has a shader of its own: only what it does to the picture is on its list.
    if(rigs[kind])L.fade(kind==='santa'?1-reveal(c):1,()=>{L.stamp('shade',at,350*s,350*s,.85);L.stamp('aura',at,(315+min(1,c.effort)*110)*s)});rigs[kind]?.(L,c,at,routes);
    L.keep(0,0);spectacle(L,c,kind,routes,true);

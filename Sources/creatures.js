@@ -124,7 +124,7 @@ for(const id in creSwitches)creHit($(id),()=>creSet({[creSwitches[id]]:!cre[creS
 for(const b of document.querySelectorAll('[data-cre]')){const [key,v]=b.dataset.cre.split(':');creHit(b,()=>creSet({[key]:v}))}
 
 // Size, speed and brightness. The menu has a second slider for the size, on the same value.
-const creSliders={creSize:'size',creSpeed:'speed',creGain:'gain',creHue:'hue',creMenuSize:'size'};
+const creSliders={creSize:'size',creSpeed:'speed',creGain:'gain',creHue:'hue',creResp:'response',creMenuSize:'size'};
 function creSize(v){creSet({size:creClamp(Math.round(v*10)/10,...creatureRanges.size)})}
 for(const id in creSliders){
  const s=$(id),key=creSliders[id];s.title='Double-click to reset';
@@ -195,6 +195,12 @@ $('creFoldBtn').onclick=e=>{const on=$('creBody').hidden;$('creBody').hidden=!on
 addEventListener('pointerdown',e=>{if(!creFold||$('creMenu').contains(e.target)||$('creName').contains(e.target))return;creMenu(false);if(creStage.contains(e.target)&&e.target===gpu)e.stopPropagation()},true);
 addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.preventDefault();e.stopPropagation();creMenu(false,$('creMenu').contains(document.activeElement)||document.activeElement===$('creName'))}},true);
 
+/** What it feels of the music: the kicks the engine hears, or the beats while there is no sound. “Audio reactive” switches this with the light. */
+let creBeatAt=null;
+function creFelt(){
+ const fed=stream||native||demo,at=Math.floor(beat+1e-6),on=creBeatAt!==null&&at!==creBeatAt;creBeatAt=at;
+ return {kick:!cre.sound||!cre.response?0:fed?music.kick:on?.8:0,shiver:cre.sound&&fed?(levels[1]+levels[2])/2:0,pulse:fed&&music.state!=='none'?music.beat:60/num('tempo'),response:cre.sound?cre.response/100:0}
+}
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
@@ -207,7 +213,7 @@ function creatureFrame(dt,moving){
  if((moving||!creatureSeated(beastie,creShown))&&creLevel>0&&!onDraft()){
   const dir=[0,0],gaze=[0,0];for(const [k,look] of creHeld){const to=look?gaze:dir,m=creMoves[k];to[0]+=m[0];to[1]+=m[1]}
   const peaks=beastie.peaks;if(moving)crePlanned();
-  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze,beat,tempo:num('tempo'),mood:cre.mood,sights:airCircles().list.filter(Boolean)});
+  stepCreature(beastie,moving?dt:CRE_STEP,{kind:creShown,mode:cre.mode,surface:cre.surface,size:cre.size,speed:cre.speed,holds:creHolds,dir,goal:creDrag?.to||null,gaze,beat,tempo:num('tempo'),mood:cre.mood,sights:airCircles().list.filter(Boolean),...creFelt()});
   // The impulse of the tree, as from its own button, at the moment the act is strongest.
   if(cre.hitsTree&&beastie.peaks!==peaks)drop=1
  }
@@ -228,7 +234,7 @@ function creatureNumbers(clean){
  const none=[0,0,0,0],out={creA:none,creB:none,creC:none,creD:none};for(let i=1;i<9;i++)out['creP'+i]=none;creThings=creThings.subarray(0,0);
  const level=creEase(creLevel)*creEase(creSwap),c=beastie;if(clean||level<=0||!c.body||!creHolds.length)return out;
  if(!creatureSeated(c,creShown))return out;
- const at=creatureAt(c),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
+ const at=creatureArt.creatureThrown(c,creShown),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
  // Sound lights it and stirs it. Where it goes is never in it.
  out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,creTurned()];

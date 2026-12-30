@@ -1,6 +1,6 @@
 // The creature over the tree: a second pass over the finished picture, run only while a creature shows, see creatureFrame in creatures.js. It is a shader of its own because the compiler rounds tree.glsl differently as soon as anything is added to it, and the show without a creature has to stay as it is to the last bit.
 // The Watcher is drawn here. Every other kind comes as a picture, plates, that creature-parts.glsl has drawn just before; here it gets its light and its place in the show.
-// creA…creD say what it is and where it looks, creP1…creP8 hold the body points of the Watcher, in output pixels, and in creP8 how far its eye has grown. For the Mantis creP1 holds its cut. frag is premultiplied: frag.a is how much of the picture below is covered.
+// creA…creD say what it is and where it looks, creP1…creP8 hold the body points of the Watcher, in output pixels, and in creP8 how far its eye has grown; it has seven of them, so creP5…creP7 and the rest of creP8 carry a kick through its body. For the Mantis creP1 holds its cut. frag is premultiplied: frag.a is how much of the picture below is covered.
 // Colours are laid over one another with bput, premultiplied too.
 // below: a copy of the picture so far, made only while the Mantis cuts it.
 uniform sampler2D atlas,plates,below;
@@ -48,14 +48,15 @@ void beye(inout vec4 c,vec2 z,float radius,vec2 look,float lid){
  float r=length(z),aa=bAA/radius;if(r>1.32)return;
  bput(c,vec3(.008,.012,.024),1.-smoothstep(1.,1.3,r));
  float open=lid*.98*sqrt(max(0.,1.-z.x*z.x))-abs(z.y+.05*(1.-z.x*z.x)*lid);
- vec2 q=z-look*vec2(.36,.32);float l=length(q),a=atan(q.y,q.x+.00001);
+ // A kick narrows the pupil at once and widens the iris a moment later.
+ vec2 q=z-look*vec2(.36,.32);float l=length(q)/(1.+.3*creP8.w),a=atan(q.y,q.x+.00001);
  vec3 white=mix(vec3(.93,1.,.86),vec3(.28,.55,.58),smoothstep(.15,.95,length(z+vec2(.12,.16))));
  float vein=noise(vec2(a*5.,r*7.));white=mix(white,vec3(.75,.16,.13),.35*smoothstep(.62,.8,vein)*smoothstep(.45,.95,r));
  float fibre=.62+.24*sin(a*47.+4.*sin(l*17.))+.2*sin(a*89.-l*21.);
  vec3 ring=mix(vec3(1.,.6,.09),vec3(.26,.86,.42),smoothstep(.2,.52,l));ring=mix(ring,vec3(.01,.12,.14),smoothstep(.5,.63,l));
  ring=ring*fibre*1.35+vec3(1.,.42,.06)*exp(-sq((l-.24)*11.))*.7;
  vec3 col=mix(white,ring,1.-smoothstep(.6,.64,l));
- float wide=1.-.6*creC.x+.12*creD.y;vec2 pup=vec2(q.x/(.27*wide),q.y/(.33*mix(1.,wide,.4)));
+ float wide=max(.24,1.-.6*creC.x+.12*creD.y-.5*creP8.y);vec2 pup=vec2(q.x/(.27*wide),q.y/(.33*mix(1.,wide,.4)));
  col=mix(col,vec3(.004,.004,.012),1.-smoothstep(.88,1.06,length(pup)));
  col*=1.-.72*smoothstep(.62,1.,r);
  // The lid throws a shadow, and the wet surface keeps its light whatever the eye does.
@@ -72,16 +73,20 @@ void bstare(inout vec4 c,vec2 p){
  vec2 v=p-creA.zw;float s=bScale,grown=1.+.81*creP8.x;if(length(v)>235.*s*grown)return;
  beye(c,v/(104.*s*grown*(1.+.02*bwave(7.,0.)+.09*creC.x)),104.*s*grown,creB.zw,creC.y);
 }
+// A kick on its way through a limb: u is 0 at the body and 1 at the hold. creP7 has it as the body, the base, the middle and the tip feel it, creP5 and creP6.xyz how strongly each limb takes it.
+float bjolt(int i,float u){return (i<4?creP5[i]:creP6[i-4])*(u<.5?mix(creP7.y,creP7.z,u*2.):mix(creP7.z,creP7.w,u*2.-1.));}
 void bwatcher(inout vec4 c,vec2 p){
  vec2 at=creA.zw;float s=bScale,far=length(p-at);
  for(int i=0;i<7;i++){
   vec2 b=bpoint(i),dir=baxis(b-at),a=at+dir*70.*s,ab=b-a;float len=max(length(ab),1.);dir=ab/len;vec2 q=p-a;
   float x=dot(q,dir),y=dot(q,vec2(-dir.y,dir.x)),u=clamp(x/len,0.,1.);
-  if(x<-60.*s||x>len+40.*s||abs(y)>150.*s)continue;
+  if(x<-60.*s||x>len+40.*s||abs(y)>(150.+170.*max(abs(creP7.y),max(abs(creP7.z),abs(creP7.w))))*s)continue;
   // A long S between the body and the hold: the ends stay where they are, the middle sways and pulls straight with the effort.
   float amp=(66.+24.*bwave(5.,float(i)*1.7)+16.*creD.z*bwave(37.,float(i)*2.3))*s*((i&1)==0?1.:-1.)*(1.-.7*creC.x)*sat(len/(330.*s));
-  float bend=amp*sin(TAU*u)*sin(PI*u),slope=amp*(TAU*cos(TAU*u)*sin(PI*u)+PI*sin(TAU*u)*cos(PI*u))/len;
-  float side=(y-bend)/sqrt(1.+slope*slope),r=s*(9.+38.*pow(1.-u,1.5)+2.5*sin(17.*u+float(i)-TAU*bPhase*9.)),over=x-u*len;
+  // Every other limb is thrown the other way, and it swells where the kick is.
+  float kick=bjolt(i,u),thrown=((i&1)==0?80.:-80.)*s*sat(len/(330.*s)),steeper=thrown*(bjolt(i,min(1.,u+.05))-bjolt(i,max(0.,u-.05)))*10.;amp+=thrown*(kick+.4*creP6.w);
+  float bend=amp*sin(TAU*u)*sin(PI*u),slope=(amp*(TAU*cos(TAU*u)*sin(PI*u)+PI*sin(TAU*u)*cos(PI*u))+steeper*sin(TAU*u)*sin(PI*u))/len;
+  float side=(y-bend)/sqrt(1.+slope*slope),r=s*(9.+38.*pow(1.-u,1.5)+2.5*sin(17.*u+float(i)-TAU*bPhase*9.))*(1.+.32*kick),over=x-u*len;
   float dist=length(vec2(over,side))-r;
   bput(c,vec3(.004,.008,.016),.72*(1.-smoothstep(0.,r*.8+2.,dist)));
   vec2 way=baxis(dir+vec2(-dir.y,dir.x)*slope);
@@ -89,13 +94,13 @@ void bwatcher(inout vec4 c,vec2 p){
   // The hold: a clenched pad with a pale ring.
   float pad=length(p-b)/(19.*s);if(pad<1.3){bput(c,vec3(.004,.008,.016),.8*(1.-smoothstep(.95,1.3,pad)));bput(c,bshell(mix(vec3(.4,.2,.07),vec3(.95,.85,.6),exp(-sq((pad-.62)*9.))),vec3((p-b)/(21.*s),sqrt(max(.05,1.-pad*pad*.82))),24.),1.-smoothstep(1.-bAA/(19.*s),1.,pad));}
  }
- if(far>235.*s)return;
+ if(far>(235.+60.*abs(creP7.y))*s)return;
  bput(c,vec3(.004,.008,.016),.85*(1.-smoothstep(130.*s,232.*s,far)));
  // Three rings of plates around the eye. They rise when it draws back.
  vec2 v=p-at;float a=atan(v.y,v.x+.00001)/TAU;
  for(int j=0;j<3;j++){
   float n=j==0?23.:j==1?19.:15.,x=(a+.012*bwave(3.,float(j)*2.)+.021*float(j))*n,f=fract(x)-.5,id=mod(floor(x),n);
-  float outer=(182.-float(j)*21.+26.*creC.x+5.*bwave(4.,id*1.9)+7.*creD.y)*s,tip=outer*(1.-.16*pow(abs(f*2.),2.2));
+  float outer=(182.-float(j)*21.+26.*creC.x+5.*bwave(4.,id*1.9)+7.*creD.y+36.*(j==0?creP7.y:j==1?creP7.x:creP8.w))*s,tip=outer*(1.-.16*pow(abs(f*2.),2.2));
   float dist=far-tip;if(dist>bAA)continue;
   vec3 base=mix(j==1?vec3(.36,.18,.07):vec3(.05,.2,.23),bTint*.4,.35)*(.75+.5*hash(vec2(id,float(j))));
   vec2 dir=v/max(far,1.);

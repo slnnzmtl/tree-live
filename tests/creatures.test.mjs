@@ -10,7 +10,7 @@ import { ROOT, SOURCES, atlas, buildPage, creatureShapes, draw, openPage, receiv
 const X = creatureShapes();
 
 const load = (files, names) => new Function(files.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return {${names}}`)();
-const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf,creaturePeak,CRE_STRIKE");
+const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf,creJolt,creaturePeak,CRE_STRIKE");
 const P = load(["paths.js", "lists.js", "project.js"], "newProject,projectProblem,projectSettings,importLegacySettings,upgradeProject,creatures0,creatureKinds");
 const KINDS = P.creatureKinds, PLATED = KINDS.filter((k) => k !== "watcher");
 // Those that go forward with their act, some way or all of it; the others act where they are.
@@ -404,10 +404,66 @@ test("on the wood alone the body sits on a hold and does not flutter between two
   run(c, 2, o, 60, (t) => { o.goal = [1500 + 6 * Math.sin(t * 40), 300]; if (c.seat !== was) { changes++; was = c.seat; } }); assert.ok(changes <= 1, String(changes));
 });
 
+// What a kick does. after: how many frames of 1/60 s ago it came; null for the same moment without one.
+const felt = { response: 1, pulse: .4, beat: 1, tempo: 150, shiver: 0 };
+const kicked = (c, kind, after, o = {}) => { for (let i = 0; i <= 12; i++) S.stepCreature(c, 1 / 60, how({ kind, ...felt, ...o, kick: i === 12 - after ? 1 : 0 })); return c; };
+/** The places of the things on a list: where a part is, or the four points of a ribbon. By part and by how many of it came before. */
+const placesOf = (things) => { const out = new Map(), seen = {}; for (let i = 0; i < things.length; i += 16) { const v = things.subarray(i, i + 16), n = seen[v[0]] = (seen[v[0]] ?? 0) + 1; out.set(`${v[0]}:${n}`, v[2] < 0 ? [[v[8], v[9]]] : [4, 6, 8, 10].map((k) => [v[k], v[k + 1]])); } return out; };
+
+test("a kick is felt once, the same at 30 and at 60 frames, however long a frame was", () => {
+  for (const kind of KINDS) {
+    const go = (fps) => { const c = S.newCreature(3), o = how({ kind, ...felt, beat: 0 }), out = []; for (let i = 0; i < 2 * fps; i++) { o.beat += 2.5 / fps; S.stepCreature(c, 1 / fps, { ...o, kick: i % (.4 * fps) === 0 ? 1 : 0 }); if ((i + 1) % (fps / 10) === 0) out.push(...c.jolt, ...c.sway, ...c.lead); } assert.equal(c.kicks, 5); return out; };
+    near(go(30), go(60), 1e-6, kind);
+    const c = S.newCreature(3); S.stepCreature(c, .25, how({ kind, ...felt, kick: 1 })); assert.equal(c.kicks, 1);
+  }
+});
+
+test("a kick strikes within 60 ms, 120 for the heaviest, and is over before the next at any tempo; many never add up", () => {
+  for (const kind of KINDS) for (const bpm of [130, 150, 170, 190, 200]) {
+    const c = S.newCreature(1), o = how({ kind, ...felt, pulse: 60 / bpm, tempo: bpm }), line = []; S.stepCreature(c, 1 / 60, o);
+    for (let i = 0; i < 60; i++) { S.stepCreature(c, 1 / 120, { ...o, kick: i === 0 ? 1 : 0 }); line.push(S.creJolt(c)); }
+    const top = Math.max(...line), at = (line.indexOf(top) + 1) / 120, beat = Math.round(7200 / bpm);
+    assert.ok(top > .65 && top < 1.1, `${kind} ${bpm}: ${top}`); assert.ok(at <= (kind === "leshiy" ? .13 : .1), `${kind} ${bpm}: ${at}`); assert.ok(Math.abs(line[Math.min(59, beat - 1)]) < .2, `${kind} ${bpm}: ${line[beat - 1]} left at the next`);
+    let most = 0; for (let i = 0; i < 60 * (bpm === 190 ? 60 : 4); i++) { o.beat += bpm / 3600; S.stepCreature(c, 1 / 60, { ...o, kick: i % Math.round(3600 / bpm) === 0 ? 1 : 0 }); most = Math.max(most, Math.abs(S.creJolt(c)), Math.abs(S.creJolt(c, 0, true))); }
+    assert.ok(most < 1.3, `${kind} ${bpm}: ${most}`);
+  }
+});
+
+test("sound never moves a creature through the picture nor a planted limb: only its body against them, while it walks, charges and acts too", () => {
+  for (const kind of KINDS) {
+    const go = (loud) => {
+      const c = S.newCreature(5), o = how({ kind, mode: "auto", mood: "prowl", tempo: 150, beat: 0 }), out = [];
+      for (let i = 0; i < 400; i++) { o.beat += 2.5 / 60; if (i === 200) S.creatureCharge(c); if (i === 250) S.creatureFire(c); S.stepCreature(c, 1 / 60, loud ? { ...o, kick: i % 24 === 0 ? 1 : 0, shiver: .7, pulse: .4, response: loud } : o); if (i % 24 === 4) out.push({ still: JSON.stringify([c.body, c.center, c.push, c.grips, c.spine, c.target, c.attack]), list: plates(c, kind).slice(), extra: JSON.stringify(X.creatureArt.extra(kind, c, false, true)) }); }
+      return out;
+    };
+    const quiet = go(0), loud = go(1), none = go(1e-9);
+    loud.forEach((l, i) => { assert.equal(l.still, quiet[i].still, kind); if (kind === "watcher") assert.notEqual(l.extra, quiet[i].extra); else assert.notDeepEqual(l.list, quiet[i].list, `${kind} at ${i}`); });
+    if (S.creLimbs[kind] && kind !== "watcher") { /* The end of a limb is drawn on its hold. */ const c = S.newCreature(2); run(c, 2, how({ kind })); kicked(c, kind, 3); const l = plates(c, kind), ends = [...placesOf(l).values()].flat(); for (let i = 0; i < l.length; i += 16) if (l[i + 2] < 0) ends.push([l[i + 8] + 100 * l[i + 4], l[i + 9] + 100 * l[i + 5]]); for (const g of c.grips) if (g.to && g.t === 1) assert.ok(ends.some((p) => Math.hypot(p[0] - g.p[0], p[1] - g.p[1]) < 3), kind); }
+    assert.ok(none.length);
+  }
+});
+
+test("without a response it is drawn as before, and another kind or the layer off ends a kick", () => {
+  for (const kind of KINDS) {
+    const a = S.newCreature(4), b = S.newCreature(4), o = how({ kind }); run(a, 1, o); run(b, 1, o);
+    for (let i = 0; i < 20; i++) { S.stepCreature(a, 1 / 60, o); S.stepCreature(b, 1 / 60, { ...o, kick: i % 5 ? 0 : 1, shiver: 1, pulse: .4, response: 0 }); }
+    assert.deepEqual(plates(b, kind).slice(), plates(a, kind).slice(), kind); assert.deepEqual(X.creatureArt.extra(kind, b, false, true), X.creatureArt.extra(kind, a, false, true)); assert.deepEqual(X.creatureArt.creatureThrown(b, kind), S.creatureAt(b));
+  }
+  for (const end of [S.creatureLetGo, S.creatureRest]) { const c = kicked(S.newCreature(4), "skull", 2); assert.ok(S.creJolt(c) > .3); end(c); assert.equal(S.creJolt(c), 0); assert.deepEqual(c.jolt, [0, 0]); }
+});
+
+test("the kick runs through the body: what is far from the middle feels it later, and no two are alike", () => {
+  const c = kicked(S.newCreature(1), "watcher", 2), v = X.creatureArt.extra("watcher", c, false, false);
+  assert.ok(v.creP8[1] > .5 && v.creP7[1] < .05, "the pupil first"); const d = kicked(S.newCreature(1), "watcher", 9), w = X.creatureArt.extra("watcher", d, false, false); assert.ok(w.creP7[2] > w.creP8[1] && w.creP7[2] > .3, "then the limbs");
+  const leads = new Set, sides = [], e = S.newCreature(1), o = how({ kind: "weaver", ...felt });
+  for (let i = 0; i < 16 * 24; i++) { S.stepCreature(e, 1 / 60, { ...o, kick: i % 24 === 0 ? 1 : 0 }); if (i % 24 === 3) { leads.add(e.led); sides.push(Math.sign(S.creJolt(e, 0, true))); } }
+  assert.equal(leads.size, 8); sides.forEach((s, i) => assert.equal(s, i % 2 ? -1 : 1));
+});
+
 // A frame with a creature in a pose of its own.
 /** act: how far its act has gone, 0 to 1; without it the creature is at rest. */
-const posed = (kind, over = {}, scene = { "show.scene": 7 }, act = null) => {
-  const c = S.newCreature(1); c.target = [1500, 300]; run(c, 1.5, how({ kind })); if (act !== null) { S.creatureCharge(c); run(c, 1, how({ kind })); S.creatureFire(c); run(c, act * S.creActsOf[kind].span, how({ kind })); } const [x, y] = S.creatureAt(c), v = unpack(frames("built-in", [["x", scene]]).x);
+const posed = (kind, over = {}, scene = { "show.scene": 7 }, act = null, after = null) => {
+  const c = S.newCreature(1); c.target = [1500, 300]; run(c, 1.5, how({ kind })); if (after !== null) kicked(c, kind, after); if (act !== null) { S.creatureCharge(c); run(c, 1, how({ kind })); S.creatureFire(c); run(c, act * S.creActsOf[kind].span, how({ kind })); } const [x, y] = X.creatureArt.creatureThrown(c, kind), v = unpack(frames("built-in", [["x", scene]]).x);
   Object.assign(v, { "creA.kind": KINDS.indexOf(kind) + 1, "creA.level": 1, "creA.x": x, "creA.y": y, "creB.scale": 1, "creB.heading": c.heading, "creB.gazeX": c.look[0], "creB.gazeY": c.look[1], "creC.lid": 1, "creC.phase": c.phase, "creD.gain": 1 });
   S.creaturePoints(c, kind).forEach(([a, b], i) => { v[`creP${(i >> 1) + 1}.x${i % 2 + 1}`] = a; v[`creP${(i >> 1) + 1}.y${i % 2 + 1}`] = b; });
   const l = plates(c, kind).slice(); for (const [name, a] of Object.entries(X.creatureArt.extra(kind, c, !!over["creC.wood"], l.length > 0))) ["x1", "y1", "x2", "y2"].forEach((f, i) => { v[`${name}.${f}`] = a[i]; });
@@ -441,6 +497,16 @@ test("sound lights and stirs every creature", () => {
   KINDS.forEach((k, i) => { for (const [j, what] of [[1, "bass"], [2, "mids and highs"]]) assert.ok(changed(all[3 * i], all[3 * i + j]).length, `${k}: ${what}`); });
 });
 
+test("a kick is seen from afar: each creature moves by what its body can, and much of its light changes place", () => {
+  const dark = { "show.scene": 7, "parts.tree": 0, "parts.circles": 0 }, times = [3, 6, 9];
+  for (const kind of PLATED) {
+    let most = 0, many = 0; for (const t of times) { const [a, b] = [null, t].map((after) => { const c = S.newCreature(1); c.target = [1500, 300]; run(c, 1.5, how({ kind })); return placesOf(plates(kicked(c, kind, after ?? 99), kind)); }); const far = [...a].flatMap(([k, p]) => b.has(k) ? [Math.max(...p.map((q, i) => Math.hypot(q[0] - b.get(k)[i][0], q[1] - b.get(k)[i][1])))] : []); most = Math.max(most, ...far); many = Math.max(many, far.filter((d) => d > 15).length / far.length); }
+    assert.ok(most > 40, `${kind}: its farthest part moves ${most} px`); assert.ok(many > .25, `${kind}: ${many} of its parts move more than 15 px`);
+  }
+  const all = draw(tree, KINDS.flatMap((k) => [null, ...times].map((t) => posed(k, {}, dark, null, t ?? 99))), W).pictures;
+  KINDS.forEach((kind, i) => { const rest = all[4 * i]; let best = 0; for (const j of [1, 2, 3]) { let lit = 0, moved = 0; const now = all[4 * i + j]; for (let n = 0; n < rest.length; n += 4) { const a = Math.max(rest[n], rest[n + 1], rest[n + 2]), b = Math.max(now[n], now[n + 1], now[n + 2]); if (a > 24) lit++; if (Math.max(Math.abs(rest[n] - now[n]), Math.abs(rest[n + 1] - now[n + 1]), Math.abs(rest[n + 2] - now[n + 2])) > 40) moved++; } best = Math.max(best, moved / lit); } assert.ok(best > .25, `${kind}: ${best} of its light changes by more than 40 of 255`); });
+});
+
 test("the master dims a creature with the rest, and the impulse and the strobe leave it alone", () => {
   // Wood, circles and background off: what is left is the creature.
   const dark = { "show.scene": 7, "parts.tree": 0, "parts.circles": 0 }, light = (img) => { let n = 0; for (let i = 0; i < img.length; i += 4) n += img[i] + img[i + 1] + img[i + 2]; return n; };
@@ -465,13 +531,13 @@ test("a turn of its hue changes the colours of a creature, not its shape or the 
 });
 
 test("a project keeps its creature, and a file without one or with a damaged one is told apart", () => {
-  const p = P.newProject("x"), mine = { on: true, kind: "serpent", mode: "auto", surface: "wood", size: 120, speed: 80, gain: 60, sound: false, color: "match", hue: -40, onBeat: true, hitsTree: true, mood: "hunt", acts: "16" };
+  const p = P.newProject("x"), mine = { on: true, kind: "serpent", mode: "auto", surface: "wood", size: 120, speed: 80, gain: 60, sound: false, color: "match", hue: -40, onBeat: true, hitsTree: true, mood: "hunt", acts: "16", response: 60 };
   assert.equal(P.projectProblem(p), ""); assert.equal("creatures" in p.show, false); assert.equal("creatures" in P.projectSettings(p), false);
   p.show.creatures = mine; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, mine); assert.deepEqual(P.projectSettings(p).creatures, mine);
   p.show.creatures = P.creatures0(); assert.equal("creatures" in P.upgradeProject(p).show, false, "as it starts is no field");
-  for (const [key, v] of [["size", 49], ["speed", 201], ["gain", "9"], ["mode", "wild"], ["surface", 1], ["kind", " "], ["kind", 3], ["on", 1], ["sound", null], ["color", "red"], ["hue", 181], ["onBeat", 1], ["hitsTree", "yes"], ["mood", "angry"], ["acts", 8]]) { p.show.creatures = { ...mine, [key]: v }; assert.match(P.projectProblem(p) ?? "", new RegExp(`creatures.${key}`), `${key} ${v}`); }
+  for (const [key, v] of [["size", 49], ["speed", 201], ["gain", "9"], ["mode", "wild"], ["surface", 1], ["kind", " "], ["kind", 3], ["on", 1], ["sound", null], ["color", "red"], ["hue", 181], ["onBeat", 1], ["hitsTree", "yes"], ["mood", "angry"], ["acts", 8], ["response", 151]]) { p.show.creatures = { ...mine, [key]: v }; assert.match(P.projectProblem(p) ?? "", new RegExp(`creatures.${key}`), `${key} ${v}`); }
   // A file from before these fields came: the creature as it was then.
-  const { color, hue, onBeat, hitsTree, mood, acts, ...older } = mine; p.show.creatures = older; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, { ...older, color: "own", hue: 0, onBeat: false, hitsTree: false, mood: "calm", acts: "never" });
+  const { color, hue, onBeat, hitsTree, mood, acts, response, ...older } = mine; p.show.creatures = older; assert.equal(P.projectProblem(p), ""); assert.deepEqual(P.upgradeProject(p).show.creatures, { ...older, color: "own", hue: 0, onBeat: false, hitsTree: false, mood: "calm", acts: "never", response: 0 });
   p.show.creatures = { ...mine, kind: "unicorn" }; assert.equal(P.projectProblem(p), "", "one of a newer version opens");
   for (const f of ["blank.treelive", "full.treelive", "items.treelive"]) assert.equal("creatures" in P.upgradeProject(JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/projects", f), "utf8"))).show, false, f);
 });
@@ -652,6 +718,24 @@ test("a creature takes its own colours, those of the scene or the opposite, and 
   // The buttons, in the menu and under Accents, and the slider.
   await p.eval("document.querySelector('#creMenu [data-cre=\"color:contrast\"]').click();$('creHue').value=-60;$('creHue').oninput();0"); assert.deepEqual(await p.eval("[cre.color,cre.hue,$('creHueO').textContent,[...document.querySelectorAll('[data-cre=\"color:contrast\"]')].map(b=>b.getAttribute('aria-pressed'))]"), ["contrast", -60, "-60°", ["true", "true"]]);
   assert.deepEqual(p.errors, []);
+});
+
+test("the page feels the kicks it hears, the beat without an input, and neither when it should not", async () => {
+  const p = await openPage({ still: true }); // Its own page: time and sound are set by hand.
+  try {
+    await p.eval("soundFrame=()=>{};safeFrame=()=>{};creSet({on:true,kind:'skull',mode:'manual'});paused=false;window.step=(n,kicks=[])=>{let most=0;for(let i=0;i<n;i++){music={...music,state:'groove',beat:.4,kick:kicks.includes(i)?1:0};beat+=num('tempo')/3600;creatureFrame(1/60,true);most=Math.max(most,creJolt(beastie))}return most};step(60);0");
+    // Without an input it goes with the beat.
+    await p.eval("setControl('tempo',150);beat=Math.ceil(beat)+.5;creFelt();beastie.kicks=0;0"); assert.ok(await p.eval("step(96)") > .4); assert.equal(await p.eval("beastie.kicks"), 4);
+    // With one, only what is heard counts.
+    await p.eval("demo=true;step(60);beastie.kicks=0;0"); assert.ok(await p.eval("step(48)") < .05); assert.ok(await p.eval("step(20,[3])") > .6); assert.equal(await p.eval("beastie.kicks"), 1);
+    const body = await p.eval("[...beastie.body]"); await p.eval("step(60,[0,20,40]);0"); assert.deepEqual(await p.eval("[...beastie.body]"), body);
+    // “Audio reactive” and the slider switch it off; the slider also sets how much.
+    await p.eval("creSet({sound:false});step(60);0"); assert.equal(await p.eval("step(20,[3])"), 0); await p.eval("creSet({sound:true,response:0});step(60);0"); assert.equal(await p.eval("step(20,[3])"), 0);
+    await p.eval("$('creResp').value=50;$('creResp').oninput();beat=1.5;step(60);beastie.kicks=0;beat=5.5;0"); const half = await p.eval("step(20,[3])"); await p.eval("$('creResp').value=150;$('creResp').oninput();beat=1.5;step(60);beastie.kicks=0;beat=5.5;0"); const more = await p.eval("step(20,[3])"); assert.ok(more > 2.5 * half && more < 3.5 * half, `${half} ${more}`); assert.equal(await p.eval("$('creRespO').textContent"), "150%");
+    // A new show starts with it; a file from before gets none, and looks as it did.
+    assert.equal(await p.eval("creatures0().response"), 100); assert.equal(await p.eval("{const old={...creatures0(),on:true};delete old.response;creaturesShape(old,'x').response}"), 0);
+    assert.deepEqual(p.errors ?? [], []);
+  } finally { p.close(); }
 });
 
 test("nothing of the hand is saved: only the settings change the project", async () => {

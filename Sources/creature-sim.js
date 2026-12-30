@@ -22,6 +22,14 @@ const creActsOf={
 const CRE_TAP=.24,CRE_STRIKE={span:.56,peak:.13,ring:.8};
 /** Seconds from letting go until an act is strongest, after a charge of 0 to 1. */
 const creaturePeak=(kind,charge,strike)=>strike?CRE_STRIKE.peak:creActsOf[kind].span*(.58+.42*charge)*creActsOf[kind].peak;
+// What a kick does to the body, by kind. loose: how elastic it is, as the damping of its spring: the less, the further it swings back. heavy: how slow it is against the others. side: how much of the kick throws it to one side.
+const creBuilds={
+ watcher:{loose:.42,heavy:1,side:.5},weaver:{loose:.5,heavy:.72,side:.8},serpent:{loose:.4,heavy:1,side:1},centipede:{loose:.46,heavy:.9,side:.7},mantis:{loose:.78,heavy:.62,side:1},
+ kraken:{loose:.38,heavy:1.12,side:.6},skull:{loose:.72,heavy:1.05,side:.35},scorpion:{loose:.5,heavy:.88,side:.7},parasite:{loose:.55,heavy:1,side:.4},leviathan:{loose:.68,heavy:1.1,side:.3},
+ wraith:{loose:.3,heavy:.95,side:.7},swarm:{loose:.48,heavy:.85,side:.5},santa:{loose:.52,heavy:1,side:.6},mermaid:{loose:.4,heavy:1.05,side:1},leshiy:{loose:.82,heavy:1.2,side:.4}
+};
+// How long what a kick did is kept, in steps: a part far from the middle feels it later.
+const CRE_FELT=54;
 const creBurst=(t,peak)=>t>=1?0:creEase(t<peak?t/peak:(1-t)/(1-peak));
 const creClamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),creEase=t=>t*t*(3-2*t),creGap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const creUnit=(x,y)=>{const l=Math.hypot(x,y);return l>1e-6?[x/l,y/l]:[0,0]},creTurn=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -59,18 +67,20 @@ function creatureHome(holds){
  let best=null,least=Infinity;for(const h of holds){const c=creGap(h,CRE_HOME)-4*Math.min(h[2],60);if(c<least){least=c;best=h}}
  return best?creInside(best):CRE_HOME.slice()
 }
+// At rest. jolt and sway: how far the springs of the body are out, and how fast they go; felt, swayed: where they were in the last steps; lead: how strongly each limb takes the kick; response: how much of it shows.
+const creStill=()=>({jolt:[0,0],sway:[0,0],felt:[],swayed:[],lead:Array(8).fill(1),kicks:0,tremble:0,response:0});
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
-  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],rings:[],release:null,peaks:0,went:0,cue:0,cueAt:null,pull:0,aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],rings:[],release:null,peaks:0,...creStill(),went:0,cue:0,cueAt:null,pull:0,aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
 }
 // push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
 const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
 /** Another map: every limb lets go, one in the middle of a step too, and steps to a new hold from where it is. The rest of the body stays. */
 function creatureReseat(c){for(const g of c.grips){g.to=null;g.t=1}c.seat=null;c.auto={state:'still',left:.6,goal:null,want:null}}
 /** Another kind: another anatomy in the same place. It does not go on with the lunge of the one before. */
-function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c.shrink=c.effort=c.cue=c.went=0;c.waves=[];c.rings=[];if(c.attack){c.attack=null;creSlack(c)}}
+function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c.shrink=c.effort=c.cue=c.went=0;c.waves=[];c.rings=[];Object.assign(c,creStill());if(c.attack){c.attack=null;creSlack(c)}}
 /** Out of sight: a lunge that was cut off does not go on when it comes back. */
-function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=c.cue=c.went=0;c.waves=[];c.rings=[];c.push=[0,0];c.slack=[0,0];c.vel=[0,0]}
+function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=c.cue=c.went=0;c.waves=[];c.rings=[];c.push=[0,0];c.slack=[0,0];c.vel=[0,0];Object.assign(c,creStill())}
 /** Ends what a hand had begun, without firing. */
 function creatureCalm(c){if(c.charging)creSlack(c);c.charging=false;c.charge=0;c.release=null;c.homing=false}
 /** A new hold takes over a charge that waits for its beat. */
@@ -86,7 +96,8 @@ function creatureGo(c,strike){
  c.attack={t:0,dir,power:.42+.58*c.charge,charge:c.charge,span:0,went:0,point:c.target.slice(),from:c.body.slice(),strike,struck:false};creSlack(c,.12);c.charging=false;c.charge=0;c.release=null
 }
 /**
- * Goes on by dt seconds. how: {kind, mode, surface, size, speed, holds, dir:[x,y] of the held keys, goal: where a drag pulls to or null, gaze:[x,y] of the held keys}
+ * Goes on by dt seconds. how: {kind, mode, surface, size, speed, holds, dir:[x,y] of the held keys, goal: where a drag pulls to or null, gaze:[x,y] of the held keys,
+ *  kick: how strong a kick is that falls into this step, 0 for none; shiver: mids and highs, 0 to 1; pulse: seconds a beat; response: how much of both shows, 0 to 1.5}
  */
 function stepCreature(c,dt,how){
  if(!how.holds.length)return;
@@ -94,10 +105,39 @@ function stepCreature(c,dt,how){
  if(!c.body){c.body=creatureHome(how.holds);c.center=c.body.slice();c.vel=[0,0];c.belly=c.body.slice();c.bellyVel=[0,0]}
  if(!c.scale)c.scale=how.size/100;
  // how.beat is where the show is at the end of all steps; a beat that falls on a step counts for it, however the sum was rounded.
+ if(how.kick>0)creKick(c,how);c.response=how.response||0;
  for(let i=0;i<n;i++)creStep(c,h,how,how.beat===undefined?c.clock*2:how.beat-(n-1-i)*h*how.tempo/60+1e-6)
+}
+/** Seconds until the body has taken a kick: most of a beat, so that at any tempo it is ready for the next. */
+const creRecovery=(pulse=.4)=>creClamp(pulse*.82,.18,.38);
+const creSpring=(kind,pulse)=>{const {loose,heavy}=creBuilds[kind],w=3/(creRecovery(pulse)*heavy*loose);return {loose,w}};
+/**
+ * A kick, once: it gives both springs a push. The moment is always the same, but no two are quite alike: the side changes each time, another limb takes the most, and the first of sixteen beats is stronger.
+ * It moves the body against its feet and never through the picture: c.body does not know of it.
+ */
+function creKick(c,{kind,kick,pulse,beat=0}){
+ const {loose,w}=creSpring(kind,pulse),n=c.kicks++,vary=.5+.5*Math.sin(n*2.4+c.seed),q=Math.sqrt(1-loose*loose),push=kick*(Math.floor(beat+.1)%16===0?1.25:.92+.12*vary)*w*Math.exp(loose/q*Math.acos(loose));
+ // What is still under way is kept, but it does not add up without end.
+ c.jolt[1]=Math.min(1.35*push,Math.max(0,c.jolt[1])*.35+push);c.sway[1]=creClamp(c.sway[1]*.35+(n%2?-1:1)*push*(.75+.25*vary),-1.35*push,1.35*push);
+ const most=(n*3+Math.floor(n/8))%8;c.led=most
+}
+/** How far the body is thrown by the kick that came so many seconds ago, about -.4 to 1.3 times the response; 0 at rest. across: to the side, with a sign. */
+function creJolt(c,ago=0,across=false){
+ const line=across?c.swayed:c.felt;if(!c.response||!line.length)return 0;
+ const x=Math.min(line.length-1,ago/CRE_STEP),i=Math.floor(x),a=line[line.length-1-i],b=line[Math.max(0,line.length-2-i)];return (a+(b-a)*(x-i))*c.response
+}
+function creFeel(c,h,kind,pulse,shiver){
+ const {loose,w}=creSpring(kind,pulse);
+ for(const [s,line] of [[c.jolt,c.felt],[c.sway,c.swayed]]){
+  s[1]-=(w*w*s[0]+2*loose*w*s[1])*h;s[0]+=s[1]*h;if(Math.abs(s[0])<1e-4&&Math.abs(s[1])<1e-3)s[0]=s[1]=0;
+  // Softly held within its reach.
+  line.push(1.3*Math.tanh(s[0]/1.3));if(line.length>CRE_FELT)line.shift()
+ }
+ const near=1-Math.exp(-h/.03);for(let i=0;i<8;i++)c.lead[i]+=((i===c.led?1.5:.82)-c.lead[i])*near;c.tremble+=((shiver||0)-c.tremble)*near
 }
 function creStep(c,h,how,beat){
  const {kind,holds}=how,pace=how.speed/100,auto=how.mode==='auto',near=(tau)=>1-Math.exp(-h/tau);
+ creFeel(c,h,kind,how.pulse,how.shiver);
  c.clock+=h;c.phase=(c.phase+h/20)%1;c.scale+=(how.size/100-c.scale)*near(.11);
  // The lids: a blink every few seconds.
  const since=c.clock-c.blinkAt;if(since>.2){c.blinkAt=c.clock+2.4+4*c.rand();c.lid=1}else c.lid=since<0?1:Math.abs(Math.cos(Math.PI*since/.2));

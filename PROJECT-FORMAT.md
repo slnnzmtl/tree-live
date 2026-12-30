@@ -138,6 +138,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | `hitsTree` | optional: its act sets off the impulse of the tree. Missing: `false` |
 | `mood` | optional: how it goes about in Auto, `calm`, `prowl` or `hunt`. Missing: `calm` |
 | `acts` | optional: when it acts by itself in Auto, `never`, every `8`, `16`, `32` or `64` beats, `scene` or `bass`. Missing: `never` |
+| `response` | optional: “Physical response”, how far a kick moves its body and limbs, 0 to 150 percent. Missing: 0, so that an older file looks as it did; a new show starts with 100 |
 
 An older Tree Live opens a file with the optional fields without them, and drops them when it saves.
 

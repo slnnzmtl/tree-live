@@ -187,25 +187,25 @@
    "x2": "point 8, x",
    "y2": "point 8, y"
   }},
-  {"name": "creP5", "about": "Creature: body points 9-10, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
+  {"name": "creP5", "about": "Creature: body points 9-10, free: the Watcher has 7. For it how strongly limbs 1-4 take a kick, about 1; 0 without one and for the other kinds", "fields": {
    "x1": "point 9, x",
    "y1": "point 9, y",
    "x2": "point 10, x",
    "y2": "point 10, y"
   }},
-  {"name": "creP6", "about": "Creature: body points 11-12, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
+  {"name": "creP6", "about": "Creature: body points 11-12, free: the Watcher has 7. For it the same of limbs 5-7, and y2 is how far a kick throws them all aside, about -1 to 1; 0 for the other kinds", "fields": {
    "x1": "point 11, x",
    "y1": "point 11, y",
    "x2": "point 12, x",
    "y2": "point 12, y"
   }},
-  {"name": "creP7", "about": "Creature: body points 13-14, output pixels. the 7 grips of the Watcher, 0 for the other kinds", "fields": {
+  {"name": "creP7", "about": "Creature: body points 13-14, free: the Watcher has 7. For it a kick as its body, and the base, middle and tip of its limbs feel it, about -.5 to 2; 0 for the other kinds", "fields": {
    "x1": "point 13, x",
    "y1": "point 13, y",
    "x2": "point 14, x",
    "y2": "point 14, y"
   }},
-  {"name": "creP8", "about": "Creature: for the Watcher x1 is how far its eye has grown and x2 is 1 while plates lie over it; 0 for the other kinds", "fields": {
+  {"name": "creP8", "about": "Creature: for the Watcher x1 is how far its eye has grown x2 is 1 while plates lie over it, y1 and y2 are a kick as its pupil and its iris feel it, about -.5 to 2; 0 for the other kinds", "fields": {
    "x1": "point 15, x",
    "y1": "point 15, y",
    "x2": "point 16, x",

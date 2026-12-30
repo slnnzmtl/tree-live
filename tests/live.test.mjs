@@ -224,7 +224,7 @@ test("every slider of the right column is a bar that can be pressed anywhere, wi
   await page.eval("setEditing(false);if(!paused)$('pause').click();setLanes(false,false);setControl('gain',35);setControl('hue',-90);frame(performance.now());frame(performance.now());showPane('backPane')");
   await settle(page);
   const sliders = await page.eval("[...document.querySelectorAll('#mixer input[type=range]')].map(s=>[s.id,!!s.closest('.sl')&&s.closest('.sl').querySelector('output')?.id===s.id+'O',!!s.getAttribute('aria-label')])");
-  assert.equal(sliders.length, 27);
+  assert.equal(sliders.length, 28);
   for (const [id, bar, named] of sliders) assert.ok(bar && named, id);
   // The names and values that can be seen are not cut and the control covers its bar.
   assert.deepEqual(await page.eval("[...document.querySelectorAll('#mixer .sl')].filter(b=>b.getClientRects().length).filter(b=>{const r=b.getBoundingClientRect(),i=b.querySelector('input').getBoundingClientRect();return [b,b.querySelector('span')].some(e=>e.scrollWidth>e.clientWidth+1)||r.height<28||Math.abs(i.width-r.width)>3||Math.abs(i.height-r.height)>3}).map(b=>b.textContent)"), []);
