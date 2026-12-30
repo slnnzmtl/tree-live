@@ -387,6 +387,17 @@ test("Prowl and Hunt set out on the beat, look at the circles and are on the mov
   const c = S.newCreature(5), o = how({ mode: "auto", mood: "prowl", tempo, beat: 500 }); run(c, 1, o); o.beat = 0; let gone = false; run(c, 6, o, 60, () => { o.beat += tempo / 3600; gone ||= c.auto.state === "move"; }); assert.ok(gone);
 });
 
+test("a strike on every bar takes nothing from the walks of Prowl and Hunt, whatever beat it falls on", () => {
+  for (const kind of ["watcher", "serpent", "weaver"]) for (const mood of ["prowl", "hunt"]) {
+    const walk = (fps, on) => {
+      const c = S.newCreature(5), o = how({ kind, mode: "auto", mood, tempo: 150, beat: 0 }); let way = 0, was, next = on ?? Infinity;
+      for (let i = 0; i < 25.6 * fps; i++) { o.beat += 2.5 / fps; if (c.body && o.beat >= next) { next += 4; S.creatureCharge(c); assert.ok(S.creatureFire(c, { strike: true })); } S.stepCreature(c, 1 / fps, o); if (was) way += Math.hypot(c.body[0] - was[0], c.body[1] - was[1]); was = c.body; }
+      return way;
+    };
+    for (const fps of [30, 60]) { const alone = walk(fps); assert.ok(alone > 4000, `${kind} ${mood} ${alone}`); for (const on of [0, 1, 2, 3]) assert.ok(Math.abs(walk(fps, on) - alone) < 1, `${kind} ${mood} at ${fps}, strikes on beat ${on}: ${walk(fps, on)} of ${alone}`); }
+  }
+});
+
 test("on the wood alone the body sits on a hold and does not flutter between two", () => {
   const c = S.newCreature(1), o = how({ surface: "wood", goal: [1500, 300] }); run(c, 3, o); const seat = c.seat; let changes = 0, was = seat;
   assert.ok(holds.includes(seat)); near(c.center, seat, 2);

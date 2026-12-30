@@ -4075,7 +4075,7 @@ function creStep(c,h,how,beat){
 const creatureAt=c=>creInside([c.center[0]+c.push[0],c.center[1]+c.push[1]],40);
 // How it goes about in Auto. Calm takes its time and knows no beat. The others have quicker eyes, set out on every so many beats, at a share of the full pace, and look at the circles.
 const creMoods={calm:null,prowl:{every:4,pace:.75},hunt:{every:2,pace:1.1}};
-// By itself: look at a hold, go there, stay, look around. When it acts is not decided here; while it does, it stands still and looks at one thing.
+// By itself: look at a hold, go there, stay, look around. When it acts is not decided here; while it charges or acts it stands still and looks at one thing. A strike is over in a moment, so it walks on.
 function creAuto(c,h,{holds,mood,sights=[]},beat){
  const A=c.auto,pick=()=>{
   // A few tries for a wide hold that is neither here nor across the picture.
@@ -4084,7 +4084,7 @@ function creAuto(c,h,{holds,mood,sights=[]},beat){
  };
  const M=creMoods[mood],ease=()=>{if(A.want){const m=1-Math.exp(-h/(M?.12:.22));c.target=[c.target[0]+(A.want[0]-c.target[0])*m,c.target[1]+(A.want[1]-c.target[1])*m]}};
  const sight=()=>sights.length&&c.rand()<.7?sights[Math.floor(c.rand()*sights.length)].slice(0,2):[200+1520*c.rand(),130+820*c.rand()];
- if(c.charging||c.attack){if(!A.busy){A.busy=true;A.go=null;if(c.charging)A.want=sight()}A.goal=null;A.state='still';A.left=.8;ease();return}
+ if(c.charging||c.attack&&!c.attack.strike){if(!A.busy){A.busy=true;A.go=null;if(c.charging)A.want=sight()}A.goal=null;A.state='still';A.left=.8;ease();return}
  A.busy=false;
  if(M){
   // It looks where it will go one beat ahead, sets out on the beat, and looks around on its way. After a jump of the beat it counts anew.
