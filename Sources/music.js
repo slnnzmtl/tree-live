@@ -3,7 +3,7 @@
 const MUSIC_VERSION=1;
 const MUSIC={
  // A rise is taken against the lowest level of the last .05 s, and only what lies within so many dB of the loudest the band has lately been counts: a hat that comes out of silence is no kick. The bass tells least: a note of a loud line rises as much as a kick, and under a long kick it hardly falls. A kick falls through the mids, a note of the bass does not, so they count most; but there is no kick without some bass: it rises or, in music driven to its limit, dips for a moment.
- back:.05,reach:12,low:.6,mid:1.2,high:.1,least:5,bass:.7,
+ back:.05,reach:12,late:24,low:.6,mid:1.2,high:.1,least:5,bass:.7,
  // The bass moves at least this share of what it does with the usual kick: a snare over a held bass does not move it.
  same:.22,
  // How fast that loudest level sinks, in dB a second: before there is a groove, and after.
@@ -25,14 +25,14 @@ const MUSIC={
 };
 const musClamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v)),musEvents=()=>({breakStart:false,dropCandidate:false,dropConfirmed:false,falseDrop:false});
 function newMusic(){
- return {at:null,recent:[],period:.4,tempo:0,mark:null,last:null,hits:0,missed:0,confidence:0,ref:14,tops:null,swing:0,peak:0,peakSwing:0,peakUntil:0,peakAt:0,rises:[],isKick:false,armed:true,
+ return {at:null,recent:[],period:.4,tempo:0,mark:null,last:null,hits:0,missed:0,confidence:0,ref:14,tops:null,swing:0,peak:0,peakSwing:0,peakUntil:0,peakAt:0,rises:[],ups:null,isKick:false,armed:true,
   state:'none',since:0,grooved:false,base:null,candidate:null,barred:false,quiet:0,zero:0,
   short:null,top:null,energy:0,highs:null,highsSlow:null,busy:0,busySlow:0,tension:0,envelope:0,kick:0,events:musEvents()}
 }
 const musBeats=(m,since,now)=>since===null?Infinity:(now-since)/m.period;
 function musState(m,state,at){if(m.state===state)return;m.state=state;m.since=at}
 /** No input, or nothing on it: the rhythm is forgotten, and nothing that comes after it is a drop. */
-function musicLost(m,at){musState(m,'none',at);m.recent=[];m.rises=[];m.peakUntil=0;m.mark=m.last=m.base=m.candidate=null;m.hits=m.missed=0;m.confidence=m.energy=m.tension=0;m.grooved=false;m.short=m.highs=m.highsSlow=m.tops=null;m.ref=14;m.swing=0}
+function musicLost(m,at){musState(m,'none',at);m.recent=[];m.rises=[];m.peakUntil=0;m.mark=m.last=m.base=m.candidate=null;m.hits=m.missed=0;m.confidence=m.energy=m.tension=0;m.grooved=false;m.short=m.highs=m.highsSlow=m.tops=m.ups=null;m.ref=14;m.swing=0}
 /** How far a moment is from the nearest expected kick, in beats, -.5 to .5; null while none is expected. */
 function musOff(m,at){if(m.mark===null)return null;const p=(at-m.mark)/m.period;return p-Math.round(p)}
 /**
@@ -54,7 +54,13 @@ function musicHear(m,{at,db,amp=1},tempo){
  // The rise.
  const low=[0,1,2].map(i=>m.recent.reduce((v,r)=>Math.min(v,r.db[i]),db[i]));
  const tops=m.tops||db;m.tops=db.map((v,i)=>Math.max(v,MUSIC.floor,m.tops?m.tops[i]-(m.grooved?MUSIC.sinkSlow:MUSIC.sink)*dt:-100));
- const up=db.map((v,i)=>Math.min(24,Math.max(0,v-Math.max(low[i],tops[i]-MUSIC.reach)))),dip=db[0]>tops[0]-6?m.recent.reduce((v,r)=>Math.max(v,r.db[0]-db[0]),0):0,moved=Math.max(up[0],dip),swing=moved>Math.max(MUSIC.bass,m.swing*MUSIC.same),rise=MUSIC.low*up[0]+MUSIC.mid*up[1]+MUSIC.high*up[2];
+ // The click of a kick in the mids and highs lasts some 20 ms. After a frame that took too long it lies between two measurements, and what the window of the transform still shows of it is that much weaker: 2 dB when the frame took 20 ms, 6 at 25, 12 at 30 and 19 at 35. Under 19 ms nothing is allowed for. So it may be that much further under the loudest,
+ // but only where the groove expects a kick: anywhere else a note of the bass would pass for one.
+ const due=musOff(m,at),late=(m.state==='groove'||m.state==='drop')&&m.confidence>.4&&due!==null&&Math.abs(due)<.14?(over=>over<2?0:Math.min(MUSIC.late,over*(.6+.03*over)))((dt-1/60)*1000):0;
+ const fresh=db.map((v,i)=>Math.min(24,Math.max(0,v-Math.max(low[i],tops[i]-MUSIC.reach-(i?late:0)))));
+ // Then the click may also have been in the measurement before and the body of the kick only in this one: the two are one stroke.
+ const up=late&&m.ups?fresh.map((v,i)=>i?Math.max(v,m.ups[i]):v):fresh;m.ups=fresh;
+ const dip=db[0]>tops[0]-6?m.recent.reduce((v,r)=>Math.max(v,r.db[0]-db[0]),0):0,moved=Math.max(up[0],dip),swing=moved>Math.max(MUSIC.bass,m.swing*MUSIC.same),rise=MUSIC.low*up[0]+MUSIC.mid*up[1]+MUSIC.high*up[2];
  m.recent.push({at,db});while(m.recent.length>1&&at-m.recent[0].at>MUSIC.back)m.recent.shift();
  if(rise<m.ref*.3)m.armed=true;
  if(at<m.peakUntil){m.peak=Math.max(m.peak,rise);m.peakSwing=Math.max(m.peakSwing,moved)}else if(m.peakUntil){m.peakUntil=0;if(m.isKick){m.ref+=(m.peak-m.ref)*.18;m.swing+=(m.peakSwing-m.swing)*.15}m.rises.push([m.peakAt,m.peak]);musVote(m,at)}

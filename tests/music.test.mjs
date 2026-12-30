@@ -104,6 +104,19 @@ test("a stall, uneven times and measurements that are repeated change nothing", 
   assert.deepEqual(replay(measure(piece, { rate: 30 }), 150).events.map((e) => e[1]), names(whole));
 });
 
+test("frames that take twice as long lose hardly a kick, and bring no break and no drop", () => {
+  // A show under load: one frame in four takes 33 ms, and each comes up to 1.5 ms early or late. The click of a kick lasts 20 ms, so it can fall between two measurements.
+  const random = (a) => () => { a = a + 0x6d2b79f5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  for (const [name, bpm, more] of [["kick and hats", 128, {}], ["rolling bass", 147, { bass: "rolling" }], ["offbeat bass", 143, { bass: "offbeat", bassLevel: .8 }]]) {
+    const piece = music([{ beats: 300, bpm, ...g, ...more }], { bpm });
+    for (const seed of [1, 2, 3, 4]) {
+      const r = random(seed * 77 + 5), times = []; for (let t = .02 + r() / 60; t < piece.seconds; t += r() < .25 ? 2 / 60 : 1 / 60) times.push(t + (r() - .5) * .003);
+      const o = replay(measure(piece, { times }), bpm), p = paired({ piece, kicks: o.kicks });
+      assert.deepEqual(o.events.map((e) => [Math.round(e[0]), e[1]]), [], `${name}, run ${seed}`); assert.ok(p.hit >= p.all * .97 && p.extra <= p.all * .02, `${name}, run ${seed}: ${p.hit} of ${p.all} kicks, ${p.extra} that are none`);
+    }
+  }
+});
+
 test("an input that is lost and comes back is no break and no drop", () => {
   const piece = music([{ beats: 72, ...g, bass: "rolling" }]), all = measure(piece);
   for (const [name, change] of Object.entries({
@@ -144,8 +157,17 @@ test("the Sound tab says what is heard, and an input that is off is no music", a
   const say = () => page.eval("hearShow(hearAt);['hearState','hearEnergy','hearSure'].map(id=>$(id).textContent)");
   await play(music([{ beats: 24, ...g, bass: "rolling" }]));
   const [state, energy, sure] = await say(); assert.match(state, /^Groove · 1\d$/); assert.ok(parseInt(energy) > 50 && parseInt(sure) > 80, `${energy} ${sure}`);
-  // The old detector is still there for what it does, and this one drives nothing yet but words.
+  // The old detector is still there for what it does; this one moves the creature and the stage, which have tests of their own.
   await page.eval("stopAudio();hearFrame(1/60,hearAt*1000+20);0"); assert.deepEqual(await say(), ["No signal", "0%", "0%"]);
+});
+
+test("Demo that stands still in a pause is no break, and no drop when the show goes on", async () => {
+  await open();
+  // 15 s of Demo at 150 BPM, 6 s of pause in which the beat stands still, and 6 s more.
+  const [before, events, after] = await page.eval(`(()=>{stopAudio();if(!demo)$('demo').click();setControl('tempo',150);const out=[],was=paused;let t=Math.max(hearAt,mus.at??0)+1;
+    const run=(seconds,still)=>{paused=still;for(let i=0;i<seconds*60;i++){t+=1/60;if(!still)beat+=150/3600;hearFrame(1/60,t*1000);for(const k in music.events)if(music.events[k])out.push(k)}};
+    run(15,false);const before=music.state;run(6,true);run(6,false);const after=music.state;paused=was;if(demo)$('demo').click();return [before,out,after]})()`);
+  assert.equal(before, "groove"); assert.deepEqual(events, []); assert.equal(after, "groove");
 });
 
 test("a trace holds what was heard and marked, and its replay finds the same", async () => {

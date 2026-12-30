@@ -21,7 +21,8 @@ function soundFrame(real,now){
  lastReal=real;const at=hearAt=now/1000;
  if(sharp){
   sharp.getFloatFrequencyData(sharpBins);sharp.getFloatTimeDomainData(sharpWave);let amp=0;for(const v of sharpWave)amp=Math.max(amp,Math.abs(v));hear(bandLevels(sharpBins,ac.sampleRate),amp,at,'input')
- }else if(demo)hearDemo(at);
+ // In a pause the beat stands still, and Demo with it: that is no music, and so neither a break nor, when the show goes on, a drop. A real input plays on.
+ }else if(demo&&!paused)hearDemo(at);
  // The app brings its levels by itself. When they stop, the music has not.
  if(mus.state!=='none'&&(!(sharp||native||demo)||at-mus.at>.5))musicLost(mus,at);
  music=musicTake(mus,at);

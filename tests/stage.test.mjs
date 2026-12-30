@@ -40,6 +40,8 @@ test("the act of the creature darkens the background by 40 to 60% and leaves the
 test("a layer that does not react to sound keeps out of it, half the slider is half the way, and frames do not matter", () => {
   const loud = { music: music({ state: "break", tension: 1, kickEnvelope: 1 }) };
   assert.deepEqual(run(X.newStage(), 2, { ...loud, tree: false }).tree, still.tree); assert.deepEqual(run(X.newStage(), 2, { ...loud, back: false }).back, still.back);
+  // The dark behind a creature that acts is no answer to sound, so the switch of the background does not take it away.
+  const acting = run(X.newStage(), 1, { ...loud, act: 1, back: false }); near(acting.back.gain, .4, .01); assert.deepEqual([acting.back.speed, acting.back.scale], [1, 1]);
   const first = { music: music({ state: "break", events: { ...quiet, dropCandidate: true } }) }; assert.equal(run(X.newStage(), 1 / 60, { ...first, tree: false }).strike, false, "no impulse either"); assert.equal(run(X.newStage(), 1 / 60, { ...first, back: false }).strike, true);
   near(run(X.newStage(), 6, { amount: .5, music: music({ state: "break" }) }).tree.pace, .75, .01);
   const a = run(X.newStage(), .5, loud, 30), b = run(X.newStage(), .5, loud, 60); for (const k of ["gain", "speed", "scale"]) near(a.back[k], b.back[k], .005, k);
