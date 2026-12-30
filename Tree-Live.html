@@ -1026,8 +1026,8 @@ function resolveObjects(mask,table,g,names=table.palms){
   return {id:p.id,i,zone:Math.max(0,Math.min(2,o.zone??own)),phase:o.phase,delay:o.delay,gain:o.gain/100,small:o.small,centre:middle(c<0?i:c),anchor}
  });
  const light=table.surfaces.map(r=>{const own=leader[at(r.palm)]??-1;if(!r.light)return own;const j=at(r.light);if(j<0){say(r.id,'“'+r.contour+'” takes the light of a palm that is not there. It has that of its own.');return own}return leader[j]});
- // A crown that follows the light of another keeps the creature it has itself.
- const seat=(r,i)=>{const o=r.light&&at(r.light)>=0?at(r.light):at(r.palm);return o>=0&&of[o].rig!=='none'?o:light[i]};
+ // A leaf stays with the creature of its own crown, whoever lights it; a trunk goes with the crown that lights it.
+ const seat=(r,i)=>{const own=at(r.palm);if(r.kind==='leaf'&&own>=0&&of[own].rig!=='none')return own;const o=r.light&&at(r.light)>=0?at(r.light):at(r.palm);return o>=0&&of[o].rig!=='none'?o:light[i]};
  const creature=table.surfaces.map((r,i)=>{if(!r.creature)return seat(r,i);const j=at(r.creature);if(j<0){say(r.id,'“'+r.contour+'” is for the creature of a palm that is not there.');return seat(r,i)}return j});
  return {objects,light,creature,faults}
 }
@@ -1412,7 +1412,7 @@ function canopyScore(zone,t,mode){
 }
 /** How much of it is dark: 0 leaves every crown lit, 70 is the score as it is written, 100 cuts deeper, and the crowns are out for longer. */
 function canopyDark(v,dark){const d=dark/100;if(d<=.7)return canopyMix(1,v,d/.7);const cut=(d-.7)/.3*.5;return Math.max(0,(v-cut)/(1-cut))}
-/** The effect somebody chose. It stays, and comes in within two beats. */
+/** The effect somebody chose. It stays, and comes in within two beats, or four when another change had just begun. */
 function canopyPick(C,n){C.fx.target=n;C.fx.age=0;C.fx.takes=Math.min(2,C.fx.takes)}
 /** A zone alone for eight beats; the same again ends it. */
 function canopySolo(C,zone){C.solo=C.solo===zone?-1:zone;C.soloAt=C.beat;C.focus=null}
@@ -3320,12 +3320,12 @@ function palmRename(s,n){
  palmEdit(()=>{const r=rowFor(s),g=ribFor(s);if(r)r.contour=n;if(g)g.line=n;s.n=n})
 }
 
-/** What is not in order, with the part it is about: rows a file brought that mean nothing or two things, parts without light, leaves far from every rib. */
 /** Bindings that lead nowhere, for the same list. They are made with the project and not yet in Map. */
 function palmUnbound(){
  if(!palms||!draftMap?.grove)return [];
  return boundFaults(draftMap,palms.palms).map(f=>{const r=palms.surfaces.find(r=>r.id===f.id),p=palms.palms.find(p=>p.id===f.id);return {id:f.id,palm:p?.id??r?.palm,row:r??{contour:p?.name??f.id},s:r&&m.groups.find(s=>s.n===r.contour),text:f.text,fix:'bound'}})
 }
+/** What is not in order, with the part it is about: rows a file brought that mean nothing or two things, parts without light, leaves far from every rib. */
 function palmWarnings(){
  const out=[];if(!palms)return out;const lit=palmLit();
  for(const f of tableFaults(projectMask(m),palms)){const r=palms.surfaces.find(r=>r.id===f.id)??palms.guides.find(r=>r.id===f.id),n=r.contour??r.line,l=m.groups.filter(s=>s.n===n);out.push({id:r.id,palm:r.palm,row:r,s:l[0],text:LONE+f.text,fix:l.length>1?'twins':'row'})}

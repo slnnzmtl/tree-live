@@ -156,12 +156,12 @@ function palmRename(s,n){
  palmEdit(()=>{const r=rowFor(s),g=ribFor(s);if(r)r.contour=n;if(g)g.line=n;s.n=n})
 }
 
-/** What is not in order, with the part it is about: rows a file brought that mean nothing or two things, parts without light, leaves far from every rib. */
 /** Bindings that lead nowhere, for the same list. They are made with the project and not yet in Map. */
 function palmUnbound(){
  if(!palms||!draftMap?.grove)return [];
  return boundFaults(draftMap,palms.palms).map(f=>{const r=palms.surfaces.find(r=>r.id===f.id),p=palms.palms.find(p=>p.id===f.id);return {id:f.id,palm:p?.id??r?.palm,row:r??{contour:p?.name??f.id},s:r&&m.groups.find(s=>s.n===r.contour),text:f.text,fix:'bound'}})
 }
+/** What is not in order, with the part it is about: rows a file brought that mean nothing or two things, parts without light, leaves far from every rib. */
 function palmWarnings(){
  const out=[];if(!palms)return out;const lit=palmLit();
  for(const f of tableFaults(projectMask(m),palms)){const r=palms.surfaces.find(r=>r.id===f.id)??palms.guides.find(r=>r.id===f.id),n=r.contour??r.line,l=m.groups.filter(s=>s.n===n);out.push({id:r.id,palm:r.palm,row:r,s:l[0],text:LONE+f.text,fix:l.length>1?'twins':'row'})}

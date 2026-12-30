@@ -37,8 +37,8 @@ function resolveObjects(mask,table,g,names=table.palms){
   return {id:p.id,i,zone:Math.max(0,Math.min(2,o.zone??own)),phase:o.phase,delay:o.delay,gain:o.gain/100,small:o.small,centre:middle(c<0?i:c),anchor}
  });
  const light=table.surfaces.map(r=>{const own=leader[at(r.palm)]??-1;if(!r.light)return own;const j=at(r.light);if(j<0){say(r.id,'“'+r.contour+'” takes the light of a palm that is not there. It has that of its own.');return own}return leader[j]});
- // A crown that follows the light of another keeps the creature it has itself.
- const seat=(r,i)=>{const o=r.light&&at(r.light)>=0?at(r.light):at(r.palm);return o>=0&&of[o].rig!=='none'?o:light[i]};
+ // A leaf stays with the creature of its own crown, whoever lights it; a trunk goes with the crown that lights it.
+ const seat=(r,i)=>{const own=at(r.palm);if(r.kind==='leaf'&&own>=0&&of[own].rig!=='none')return own;const o=r.light&&at(r.light)>=0?at(r.light):at(r.palm);return o>=0&&of[o].rig!=='none'?o:light[i]};
  const creature=table.surfaces.map((r,i)=>{if(!r.creature)return seat(r,i);const j=at(r.creature);if(j<0){say(r.id,'“'+r.contour+'” is for the creature of a palm that is not there.');return seat(r,i)}return j});
  return {objects,light,creature,faults}
 }

@@ -68,6 +68,9 @@ test("a crown that takes the light of another keeps its own creature, and what i
   const t = table({ wc: { rig: "watcher" }, ec: { rig: "spirit", follow: "wc" } }), r = O.resolveObjects(mask, t, g), i = (id) => g.ids.indexOf(id);
   const of = (id) => t.surfaces.flatMap((s, n) => (s.palm === id && s.kind === "leaf" ? [[r.light[n], r.creature[n]]] : []));
   assert.ok(of("ec").length && of("ec").every(([l, c]) => l === i("wc") && c === i("ec")), `${of("ec")}`);
+  // The same when the light is bound on the leaves; a trunk goes with the crown that lights it.
+  const l = table({ wc: { rig: "watcher" }, ec: { rig: "spirit" } }); for (const s of l.surfaces) if (s.palm === "ec") s.light = "wc";
+  const q = O.resolveObjects(mask, l, g); l.surfaces.forEach((s, n) => { if (s.palm === "ec") assert.deepEqual([q.light[n], q.creature[n]], [i("wc"), i(s.kind === "leaf" ? "ec" : "wc")], s.contour); });
   const lost = table({ ec: { follow: "gone" } }), bare = { ...lost, palms: lost.palms.map(({ name, ...p }) => p) };
   assert.match(O.resolveObjects(mask, bare, g, lost.palms).faults[0].text, new RegExp(`“${lost.palms.find((p) => p.id === "ec").name}”`));
 });
