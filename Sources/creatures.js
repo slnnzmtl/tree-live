@@ -195,11 +195,11 @@ $('creFoldBtn').onclick=e=>{const on=$('creBody').hidden;$('creBody').hidden=!on
 addEventListener('pointerdown',e=>{if(!creFold||$('creMenu').contains(e.target)||$('creName').contains(e.target))return;creMenu(false);if(creStage.contains(e.target)&&e.target===gpu)e.stopPropagation()},true);
 addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.preventDefault();e.stopPropagation();creMenu(false,$('creMenu').contains(document.activeElement)||document.activeElement===$('creName'))}},true);
 
-/** What it feels of the music: the kicks the engine hears, or the beats while there is no sound. “Audio reactive” switches this with the light. */
+/** What it feels of the music: of the kicks the engine hears, or of the beats while there is no sound, the big moments that creMoment() picks. “Audio reactive” switches this with the light. */
 let creBeatAt=null;
 function creFelt(){
  const fed=stream||native||demo,at=Math.floor(beat+1e-6),on=creBeatAt!==null&&at!==creBeatAt;creBeatAt=at;
- return {kick:!cre.sound||!cre.response?0:fed?music.kick:on?.8:0,shiver:cre.sound&&fed?(levels[1]+levels[2])/2:0,pulse:fed&&music.state!=='none'?music.beat:60/num('tempo'),response:cre.sound?cre.response/100:0}
+ return {kick:!cre.sound||!cre.response?0:creMoment(beastie,{kick:fed?music.kick:on?.8:0,beat,back:!!fed&&music.events.dropCandidate,drop:!!fed&&music.events.dropConfirmed}),pulse:fed&&music.state!=='none'?music.beat:60/num('tempo'),response:cre.sound?cre.response/100:0}
 }
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){

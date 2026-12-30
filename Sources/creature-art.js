@@ -385,8 +385,8 @@ const creatureArt=(()=>{
  // How much of a wave shows, and how strongly any of them does something between those moments.
  const shows=w=>1-smooth(clamp(w.gone,0,1)),during=(c,...at)=>c.waves.reduce((most,w)=>max(most,gate(w.t/w.span,...at)*shows(w)),0);
  const grip=(c,i,p)=>c.grips[i]||{p,lift:0};
- // What a kick does: how far a part is thrown that feels it so many ms late, down and out, and across; which limb takes the most; and how mids and highs make the ends tremble. All 0 at rest and with “Physical response” at 0.
- const jolt=(c,ms)=>creJolt(c,ms/1000),sway=(c,ms)=>creJolt(c,ms/1000,true),shake=(c,i)=>c.response*c.tremble*sin(c.clock*41+i*2.4);
+ // What a kick does: how far a part is thrown that feels it so many ms late, down and out, and across; and which limb takes the most. Mids and highs have no part in it: nothing trembles. All 0 at rest and with “Physical response” at 0.
+ const jolt=(c,ms)=>creJolt(c,ms/1000),sway=(c,ms)=>creJolt(c,ms/1000,true);
  // The body gives way against its feet, which stay where they are.
  const thrown=(c,kind)=>{const [x,y]=throws[kind];return [sway(c,40)*x*c.scale,jolt(c,40)*y*c.scale]};
  const throws={watcher:[24,30],weaver:[34,44],serpent:[0,0],centipede:[0,0],mantis:[30,26],kraken:[22,34],skull:[16,30],scorpion:[24,-26],parasite:[12,20],leviathan:[10,14],wraith:[24,-34],swarm:[0,0],santa:[26,-46],mermaid:[28,-24],leshiy:[14,26]};
@@ -396,7 +396,7 @@ const creatureArt=(()=>{
   const s=c.scale,look=c.look,e=c.effort,torso=add(p0,[look[0]*13,look[1]*11+e*18],s);
   const limb=(a,b,r,side,spurs)=>{const l=dist(a,b);if(l>.1)L.at(a[0],a[1],angle(sub(b,a)),l/100,()=>L.part(spurs?'scytheSpurs':'scythe'),side*r/20)};
   c.grips.forEach((g,i)=>{
-   const side=i<4?-1:1,j=i%4,hip=add(torso,[side*48,-42+j*33],s),kick=jolt(c,20+14*j)*c.lead[i],lift=58*g.lift+e*54+104*kick+9*shake(c,i);
+   const side=i<4?-1:1,j=i%4,hip=add(torso,[side*48,-42+j*33],s),kick=jolt(c,20+14*j)*c.lead[i],lift=58*g.lift+e*54+104*kick;
    const knee=add(mix(hip,g.p,.39),[side*(72+31*sin(j*1.15)+58*kick),[-145,-99,95,164][j]+(j<2?-lift:lift)],s),ankle=add(mix(knee,g.p,.62),[side*(42+g.lift*30),j<2?-46:56],s),claw=add(mix(ankle,g.p,.78),[side*19,-9],s);
    limb(claw,g.p,6*s,-side,false);limb(ankle,claw,13*s,side,false);limb(knee,ankle,20*s,side,true);limb(hip,knee,27*s,side,true);
    L.at(knee[0],knee[1],angle(sub(knee,hip)),s,()=>L.part('weaverKnee'),s*side)
@@ -413,7 +413,7 @@ const creatureArt=(()=>{
  // The spine with a kick running down it: every link is thrown aside as much as the head was, so many ms later. The head is thrown back.
  const ripple=(c,wide,late)=>{
   if(!c.response||!c.felt.length)return c.spine;const s=c.scale,back=jolt(c,15)*30*s;
-  return c.spine.map((p,i)=>{const a=spineAngle(c.spine,i),k=wide*s*(sway(c,15+i*late)*min(1,.35+i/14)+.12*shake(c,i*.7)),b=back*max(0,1-i/9);return [p[0]-sin(a)*k-cos(a)*b,p[1]+cos(a)*k-sin(a)*b]})
+  return c.spine.map((p,i)=>{const a=spineAngle(c.spine,i),k=wide*s*sway(c,15+i*late)*min(1,.35+i/14),b=back*max(0,1-i/9);return [p[0]-sin(a)*k-cos(a)*b,p[1]+cos(a)*k-sin(a)*b]})
  };
  function serpent(L,c,p0){
   const s=c.scale,S=ripple(c,58,4.2),n=79,e=c.effort,look=c.look,radius=u=>s*(4+63*(1-u*u)*(.59+.41*min(1,u*4)))*(1+.42*jolt(c,u*330));p0=S[0];
@@ -453,7 +453,7 @@ const creatureArt=(()=>{
   c.grips.forEach((g,i)=>{const side=i<2?-1:1,p=add(p0,[side*32,90],s),k=add(mix(p,g.p,.5),[side*(89+30*jolt(c,30)*c.lead[i]),i%2===0?-147-62*g.lift-44*jolt(c,30)*c.lead[i]:94+48*g.lift+34*jolt(c,30)*c.lead[i]],s);bone(L,p,k,17*s,'jadeLeg');bone(L,k,g.p,10*s,'ivoryLeg')});
   L.at(p0[0],p0[1],look[0]*.1+.09*sway(c,30),s,()=>{
    L.paired(side=>{
-    L.at(0,0,-.16*jolt(c,70),1,()=>L.part('mantisWing'));const strike=(side===1?b:c.hit2)+(.34+.3*side*(c.led%2?-1:1))*jolt(c,side===1?0:25)+.03*shake(c,side),elbow=[214-55*e+135*strike,83-32*e-74*strike],wrist=[320-93*e+100*strike,-165-51*e+221*strike];
+    L.at(0,0,-.16*jolt(c,70),1,()=>L.part('mantisWing'));const strike=(side===1?b:c.hit2)+(.34+.3*side*(c.led%2?-1:1))*jolt(c,side===1?0:25),elbow=[214-55*e+135*strike,83-32*e-74*strike],wrist=[320-93*e+100*strike,-165-51*e+221*strike];
     bone(L,[14,-61],elbow,24,'ivoryArm');bone(L,elbow,wrist,33,'jadeArm');joint(L,elbow,17,'jadeJoint');
     L.at(wrist[0],wrist[1],.45*e-1.43*strike,1,()=>{L.part('mantisBlade');joint(L,[0,0],17,'acidJoint')});
     if(b>.03){const cut=[[502,-323],[293,9],[50,195],[-402,293]];L.ribbon(cut,slash,8*b,{alpha:b*.78,steps:44});L.ribbon(cut,flash,2,{alpha:b*.78,steps:44})}
@@ -467,7 +467,7 @@ const creatureArt=(()=>{
   const s=c.scale,b=c.hit,look=c.look,t=c.clock,target=c.aim,spin=c.went*5.3*b;if(b>.003)L.stamp('shade',p0,s*364*b);
   for(let i=0;i<8;i++){
    const a=-1.39+i*tau/7,lead=i===7,g=grip(c,i,p0),aim=lead?target:g.p,reach=lead?min(dist(p0,aim),785*s):0,v=toward(p0,aim),d=lead?add(v,polar(a),1-hypot(v[0],v[1])):polar(a),n=normal(d),wobble=sin(1.7*t+i*1.8),g1=c.lead[i],in1=jolt(c,65)*g1,out1=jolt(c,130)*g1;
-   const tip=lead?add(p0,unit(sub(aim,p0)),reach):mix(aim,add(p0,polar(a+spin),s*835),b),p=add(p0,polar(lead?.35:a,75*s)),q=add(add(p0,turned(d,spin*.46),(194+215*b)*s),n,(190*wobble-70+130*in1)*s),r=add(add(tip,n,(182+102*wobble-190*out1+10*shake(c,i))*s),d,(126-200*b)*s);
+   const tip=lead?add(p0,unit(sub(aim,p0)),reach):mix(aim,add(p0,polar(a+spin),s*835),b),p=add(p0,polar(lead?.35:a,75*s)),q=add(add(p0,turned(d,spin*.46),(194+215*b)*s),n,(190*wobble-70+130*in1)*s),r=add(add(tip,n,(182+102*wobble-190*out1)*s),d,(126-200*b)*s);
    const C=[p,q,r,tip],w0=(lead?60:49)*s;L.ribbon(C,arm,2*w0,{w1:2*1.6,steps:44,arm:1,phase:(3*t-i)%tau});
    for(let j=0;j<=44;j+=2){const u=j/44,m=cubic(C,u),k=normal(unit(sub(cubic(C,u+.002),m))),w=w0*(1-u**1.1)*(1+.1*sin(24*u-3*t+i))*(1+.5*jolt(c,60+u*150)*g1)+1;if(w*.245>.7)L.stamp('cup',add(m,k,.43*w),w*.245)}
    if(lead)L.stamp('aura',tip,55*s)
@@ -542,7 +542,7 @@ const creatureArt=(()=>{
   for(const side of [-1,1]){
    const shoulder=add(p,[side*103,-58],s),elbow=add(p,[side*(263+85*rise+52*jolt(c,70)),132-136*rise-84*jolt(c,70)*(1+.4*side*(c.led%2?-1:1))],s),hand=mix(grip(c,side===1?1:0,elbow).p,add(p,[side*539,-290],s),clamp(.94*rise,0,1));
    bone(L,shoulder,elbow,24*s,'iceArm');for(const i of [-1,1])bone(L,add(elbow,[9*i,0],s),add(hand,[0,11*i],s),9*s,'iceHand');talon(L,hand,side,rise,s);
-   for(let i=0;i<8;i++){const from=add(shoulder,[i*14*side,0],s),tip=add(p,[side*(73+22*i+49*sin(t+i*.61))+70*sway(c,150),286+114*cos(i*1.1+t*.7)+(110*jolt(c,150)+9*shake(c,i))*c.lead[i]],s);L.ribbon([from,add(from,[side*163,83],s),add(tip,[-side*121,-149],s),tip],veil,(12-i)*s,{steps:16})}
+   for(let i=0;i<8;i++){const from=add(shoulder,[i*14*side,0],s),tip=add(p,[side*(73+22*i+49*sin(t+i*.61))+70*sway(c,150),286+114*cos(i*1.1+t*.7)+110*jolt(c,150)*c.lead[i]],s);L.ribbon([from,add(from,[side*163,83],s),add(tip,[-side*121,-149],s),tip],veil,(12-i)*s,{steps:16})}
   }
   L.at(p[0],p[1],-look[0]*.06+.08*sway(c,40),s,()=>{
    L.stamp('blue',[0,-54],260);for(let i=0;i<14;i++)L.at(30*sway(c,40+i*12)*i/13,-112+i*(30+4*jolt(c,40+i*12)),0,1-i*.036,()=>L.part('wraithSpine'));
@@ -615,7 +615,7 @@ const creatureArt=(()=>{
   const s=c.scale,b=c.hit,t=c.clock,e=c.effort,look=c.look,swim=t*2.05,at=bob(c,p0);
   L.at(at[0],at[1]-83*s,sin(swim)*.11-.16*look[0]+.1*sway(c,40),s*(.94-.075*b),()=>{
    for(let i=-8;i<=8;i++){
-    const trail=sin(t*1.8+i*.32),way=[[i*6,-278],[i<0?-142:142,-257],[i*26-111*trail-60*sway(c,90),-93-40*jolt(c,90)],[i*41+78*trail-c.vel[0]*.16-110*sway(c,150)+8*shake(c,i),75+102*cos(i*2)+e*90-120*jolt(c,150)]];
+    const trail=sin(t*1.8+i*.32),way=[[i*6,-278],[i<0?-142:142,-257],[i*26-111*trail-60*sway(c,90),-93-40*jolt(c,90)],[i*41+78*trail-c.vel[0]*.16-110*sway(c,150),75+102*cos(i*2)+e*90-120*jolt(c,150)]];
     L.ribbon(way,hairs[0],38);L.ribbon(way,hairs[i%2?1:2],24);L.ribbon(way,hairs[3],3)
    }
    const tail=tailWay(swim,b,u=>1.15*sway(c,30+u*150)*u),end=tail[TAIL],edge=(j,k)=>add(tail[j].p,normal(tail[j].d),k*tail[j].r);
