@@ -1,0 +1,17 @@
+<section class="card" id="palmBox" aria-label="Palm player">
+<div class="row"><h3>Palm player</h3><button id="palmStart" class="go">Start</button></div>
+<div id="palmLive">
+<label class="sl" title="How strong the movement is. Master dims the whole output"><span>Intensity</span><output id="palmIntensityO"></output><input id="palmIntensity" type="range" min="0" max="100" value="70" aria-label="Intensity"></label>
+<div class="chips" role="group" aria-label="Wind"><span class="note">Wind</span><button data-wind="calm" title="The crowns stand still">Calm</button><button data-wind="breeze" title="Keeps the light off what a crown leaves when its tips swing by 8 px">Breeze</button><button data-wind="wind" title="Keeps the light off what a crown leaves when its tips swing by 18 px">Wind</button></div>
+<button id="palmHold" class="switch" role="switch" aria-checked="false" title="The look on the palms stays. The movement goes on">Hold look<i class="tgl"></i></button></div>
+<dl id="palmHealth"></dl>
+<div id="palmSetup"><h3>Setup</h3>
+<div class="row"><button id="palmAlign" title="Shows the palms in a dim grey, one part at a time">Align</button><button id="palmMap" title="Move, scale and draw the outlines">Edit the map</button><button id="palmClose" class="push" title="Close the player: back to the console of Tree Live">Close</button></div>
+<div id="alignBox" hidden><div class="row"><button id="palmPrev" class="sq" aria-label="Previous part">←</button><button id="palmNext" class="sq" aria-label="Next part">→</button><button id="palmAll">All parts</button><button id="palmApprove" class="accent push" title="The light lies on the palms: allow this projector and this map">Approve</button></div>
+<div class="row"><b id="palmPartName"></b><button id="palmPart" class="switch push" role="switch" aria-checked="false" title="A part that is off gets no light">On<i class="tgl"></i></button></div>
+<p class="note">How far inside its outline the light stays. More for leaves that move.</p>
+<label class="sl"><span>Trunks</span><output id="palmTrunkO"></output><input id="palmTrunk" type="range" min="1" max="20" aria-label="Inset of the trunks"></label>
+<label class="sl"><span>Leaves</span><output id="palmLeafO"></output><input id="palmLeaf" type="range" min="1" max="40" aria-label="Inset of the leaves"></label>
+<label class="sl"><span>Soft edge</span><output id="palmFadeO"></output><input id="palmFade" type="range" min="1" max="12" aria-label="Width of the soft edge"></label></div>
+<div class="chips" role="group" aria-label="Picture"><span class="note">Picture</span><button data-palmsource="palm">Palms</button><button data-palmsource="show" title="Tree Live’s own scene, background and creature, inside the palms only">Tree Live’s show</button></div></div>
+</section>

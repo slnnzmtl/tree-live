@@ -25,6 +25,7 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual` |
 | `circles` | the circles around the tree |
 | `show` | everything else |
+| `player`, optional | the palm player, see below. Left out by a project that has none. The version stays: an older Tree Live opens the file without the player, and drops the field when it saves |
 
 ## `mask`
 
@@ -138,6 +139,22 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 Where it stands, where it looks and what a hand is doing with it are never saved.
 
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
+
+## `player`
+
+What the palm player knows about the mask. It names contours and never changes them.
+
+| Field | Value |
+|---|---|
+| `on` | the player is open. It always opens stopped, and black |
+| `fit` | `trunk` 1 to 30, `leaf` 1 to 60: how far inside its outline the light stays; `fade` 1 to 20: the soft edge inside of that. Output pixels |
+| `wind` | `calm`, `breeze` or `wind` |
+| `intensity` | 0 to 100 |
+| `palms` | 0 to 12 of `id`, `name`, `hub` (the middle of the crown as `[x, y]` in the coordinates of the mask, before its shift and zoom, or `null` for a palm without a crown of its own) and `role`: `left` and `right` are the two trunks in front, `reveal` the main crown, `echo` the one that answers it, `far` the others |
+| `surfaces` | 0 to 150 of `id`, `contour` (the name of a contour of the mask), `kind` `trunk` or `leaf`, `palm` (an `id` of `palms`) and `on`. Only these get light. One whose contour is not in the mask, or is there twice, gets none |
+| `guides` | 0 to 100 of `id`, `line` (the name of a branch of the mask, a rib) and `palm`. They steer the movement and give no light |
+
+An `id` is unique in its list. That an alignment was approved is not in the file: it belongs to the computer and its projector.
 
 ## Files of 2.0 and older
 

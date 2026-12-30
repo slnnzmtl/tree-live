@@ -39,7 +39,7 @@ function drawPlates(list){
  gl.bindFramebuffer(gl.FRAMEBUFFER,P.softTo);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.useProgram(P.program);gl.bindVertexArray(P.vao);gl.bindBuffer(gl.ARRAY_BUFFER,P.corners);gl.bufferData(gl.ARRAY_BUFFER,P.run,gl.STREAM_DRAW,0,count);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,count);gl.disable(gl.BLEND);gl.bindVertexArray(null);
- gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.softTo);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,P.to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.softTo);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,P.to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,drawTo)
 }
 // The second pass, over the picture tree.glsl has just made. list: the plates; the Watcher has some only during its act.
 function drawCreature(list=creThings){
@@ -63,7 +63,7 @@ function drawShow(v,w=gpu.width,h=gpu.height){
  gl.useProgram(P.program);gl.uniform2f(P.sizeAt,w,h);P.uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(program);gl.uniform2f(sizeAt,gpu.width,gpu.height)
 }
 function setup(){
- if(bridge){gpu.width=960;gpu.height=540}
+ rigGL=rigFault=null;if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
  if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
  program=buildProgram(fragment);optical=opticalSetup();creatureProgram=buildProgram(creatureFragment);
@@ -134,9 +134,10 @@ function saveNative(blob,name,more){
 if(bridge){$('screen').hidden=true;$('syphon').hidden=false}
 let stepNo=3;
 function setEditing(on){
+ if(on&&playing())return say(ARMED);
  if(!on)penStop();
  editing=on;orbEdit=on&&stepNo===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();$('editBox').hidden=$('mappingTools').hidden=!on;sequencing=false;
- document.body.classList.toggle('editing',on);showSpace();
+ document.body.classList.toggle('editing',on);playerShow();showSpace();
  if(!on){leaving=false;setOut('program')}showDraft();refresh()
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=()=>setEditing(false);
@@ -228,6 +229,7 @@ function shortcut(e){
  if(e.ctrlKey||e.metaKey||e.altKey||e.target?.type==='text')return;
  // Blackout works from everywhere, a focused number or list included; the letter never gets into it. Only a field for a name takes it as text.
  if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
+ if(playerOn())return;
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){
   // On a button that was reached with Tab, Return presses that button.
@@ -365,6 +367,8 @@ function fft(dt){
 
 /*include:projects.js*/
 /*include:documents.js*/
+/*include:cues.js*/
+/*include:player.js*/
 
 /*include:bars.js*/
 /*include:quickmix.js*/
@@ -448,32 +452,32 @@ function frame(now){
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);drawShow(vf);drawCreature();
+  if(playerOn())playerFrame(v,paused?0:Math.min(2,real)*num('tempo')/60);else{vf.set(v);drawShow(vf);drawCreature()}
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
-  if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
+  if(projection&&!projection.closed&&!playerOn())screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
-  if(orbEdit&&!onDraft()&&draftMap){
+  if(orbEdit&&!onDraft()&&draftMap&&!playerOn()){
    gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap)}
    const own=orbUniform(SW.map(()=>[0,0]),{count:orbs.count,list:orbList});FRAME_NAMES.forEach((n,i)=>{const z='ABCDEF'.indexOf(n.at(-1));if(/^zone[A-F]$/.test(n))vf.set(own.slice(z*4,z*4+4),i*4)});vf[FRAME['clk.reach']]=draftMap.reach;vf[FRAME['show.master']]=1;
    drawShow(vf);gl.bindTexture(gl.TEXTURE_2D,texture)
   }
  }
  frameTotal++;if(orbEdit)orbRings();
- sendFrame(v,now);stills(now);
+ sendFrame(v,now);if(playerOn()){if(uiNow)playerHealth(now)}else stills(now);
  frames++;if(now-startTime>1000){$('fps').textContent=Math.round(frames*1000/(now-startTime))+' FPS';startTime=now;frames=0}
  }
  }
 // macOS stops requestAnimationFrame while the window is minimised or fully covered by another one. The Mac app then calls nativeTick 60 times a second; a worker timer is the fallback, and the only driver in a browser.
-let rafAt=0;
+let rafAt=0,lastFault='';
 // An error in one frame must not end the loop: the next frame is asked for first, and the error is shown at most once every two seconds.
 function safeFrame(now){
- try{frame(now);if(frameFault&&now-errAt>5000){frameFault=false;$('nativeStatus').textContent=$('nativeStatus').title=''}}catch(e){frameFault=true;if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
+ try{frame(now);if(frameFault&&now-errAt>5000){frameFault=false;$('nativeStatus').textContent=$('nativeStatus').title=''}}catch(e){frameFault=true;lastFault=e.message;if(now-errAt>2000){errAt=now;console.error(e);$('nativeStatus').textContent=$('nativeStatus').title='Frame error: '+e.message;say('Frame error: '+e.message)}}
 }
 function loop(now){rafAt=now;requestAnimationFrame(loop);safeFrame(now)}
 const tick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>(bridge?40:13))safeFrame(now)};
 window.nativeTick=()=>{const now=performance.now();if(now-rafAt>100&&now-last>8)safeFrame(now)};
 try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
-gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL · context lost')});
+gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();lastFault='WebGL · context lost';fail(lastFault)});
 gpu.addEventListener('webglcontextrestored',()=>{try{setup();warn.hidden=true;$('nativeStatus').textContent=''}catch(e){fail(e.message)}});
 // The header is as tall as its rows need; what sticks below it starts there.
 new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('top').offsetHeight+'px')).observe($('top'));

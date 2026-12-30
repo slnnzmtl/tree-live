@@ -77,3 +77,5 @@ const fxChoices={entry:['fade','fill','grow','flash'],rate:['0.5','1','2','4','8
 // What the strobe hits: t the tree's wood, o the circles (both crowns and the extra ones), b the background. Older saves had tree (with circles), back, all.
 const fxUpgrade=o=>{try{o.layer={tree:'to',back:'b',all:'tob'}[o.layer]||o.layer}catch{}return o};
 const ORBMAX=6;
+// The palm player: how far the tips of a crown swing in each wind, in pixels of the output, and what a palm does in the show.
+const PALMS_MAX=12,windSway={calm:0,breeze:8,wind:18},palmRoles=['left','right','reveal','echo','far'];

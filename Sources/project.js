@@ -96,10 +96,22 @@ const showShape={
  accents:fields({entry:oneOf(fxChoices.entry),rate:oneOf(fxChoices.rate),duty:inRange(5,90),dark:inRange(0,100),color:oneOf(fxChoices.color),layer:oneOf(fxChoices.layer)}),
  parts:fields({tree:yesNo,circles:yesNo})
 };
-const projectShape=fields({
+// The palm player: which contours are palms, what the light follows on them, and how far inside it stays. Only a project that has one carries the field.
+const slug=is('1 to 12 small letters and digits',v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v));
+const eachOnce=(l,at)=>{is('ids, each once',l=>new Set(l.map(x=>x.id)).size===l.length)(l,at);return l};
+const playerShape=(v,at)=>{
+ const o=fields({on:yesNo,fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
+  palms:listOf(fields({id:slug,name:label(1),hub:orNull(listOf(place,2)),role:oneOf(palmRoles)}),0,PALMS_MAX),
+  surfaces:listOf(fields({id:slug,contour:label(0),kind:oneOf(['trunk','leaf']),palm:slug,on:yesNo}),0,150),guides:listOf(fields({id:slug,line:label(0),palm:slug}),0,100)})(v,at);
+ for(const k of ['palms','surfaces','guides'])eachOnce(o[k],at+'.'+k);
+ for(const k of ['surfaces','guides'])o[k].forEach((r,i)=>is('one of the palms',p=>o.palms.some(q=>q.id===p))(r.palm,at+'.'+k+'['+i+'].palm'));
+ return o
+};
+const withPlayer=check=>(v,at)=>{const p=check(v,at);if(v.player!==undefined)p.player=playerShape(v.player,'player');return p};
+const projectShape=withPlayer(fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
  output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));return s}
-});
+}));
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
 // Version 1 had no items: every scene of a queue takes the queue's length and its own pair.

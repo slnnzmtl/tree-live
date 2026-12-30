@@ -120,7 +120,7 @@ function seqBoundary(l){
  if(ran)seqDraw();
  return own
 }
-function openSequence(l){if(l)seqLayer=l;const seen=sequencing?seqSeen:null;setEditing(false);sequencing=true;seqSeen=seen;seqAt=-1;showSpace();seqDraw()}
+function openSequence(l){if(playerOn())return;if(l)seqLayer=l;const seen=sequencing?seqSeen:null;setEditing(false);sequencing=true;seqSeen=seen;seqAt=-1;showSpace();seqDraw()}
 function showSpace(){
  $('seqBox').hidden=$('seqTools').hidden=!sequencing;$('mixer').hidden=editing||sequencing;if(!sequencing)seqSeen=null;document.body.classList.toggle('sequencing',sequencing);
  active('tabLive',!editing&&!sequencing);active('tabSeq',sequencing);active('edit',editing);seqShown='';showLayout()

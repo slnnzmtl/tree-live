@@ -1,6 +1,6 @@
 // What the audience gets, in three parts that are never mixed: where the picture goes, what is in it, and whether it moves on by itself.
 // lost says why a connection that was on is gone. unanswered counts the frames in a row that Syphon did not take.
-let lost='',unanswered=0,airShown='';
+let lost='',unanswered=0,airShown='',stray=null,strays=0;
 // The master level, 0 to 100, dims the whole output and leaves the layers their balance. It fits the room and not the show, so it is remembered on this computer and is in no file.
 const MASTER='treelive2.master',masterOf=v=>/^\d+(\.\d)?$/.test(v??'')&&+v<=100?+v:100;
 let master=100;try{master=masterOf(localStorage.getItem(MASTER))}catch{}
@@ -18,16 +18,19 @@ function outputState(){
  return {
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before everything.
-  what:black?'Blackout':{program:'Program',draft:'Draft',outline:'Outline',white:'White mask'}[outMode],
-  play:paused?'Paused':holding()?'Scenes wait':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
+  what:black?'Blackout':playerOn()?darkReason()?'Black':play==='align'?'Aligning':'Palms':{program:'Program',draft:'Draft',outline:'Outline',white:'White mask'}[outMode],
+  play:playerOn()?darkReason():paused?'Paused':holding()?'Scenes wait':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
  }
 }
 function showOutput(){
  // A projector window that was closed, or that its reload has emptied, shows nothing.
- if(projection&&!lost){let gone=true;try{gone=projection.closed||!screenCtx.canvas.isConnected||projection.document!==screenCtx.canvas.ownerDocument}catch{}if(gone)loseOutput('The projector window was closed.')}
- const s=outputState(),low=master<100&&['Program','Draft'].includes(s.what)?'· '+master+'%':'',key=[s.to,s.what,s.play,lost,low].join();if(key===airShown)return;airShown=key;
+ if(projection&&!lost){let gone=true;try{gone=projection.closed||!screenCtx.canvas.isConnected||projection.document!==screenCtx.canvas.ownerDocument}catch{}
+  // A window that was loaded again is empty and white. For the palms it is made black at once: by this page, or, when the browser no longer lets this page into it, by sending it to a black one. Reconnect then opens another.
+  if(gone&&playerOn()&&!projection.closed)try{dressWindow();gone=false}catch{stray=projection;try{stray.location.replace(URL.createObjectURL(new Blob(['<body style="background:black;cursor:none">'],{type:'text/html'})))}catch{}return loseOutput('The projector window was loaded again.')}
+  if(gone)loseOutput('The projector window was closed.')}
+ const s=outputState(),low=master<100&&['Program','Draft','Palms'].includes(s.what)?'· '+master+'%':'',key=[s.to,s.what,s.play,lost,low].join();if(key===airShown)return;airShown=key;
  $('airTo').textContent=s.to;$('airWhat').textContent=s.what;$('airLevel').textContent=low;$('airLevel').hidden=!low;$('airPlay').textContent=s.play;
- $('air').className='air '+(lost?'bad':s.what!=='Program'||paused?'hold':s.to==='Preview only'?'':'on');
+ $('air').className='air '+(lost?'bad':!['Program','Palms'].includes(s.what)||paused?'hold':s.to==='Preview only'?'':'on');
  $('air').title=lost?lost+' Press Reconnect.':s.to==='Syphon'?'Syphon · Tree Live · 1920 × 1080':s.to==='Projector'?'The projector window is open':'Nothing leaves this window yet';
  const b=$(bridge?'syphon':'screen');b.textContent=lost?'Reconnect':bridge?'Syphon':'Projector ↗';b.classList.toggle('active',!lost&&s.to!=='Preview only');b.classList.toggle('lost',!!lost)
 }
@@ -47,6 +50,8 @@ $('black').onclick=()=>{
 
 // One place for the keys of both windows. In Map the arrows and Space belong to the drawing, everywhere else to the show; B is Blackout in both.
 function keyDown(e){
+ // Reloading the projector window would show it white, and reloading the console ends the show.
+ if((this===projection&&playerOn()||playing())&&(e.code==='F5'||(e.metaKey||e.ctrlKey)&&e.code==='KeyR'))e.preventDefault();
  // While Cmd is down macOS tells of no other key that is let go.
  if(e.key==='Meta')creDrop();
  if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
@@ -67,12 +72,17 @@ if(bridge){
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
  window.frameAck=(lo,mid,hi,amp)=>{sending=false;unanswered=0;if(lost===SILENT)lost='';if(lo!==undefined)window.nativeLevels(lo,mid,hi,amp)}
 }else $('screen').onclick=()=>{
- projection=window.open('','tripLive','width=960,height=540');if(!projection){say('Allow pop-up windows to use the projector output');return}
- lost='';const d=projection.document;d.title='TRIP · LIVE';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';
+ if(stray){stray.close();stray=null;strays++}
+ projection=window.open('','tripLive'+(strays||''),'width=960,height=540');if(!projection){say('Allow pop-up windows to use the projector output');return}
+ lost='';dressWindow();say('Double-click the projector window for full screen.')
+};
+// An empty projector window gets its canvas, its keys and its guard.
+function dressWindow(){
+ try{projection.unwatch?.()}catch{}const d=projection.document;d.title='TRIP · LIVE';d.body.style='background:black;margin:0;overflow:hidden;cursor:none';
  const C=d.createElement('canvas');C.width=W;C.height=H;C.style='width:100vw;height:100vh;object-fit:contain';d.body.replaceChildren(C);
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
- projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
-};
+ projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;guardWindow()
+}
 // The app could not read the map it was sent. It goes on with the one before.
 window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
 const SILENT='Syphon stopped answering.';
