@@ -81,6 +81,19 @@ test("a refused map changes nothing, Blackout does not wait, and another project
   assert.deepEqual(page.errors, []);
 });
 
+test("with a refused map the circles, the grips and the test picture stay those of the map that is out", async () => {
+  await fresh(); await page.eval("oneFrame();0");
+  const seen = "(f=>[f.map,JSON.stringify(airCircles().list),creMap===mapData,creHolds.length,f.v[FRAME['show.white']]])(oneFrame())", was = await page.eval(seen);
+  await page.eval("orbs.manual[0]=[300,300,90,90];orbs.count=1;placeOrbs();palmEdit(()=>{palms.fit.leaf=8});0"); await page.until(IDLE);
+  await page.eval("showDraft();$('applyMap').click();0"); await page.until("!hasDraft()&&mapNos().length===1");
+  assert.deepEqual(await page.eval(seen), was, "while it waits"); await page.eval("mapRefused(mapNos()[0]);0"); assert.deepEqual(await page.eval(seen), was, "and when it was refused");
+  // A draft goes out as the white mask: not before its own map is there.
+  await page.eval("palmEdit(()=>{palms.fit.leaf=11});0"); await page.until(IDLE); await page.eval("setOut('white');0"); await page.until("mapNos().length===2");
+  assert.deepEqual(await page.eval(seen), was, "while the draft waits");
+  await page.eval("mapReady(mapNos()[1]);0"); assert.equal(await page.eval("oneFrame().v[FRAME['show.white']]"), 1);
+  await page.eval("setOut('program');0"); assert.deepEqual(page.errors, []);
+});
+
 test("when Syphon goes, the page shows the applied map at once, and after a reload the numbers go on above the old ones", async () => {
   await fresh();
   await change(10);

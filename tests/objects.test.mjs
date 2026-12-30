@@ -63,3 +63,11 @@ test("version 4 only with bindings, 3 with settings of the show, and a damaged b
   assert.match(O.projectProblem(project(table({ "West · leaf 1": { ribs: "all" } }))), /player\.surfaces\[\d+\]\.ribs must be one of/);
   assert.match(O.projectProblem(project(table(), { effect: 16 })), /show\.canopy\.effect must be/);
 });
+
+test("a crown that takes the light of another keeps its own creature, and what is missing is told by name", () => {
+  const t = table({ wc: { rig: "watcher" }, ec: { rig: "spirit", follow: "wc" } }), r = O.resolveObjects(mask, t, g), i = (id) => g.ids.indexOf(id);
+  const of = (id) => t.surfaces.flatMap((s, n) => (s.palm === id && s.kind === "leaf" ? [[r.light[n], r.creature[n]]] : []));
+  assert.ok(of("ec").length && of("ec").every(([l, c]) => l === i("wc") && c === i("ec")), `${of("ec")}`);
+  const lost = table({ ec: { follow: "gone" } }), bare = { ...lost, palms: lost.palms.map(({ name, ...p }) => p) };
+  assert.match(O.resolveObjects(mask, bare, g, lost.palms).faults[0].text, new RegExp(`“${lost.palms.find((p) => p.id === "ec").name}”`));
+});

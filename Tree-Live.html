@@ -503,7 +503,7 @@ body:not(.palms) .palmOnly,.palms .treeOnly{display:none!important}
 </div>
 <div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqClose" hidden>Close</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
 <div id="palmBar" class="topBar" role="group" aria-label="Palm show" hidden><b class="deckName">PALM SHOW</b><button id="palmOnBtn" class="switch" role="switch" aria-checked="false" title="The show made for palms, over the scenes and backgrounds and under the creature">On<i class="tgl"></i></button><div class="chips" role="group" aria-label="Look of the palms"><button id="palmL-auto" title="The looks follow the music and the phrase of 128 beats">Auto</button><button id="palmL-sap" title="Light climbs one of the two leading trunks, then the other. ⌥ click: at the next phrase">Sap</button><button id="palmL-helix" title="Two bands wind up the trunks and out along the leaves. ⌥ click: at the next phrase">Double helix</button><button id="palmL-canopy" title="The crowns answer each other over dark trunks. ⌥ click: at the next phrase">Canopy</button><button id="palmL-rest" title="Hardly any light. ⌥ click: at the next phrase">Rest</button></div><button id="palmHoldBtn" class="switch" role="switch" aria-checked="false" title="The look stays, the movement goes on">Hold<i class="tgl"></i></button><label class="palmSl" title="How strong the movement and its accents are">Intensity<input id="palmPow" type="range" min="0" max="100" aria-label="Intensity of the palm show"><output id="palmPowO"></output></label><span id="palmSay" role="status"></span><button id="palmAlone" class="push" aria-pressed="false" title="Turns the tree scenes, the circles and the background off. Press again to bring back what was on">Palms alone</button></div>
-<div id="canopyBar" class="topBar" role="group" aria-label="Canopy show" hidden><b class="deckName">CANOPY</b><label class="palmSl">Effect<select id="cnEffect" aria-label="Effect"></select></label><button id="cnAuto" class="switch" role="switch" aria-checked="false" title="The effects take turns. Off, the one that is there stays">Auto<i class="tgl"></i></button><select id="cnSet" aria-label="Which effects take turns"><option value="rave">Over the stage</option><option value="roots">Along the leaves</option><option value="both">Both</option></select><select id="cnBars" aria-label="How long each effect stays"><option value="32">8 bars</option><option value="64">16 bars</option><option value="128">32 bars</option></select><select id="cnRate" aria-label="Speed of the effects"><option value="0.5">½ speed</option><option value="1">1× speed</option><option value="1.5">1½ speed</option></select><div class="chips" role="group" aria-label="How the crowns take turns"><button id="cnM-chase" title="The light goes from crown to crown">Chase</button><button id="cnM-tide" title="The light swells across the stage">Tide</button><button id="cnM-steady" title="Every crown stays lit">Steady</button></div><div class="chips" role="group" aria-label="One side alone for 8 beats"><button id="cnZ-0" title="Left alone for 8 beats · Z">Left</button><button id="cnZ-1" title="Centre alone for 8 beats · X">Centre</button><button id="cnZ-2" title="Right alone for 8 beats · V">Right</button></div><button id="cnFocus" title="All crowns light up and look at the audience, for 8 beats · O. Or click the picture: they look there">Focus</button><label class="palmSl">Creatures<select id="cnCast" aria-label="Creatures of the crowns" title="One on each crown that has a place for it · W"><option value="all">All crowns</option><option value="trio">Large crowns</option><option value="off">Off</option></select></label><details id="cnMore"><summary>More</summary><div class="row"><button id="cnH-light" class="switch" role="switch" aria-checked="false" title="The light stays on the crowns that have it">Hold light<i class="tgl"></i></button><button id="cnH-colour" class="switch" role="switch" aria-checked="false" title="The colours that run over the leaves stand still">Hold colour<i class="tgl"></i></button><button id="cnH-cast" class="switch" role="switch" aria-checked="false" title="The creatures keep looking where they look">Hold creatures<i class="tgl"></i></button><label class="palmSl" title="How much of the stage stays dark, and how fully a crown goes out">Darkness<input id="cn-dark" type="range" min="0" max="100" data-def="70" aria-label="Darkness"><output id="cn-darkO"></output></label><label class="palmSl" title="How far the light of the leaves moves">Leaf sway<input id="cn-sway" type="range" min="0" max="140" data-def="100" aria-label="Leaf sway"><output id="cn-swayO"></output></label><label class="palmSl" title="How much colour runs over the leaves">Color drift<input id="cn-drift" type="range" min="0" max="100" data-def="75" aria-label="Color drift"><output id="cn-driftO"></output></label><label class="palmSl" title="Size of the creatures">Creature size<input id="cn-size" type="range" min="60" max="130" data-def="100" aria-label="Creature size"><output id="cn-sizeO"></output></label></div></details></div>
+<div id="canopyBar" class="topBar" role="group" aria-label="Canopy show" hidden><b class="deckName">CANOPY</b><span id="cnFault" role="status" hidden></span><label class="palmSl">Effect<select id="cnEffect" aria-label="Effect"></select></label><button id="cnAuto" class="switch" role="switch" aria-checked="false" title="The effects take turns. Off, the one that is there stays">Auto<i class="tgl"></i></button><select id="cnSet" aria-label="Which effects take turns"><option value="rave">Over the stage</option><option value="roots">Along the leaves</option><option value="both">Both</option></select><select id="cnBars" aria-label="How long each effect stays"><option value="32">8 bars</option><option value="64">16 bars</option><option value="128">32 bars</option></select><select id="cnRate" aria-label="Speed of the effects"><option value="0.5">½ speed</option><option value="1">1× speed</option><option value="1.5">1½ speed</option></select><div class="chips" role="group" aria-label="How the crowns take turns"><button id="cnM-chase" title="The light goes from crown to crown">Chase</button><button id="cnM-tide" title="The light swells across the stage">Tide</button><button id="cnM-steady" title="Every crown stays lit">Steady</button></div><div class="chips" role="group" aria-label="One side alone for 8 beats"><button id="cnZ-0" title="Left alone for 8 beats · Z">Left</button><button id="cnZ-1" title="Centre alone for 8 beats · X">Centre</button><button id="cnZ-2" title="Right alone for 8 beats · V">Right</button></div><button id="cnFocus" title="All crowns light up and look at the audience, for 8 beats · O. Or click the picture: they look there">Focus</button><label class="palmSl">Creatures<select id="cnCast" aria-label="Creatures of the crowns" title="One on each crown that has a place for it · W"><option value="all">All crowns</option><option value="trio">Large crowns</option><option value="off">Off</option></select></label><details id="cnMore"><summary>More</summary><div class="row"><button id="cnH-light" class="switch" role="switch" aria-checked="false" title="The light stays on the crowns that have it">Hold light<i class="tgl"></i></button><button id="cnH-colour" class="switch" role="switch" aria-checked="false" title="The colours that run over the leaves stand still">Hold colour<i class="tgl"></i></button><button id="cnH-cast" class="switch" role="switch" aria-checked="false" title="The creatures keep looking where they look">Hold creatures<i class="tgl"></i></button><label class="palmSl" title="How much of the stage stays dark, and how fully a crown goes out">Darkness<input id="cn-dark" type="range" min="0" max="100" data-def="70" aria-label="Darkness"><output id="cn-darkO"></output></label><label class="palmSl" title="How far the light of the leaves moves">Leaf sway<input id="cn-sway" type="range" min="0" max="140" data-def="100" aria-label="Leaf sway"><output id="cn-swayO"></output></label><label class="palmSl" title="How much colour runs over the leaves">Color drift<input id="cn-drift" type="range" min="0" max="100" data-def="75" aria-label="Color drift"><output id="cn-driftO"></output></label><label class="palmSl" title="Size of the creatures">Creature size<input id="cn-size" type="range" min="60" max="130" data-def="100" aria-label="Creature size"><output id="cn-sizeO"></output></label></div></details></div>
 <div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button><button id="outAlign" title="The mask of the palms in a dim grey, for lining it up. The show waits" hidden>Dim mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
 <main><article><div class="stageRow">
 <div class="stageBox"><div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="creHud" aria-hidden="true"><i id="creDot" hidden></i><span id="creCharge" hidden><i></i></span></div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
@@ -982,7 +982,7 @@ const fxUpgrade=o=>{try{o.layer={tree:'to',back:'b',all:'tob'}[o.layer]||o.layer
 const ORBMAX=6;
 // Palm Live: how far the tips of a crown swing in each wind, in pixels of the output, and what a palm does in the show.
 const PALMS_MAX=12,windSway={calm:0,breeze:8,wind:18},palmRoles=['left','right','reveal','echo','far'];
-// The canopy show: what may sit on a crown, how the light is handed on, and the effects of palm/effects.glsl by number. New effects only at the end.
+// The canopy show: what may sit on a crown, how the light is handed on, and the effects of objects/effects.glsl by number. New effects only at the end.
 const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
 const canopyEffects=['Original','Acid Scales','Deep Tide','Cinders','Twin Snakes','Prism Fan','Eclipse','Spectrum','Shockwave','Voltage','Lotus','Crystal','Vortex','Op Spiral','Oil Slick','Third Eye'];
 /** As a project without the block has it: the four looks of before, nothing moves or dims by itself, and no creature sits on a crown. */
@@ -1002,30 +1002,33 @@ const boundTable=t=>!!t&&(t.palms.some(p=>p.canopy)||t.surfaces.some(r=>Object.k
  *   objects   one for each palm, by its number in the map: zone, phase, delay, gain, small, centre [x, y, size], and anchor {rig, x, y, scale} or null
  *   light, creature   for each surface the number of its object, -1 for none
  *   faults    {id, text}: what could not be resolved. Nothing else takes its place.
+ * names: the palms with their names, which the table of a map leaves out.
  */
-function resolveObjects(mask,table,g){
- const k=mask.zoom*.9375,faults=[],say=(id,text)=>faults.push({id,text}),at=id=>g.ids.indexOf(id),name=id=>table.palms.find(p=>p.id===id)?.name??id,of=table.palms.map(p=>({...canopy0(),...p.canopy}));
+function resolveObjects(mask,table,g,names=table.palms){
+ const k=mask.zoom*.9375,faults=[],say=(id,text)=>faults.push({id,text}),at=id=>g.ids.indexOf(id),name=id=>names.find(p=>p.id===id)?.name??id,of=table.palms.map(p=>({...canopy0(),...p.canopy}));
  // A palm takes the light of another one, never of one that follows somebody itself.
  const leader=table.palms.map((p,i)=>{
   const to=of[i].follow;if(!to||to===p.id)return i;const j=at(to);
-  if(j<0){say(p.id,'“'+p.name+'” follows a palm that is not there. It has its own light.');return i}
-  if(of[j].follow&&of[j].follow!==to){say(p.id,'“'+p.name+'” follows “'+name(to)+'”, which follows another palm itself. It has its own light.');return i}
+  if(j<0){say(p.id,'“'+name(p.id)+'” follows a palm that is not there. It has its own light.');return i}
+  if(of[j].follow&&of[j].follow!==to){say(p.id,'“'+name(p.id)+'” follows “'+name(to)+'”, which follows another palm itself. It has its own light.');return i}
   return j
  });
  const middle=i=>{const p=g.palms[i];return [p.hub?p.x:p.mid,p.hub?p.y:540,Math.max(235,Math.min(485,(p.r||380)*.9))]};
  const lit=table.palms.map((p,i)=>table.surfaces.some((r,j)=>r.palm===p.id&&r.kind==='leaf'&&r.on&&g.lit[j]>0));
  const objects=table.palms.map((p,i)=>{
   const o=of[i],q=g.palms[i],lead=leader[i],c=o.centre?at(o.centre):lead,own=lead!==i&&o.zone===null?of[lead].zone??Math.floor(middle(lead)[0]/640):Math.floor(middle(i)[0]/640);
-  if(o.centre&&c<0)say(p.id,'“'+p.name+'” takes its middle from a palm that is not there.');
+  if(o.centre&&c<0)say(p.id,'“'+name(p.id)+'” takes its middle from a palm that is not there.');
   let anchor=null;
   if(o.rig!=='none'){
-   const x=q.x+o.offset[0]*k,y=q.y+o.offset[1]*k,off=why=>say(p.id,'No creature on “'+p.name+'”: '+why);
+   const x=q.x+o.offset[0]*k,y=q.y+o.offset[1]*k,off=why=>say(p.id,'No creature on “'+name(p.id)+'”: '+why);
    if(!q.hub)off('it has no crown centre.');else if(!lit[i])off('none of its leaves gets light.');else if(x<60||x>1860||y<60||y>1020)off('its centre is at the edge of the picture.');else anchor={rig:o.rig,x,y,scale:o.scale/100}
   }
   return {id:p.id,i,zone:Math.max(0,Math.min(2,o.zone??own)),phase:o.phase,delay:o.delay,gain:o.gain/100,small:o.small,centre:middle(c<0?i:c),anchor}
  });
  const light=table.surfaces.map(r=>{const own=leader[at(r.palm)]??-1;if(!r.light)return own;const j=at(r.light);if(j<0){say(r.id,'“'+r.contour+'” takes the light of a palm that is not there. It has that of its own.');return own}return leader[j]});
- const creature=table.surfaces.map((r,i)=>{if(!r.creature)return light[i];const j=at(r.creature);if(j<0){say(r.id,'“'+r.contour+'” is for the creature of a palm that is not there.');return light[i]}return j});
+ // A crown that follows the light of another keeps the creature it has itself.
+ const seat=(r,i)=>{const o=r.light&&at(r.light)>=0?at(r.light):at(r.palm);return o>=0&&of[o].rig!=='none'?o:light[i]};
+ const creature=table.surfaces.map((r,i)=>{if(!r.creature)return seat(r,i);const j=at(r.creature);if(j<0){say(r.id,'“'+r.contour+'” is for the creature of a palm that is not there.');return seat(r,i)}return j});
  return {objects,light,creature,faults}
 }
 /**
@@ -1391,7 +1394,7 @@ const releaseOf=(M,role,firm)=>M&&M.release<8?Math.exp(-.35*M.release)*(role==='
 // The numbers of a frame: from 0 the palms and the looks of palm.glsl, from PALM_FX the effect, the sound and the movement, then PALM_DIM (1: crowns are dimmed), and by object and by surface what kits.glsl and gate.glsl want.
 const PALM_LEVEL=103,PALM_AIM=108,PALM_FX=120,PALM_DIM=132,PALM_HUB=136,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,PALM_NUMBERS=536;
 /** What the show remembers from frame to frame. beat: beats it has run. score, colour: the clocks of the light and of the colours, which can be held. drop: the beat of the last drop that was confirmed. hint: 0 to 1, a drop may be coming. */
-const newCanopy=()=>({fx:{from:0,to:0,target:0,fade:1,takes:2,age:0,time:0,kick:0,high:0,energy:.72},beat:0,score:0,colour:0,drop:-100,hint:0,solo:-1,soloAt:-99,focus:null,focusAt:-99,hold:{light:false,colour:false,cast:false},bound:null,nodes:[],crew:[]});
+const newCanopy=()=>({fx:{from:0,to:0,target:0,fade:1,takes:2,age:0,time:0,kick:0,high:0,energy:.72},beat:0,score:0,colour:0,drop:-100,lifted:0,hint:0,solo:-1,soloAt:-99,focus:null,focusAt:-99,hold:{light:false,colour:false,cast:false},bound:null,nodes:[],crew:[]});
 const canopyGo=(a,b,d)=>a+(b-a)*(1-Math.exp(-d)),canopyMix=(a,b,u)=>a+(b-a)*u;
 /** The objects of a map take the place of those before; one that was there keeps its light. */
 function canopySeat(C,bound){
@@ -1410,7 +1413,7 @@ function canopyScore(zone,t,mode){
 /** How much of it is dark: 0 leaves every crown lit, 70 is the score as it is written, 100 cuts deeper, and the crowns are out for longer. */
 function canopyDark(v,dark){const d=dark/100;if(d<=.7)return canopyMix(1,v,d/.7);const cut=(d-.7)/.3*.5;return Math.max(0,(v-cut)/(1-cut))}
 /** The effect somebody chose. It stays, and comes in within two beats. */
-function canopyPick(C,n){C.fx.target=n;C.fx.age=0}
+function canopyPick(C,n){C.fx.target=n;C.fx.age=0;C.fx.takes=Math.min(2,C.fx.takes)}
 /** A zone alone for eight beats; the same again ends it. */
 function canopySolo(C,zone){C.solo=C.solo===zone?-1:zone;C.soloAt=C.beat;C.focus=null}
 function canopyFocus(C,at=[960,1030]){C.focus=at;C.focusAt=C.beat;C.solo=-1}
@@ -1426,7 +1429,9 @@ function canopyStep(C,show,f){
  // Only a drop that is certain meets all crowns, and the score begins anew with it.
  if(f.confirmed&&C.beat-C.drop>8){C.drop=C.beat;if(!C.hold.light)C.score=0}
  if(C.solo>=0&&C.beat-C.soloAt>=8)C.solo=-1;if(C.focus&&C.beat-C.focusAt>=8)C.focus=null;
- const drop=C.beat-C.drop,seen=C.beat-C.focusAt,lock=C.focus?1-ease(6.5,8,seen):1-ease(2,5,drop),lift=Math.max(lock,1-ease(3,7,drop));
+ const drop=C.beat-C.drop,seen=C.beat-C.focusAt,lock=C.focus?1-ease(6.5,8,seen):1-ease(2,5,drop),focus=C.focus?lock:0;
+ // Held, the light takes no notice of a drop; a focus by hand is a wish of its own.
+ if(!C.hold.light)C.lifted=1-ease(3,7,drop);const lift=Math.max(focus,C.lifted);
  C.lock=lock;const q=C.score%64,crew=C.crew,pass=show.mode==='chase'&&crew.length>1?ease(31,33,q)*(1-ease(46,48,q)):0;
  for(const n of C.nodes){
   let v=n.rank>=0&&show.mode==='tide'?canopyScore(n.rank*2/Math.max(1,crew.length-1),C.score,'tide'):canopyScore(n.zone,C.score-n.delay,show.mode);
@@ -1515,6 +1520,8 @@ function mapsOf({m,table,sway}){
 }
 /** The bindings of a map, resolved once. */
 const boundOf=map=>map?.grove?map.bound??=resolveObjects({zoom:map.zoom},map.table,map.grove):null;
+/** What could not be resolved in it, by the names the palms have now. */
+const boundFaults=(map,names)=>boundOf(map)?.faults.length?resolveObjects({zoom:map.zoom},map.table,map.grove,names??undefined).faults:[];
 /**
  * The table of a draft that brings none, from an older version, for a project that has one. Its outlines may be others under the same names, and then the table says nothing about them:
  * a surface stays on only when its contour is the same in both masks. What was turned off is named.
@@ -3026,9 +3033,10 @@ const edits=()=>maskText(m)+JSON.stringify(circlesOf(orbs))+tableText(palms);
 const hasDraft=()=>edits()!==mapText(air.mask)+JSON.stringify(air.circles)+tableText(air.table);
 // The wood and the circles on the output.
 const airMask=()=>onDraft()?m:air.mask;
-// While the output still has the map before, its circles stay with it.
-let circlesShown=[];
-const airCircles=()=>{if(onDraft())return {count:orbs.count,list:orbList};if(!mapNext)circlesShown=air.list;return {count:circlesShown.length,list:circlesShown}};
+// What is shown belongs to the map that is out, also while another one is on its way, and when that was refused. A map that was applied carries its mask and its circles along in shown; draftOut says that the map that is out is one of the draft.
+let circlesShown=[],draftOut=false;
+const draftSeen=()=>onDraft()&&draftOut;
+const airCircles=()=>{if(draftSeen()){circlesShown=orbList.slice();return {count:orbs.count,list:orbList}}return {count:circlesShown.length,list:circlesShown}};
 
 // One request at a time. A newer draft takes the place of one that still waits.
 function queueField(){
@@ -3084,11 +3092,12 @@ function loadMaps(p,setup){
 let mapNext=null;
 function showAir(){
  const next=onDraft()?draftMap:air.map;if(!next)return;
+ if(!onDraft())next.shown={mask:air.mask,list:air.list};
  if(next===mapNext)return;
  // A map that was out before gets a new number: the app has let go of the old one.
  if(syphon&&mapData&&next!==mapData){mapNext=next;next.no=0;sendMap(next)}else putAir(next)
 }
-function putAir(next){mapNext=null;const same=mapData===next&&!venueDark;mapData=next;venueDark=false;strikePoints();if(uniforms&&!same)upload();if(syphon)sendMap(next)}
+function putAir(next){mapNext=null;draftOut=onDraft();if(!draftOut&&next.shown)circlesShown=next.shown.list;const same=mapData===next&&!venueDark;mapData=next;venueDark=false;strikePoints();if(uniforms&&!same)upload();if(syphon)sendMap(next)}
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
 // A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
 const publish=()=>{
@@ -3310,6 +3319,11 @@ function palmRename(s,n){
 }
 
 /** What is not in order, with the part it is about: rows a file brought that mean nothing or two things, parts without light, leaves far from every rib. */
+/** Bindings that lead nowhere, for the same list. They are made with the project and not yet in Map. */
+function palmUnbound(){
+ if(!palms||!draftMap?.grove)return [];
+ return boundFaults(draftMap,palms.palms).map(f=>{const r=palms.surfaces.find(r=>r.id===f.id),p=palms.palms.find(p=>p.id===f.id);return {id:f.id,palm:p?.id??r?.palm,row:r??{contour:p?.name??f.id},s:r&&m.groups.find(s=>s.n===r.contour),text:f.text,fix:'bound'}})
+}
 function palmWarnings(){
  const out=[];if(!palms)return out;const lit=palmLit();
  for(const f of tableFaults(projectMask(m),palms)){const r=palms.surfaces.find(r=>r.id===f.id)??palms.guides.find(r=>r.id===f.id),n=r.contour??r.line,l=m.groups.filter(s=>s.n===n);out.push({id:r.id,palm:r.palm,row:r,s:l[0],text:LONE+f.text,fix:l.length>1?'twins':'row'})}
@@ -3393,7 +3407,7 @@ const palmTick=(on,name,run,title)=>{const b=palmEl('button',{cls:'switch bare p
 function palmPanel(force){
  document.body.classList.toggle('palms',!!palms);$('outAlign').hidden=!palms;$('toPalms').hidden=!!palms;$('toTree').hidden=!palms;
  $('step3').lastChild.data=palms?'Palms':'Branches';if(!palms){palmDrawn='';return}
- const warn=palmWarnings(),one=palmPicked(),p=palmShown(),key=JSON.stringify([m.groups.map(s=>[s.n,s.g,!!s.lock]),palms,[...palmLit()],one.map(s=>s.n),picked.palm,palmSolo,palmAim,[...palmShut],palmFresh,palmTool?.what,warn.map(w=>w.text),outMode]);
+ const warn=[...palmWarnings(),...palmUnbound()],one=palmPicked(),p=palmShown(),key=JSON.stringify([m.groups.map(s=>[s.n,s.g,!!s.lock]),palms,[...palmLit()],one.map(s=>s.n),picked.palm,palmSolo,palmAim,[...palmShut],palmFresh,palmTool?.what,warn.map(w=>w.text),outMode]);
  if(key===palmDrawn&&!force)return;palmDrawn=key;
  for(const b of document.querySelectorAll('[data-palm]')){active(b.id,palmTool?.what===b.dataset.palm);b.setAttribute('aria-pressed',palmTool?.what===b.dataset.palm)}
  $('palmEdge').disabled=$('palmSplit').disabled=!!picked.palm||one.length!==1||!one[0].poly||one[0].lock;
@@ -5269,20 +5283,24 @@ function palmHear(E,music,high,db){
  E.build=to(E.build,E.state==='build'?music.tension:0,1);return E
 }
 const palmHigh=()=>palmMood?levels[2]*(palmMood.state==='ambient'?.4:1):Math.exp(-5*(beat%1));
+/** The crowns of the map that is out, and their creatures. */
+function castSet(){
+ const bound=boundOf(mapData);canopySeat(canopyNow,bound);if(!bound){if(cast.bound)cast=newCast();return}
+ if(cast.bound!==bound&&(canopy.cast!=='off'||cast.actors.length))castSeat(cast,canopyNow,bound,mapData.grove.look,canopyNow.crew.length?creatureHolds(draftOut||!mapData.shown?projectMask(m):mapData.shown.mask,mapData):[])
+}
 /** One frame: db beats and dt seconds. It stands still in a pause, and holds its look while the output follows a draft. */
 function palmFrame(db,dt){
  palmLevel+=(+palmOn-palmLevel)*Math.min(1,dt*4);if(Math.abs(palmOn-palmLevel)<.004)palmLevel=+palmOn;
- if(paused||!palmGrove())return;
+ if(!palmGrove())return;
+ // A map that comes in a pause gets its crowns at once: they keep the light they had.
+ castSet();if(paused)return;
  // A cued look comes in with the next 16 beats.
  if(palmCue&&!holding()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding());
- canopySeat(canopyNow,boundOf(mapData));
  canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:holding()});
- const g=mapData?.grove;if(!g||!canopyNow.bound){cast=newCast();return}
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
- if(cast.bound!==canopyNow.bound)castSeat(cast,canopyNow,canopyNow.bound,g.look,canopyNow.crew.length?creatureHolds(mapData===air.map?air.mask:projectMask(m),mapData):[]);
- castStep(cast,canopyNow,canopy,dt,!!palmMood)
+ if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }
 /** A look by hand comes up over the one that is there, in four beats. “Auto” goes on from where it is. */
 function palmPick(look){
@@ -5294,7 +5312,7 @@ const palmLookNow=()=>cueName(director.layers.at(-1).at),palmWords=()=>palmMood?
 /** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. level: how bright, when it is not for the output. */
 function palmNumbers(map,table,white,strobe,level){
  const g=map?.grove;if(!g)return null;
- const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&onDraft(),light=level??outLevel(white||aim);
+ const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&draftSeen(),light=level??outLevel(white||aim);
  if(aim){a[PALM_AIM]=1;a[PALM_AIM+1]=light;const only=alignRows();if(only){a[PALM_AIM+2]=1;for(const n of only)if(n<192)a[PALM_AIM+4+Math.floor(n/24)]+=2**(n%24)}return a}
  if(white||!palmLevel||!light)return a;
  const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(director,beat,palms),kick=palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on?creLevel:0;
@@ -5308,7 +5326,7 @@ function palmNumbers(map,table,white,strobe,level){
  const bound=boundOf(map),small=level!==undefined;canopyNumbers(a,small?newCanopy():canopyNow,bound,small?canopyShow0():canopy,palmLevel,1-.55*c);return a
 }
 /** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o,c){canopy={...canopyShow0(),...c};canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+function palmOpen(o,c){canopy={...canopyShow0(),...c};if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
 // The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
 let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
 const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;
@@ -5350,12 +5368,13 @@ function canopyMeet(at){if(canopyUp()){if(canopyNow.focus&&!at)canopyNow.focus=n
 function canopyCast(v){canopy.cast=v;if(v!=='off'&&cre.on)creSet({on:false});canopyShow()}
 /** The keys of Live. True when it was one of them. */
 function canopyKey(e){
- if(e.shiftKey||!canopyUp())return false;const z=['KeyZ','KeyX','KeyV'].indexOf(e.code);
+ if(e.shiftKey||!canopyUp()||bankEdit||document.body.classList.contains('mixing')||e.target?.isContentEditable||document.querySelector('dialog[open]'))return false;const z=['KeyZ','KeyX','KeyV'].indexOf(e.code);
  if(z>=0)canopyZone(z);else if(e.code==='KeyO')canopyMeet();else if(e.code==='KeyW')canopyCast(canopy.cast==='off'?'all':'off');else return false;
  e.preventDefault();return true
 }
 function canopyShow(){
- const on=!!air.table&&palmOn,N=canopyNow,key=JSON.stringify([on,canopy,N.fx.target,N.solo,!!N.focus,N.hold,holding()]);if(key===canopyAs)return;canopyAs=key;$('canopyBar').hidden=!on;if(!on)return;
+ const on=!!air.table&&palmOn,N=canopyNow,key=JSON.stringify([on,canopy,N.fx.target,N.solo,!!N.focus,N.hold,holding(),on&&boundOf(mapData)?.faults.map(f=>f.id)]);if(key===canopyAs)return;canopyAs=key;$('canopyBar').hidden=!on;if(!on)return;
+ const lost=boundFaults(mapData,air.table.palms);$('cnFault').hidden=!lost.length;$('cnFault').textContent='⚠ '+lost.length;$('cnFault').title=lost.map(f=>f.text).join('\n');
  $('cnEffect').value=N.fx.target;for(const [id,k] of [['cnSet','set'],['cnBars','bars'],['cnRate','rate'],['cnCast','cast']])$(id).value=canopy[k];
  sw('cnAuto',canopy.auto);$('cnBars').disabled=$('cnSet').disabled=!canopy.auto;$('cnRate').disabled=!N.fx.target;
  for(const m of canopyModes){active('cnM-'+m,canopy.mode===m);$('cnM-'+m).setAttribute('aria-pressed',canopy.mode===m)}
@@ -7177,6 +7196,7 @@ const creSaved=()=>creDefault()?undefined:{...cre};
 function applyCreatures(o){
  creDrop();creWord='';const known=!o||creatureKinds.includes(o.kind);cre={...creatures0(),...o};
  if(!known){cre.kind=creatures0().kind;cre.on=false;creWord='The creature “'+o.kind+'” needs a newer Tree Live. The layer is off.';say(creWord)}
+ if(cre.on&&canopy.cast!=='off')canopy.cast='off';
  creLocked=false;creLevel=0;creShown=cre.kind;creSwap=1;beastie=newCreature(7);creShow();return known
 }
 /** That warning once more, for the message that says what was opened: it would hide it otherwise. */
@@ -7395,7 +7415,7 @@ function creShowSet(){
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
- if(air.map&&!mapNext&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
+ if(mapData?.shown&&!draftOut&&mapData!==creMap){const {mask}=mapData.shown;creMap=mapData;creHolds=creatureHolds(mask,creMap);creRoutes=creatureRoutes(mask,creMap);creDrop();creatureReseat(beastie)}
  if((creHeld.size||creBy||creDrag||beastie.homing||beastie.release)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
@@ -8100,7 +8120,7 @@ function frame(now){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
  const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
- const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;castFrame();
+ const white=draftSeen()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;castFrame();
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
   knobs:{gain:num('gain')/100*modGain*stageNow.tree.gain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},

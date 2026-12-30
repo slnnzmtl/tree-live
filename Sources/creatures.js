@@ -15,6 +15,7 @@ const creSaved=()=>creDefault()?undefined:{...cre};
 function applyCreatures(o){
  creDrop();creWord='';const known=!o||creatureKinds.includes(o.kind);cre={...creatures0(),...o};
  if(!known){cre.kind=creatures0().kind;cre.on=false;creWord='The creature “'+o.kind+'” needs a newer Tree Live. The layer is off.';say(creWord)}
+ if(cre.on&&canopy.cast!=='off')canopy.cast='off';
  creLocked=false;creLevel=0;creShown=cre.kind;creSwap=1;beastie=newCreature(7);creShow();return known
 }
 /** That warning once more, for the message that says what was opened: it would hide it otherwise. */
@@ -233,7 +234,7 @@ function creShowSet(){
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
- if(air.map&&!mapNext&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
+ if(mapData?.shown&&!draftOut&&mapData!==creMap){const {mask}=mapData.shown;creMap=mapData;creHolds=creatureHolds(mask,creMap);creRoutes=creatureRoutes(mask,creMap);creDrop();creatureReseat(beastie)}
  if((creHeld.size||creBy||creDrag||beastie.homing||beastie.release)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.

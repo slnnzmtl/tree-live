@@ -94,5 +94,8 @@ test("in the page: the creatures come with W, go with the frame, make way for th
   });
   await page.press("KeyC"); assert.deepEqual(await page.eval("[cre.on,canopy.cast]"), [true, "off"]);
   await page.press("KeyW"); assert.deepEqual(await page.eval("[cre.on,canopy.cast]"), [false, "all"]);
+  // A settings file with the large one, and a project that somehow holds both.
+  await page.eval("applyCreatures({...creatures0(),on:true});0"); assert.deepEqual(await page.eval("[cre.on,canopy.cast]"), [true, "off"]);
+  await page.eval("palmOpen({on:true,look:'auto'},{...canopyShow0(),cast:'all'});0"); assert.deepEqual(await page.eval("[cre.on,canopy.cast]"), [true, "off"]);
   assert.deepEqual(page.errors, []);
 });

@@ -157,6 +157,11 @@ function palmRename(s,n){
 }
 
 /** What is not in order, with the part it is about: rows a file brought that mean nothing or two things, parts without light, leaves far from every rib. */
+/** Bindings that lead nowhere, for the same list. They are made with the project and not yet in Map. */
+function palmUnbound(){
+ if(!palms||!draftMap?.grove)return [];
+ return boundFaults(draftMap,palms.palms).map(f=>{const r=palms.surfaces.find(r=>r.id===f.id),p=palms.palms.find(p=>p.id===f.id);return {id:f.id,palm:p?.id??r?.palm,row:r??{contour:p?.name??f.id},s:r&&m.groups.find(s=>s.n===r.contour),text:f.text,fix:'bound'}})
+}
 function palmWarnings(){
  const out=[];if(!palms)return out;const lit=palmLit();
  for(const f of tableFaults(projectMask(m),palms)){const r=palms.surfaces.find(r=>r.id===f.id)??palms.guides.find(r=>r.id===f.id),n=r.contour??r.line,l=m.groups.filter(s=>s.n===n);out.push({id:r.id,palm:r.palm,row:r,s:l[0],text:LONE+f.text,fix:l.length>1?'twins':'row'})}
@@ -240,7 +245,7 @@ const palmTick=(on,name,run,title)=>{const b=palmEl('button',{cls:'switch bare p
 function palmPanel(force){
  document.body.classList.toggle('palms',!!palms);$('outAlign').hidden=!palms;$('toPalms').hidden=!!palms;$('toTree').hidden=!palms;
  $('step3').lastChild.data=palms?'Palms':'Branches';if(!palms){palmDrawn='';return}
- const warn=palmWarnings(),one=palmPicked(),p=palmShown(),key=JSON.stringify([m.groups.map(s=>[s.n,s.g,!!s.lock]),palms,[...palmLit()],one.map(s=>s.n),picked.palm,palmSolo,palmAim,[...palmShut],palmFresh,palmTool?.what,warn.map(w=>w.text),outMode]);
+ const warn=[...palmWarnings(),...palmUnbound()],one=palmPicked(),p=palmShown(),key=JSON.stringify([m.groups.map(s=>[s.n,s.g,!!s.lock]),palms,[...palmLit()],one.map(s=>s.n),picked.palm,palmSolo,palmAim,[...palmShut],palmFresh,palmTool?.what,warn.map(w=>w.text),outMode]);
  if(key===palmDrawn&&!force)return;palmDrawn=key;
  for(const b of document.querySelectorAll('[data-palm]')){active(b.id,palmTool?.what===b.dataset.palm);b.setAttribute('aria-pressed',palmTool?.what===b.dataset.palm)}
  $('palmEdge').disabled=$('palmSplit').disabled=!!picked.palm||one.length!==1||!one[0].poly||one[0].lock;

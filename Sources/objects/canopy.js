@@ -12,12 +12,13 @@ function canopyMeet(at){if(canopyUp()){if(canopyNow.focus&&!at)canopyNow.focus=n
 function canopyCast(v){canopy.cast=v;if(v!=='off'&&cre.on)creSet({on:false});canopyShow()}
 /** The keys of Live. True when it was one of them. */
 function canopyKey(e){
- if(e.shiftKey||!canopyUp())return false;const z=['KeyZ','KeyX','KeyV'].indexOf(e.code);
+ if(e.shiftKey||!canopyUp()||bankEdit||document.body.classList.contains('mixing')||e.target?.isContentEditable||document.querySelector('dialog[open]'))return false;const z=['KeyZ','KeyX','KeyV'].indexOf(e.code);
  if(z>=0)canopyZone(z);else if(e.code==='KeyO')canopyMeet();else if(e.code==='KeyW')canopyCast(canopy.cast==='off'?'all':'off');else return false;
  e.preventDefault();return true
 }
 function canopyShow(){
- const on=!!air.table&&palmOn,N=canopyNow,key=JSON.stringify([on,canopy,N.fx.target,N.solo,!!N.focus,N.hold,holding()]);if(key===canopyAs)return;canopyAs=key;$('canopyBar').hidden=!on;if(!on)return;
+ const on=!!air.table&&palmOn,N=canopyNow,key=JSON.stringify([on,canopy,N.fx.target,N.solo,!!N.focus,N.hold,holding(),on&&boundOf(mapData)?.faults.map(f=>f.id)]);if(key===canopyAs)return;canopyAs=key;$('canopyBar').hidden=!on;if(!on)return;
+ const lost=boundFaults(mapData,air.table.palms);$('cnFault').hidden=!lost.length;$('cnFault').textContent='⚠ '+lost.length;$('cnFault').title=lost.map(f=>f.text).join('\n');
  $('cnEffect').value=N.fx.target;for(const [id,k] of [['cnSet','set'],['cnBars','bars'],['cnRate','rate'],['cnCast','cast']])$(id).value=canopy[k];
  sw('cnAuto',canopy.auto);$('cnBars').disabled=$('cnSet').disabled=!canopy.auto;$('cnRate').disabled=!N.fx.target;
  for(const m of canopyModes){active('cnM-'+m,canopy.mode===m);$('cnM-'+m).setAttribute('aria-pressed',canopy.mode===m)}

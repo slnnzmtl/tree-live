@@ -17,6 +17,8 @@ function mapsOf({m,table,sway}){
 }
 /** The bindings of a map, resolved once. */
 const boundOf=map=>map?.grove?map.bound??=resolveObjects({zoom:map.zoom},map.table,map.grove):null;
+/** What could not be resolved in it, by the names the palms have now. */
+const boundFaults=(map,names)=>boundOf(map)?.faults.length?resolveObjects({zoom:map.zoom},map.table,map.grove,names??undefined).faults:[];
 /**
  * The table of a draft that brings none, from an older version, for a project that has one. Its outlines may be others under the same names, and then the table says nothing about them:
  * a surface stays on only when its contour is the same in both masks. What was turned off is named.

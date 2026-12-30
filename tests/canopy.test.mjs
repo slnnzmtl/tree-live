@@ -105,6 +105,12 @@ test("the effects know no kit: they draw on a mandala that has no palm in it, an
   assert.doesNotMatch(code, /palm|frond|crown|tree|info|look|life/i);
 });
 
+test("held, the light stays through a drop; a focus by hand still brings everybody", () => {
+  const C = S.newCanopy(), o = show({ mode: "chase" }); run(C, o, 9); C.hold.light = true; run(C, o, 4); const held = crowns(C);
+  run(C, o, 3, 150, (i) => ({ confirmed: i === 0 })); assert.deepEqual(crowns(C), held);
+  S.canopyFocus(C); run(C, o, 3); assert.ok(crowns(C).every((v) => v > .95));
+});
+
 let page;
 after(() => page?.close());
 async function fresh() {
@@ -142,4 +148,20 @@ test("the test pictures and Blackout know no crowns, and the program sends their
   assert.deepEqual(await send(""), [0, false]);
   await page.eval("$('black').click();0");
   assert.deepEqual(page.errors, []);
+});
+
+test("the keys do nothing behind a dialog, a map that comes in a pause keeps the light, and a lost binding is told in Live and in Map", async () => {
+  await fresh(); await steps(3);
+  await page.eval("canopy.cast='off';$('keysCard').showModal();0"); await page.press("KeyW"); await page.press("KeyZ");
+  assert.deepEqual(await page.eval("[canopy.cast,canopyNow.solo]"), ["off", -1]); await page.eval("$('keysCard').close();0");
+  await page.eval("canopyZone(0);0"); await steps(3);
+  const levels = "[0,1,2,3,4,5].map(i=>{const n=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);return Math.round(n[PALM_LIFE+4*i+3]*100)})", was = await page.eval(levels);
+  assert.ok(was.includes(0) && was.includes(100), `${was}`);
+  await page.eval("if(!paused)$('pause').click();setEditing(true);setStep(3);palmEdit(()=>{palms.fit.leaf=9;palms.palms.find(p=>p.id==='ec').canopy={...canopy0(),follow:'gone'}});queueField();0");
+  await page.until("!working&&!jobs.air&&!jobs.draft&&draftText===jobText(m,palms)");
+  assert.match(await page.eval("palmPanel(true),$('palmFixList').textContent"), /follows a palm that is not there/);
+  await page.eval("showDraft();$('applyMap').click();0"); await page.until("mapData===air.map&&mapData.table.fit.leaf===9");
+  await page.eval("setEditing(false);frame(last+16);palmShow();0"); assert.deepEqual(await page.eval(levels), was);
+  assert.match(await page.eval("$('cnFault').hidden?'':$('cnFault').title"), /“(?!undefined)[^”]+” follows a palm that is not there/);
+  await page.eval("if(paused)$('pause').click();0"); assert.deepEqual(page.errors, []);
 });

@@ -3,7 +3,7 @@
 // The numbers of a frame: from 0 the palms and the looks of palm.glsl, from PALM_FX the effect, the sound and the movement, then PALM_DIM (1: crowns are dimmed), and by object and by surface what kits.glsl and gate.glsl want.
 const PALM_LEVEL=103,PALM_AIM=108,PALM_FX=120,PALM_DIM=132,PALM_HUB=136,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,PALM_NUMBERS=536;
 /** What the show remembers from frame to frame. beat: beats it has run. score, colour: the clocks of the light and of the colours, which can be held. drop: the beat of the last drop that was confirmed. hint: 0 to 1, a drop may be coming. */
-const newCanopy=()=>({fx:{from:0,to:0,target:0,fade:1,takes:2,age:0,time:0,kick:0,high:0,energy:.72},beat:0,score:0,colour:0,drop:-100,hint:0,solo:-1,soloAt:-99,focus:null,focusAt:-99,hold:{light:false,colour:false,cast:false},bound:null,nodes:[],crew:[]});
+const newCanopy=()=>({fx:{from:0,to:0,target:0,fade:1,takes:2,age:0,time:0,kick:0,high:0,energy:.72},beat:0,score:0,colour:0,drop:-100,lifted:0,hint:0,solo:-1,soloAt:-99,focus:null,focusAt:-99,hold:{light:false,colour:false,cast:false},bound:null,nodes:[],crew:[]});
 const canopyGo=(a,b,d)=>a+(b-a)*(1-Math.exp(-d)),canopyMix=(a,b,u)=>a+(b-a)*u;
 /** The objects of a map take the place of those before; one that was there keeps its light. */
 function canopySeat(C,bound){
@@ -22,7 +22,7 @@ function canopyScore(zone,t,mode){
 /** How much of it is dark: 0 leaves every crown lit, 70 is the score as it is written, 100 cuts deeper, and the crowns are out for longer. */
 function canopyDark(v,dark){const d=dark/100;if(d<=.7)return canopyMix(1,v,d/.7);const cut=(d-.7)/.3*.5;return Math.max(0,(v-cut)/(1-cut))}
 /** The effect somebody chose. It stays, and comes in within two beats. */
-function canopyPick(C,n){C.fx.target=n;C.fx.age=0}
+function canopyPick(C,n){C.fx.target=n;C.fx.age=0;C.fx.takes=Math.min(2,C.fx.takes)}
 /** A zone alone for eight beats; the same again ends it. */
 function canopySolo(C,zone){C.solo=C.solo===zone?-1:zone;C.soloAt=C.beat;C.focus=null}
 function canopyFocus(C,at=[960,1030]){C.focus=at;C.focusAt=C.beat;C.solo=-1}
@@ -38,7 +38,9 @@ function canopyStep(C,show,f){
  // Only a drop that is certain meets all crowns, and the score begins anew with it.
  if(f.confirmed&&C.beat-C.drop>8){C.drop=C.beat;if(!C.hold.light)C.score=0}
  if(C.solo>=0&&C.beat-C.soloAt>=8)C.solo=-1;if(C.focus&&C.beat-C.focusAt>=8)C.focus=null;
- const drop=C.beat-C.drop,seen=C.beat-C.focusAt,lock=C.focus?1-ease(6.5,8,seen):1-ease(2,5,drop),lift=Math.max(lock,1-ease(3,7,drop));
+ const drop=C.beat-C.drop,seen=C.beat-C.focusAt,lock=C.focus?1-ease(6.5,8,seen):1-ease(2,5,drop),focus=C.focus?lock:0;
+ // Held, the light takes no notice of a drop; a focus by hand is a wish of its own.
+ if(!C.hold.light)C.lifted=1-ease(3,7,drop);const lift=Math.max(focus,C.lifted);
  C.lock=lock;const q=C.score%64,crew=C.crew,pass=show.mode==='chase'&&crew.length>1?ease(31,33,q)*(1-ease(46,48,q)):0;
  for(const n of C.nodes){
   let v=n.rank>=0&&show.mode==='tide'?canopyScore(n.rank*2/Math.max(1,crew.length-1),C.score,'tide'):canopyScore(n.zone,C.score-n.delay,show.mode);

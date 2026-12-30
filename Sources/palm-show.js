@@ -22,20 +22,24 @@ function palmHear(E,music,high,db){
  E.build=to(E.build,E.state==='build'?music.tension:0,1);return E
 }
 const palmHigh=()=>palmMood?levels[2]*(palmMood.state==='ambient'?.4:1):Math.exp(-5*(beat%1));
+/** The crowns of the map that is out, and their creatures. */
+function castSet(){
+ const bound=boundOf(mapData);canopySeat(canopyNow,bound);if(!bound){if(cast.bound)cast=newCast();return}
+ if(cast.bound!==bound&&(canopy.cast!=='off'||cast.actors.length))castSeat(cast,canopyNow,bound,mapData.grove.look,canopyNow.crew.length?creatureHolds(draftOut||!mapData.shown?projectMask(m):mapData.shown.mask,mapData):[])
+}
 /** One frame: db beats and dt seconds. It stands still in a pause, and holds its look while the output follows a draft. */
 function palmFrame(db,dt){
  palmLevel+=(+palmOn-palmLevel)*Math.min(1,dt*4);if(Math.abs(palmOn-palmLevel)<.004)palmLevel=+palmOn;
- if(paused||!palmGrove())return;
+ if(!palmGrove())return;
+ // A map that comes in a pause gets its crowns at once: they keep the light they had.
+ castSet();if(paused)return;
  // A cued look comes in with the next 16 beats.
  if(palmCue&&!holding()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding());
- canopySeat(canopyNow,boundOf(mapData));
  canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:holding()});
- const g=mapData?.grove;if(!g||!canopyNow.bound){cast=newCast();return}
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
- if(cast.bound!==canopyNow.bound)castSeat(cast,canopyNow,canopyNow.bound,g.look,canopyNow.crew.length?creatureHolds(mapData===air.map?air.mask:projectMask(m),mapData):[]);
- castStep(cast,canopyNow,canopy,dt,!!palmMood)
+ if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }
 /** A look by hand comes up over the one that is there, in four beats. “Auto” goes on from where it is. */
 function palmPick(look){
@@ -47,7 +51,7 @@ const palmLookNow=()=>cueName(director.layers.at(-1).at),palmWords=()=>palmMood?
 /** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. level: how bright, when it is not for the output. */
 function palmNumbers(map,table,white,strobe,level){
  const g=map?.grove;if(!g)return null;
- const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&onDraft(),light=level??outLevel(white||aim);
+ const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&draftSeen(),light=level??outLevel(white||aim);
  if(aim){a[PALM_AIM]=1;a[PALM_AIM+1]=light;const only=alignRows();if(only){a[PALM_AIM+2]=1;for(const n of only)if(n<192)a[PALM_AIM+4+Math.floor(n/24)]+=2**(n%24)}return a}
  if(white||!palmLevel||!light)return a;
  const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(director,beat,palms),kick=palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on?creLevel:0;
@@ -61,7 +65,7 @@ function palmNumbers(map,table,white,strobe,level){
  const bound=boundOf(map),small=level!==undefined;canopyNumbers(a,small?newCanopy():canopyNow,bound,small?canopyShow0():canopy,palmLevel,1-.55*c);return a
 }
 /** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o,c){canopy={...canopyShow0(),...c};canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+function palmOpen(o,c){canopy={...canopyShow0(),...c};if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
 // The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
 let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
 const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;

@@ -13,30 +13,33 @@ const boundTable=t=>!!t&&(t.palms.some(p=>p.canopy)||t.surfaces.some(r=>Object.k
  *   objects   one for each palm, by its number in the map: zone, phase, delay, gain, small, centre [x, y, size], and anchor {rig, x, y, scale} or null
  *   light, creature   for each surface the number of its object, -1 for none
  *   faults    {id, text}: what could not be resolved. Nothing else takes its place.
+ * names: the palms with their names, which the table of a map leaves out.
  */
-function resolveObjects(mask,table,g){
- const k=mask.zoom*.9375,faults=[],say=(id,text)=>faults.push({id,text}),at=id=>g.ids.indexOf(id),name=id=>table.palms.find(p=>p.id===id)?.name??id,of=table.palms.map(p=>({...canopy0(),...p.canopy}));
+function resolveObjects(mask,table,g,names=table.palms){
+ const k=mask.zoom*.9375,faults=[],say=(id,text)=>faults.push({id,text}),at=id=>g.ids.indexOf(id),name=id=>names.find(p=>p.id===id)?.name??id,of=table.palms.map(p=>({...canopy0(),...p.canopy}));
  // A palm takes the light of another one, never of one that follows somebody itself.
  const leader=table.palms.map((p,i)=>{
   const to=of[i].follow;if(!to||to===p.id)return i;const j=at(to);
-  if(j<0){say(p.id,'“'+p.name+'” follows a palm that is not there. It has its own light.');return i}
-  if(of[j].follow&&of[j].follow!==to){say(p.id,'“'+p.name+'” follows “'+name(to)+'”, which follows another palm itself. It has its own light.');return i}
+  if(j<0){say(p.id,'“'+name(p.id)+'” follows a palm that is not there. It has its own light.');return i}
+  if(of[j].follow&&of[j].follow!==to){say(p.id,'“'+name(p.id)+'” follows “'+name(to)+'”, which follows another palm itself. It has its own light.');return i}
   return j
  });
  const middle=i=>{const p=g.palms[i];return [p.hub?p.x:p.mid,p.hub?p.y:540,Math.max(235,Math.min(485,(p.r||380)*.9))]};
  const lit=table.palms.map((p,i)=>table.surfaces.some((r,j)=>r.palm===p.id&&r.kind==='leaf'&&r.on&&g.lit[j]>0));
  const objects=table.palms.map((p,i)=>{
   const o=of[i],q=g.palms[i],lead=leader[i],c=o.centre?at(o.centre):lead,own=lead!==i&&o.zone===null?of[lead].zone??Math.floor(middle(lead)[0]/640):Math.floor(middle(i)[0]/640);
-  if(o.centre&&c<0)say(p.id,'“'+p.name+'” takes its middle from a palm that is not there.');
+  if(o.centre&&c<0)say(p.id,'“'+name(p.id)+'” takes its middle from a palm that is not there.');
   let anchor=null;
   if(o.rig!=='none'){
-   const x=q.x+o.offset[0]*k,y=q.y+o.offset[1]*k,off=why=>say(p.id,'No creature on “'+p.name+'”: '+why);
+   const x=q.x+o.offset[0]*k,y=q.y+o.offset[1]*k,off=why=>say(p.id,'No creature on “'+name(p.id)+'”: '+why);
    if(!q.hub)off('it has no crown centre.');else if(!lit[i])off('none of its leaves gets light.');else if(x<60||x>1860||y<60||y>1020)off('its centre is at the edge of the picture.');else anchor={rig:o.rig,x,y,scale:o.scale/100}
   }
   return {id:p.id,i,zone:Math.max(0,Math.min(2,o.zone??own)),phase:o.phase,delay:o.delay,gain:o.gain/100,small:o.small,centre:middle(c<0?i:c),anchor}
  });
  const light=table.surfaces.map(r=>{const own=leader[at(r.palm)]??-1;if(!r.light)return own;const j=at(r.light);if(j<0){say(r.id,'“'+r.contour+'” takes the light of a palm that is not there. It has that of its own.');return own}return leader[j]});
- const creature=table.surfaces.map((r,i)=>{if(!r.creature)return light[i];const j=at(r.creature);if(j<0){say(r.id,'“'+r.contour+'” is for the creature of a palm that is not there.');return light[i]}return j});
+ // A crown that follows the light of another keeps the creature it has itself.
+ const seat=(r,i)=>{const o=r.light&&at(r.light)>=0?at(r.light):at(r.palm);return o>=0&&of[o].rig!=='none'?o:light[i]};
+ const creature=table.surfaces.map((r,i)=>{if(!r.creature)return seat(r,i);const j=at(r.creature);if(j<0){say(r.id,'“'+r.contour+'” is for the creature of a palm that is not there.');return seat(r,i)}return j});
  return {objects,light,creature,faults}
 }
 /**

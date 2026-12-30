@@ -20,9 +20,10 @@ const edits=()=>maskText(m)+JSON.stringify(circlesOf(orbs))+tableText(palms);
 const hasDraft=()=>edits()!==mapText(air.mask)+JSON.stringify(air.circles)+tableText(air.table);
 // The wood and the circles on the output.
 const airMask=()=>onDraft()?m:air.mask;
-// While the output still has the map before, its circles stay with it.
-let circlesShown=[];
-const airCircles=()=>{if(onDraft())return {count:orbs.count,list:orbList};if(!mapNext)circlesShown=air.list;return {count:circlesShown.length,list:circlesShown}};
+// What is shown belongs to the map that is out, also while another one is on its way, and when that was refused. A map that was applied carries its mask and its circles along in shown; draftOut says that the map that is out is one of the draft.
+let circlesShown=[],draftOut=false;
+const draftSeen=()=>onDraft()&&draftOut;
+const airCircles=()=>{if(draftSeen()){circlesShown=orbList.slice();return {count:orbs.count,list:orbList}}return {count:circlesShown.length,list:circlesShown}};
 
 // One request at a time. A newer draft takes the place of one that still waits.
 function queueField(){
@@ -78,11 +79,12 @@ function loadMaps(p,setup){
 let mapNext=null;
 function showAir(){
  const next=onDraft()?draftMap:air.map;if(!next)return;
+ if(!onDraft())next.shown={mask:air.mask,list:air.list};
  if(next===mapNext)return;
  // A map that was out before gets a new number: the app has let go of the old one.
  if(syphon&&mapData&&next!==mapData){mapNext=next;next.no=0;sendMap(next)}else putAir(next)
 }
-function putAir(next){mapNext=null;const same=mapData===next&&!venueDark;mapData=next;venueDark=false;strikePoints();if(uniforms&&!same)upload();if(syphon)sendMap(next)}
+function putAir(next){mapNext=null;draftOut=onDraft();if(!draftOut&&next.shown)circlesShown=next.shown.list;const same=mapData===next&&!venueDark;mapData=next;venueDark=false;strikePoints();if(uniforms&&!same)upload();if(syphon)sendMap(next)}
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
 // A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
 const publish=()=>{
