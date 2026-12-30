@@ -10,14 +10,16 @@ after(() => page?.close());
 const IDLE = "!working&&!jobs.air&&!jobs.draft&&draftText===jobText(m,palms)";
 async function fresh() {
   page ??= await openPage({ still: true, native: true });
+  // The numbers of the maps that went out, in a list of their own: the bridge keeps the last 200 messages, and frames push the maps out of it within seconds.
+  await page.eval("if(!window.mapLog){window.mapLog=[];window.mapNos=()=>mapLog;const t=webkit.messageHandlers.tree,real=t.postMessage;t.postMessage=m=>{if(m.kind==='atlas')mapLog.push(m.no);return real.call(t,m)}}0");
   await page.eval(`window.slow=false;if(black)$('black').click();showProject(upgradeProject(${GROVE}),null,false);setEditing(true);setStep(3);0`);
   await page.until("air.map&&" + IDLE);
   if (!(await page.eval("syphon"))) await page.eval("$('syphon').click();0");
   await page.until("syphon&&!mapNext&&mapData===air.map&&!venueDark");
+  // It is packed first, and goes out a moment later.
+  await page.until("mapLog.includes(mapData.no)");
   // From here on this test answers for the app.
-  await page.eval("window.slow=true;window.answered=mapData.no;sent.length=0;window.oneFrame=()=>{sending=false;sent=sent.filter(m=>m.kind==='atlas');frame((last||1000)+16);return sent.findLast(m=>m.kind==='frame')};window.mapLog=[];window.mapNos=()=>mapLog;0");
-  // The bridge keeps the last 200 messages, and frames would push the maps out of it within seconds.
-  await page.eval("{const t=webkit.messageHandlers.tree;if(!t.logged){const real=t.postMessage;t.logged=true;t.postMessage=m=>{if(m.kind==='atlas')window.mapLog?.push(m.no);return real.call(t,m)}}}0");
+  await page.eval("window.slow=true;window.answered=mapData.no;sent.length=0;window.oneFrame=()=>{sending=false;sent=sent.filter(m=>m.kind==='atlas');frame((last||1000)+16);return sent.findLast(m=>m.kind==='frame')};mapLog.length=0;0");
 }
 const change = async (n) => {
   await page.eval(`palmEdit(()=>{palms.fit.leaf=${n};palms.palms.find(p=>p.id==='wc').role='${n % 2 ? "far" : "left"}'});0`);
