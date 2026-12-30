@@ -1,15 +1,17 @@
 // The palm show as a layer of Tree Live, over the scenes and backgrounds and under the creature: the looks of palm/cues.js, led by the director of palm/mood.js, on the beat and the music engine this page has anyway.
 // palmPower is the intensity of the project's table. It is of the show and not of the map, so it changes at once and is in no draft.
-const PALM_LEVEL=103,PALM_AIM=108,PALM_NUMBERS=120,PALM_LOOKS=[['sap','Sap',23],['helix','Double helix',62],['canopy','Canopy',87],['rest','Rest',120]];
+const PALM_LOOKS=[['sap','Sap',23],['helix','Double helix',62],['canopy','Canopy',87],['rest','Rest',120]];
+// canopy: its settings, as the project has them. canopyNow: what it does at the moment.
+let canopy=canopyShow0(),canopyNow=newCanopy();
 let palmOn=false,palmLook='auto',palmHold=false,palmPower=70,palmLevel=0,director=newDirector(),palmEar=newPalmEar(),palmMood=null;
 // What the frame of now shows, for the numbers the Mac app gets with it.
 let palmWhite=0,palmStrobe=[0,0,0,1];
 // Around palms there is no wall to light: there a background always goes on them.
 const backInside=()=>!!back.inside||!!mapData?.grove;
 /** What the director wants to know of the music, in the words of mood.js: E goes from frame to frame; null while nothing is heard. high: the level of the high tones, 0 to 1. */
-function newPalmEar(){return {state:'ambient',build:0,release:1e9,firm:0,sure:false,dull:0}}
+function newPalmEar(){return {state:'ambient',build:0,release:1e9,firm:0,sure:false,dull:0,confirmed:false,coming:0}}
 function palmHear(E,music,high,db){
- E.release+=db;if(!music||music.state==='none'){E.state='ambient';E.build=0;return null}
+ E.release+=db;E.confirmed=!!music?.events.dropConfirmed;E.coming=music?Math.max(music.events.dropCandidate||music.candidate?1:0,E.state==='build'?music.tension:0):0;if(!music||music.state==='none'){E.state='ambient';E.build=0;return null}
  const e=music.events,to=(v,w,k)=>v+(w-v)*(1-Math.exp(-db*k));
  // One wave for a return, however many kicks follow it.
  if(e.dropCandidate&&E.release>8){E.release=0;E.firm=0;E.sure=false}if(e.dropConfirmed)E.sure=true;
@@ -17,6 +19,7 @@ function palmHear(E,music,high,db){
  E.state=music.state==='groove'?'groove':music.state==='break'?music.tension>(E.state==='build'?.2:.4)?'build':'break':music.state==='drop'?E.release<8?'return':'groove':'ambient';
  E.build=to(E.build,E.state==='build'?music.tension:0,1);return E
 }
+const palmHigh=()=>palmMood?levels[2]*(palmMood.state==='ambient'?.4:1):Math.exp(-5*(beat%1));
 /** One frame: db beats and dt seconds. It stands still in a pause, and holds its look while the output follows a draft. */
 function palmFrame(db,dt){
  palmLevel+=(+palmOn-palmLevel)*Math.min(1,dt*4);if(Math.abs(palmOn-palmLevel)<.004)palmLevel=+palmOn;
@@ -24,7 +27,9 @@ function palmFrame(db,dt){
  // A cued look comes in with the next 16 beats.
  if(palmCue&&!holding()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
- direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding())
+ direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding());
+ canopySeat(canopyNow,boundOf(mapData));
+ canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:holding()})
 }
 /** A look by hand comes up over the one that is there, in four beats. “Auto” goes on from where it is. */
 function palmPick(look){
@@ -45,10 +50,12 @@ function palmNumbers(map,table,white,strobe,level){
  // The strobe takes the palms with the wood.
  const [bits,flash,,floor]=strobe,gate=bits&1?floor+(1-floor)*flash:1;
  a.set(s.looks,96);a.set([beat%4096,kick,palmPower/100,palmLevel*light*gate],100);
- a.set([palmMood?levels[2]*(palmMood.state==='ambient'?.4:1):kick,palmMood?palmMood.build:0,Math.min(99,palmMood?palmMood.release:99),num('vignette')/100*.45],104);return a
+ a.set([palmHigh(),palmMood?palmMood.build:0,Math.min(99,palmMood?palmMood.release:99),num('vignette')/100*.45],104);
+ // A small picture of a look shows the look, and not what the crowns do at the moment.
+ const bound=boundOf(map),small=level!==undefined;canopyNumbers(a,small?newCanopy():canopyNow,bound,small?canopyShow0():canopy,palmLevel,1-.55*c);return a
 }
 /** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o){palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+function palmOpen(o,c){canopy={...canopyShow0(),...c};canopyNow=newCanopy();canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
 // The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
 let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
 const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;
@@ -57,6 +64,7 @@ function palmRun(auto){if(!air.table)return;palmCue='';palmHold=!auto;if(auto)pa
 function palmShow(now){
  if(now){if(now-palmBarAt<120)return;palmBarAt=now}
  const on=!!air.table,left=16-beat%16,l=director.layers.at(-1),words=!on?'':!palmOn?'Off':holding()?'Waits while the output shows the draft':venueDark?'Waits for the map':(palmCue?cueWord(palmCue)+' in '+Math.ceil(left)+' beats · ':'')+(director.layers.length>1?'→ ':'')+palmLookNow()+(palmsRun()?' · '+palmWords():palmHold?' · held':''),key=[on,palmOn,palmLook,palmHold,palmPower,palmCue,!!palmRest,words].join();
+ canopyShow();
  if(key===palmBarAs)return;palmBarAs=key;$('palmBar').hidden=!on;if(!on)return;
  $('palmBar').classList.toggle('off',!palmOn);sw('palmOnBtn',palmOn);sw('palmHoldBtn',palmHold);for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)]){const b=$('palmL-'+k);active(b.id,palmLook===k);b.setAttribute('aria-pressed',palmLook===k);b.classList.toggle('cued',palmCue===k)}
  if(document.activeElement!==$('palmPow'))$('palmPow').value=palmPower;$('palmPowO').textContent=Math.round(palmPower)+'%';$('palmSay').textContent=words;active('palmAlone',!!palmRest);$('palmAlone').setAttribute('aria-pressed',!!palmRest)

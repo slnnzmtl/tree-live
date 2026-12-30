@@ -12,8 +12,10 @@ struct Engine{
  static const int ITEM=16,ITEMS=4096,CORNERS=1<<18;
  GLuint partProgram=0,partVao=0,corners=0,parts=0,things=0,smooth=0,smoothFbo=0,plates=0,platesFbo=0,below=0;GLint partSizes=-1;std::vector<GLint> table;std::vector<GLuint> run;std::vector<float> page;
  // The palms, see palm/palm.glsl and palm/gate.glsl. gated belongs to the map: with it no picture is handed on that has not gone through the gate. light: where light may go, which palm each pixel is on, and the ways along them.
- static const int PALM_NUMBERS=120,PALM_LEVEL=103,PALM_AIM=108;
- GLuint palm=0,gate=0,light[3]={0,0,0};bool gated=false;GLint palmLoc[5]={},aimLoc=-1;
+ static const int PALM_NUMBERS=536,PALM_LEVEL=103,PALM_AIM=108,PALM_DIM=132,PALM_LIFE=184,PALM_LIGHT=232;
+ GLuint palm=0,gate=0,light[3]={0,0,0};bool gated=false;GLint palmLoc[12]={},aimLoc=-1,dimLoc[2]={};
+ // The uniforms of the palms: a name, where its numbers begin, how many vec4. palm-draw.js has the same.
+ struct Part{const char*name;int from,many;};static constexpr Part PARTS[11]={{"palmA",0,12},{"palmB",48,12},{"looks",96,1},{"clockP",100,1},{"music",104,1},{"fxMix",120,1},{"fxSound",124,1},{"motion",128,1},{"fxHub",136,12},{"life",184,12},{"light",232,38}};
  static GLuint build(std::string src,std::string vertex="void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}"){
  GLuint program=glCreateProgram();
  auto add=[&](GLenum type,std::string code){
@@ -34,8 +36,8 @@ struct Engine{
  W=w;H=h;program=build(src);optical=build("#define OPTICAL\n"+opticalSrc+src);creature=build(creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
  palm=build("#define SCALED\n"+palmSrc);gate=build("#define IN_PLACE\n"+gateSrc);
  glUseProgram(palm);glUniform1i(glGetUniformLocation(palm,"look"),6);glUniform1i(glGetUniformLocation(palm,"info"),7);glUniform2f(glGetUniformLocation(palm,"resolution"),w,h);
- {const char*names[]={"palmA","palmB","looks","clockP","music"};for(int i=0;i<5;i++)palmLoc[i]=glGetUniformLocation(palm,names[i]);}
- glUseProgram(gate);glUniform1i(glGetUniformLocation(gate,"permit"),5);glUniform1i(glGetUniformLocation(gate,"look"),6);glUniform2f(glGetUniformLocation(gate,"resolution"),w,h);aimLoc=glGetUniformLocation(gate,"aim");
+ for(int i=0;i<11;i++)palmLoc[i]=glGetUniformLocation(palm,PARTS[i].name);
+ glUseProgram(gate);glUniform1i(glGetUniformLocation(gate,"permit"),5);glUniform1i(glGetUniformLocation(gate,"look"),6);glUniform2f(glGetUniformLocation(gate,"resolution"),w,h);aimLoc=glGetUniformLocation(gate,"aim");dimLoc[0]=glGetUniformLocation(gate,"light");dimLoc[1]=glGetUniformLocation(gate,"life");
  glGenVertexArrays(1,&vao);glBindVertexArray(vao);
  glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
  auto alloc=[](GLuint*name,int w,int h){
@@ -108,6 +110,11 @@ struct Engine{
  static const float none[12]={};const float*aim=numbers?numbers+PALM_AIM:none;glUseProgram(gate);glUniform4fv(aimLoc,3,aim);
  if(aim[0]<.5f){glEnable(GL_BLEND);glBlendFunc(GL_ZERO,GL_SRC_COLOR);}glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
  }
+ // The light of each crown, on everything below the creatures.
+ void dim(const float*numbers){
+ static const float on[12]={0,0,0,1};glUseProgram(gate);glUniform4fv(aimLoc,3,on);glUniform4fv(dimLoc[0],38,numbers+PALM_LIGHT);glUniform4fv(dimLoc[1],12,numbers+PALM_LIFE);
+ glEnable(GL_BLEND);glBlendFunc(GL_ZERO,GL_SRC_COLOR);glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
+ }
  void paint(const float* values,const float*list,size_t count,const float*numbers){
  glBindFramebuffer(GL_FRAMEBUFFER,fbo);glViewport(0,0,W,H);glDisable(GL_BLEND);glDisable(GL_SCISSOR_TEST);glDisable(GL_DEPTH_TEST);
  bool more=values[F_backA_id]>11.5f||(values[F_backD_mix]>.001f&&values[F_backD_previous]>11.5f);const GLint*at=more?opticalLoc:loc;
@@ -115,9 +122,10 @@ struct Engine{
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(at[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);
  if(numbers&&numbers[PALM_LEVEL]>0){
-  glUseProgram(palm);glUniform4fv(palmLoc[0],12,numbers);glUniform4fv(palmLoc[1],12,numbers+48);for(int i=0;i<3;i++)glUniform4fv(palmLoc[2+i],1,numbers+96+4*i);
+  glUseProgram(palm);for(int i=0;i<11;i++)glUniform4fv(palmLoc[i],PARTS[i].many,numbers+PARTS[i].from);
   glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE);glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
  }
+ if(numbers&&numbers[PALM_DIM]>.5f)dim(numbers);
  if(values[F_creA_kind]<.5f)return;
  bool plated=values[F_creA_kind]>1.5f;if((plated||values[F_creP8_x2]>.5f)&&!plate(list,count))return;
  if(plated&&values[F_creP1_y2]>0){glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,below);glCopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,0,0,W,H);glActiveTexture(GL_TEXTURE0);}

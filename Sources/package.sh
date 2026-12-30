@@ -21,7 +21,7 @@ if [[ -n "${TEST_NAME:-}" ]]; then
   plutil -remove UTExportedTypeDeclarations "$P"
 fi
 cp TreeLive "$APP/Contents/MacOS/"
-cp tree.glsl optical.glsl creature.glsl creature-parts.glsl palm/palm.glsl palm/gate.glsl "$DEST/Tree-Live.html" "$APP/Contents/Resources/"
+cp tree.glsl optical.glsl creature.glsl creature-parts.glsl palm/palm.glsl palm/gate.glsl objects/effects.glsl objects/kits.glsl "$DEST/Tree-Live.html" "$APP/Contents/Resources/"
 plutil -lint "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"

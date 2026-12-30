@@ -1,12 +1,14 @@
 // The palms on the picture of the page, as render.hpp draws them for the Mac app: the palm show over the scenes, and, after every other layer, the gate that leaves light only where the map allows it.
 // The gate belongs to the map and not to a switch: a map with palms is never drawn without it, and when it cannot be drawn the picture is black.
 let rig=null,rigFault='';
+// The uniforms of the palms: a name, where its numbers begin, how many vec4. render.hpp has the same.
+const RIG_PARTS=[['palmA',0,12],['palmB',48,12],['looks',96,1],['clockP',100,1],['music',104,1],['fxMix',120,1],['fxSound',124,1],['motion',128,1],['fxHub',136,12],['life',184,12],['light',232,38]];
 const rigReset=()=>{rig=null;rigFault=''};
 function rigSetup(){
- const palm=buildProgram('#define SCALED\n'+palmFragment),gate=buildProgram('#define IN_PLACE\n'+gateFragment),of=(p,l)=>Object.fromEntries(l.map(n=>[n,gl.getUniformLocation(p,n)]));
+ const palm=buildProgram('#define SCALED\n'+palmFragment+effectFragment+kitFragment),gate=buildProgram('#define IN_PLACE\n'+gateFragment),of=(p,l)=>Object.fromEntries(l.map(n=>[n,gl.getUniformLocation(p,n)]));
  gl.useProgram(palm);gl.uniform1i(gl.getUniformLocation(palm,'look'),6);gl.uniform1i(gl.getUniformLocation(palm,'info'),7);
  gl.useProgram(gate);gl.uniform1i(gl.getUniformLocation(gate,'permit'),5);gl.uniform1i(gl.getUniformLocation(gate,'look'),6);
- return {palm,gate,P:of(palm,['palmA','palmB','looks','clockP','music','resolution']),G:of(gate,['aim','resolution']),air:null,draft:null}
+ return {palm,gate,P:of(palm,[...RIG_PARTS.map(([n])=>n),'resolution']),G:of(gate,['aim','resolution','light','life']),air:null,draft:null}
 }
 /** The maps of the light of one map, as the textures of a slot: air for the output, draft for the picture of a draft. New ones first, then the old ones go. */
 function rigLoad(map,slot='air'){
@@ -28,11 +30,16 @@ function drawAll(map,numbers,slot='air',creature=true,v=vf,w=gpu.width,h=gpu.hei
  if(!rig?.[slot]){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return}
  drawShow(v,w,h);rigBind(slot);const {P,G}=rig,aim=numbers[PALM_AIM]>.5;
  if(numbers[PALM_LEVEL]>0){
-  gl.useProgram(rig.palm);gl.uniform4fv(P.palmA,numbers.subarray(0,48));gl.uniform4fv(P.palmB,numbers.subarray(48,96));gl.uniform4fv(P.looks,numbers.subarray(96,100));gl.uniform4fv(P.clockP,numbers.subarray(100,104));gl.uniform4fv(P.music,numbers.subarray(104,108));gl.uniform2f(P.resolution,w,h);
+  gl.useProgram(rig.palm);for(const [n,from,many] of RIG_PARTS)gl.uniform4fv(P[n],numbers.subarray(from,from+4*many));gl.uniform2f(P.resolution,w,h);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)
  }
+ // The light of each crown, on everything below the creatures.
+ if(numbers[PALM_DIM]>.5){
+  gl.useProgram(rig.gate);gl.uniform4fv(G.aim,[0,0,0,1,0,0,0,0,0,0,0,0]);gl.uniform4fv(G.light,numbers.subarray(PALM_LIGHT,PALM_LIGHT+152));gl.uniform4fv(G.life,numbers.subarray(PALM_LIFE,PALM_LIFE+48));gl.uniform2f(G.resolution,w,h);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)
+ }
  if(creature){gl.useProgram(program);drawCreature()}
- gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM));gl.uniform2f(G.resolution,w,h);
+ gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM,PALM_AIM+12));gl.uniform2f(G.resolution,w,h);
  if(!aim){gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR)}gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.useProgram(program)
 }
 /** Numbers as deflated bytes in base64, for the Mac app. */

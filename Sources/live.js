@@ -199,7 +199,7 @@ function shortcut(e){
   if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
   return
  }
- if(traceKey(e)||creKey(e))return;
+ if(traceKey(e)||creKey(e)||canopyKey(e))return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -326,6 +326,7 @@ function fft(dt){
 
 /*include:palm-draw.js*/
 /*include:palm-show.js*/
+/*include:objects/canopy.js*/
 /*include:creature-sim.js*/
 /*include:creature-mesh.js*/
 /*include:creature-art.js*/

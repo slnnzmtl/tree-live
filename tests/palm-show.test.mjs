@@ -44,7 +44,7 @@ test("looks by hand hold, a cue waits for its 16 beats, and Auto goes on through
   const held = await run(140, "palmLookNow()");
   assert.equal(new Set(held).size, 1);
   // Held, the light still moves.
-  const fronts = await run(4, "[...palmNumbers(mapData,air.table,0,[0,0,0,1]).slice(48,52)][1]");
+  const fronts = await run(4, "[...palmNumbers(mapData,mapData.table,0,[0,0,0,1]).slice(48,52)][1]");
   assert.ok(new Set(fronts.map((v) => v.toFixed(3))).size > 50);
 });
 
@@ -62,7 +62,7 @@ test("Manual, Motion and Auto of the console speak for the palms too, and Palms 
   const dark = () => page.eval("(()=>{showLook();return $('darkName').textContent+' '+$('darkBack').textContent})()");
   await page.eval("$('black').click();0");
   assert.equal((await dark()).trim(), "the palm show");
-  assert.ok(await page.eval("(()=>{lookAt=0;const d=lookDue(1e9),n=palmNumbers(mapData,airTable(),0,[0,0,0,1],1);return d.palm&&palmsUp()&&!outLevel(0)&&!palmNumbers(mapData,airTable(),0,[0,0,0,1])[PALM_LEVEL]})()"), "it is in the small picture, and the output stays black");
+  assert.ok(await page.eval("(()=>{lookAt=0;const d=lookDue(1e9),n=palmNumbers(mapData,mapData.table,0,[0,0,0,1],1);return d.palm&&palmsUp()&&!outLevel(0)&&!palmNumbers(mapData,mapData.table,0,[0,0,0,1])[PALM_LEVEL]})()"), "it is in the small picture, and the output stays black");
   await page.eval("$('palmAlone').click();0");
   assert.match(await dark(), /^the palm show over /);
   await page.eval("palmOn=false;0");
@@ -76,7 +76,7 @@ test("the show follows the music the console hears: ambient, groove, break, buil
   const M = engine(), m = M.newMusic(), piece = music([{ beats: 8, pad: .3 }, { beats: 64, kick: .9, hats: .3, bass: "rolling" }, { beats: 16, pad: .4 }, { beats: 16, pad: .3, build: .5 }, { beats: 48, kick: .9, hats: .3, bass: "rolling" }], { bpm: 120 });
   const heard = measure(piece).map((s) => { M.musicHear(m, s, 120); const f = M.musicTake(m, s.at); return { ...f, stateBeats: Math.min(1e6, f.stateBeats), gap: Math.min(1e6, f.gap) }; });
   const all = await page.eval(`(()=>{palmOn=true;palmLevel=1;const list=${JSON.stringify(heard)},out=[];demo=true;beat=0;for(const h of list){beat+=1/30;music=h;levels=[.4,.3,.4];palmFrame(1/30,1/60);
-    const n=palmNumbers(mapData,air.table,0,[0,0,0,1]);out.push({at:beat,state:palmEar.state,release:palmEar.release,front:n[49],kick:n[101],sum:[0,1,2,3,4,5].reduce((s,i)=>s+n[i*4+3],0),wave:n[48],layers:director.layers.length,wind:n[1]})}demo=false;return out})()`);
+    const n=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);out.push({at:beat,state:palmEar.state,release:palmEar.release,front:n[49],kick:n[101],sum:[0,1,2,3,4,5].reduce((s,i)=>s+n[i*4+3],0),wave:n[48],layers:director.layers.length,wind:n[1]})}demo=false;return out})()`);
   const order = all.map((a) => a.state).filter((s, i, l) => s !== l[i - 1]);
   assert.equal(order.join(" ").match(/return/g)?.length, 1, order.join(" "));
   assert.match(order.join(" "), /^ambient( break| build)* groove.*(break|build).*return groove$/);
@@ -92,7 +92,7 @@ test("the show follows the music the console hears: ambient, groove, break, buil
   assert.ok(all.filter((a, i) => i && a.kick > all[i - 1].kick + .3).length > 60, "each kick is seen");
   assert.ok(all.filter((a) => a.at > 76 && a.at < 100).every((a) => a.kick < .3), "and none is made up in a break");
   // The input goes: the clock leads again, and nothing starts over.
-  const lost = await page.eval("(()=>{const a=palmNumbers(mapData,air.table,0,[0,0,0,1]);demo=false;const out=[];for(let i=0;i<120;i++){beat+=1/30;palmFrame(1/30,1/60);const n=palmNumbers(mapData,air.table,0,[0,0,0,1]);out.push([n[101],n[49]-a[49]])}return [palmMood,palmWords(),Math.max(...out.map(o=>o[0])),Math.abs(out[0][1])]})()");
+  const lost = await page.eval("(()=>{const a=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);demo=false;const out=[];for(let i=0;i<120;i++){beat+=1/30;palmFrame(1/30,1/60);const n=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);out.push([n[101],n[49]-a[49]])}return [palmMood,palmWords(),Math.max(...out.map(o=>o[0])),Math.abs(out[0][1])]})()");
   assert.deepEqual(lost.slice(0, 2), [null, "BPM"]);
   assert.ok(lost[2] > .8 && lost[3] < .05, `${lost}`);
 });

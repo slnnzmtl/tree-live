@@ -104,6 +104,8 @@ vec3 leaf(float along,float side,float lengthPx,float halfPx,float turn,float ri
  }
  return c;
 }
+// Tree Live goes on with objects/effects.glsl and objects/kits.glsl, which has its main.
+#ifndef SCALED
 void main(){
  uvec4 l=texelFetch(look,here(textureSize(look,0)),0);
  int way=int(l.r&255u)-1;if(way<0){color=vec4(0,0,0,1);return;}
@@ -115,3 +117,4 @@ void main(){
  c*=A.w*mix(.55,1.25,clockP.z);c=1.-exp(-c*2.4);
  color=vec4(layer(c+(hash2(gl_FragCoord.xy)-.5)/255.),1);
 }
+#endif

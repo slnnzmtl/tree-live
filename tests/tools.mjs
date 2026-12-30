@@ -287,7 +287,9 @@ function rendererFiles(mask, frames) {
   if (!renderer) {
     renderer = tempDir();
     for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
-    for (const f of ["palm.glsl", "gate.glsl"]) fs.copyFileSync(path.join(SOURCES, "palm", f), path.join(renderer, f));
+    fs.copyFileSync(path.join(SOURCES, "palm/gate.glsl"), path.join(renderer, "gate.glsl"));
+    // main.mm puts the three together in the same way.
+    fs.writeFileSync(path.join(renderer, "palm.glsl"), ["palm/palm.glsl", "objects/effects.glsl", "objects/kits.glsl"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join(""));
     fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes().mesh.data);
   }
   const map = mask.buf ? mask : atlas(mask), g = map.grove;
