@@ -1,4 +1,4 @@
-// The last pass of the palm player, and the only one that writes to the output: the picture, times the light allowed at this very pixel. Where nothing is allowed the pixel is black, whatever the picture holds.
+// The last pass of Palm Live, and the only one that writes to the output: the picture, times the light allowed at this very pixel. Where nothing is allowed the pixel is black, whatever the picture holds.
 precision highp usampler2D;
 uniform sampler2D show,permit;
 uniform usampler2D look;

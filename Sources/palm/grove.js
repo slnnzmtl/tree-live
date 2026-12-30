@@ -1,4 +1,4 @@
-// The palms as surfaces for light, for the palm player. Two things are made from the applied mask and the table of surfaces, and nothing here draws:
+// The palms as surfaces for light, for Palm Live. Two things are made from the applied mask and the table of surfaces, and nothing here draws:
 // permit says where light may go at all, one byte a pixel of the output; look says what each lit pixel is: which surface, how far along it (from a quarter before its start to a quarter past its end), how far beside its middle, how far inside.
 // The outlines named in the table are the only way into permit. Lines (axes, ribs) steer the light and never add a pixel.
 // Runs in the map worker, so it holds everything it needs except sample and polygon.
@@ -123,7 +123,7 @@ function grove(m,table,sway){
  for(const {r,top,low,at} of stems)if(!ribs.some(q=>q.palm===r.palm)){const p=palms[r.palm];p.mid=at((top+low)>>1)[0];p.r=low-top}
  ways.slice(0,255).forEach((w,i)=>info.set(w,i*8));const lit=new Array(rows.length).fill(0);
  for(let i=0;i<N;i++)if(permit[i]){if(look[4*i])lit[(look[4*i]>>8)-1]++;else permit[i]=0}
- return {permit,look,info,palms,roles:table.palms.map(p=>p.role),missing,lit,ways:ways.length,total:lit.reduce((a,b)=>a+b,0)}
+ return {permit,look,info,palms,roles:table.palms.map(p=>p.role),ids:table.palms.map(p=>p.id),missing,lit,ways:ways.length,total:lit.reduce((a,b)=>a+b,0)}
 }
 // The table for a mask that has none yet, from the names and shapes of its contours. A leaf that mostly lies far from every rib starts switched off: a person has to look at it first.
 function groveTable(mask){
@@ -158,4 +158,4 @@ function groveTable(mask){
  });
  return {palms,surfaces:list,guides}
 }
-const playerFor=mask=>({on:false,fit:{trunk:4,leaf:10,fade:5},wind:'calm',intensity:70,...groveTable(mask)});
+const playerFor=mask=>({fit:{trunk:4,leaf:10,fade:5},wind:'calm',intensity:70,...groveTable(mask)});

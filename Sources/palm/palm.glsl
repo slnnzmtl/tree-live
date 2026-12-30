@@ -1,4 +1,4 @@
-// The show of the palm player, drawn in the coordinates of the palms and not of the picture: along a trunk from the ground up, along a rib from the crown out, and beside it. What a frame shows is decided in cues.js; here it is only drawn.
+// The show of Palm Live, drawn in the coordinates of the palms and not of the picture: along a trunk from the ground up, along a rib from the crown out, and beside it. What a frame shows is decided in cues.js; here it is only drawn.
 // The gate comes after this and has the last word on where light goes.
 precision highp usampler2D;
 uniform usampler2D look;

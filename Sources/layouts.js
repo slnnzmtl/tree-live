@@ -2,8 +2,7 @@
 const LAYOUTS=['standard','performance','preview','simple'],layoutRoom=matchMedia('(min-width:1001px)');
 let layoutKept='standard';
 try{const k=localStorage.getItem('treelive2.layout');if(LAYOUTS.includes(k))layoutKept=k}catch{}
-const palmPage=()=>document.body.classList.contains('palm');
-const layoutNow=()=>layoutRoom.matches&&!palmPage()&&!editing&&!sequencing?layoutKept:'standard';
+const layoutNow=()=>layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
 function showLayout(){
  const now=layoutNow(),simple=now==='simple',plain=now==='standard'||simple,hits=document.querySelector('.hits'),row=document.querySelector('.stageRow'),decks=row.querySelector('.decks'),mix=document.querySelector('.quick .look');
  // Only what is somewhere else is moved, so that nothing loses the focus for no reason.
@@ -11,7 +10,7 @@ function showLayout(){
  if(plain)put(hits,$('mixer'),document.querySelector('.quick'));else put(hits,row,null);
  if(plain)put($('nextLook'),document.querySelector('.monitor'),$('darkCard'));else put($('nextLook'),row,decks);
  put($('creAutoBox'),simple?row:$('creBody'),null);
- if(palmPage())put($('masterBar'),$('palmLive'),$('palmLive').firstElementChild===$('masterBar')?$('masterBar').nextElementSibling:$('palmLive').firstElementChild);else if(now==='preview')put($('masterBar'),hits,$('hit'));else if(simple)put($('masterBar'),$('creAutoBox'),$('creAutoBox').firstElementChild===$('masterBar')?$('masterBar').nextElementSibling:$('creAutoBox').firstElementChild);else put($('masterBar'),mix,[...mix.children].find(e=>e!==$('masterBar'))??null);
+ if(now==='preview')put($('masterBar'),hits,$('hit'));else if(simple)put($('masterBar'),$('creAutoBox'),$('creAutoBox').firstElementChild===$('masterBar')?$('masterBar').nextElementSibling:$('creAutoBox').firstElementChild);else put($('masterBar'),mix,[...mix.children].find(e=>e!==$('masterBar'))??null);
  // Messages have a place of their own under the picture. Map has its line, and a narrow window, where the picture can be out of sight, its corner.
  if(layoutRoom.matches&&!editing&&!sequencing)put($('msg'),$('monBar'),null);else put($('msg'),document.querySelector('article'),null);
  for(const k of LAYOUTS){document.body.classList.toggle('lay-'+k,k===now);const b=$('lay-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}

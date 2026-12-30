@@ -48,7 +48,6 @@ function autosave(){
 }
 // Before another project takes the place of this one: everything is kept here or in its file, or this throws.
 async function leave(){
- if(playing())throw Error(ARMED);
  document.activeElement?.blur();penStop();await photoStored;penStop();autosave();
  if(blocked)throw Error('“'+proj.name+'” stays open. '+blocked)
 }
@@ -67,7 +66,7 @@ function showSaved(dirty=true){
 function showProject(p,at,dirty,fresh=false,setup=false){
  pen=null;rooting=false;
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
- const was=playerOn();proj={...p,photo:null};photoAt=at;handle=null;playerOpened(was);
+ proj={...p,photo:null};photoAt=at;handle=null;
  historyStack=[];future=[];pickNone();zoom(.01);
  applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);loadMaps(p,setup);bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
@@ -76,7 +75,6 @@ function showProject(p,at,dirty,fresh=false,setup=false){
   if(proj.id!==p.id)return;
   if(b64)setPhoto(b64);else say('The photo of this project was not found on this Mac. Open the project’s file to bring it back.')
  });else photoReady=Promise.resolve();
- if(playerOn()&&(editing||sequencing))setEditing(false);
  if(fresh)untouched=print(snapshot());filed=dirty?null:print(snapshot());autosaved='';autosave()
 }
 // Keeps the photo of the open project in the database. Until that is done, or when it fails, the photo is only in memory and in the file.
@@ -128,7 +126,6 @@ async function createProject(kind,file){
 
 // One door for every kind of file: a project, or a mask or settings file of 2.0, which goes into the open project.
 async function openText(text,file){
- if(playing())throw Error(ARMED);
  let o;try{o=JSON.parse(text)}catch{throw Error('“'+file+'” is not a Tree Live file.')}
  if(o?.format==='treelive'){await openFile(upgradeProject(o));return 'project'}
  if(o?.version==='TreeLive-2'){creNews();applyConfig(o);const news=creNews();say('Settings loaded into “'+proj.name+'”'+(news&&'.'+news));return}

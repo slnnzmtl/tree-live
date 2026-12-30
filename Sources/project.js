@@ -96,11 +96,11 @@ const showShape={
  accents:fields({entry:oneOf(fxChoices.entry),rate:oneOf(fxChoices.rate),duty:inRange(5,90),dark:inRange(0,100),color:oneOf(fxChoices.color),layer:oneOf(fxChoices.layer)}),
  parts:fields({tree:yesNo,circles:yesNo})
 };
-// The palm player: which contours are palms, what the light follows on them, and how far inside it stays. Only a project that has one carries the field.
+// What Palm Live knows about a mask: which contours are palms, what the light follows on them, and how far inside it stays. Only a project that was in Palm Live carries the field; Tree Live keeps it as it is.
 const slug=is('1 to 12 small letters and digits',v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v));
 const eachOnce=(l,at)=>{is('ids, each once',l=>new Set(l.map(x=>x.id)).size===l.length)(l,at);return l};
 const playerShape=(v,at)=>{
- const o=fields({on:yesNo,fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
+ const o=fields({fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
   palms:listOf(fields({id:slug,name:label(1),hub:orNull(listOf(place,2)),role:oneOf(palmRoles)}),0,PALMS_MAX),
   surfaces:listOf(fields({id:slug,contour:label(0),kind:oneOf(['trunk','leaf']),palm:slug,on:yesNo}),0,150),guides:listOf(fields({id:slug,line:label(0),palm:slug}),0,100)})(v,at);
  for(const k of ['palms','surfaces','guides'])eachOnce(o[k],at+'.'+k);

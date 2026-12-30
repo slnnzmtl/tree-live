@@ -25,7 +25,7 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual` |
 | `circles` | the circles around the tree |
 | `show` | everything else |
-| `player`, optional | the palm player, see below. Left out by a project that has none. The version stays: an older Tree Live opens the file without the player, and drops the field when it saves |
+| `player`, optional | the palms of Palm-Live.html, see below. Left out by a project that has none. Tree Live keeps the field as it is; one from before Palm Live opens the file without it, and drops it when it saves |
 
 ## `mask`
 
@@ -142,11 +142,10 @@ Not in the file, because they belong to the computer: the master brightness, the
 
 ## `player`
 
-What the palm player knows about the mask. It names contours and never changes them.
+What Palm Live knows about the mask. It names contours of the mask; Palm Live changes both together.
 
 | Field | Value |
 |---|---|
-| `on` | the player is open. It always opens stopped, and black |
 | `fit` | `trunk` 1 to 30, `leaf` 1 to 60: how far inside its outline the light stays; `fade` 1 to 20: the soft edge inside of that. Output pixels |
 | `wind` | `calm`, `breeze` or `wind` |
 | `intensity` | 0 to 100 |

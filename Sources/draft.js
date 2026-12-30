@@ -57,7 +57,7 @@ function loadMaps(p,setup){
 }
 // Puts the map that belongs on the output there.
 function showAir(){
- const next=onDraft()?draftMap:air.map;if(next&&playerOn()&&!groveTake(next))return;mapData=next;if(!mapData)return;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
+ mapData=onDraft()?draftMap:air.map;if(!mapData)return;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
 }
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
 // A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
@@ -84,7 +84,7 @@ function takeBack(){
 }
 // What reaches the output. Only Program shows the applied map; the other three show the draft as it is edited, and never change the applied map.
 function setOut(mode){
- if(mode===outMode||mode!=='program'&&(black||!editing||playerOn()))return;
+ if(mode===outMode||mode!=='program'&&(black||!editing))return;
  outMode=mode;showAir();showDraft();queueField()
 }
 // The applied mask with the locks of now, for each contour that is the same in both.

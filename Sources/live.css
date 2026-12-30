@@ -456,16 +456,3 @@ body:not(.lay-simple) #backInsideBar{display:none}
 @media(min-width:1001px) and (max-width:1260px){.lay-performance .deckRow{grid-area:1/1/2/-1;grid-template-columns:minmax(0,1fr) auto minmax(134px,1fr)!important}.lay-performance .deckHead{grid-area:2/2}.lay-performance .deck .prog{grid-area:2/1}.lay-performance .hits kbd{display:none}}
 @media(min-width:1001px) and (max-width:1180px){.lay-performance #bank b,.lay-performance #backBank b{font-size:10px;letter-spacing:-.3px;left:6px;right:2px}}
 @media(min-width:1001px) and (max-width:1279px){:is(.lay-performance,.lay-preview) .go{min-width:30px;padding:0 3px;font-size:13px}:is(.lay-performance,.lay-preview) .deckRow{gap:4px}.cued .deckRow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}
-/* The palm player: the picture, and one page beside it. */
-#palmBox{display:none}
-body.palm :is(.decks,.hits,.peek,.layer,aside,#seqBar,#draftBar,#layoutPick,#creBar,nav.tabs,#keysBtn,#phraseBars,.phraseBox,#runMode,#soundChip,#pause,#creHud,#creAutoBox){display:none!important}
-body.palm main{grid-template-columns:minmax(0,1fr)}
-body.palm .stageRow{display:grid;grid-template-columns:minmax(0,calc((100vh - var(--top,95px) - 70px)*16/9)) minmax(330px,1fr);align-items:start;gap:12px}
-body.palm #palmBox{display:grid;gap:10px;padding:12px 14px}
-#palmBox .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#palmBox h3{margin:0}#palmStart{margin-left:auto;min-width:110px;min-height:44px}
-#palmBox :is(#palmLive,#palmSetup,#alignBox){display:grid;gap:9px}#palmBox :is(#palmSetup,#alignBox)[hidden]{display:none}
-#palmHealth{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0;padding:9px 11px;border:1px solid #263034;border-radius:8px;font-size:12.5px;line-height:18px}
-#palmHealth dt{color:#8b9a9f}#palmHealth dd{margin:0;overflow-wrap:anywhere}#palmHealth.bad{border-color:#b8502c}
-body.palm #timeBar kbd{display:none}
-body.palmLive :is(.proj,#timeBar){display:none}
-@media(max-width:1000px){body.palm .stageRow{grid-template-columns:minmax(0,1fr)}}
