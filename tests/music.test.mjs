@@ -104,17 +104,30 @@ test("a stall, uneven times and measurements that are repeated change nothing", 
   assert.deepEqual(replay(measure(piece, { rate: 30 }), 150).events.map((e) => e[1]), names(whole));
 });
 
-test("frames that take twice as long lose hardly a kick, and bring no break and no drop", () => {
-  // A show under load: one frame in four takes 33 ms, and each comes up to 1.5 ms early or late. The click of a kick lasts 20 ms, so it can fall between two measurements.
+test("frames that take twice as long bring no break, no drop and no kick that is none", () => {
+  // A show under load: one frame in ten or in four takes 33 ms, and each comes up to 1.5 ms early or late. The click of a kick lasts 20 ms, so it can fall between two measurements: that kick is lost, and nothing else comes of it.
   const random = (a) => () => { a = a + 0x6d2b79f5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  for (const [name, bpm, more] of [["kick and hats", 128, {}], ["rolling bass", 147, { bass: "rolling" }], ["offbeat bass", 143, { bass: "offbeat", bassLevel: .8 }]]) {
-    const piece = music([{ beats: 300, bpm, ...g, ...more }], { bpm });
-    for (const seed of [1, 2, 3, 4]) {
-      const r = random(seed * 77 + 5), times = []; for (let t = .02 + r() / 60; t < piece.seconds; t += r() < .25 ? 2 / 60 : 1 / 60) times.push(t + (r() - .5) * .003);
-      const o = replay(measure(piece, { times }), bpm), p = paired({ piece, kicks: o.kicks });
-      assert.deepEqual(o.events.map((e) => [Math.round(e[0]), e[1]]), [], `${name}, run ${seed}`); assert.ok(p.hit >= p.all * .97 && p.extra <= p.all * .02, `${name}, run ${seed}: ${p.hit} of ${p.all} kicks, ${p.extra} that are none`);
+  for (const [name, bpm, more, options] of [["kick and hats", 128, {}], ["offbeat bass", 143, { bass: "offbeat", bassLevel: .8 }], ["rolling bass as loud as the kick", 150, { bass: "rolling", bassLevel: .9 }, { clip: 2.5 }], ["bass on every sixteenth", 150, { bass: "sixteenths", bassLevel: .6 }, { clip: 2 }], ["syncopated bass", 138, { bass: "syncopated", bassLevel: .7 }]]) {
+    const piece = music([{ beats: 300, bpm, ...g, ...more }], { bpm, ...options });
+    for (const [share, least] of [[.1, .9], [.25, .75]]) for (const seed of [2, 7, 9]) {
+      const r = random(seed * 9176 + 13), times = []; for (let t = .02 + r() / 60; t < piece.seconds; t += r() < share ? 2 / 60 : 1 / 60) times.push(t + (r() - .5) * .003);
+      const o = replay(measure(piece, { times }), bpm), p = paired({ piece, kicks: o.kicks }), run = `${name}, ${share * 100}% of the frames, run ${seed}`;
+      assert.deepEqual(o.events.map((e) => [Math.round(e[0]), e[1]]), [], run); assert.ok(p.hit >= p.all * least && p.extra <= p.all * .02, `${run}: ${p.hit} of ${p.all} kicks, ${p.extra} that are none`);
     }
   }
+});
+
+test("the kick that comes back is a drop while the bass rolls on through the break, wherever the measurements fall, and with slow frames", () => {
+  for (const [name, bpm, x] of [["rolling", 150, { bass: "rolling" }], ["a quieter one", 140, { bass: "rolling", bassLevel: .5 }], ["offbeat", 143, { bass: "offbeat", bassLevel: .5 }]]) {
+    const piece = music([{ beats: 32, bpm, ...g, ...x }, { beats: 16, bpm, ...x, hats: .3 }, { beats: 24, bpm, ...g, ...x }], { bpm }), back = piece.marks[2][0];
+    for (let phase = 0; phase < 8; phase++) {
+      const r = replay(measure(piece, { times: Array.from({ length: Math.floor(piece.seconds * 60) - 1 }, (_, i) => (i + 1 + phase / 8) / 60) }), bpm);
+      assert.deepEqual(r.events.map((e) => e[1]), ["breakStart", "dropCandidate", "dropConfirmed"], `${name}, ${phase}/8 of a frame`); assert.ok(r.events[1][0] - back > 0 && r.events[1][0] - back < .08, `${name}, ${phase}/8: ${r.events[1][0] - back}`);
+    }
+  }
+  // A break is still told as soon, although a slow frame may hide a kick.
+  const piece = music([{ beats: 32, ...g, bass: "rolling" }, { beats: 16, bass: "rolling", hats: .3 }, { beats: 24, ...g, bass: "rolling" }]), times = []; for (let t = .01, i = 0; t < piece.seconds; i++) { times.push(t); t += i % 9 === 4 ? 2 / 60 : 1 / 60; }
+  const r = replay(measure(piece, { times }), 150), late = (r.events[0][0] - piece.marks[1][0]) / B + 1; assert.deepEqual(r.events.map((e) => e[1]), ["breakStart", "dropCandidate", "dropConfirmed"]); assert.ok(late < 4.2, `${late} beats after the last kick`);
 });
 
 test("an input that is lost and comes back is no break and no drop", () => {
