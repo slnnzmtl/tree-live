@@ -10,18 +10,22 @@ const creLimbs={
  scorpion:{at:[-2.08,-2.68,2.98,2.35,-1.06,-.46,.16,.79],reach:362,lifted:3,step:.17,arc:78},
  wraith:{at:[-1.39+5*CRE_TAU/7,-1.39+CRE_TAU/7],reach:455,lifted:1,step:.31,arc:70},
  // Four feet that turn with the body: front, front, hind, hind.
- gecko:{at:[-.72,.72,-2.42,2.42],reach:205,lifted:2,step:.13,arc:34,turns:true}
+ gecko:{at:[-.72,.72,-2.42,2.42],reach:205,lifted:2,step:.13,arc:34,turns:true},
+ crab:{at:[-2.3,-2.78,3.02,2.52,-.84,-.36,.12,.62],reach:330,lifted:2,step:.36,arc:46}
 };
 const creSpined={serpent:true,centipede:true};
 // The Gecko has a tail that follows its hips; the Flying Fox hangs from a hold whenever it is not in the air.
 const creTailed={gecko:{links:22,link:13.5,root:96,bend:.27}},creHangs={fox:true};
+// The Palm Spirit does not walk: it goes out where it is and comes up where it is wanted, when that is farther than this.
+const creFades={spirit:90},CRE_VEIL=.03;
 // What letting go does, by kind. push: how much of the way of a lunge the body goes. span: how long the act takes after a full charge, in seconds; after a short one it is quicker. peak: where in it the body is strongest. What it does to the picture is a wave: it runs on when the next charge begins, and gives way to the next act.
 const creActsOf={
  watcher:{push:.19,span:1.86,peak:.15},weaver:{push:.49,span:2,peak:.15},serpent:{push:1,span:1.84,peak:.15},centipede:{push:1,span:1.72,peak:.15},
  mantis:{push:.28,span:1.67,peak:.17,second:.26},kraken:{push:.07,span:2.18,peak:.29},skull:{push:0,span:2.16,peak:.3},scorpion:{push:.08,span:1.83,peak:.18},
  parasite:{push:0,span:2.18,peak:.32,shrink:true},leviathan:{push:0,span:2.13,peak:.3,turn:true},wraith:{push:0,span:2.26,peak:.34},swarm:{push:0,span:2.19,peak:.24,flies:true},
  santa:{push:0,span:2.65,peak:.22,turn:true},mermaid:{push:.16,span:2.18,peak:.28},leshiy:{push:0,span:2.45,peak:.31},
- gecko:{push:.1,span:1.8,peak:.16},fox:{push:0,span:2.4,peak:.3,flies:true}
+ gecko:{push:.1,span:1.8,peak:.16},fox:{push:0,span:2.4,peak:.3,flies:true},
+ crab:{push:.12,span:1.9,peak:.16},spirit:{push:0,span:2.5,peak:.3}
 };
 const creBurst=(t,peak)=>t>=1?0:creEase(t<peak?t/peak:(1-t)/(1-peak));
 const creClamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),creEase=t=>t*t*(3-2*t),creGap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -62,7 +66,7 @@ function creatureHome(holds){
 }
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
-  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],went:0,cue:0,cueAt:null,pull:0,aim:null,side:1,open:0,auto:{state:'still',left:1,goal:null,want:null}}
+  charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],went:0,cue:0,cueAt:null,pull:0,aim:null,side:1,open:0,veil:1,auto:{state:'still',left:1,goal:null,want:null}}
 }
 // push is how far a charge or a lunge has it out of its place. Whatever cuts one of them off leaves the rest of the way in slack, which runs out softly: it never snaps back.
 const creSlack=(c,time=.25)=>{c.slack=c.push.slice();c.slackT=0;c.slackIn=time};
@@ -144,7 +148,13 @@ function creStep(c,h,how){
   aim=c.seat
  }else c.seat=null;
  // The eye is quicker than the body it sits in.
- const m=near(.12);c.center=[c.center[0]+(aim[0]-c.center[0])*m,c.center[1]+(aim[1]-c.center[1])*m];
+ const m=near(.12),fades=creFades[kind];
+ if(fades){
+  // On its way it stays where it was until it is out, and it comes up again only where it stops.
+  const gone=c.veil===CRE_VEIL;if(gone)c.center=aim.slice(0,2);
+  c.veil=creGap(aim,c.center)>fades||air&&c.veil<1?Math.max(CRE_VEIL,c.veil-h/.4):Math.min(1,c.veil+h/.6)
+ }else c.veil=1;
+ if(!fades||!air&&creGap(aim,c.center)<=fades)c.center=[c.center[0]+(aim[0]-c.center[0])*m,c.center[1]+(aim[1]-c.center[1])*m];
  c.slackT+=h;const rest=1-creEase(Math.min(1,c.slackT/c.slackIn));c.push=[dir[0]*out*c.scale+c.slack[0]*rest,dir[1]*out*c.scale+c.slack[1]*rest];
  const gx=c.target[0]-c.center[0]-c.push[0],gy=c.target[1]-c.center[1]-c.push[1],g=Math.hypot(gx,gy),u=creUnit(gx,gy),r=Math.min(1,g/175),e=near(.055);
  c.look=[c.look[0]+(u[0]*r-c.look[0])*e,c.look[1]+(u[1]*r-c.look[1])*e];

@@ -11,13 +11,13 @@ const creatureArt=(()=>{
  const ice=['#0c1931','#487ca0','#defcff','#5cacdd','#204461','#070d18'],bronze=['#23111c','#ad4d16','#fff292','#e48822','#633515','#100b14'];
  const crimson=['#27070e','#a81738','#ff9660','#c72041','#4c061d','#170611'],acid=['#1b2715','#779149','#eeffb4','#6fa04a','#19241d'];
  const frost=['#152539','#65a3af','#fafffe','#b4dbf6','#476e94'],ocean=['#0b1436','#354898','#3af6de','#1777a7','#162150','#0b1026'];
- const timber=['#070a0b','#171919','#473126','#95633b','#e4ac65','#ffeea3'],lizard=['#041a14','#0d5a3c','#48d67f','#d4ff9c','#2aa568','#08392a'],fur=['#1d0a10','#6e2c1c','#e8863a','#ffd08a','#8a3a22','#210c12'],hide=['#12060f','#3b1322','#7c2a34','#b2473a','#4b1828','#170810'],moss=['#050c0c','#0a211e','#184133','#3a764f','#8fba64','#d7f987'];
+ const timber=['#070a0b','#171919','#473126','#95633b','#e4ac65','#ffeea3'],lizard=['#041a14','#0d5a3c','#48d67f','#d4ff9c','#2aa568','#08392a'],fur=['#1d0a10','#6e2c1c','#e8863a','#ffd08a','#8a3a22','#210c12'],shell=['#0a0d2a','#28357a','#6a7cf0','#c9d6ff','#3b3fa0','#0f1236'],rust=['#1f0a16','#7a1f3a','#f0564a','#ffd0a0','#a32c40','#240c1a'],palm=['#03130c','#0f4a2c','#3fae4e','#d8f77a','#2a8a45','#062417'],hide=['#12060f','#3b1322','#7c2a34','#b2473a','#4b1828','#170810'],moss=['#050c0c','#0a211e','#184133','#3a764f','#8fba64','#d7f987'];
  const lights={shade:['#01050aff','#01050aec','#01050a00'],aura:['#4fffe45c','#2acfdc26','#1dc7f800'],ember:['#ff7031e0','#fc132670','#ee091721','#93072a00'],honey:['#fff8ceff','#ffab25a0','#ffab2526','#ffab2500'],lichen:['#faffb8f0','#b7ff3266','#b7ff3226','#b7ff3200'],venom:['#faff94ef','#adff3d77','#43ed371a','#24ec4900'],violet:['#ffb5ffdf','#9b24f666','#9b24f626','#9b24f600'],blue:['#ccffffcc','#3586ff80','#3586ff26','#3586ff00']};
  // The colour of the charge and of the light on the wood, by kind.
- const cues={watcher:'#47ffdd',weaver:'#ff3553',serpent:'#8cff3b',centipede:'#ff642a',mantis:'#d0ff3e',kraken:'#3cdfff',skull:'#c585ff',scorpion:'#ff8535',parasite:'#ff204d',leviathan:'#ff3cc4',wraith:'#9deaff',swarm:'#55ffd3',santa:'#ffb934',mermaid:'#39fff9',leshiy:'#baff47',gecko:'#4dffa0',fox:'#ff9a4d'};
+ const cues={watcher:'#47ffdd',weaver:'#ff3553',serpent:'#8cff3b',centipede:'#ff642a',mantis:'#d0ff3e',kraken:'#3cdfff',skull:'#c585ff',scorpion:'#ff8535',parasite:'#ff204d',leviathan:'#ff3cc4',wraith:'#9deaff',swarm:'#55ffd3',santa:'#ffb934',mermaid:'#39fff9',leshiy:'#baff47',gecko:'#4dffa0',fox:'#ff9a4d',crab:'#7f8cff',spirit:'#58f0c8'};
  for(const k in cues)lights[k+'Light']=['#fffddca0',cues[k]+'64',cues[k]+'26','#00000000'];
  // Long bones, 100 along and 12 to each side, by what they are made of.
- const bones={violetLeg:[amethyst,'#bf62ff'],bronzeLeg:[bronze,'#ff7433'],jadeLeg:[jade,'#9dae78'],ivoryLeg:[ivory,'#dae48b'],ivoryArm:[ivory,'#ddee90'],jadeArm:[jade,'#dcee77'],jadeNeck:[jade,'#bdeb77'],jaw:[ivory,'#efc77b'],scorpionLeg:[bronze,'#e8ad56'],scorpionFoot:[bronze,'#ad7931'],clawArm:[bronze,'#fbbc4c'],clawWrist:[bronze,'#ff9453'],iceArm:[ice,'#beefff'],iceHand:[ice,'#77b2d6'],iceFinger:[ice,'#d0faff'],iceTip:[ice,'#aac3ef'],santaArm:[crimson,'#ffa163'],santaStaff:[gold,'#ffb44a'],mermaidArm:[ice,'#90fbe8'],mermaidWrist:[ice,'#9ce6fa'],geckoLeg:[lizard,'#b9ff9a'],foxClaw:[hide,'#ffb27a']};
+ const bones={violetLeg:[amethyst,'#bf62ff'],bronzeLeg:[bronze,'#ff7433'],jadeLeg:[jade,'#9dae78'],ivoryLeg:[ivory,'#dae48b'],ivoryArm:[ivory,'#ddee90'],jadeArm:[jade,'#dcee77'],jadeNeck:[jade,'#bdeb77'],jaw:[ivory,'#efc77b'],scorpionLeg:[bronze,'#e8ad56'],scorpionFoot:[bronze,'#ad7931'],clawArm:[bronze,'#fbbc4c'],clawWrist:[bronze,'#ff9453'],iceArm:[ice,'#beefff'],iceHand:[ice,'#77b2d6'],iceFinger:[ice,'#d0faff'],iceTip:[ice,'#aac3ef'],santaArm:[crimson,'#ffa163'],santaStaff:[gold,'#ffb44a'],mermaidArm:[ice,'#90fbe8'],mermaidWrist:[ice,'#9ce6fa'],geckoLeg:[lizard,'#b9ff9a'],foxClaw:[hide,'#ffb27a'],crabLeg:[shell,'#c9d6ff'],crabFoot:[rust,'#ffd0a0'],crabArm:[shell,'#dfe6ff']};
  const joints={jadeJoint:jade,acidJoint:acid,bronzeJoint:bronze,crimsonJoint:crimson,frostJoint:frost,iceJoint:ice};
  // The profile of ribbons, from edge to edge.
  const arm=['#9752c4','#100c22','#462874','#b368f6','#d484fb','#4b2879','#170d29','#c88bff'],vein=['#320422','#320422','#a2113b','#ff614d','#ffdfac','#ff614d','#a2113b','#320422','#320422'],root=['#a0193b','#c23040','#ff5e50','#ff8a68','#ff5e50','#c23040','#a0193b'],veil=['#689ee408','#689ee44d','#a9cdf366','#689ee44d','#689ee408'];
@@ -37,7 +37,7 @@ const creatureArt=(()=>{
  for(const k in cues)inks.push(cues[k],cues[k]+'66',cues[k]+'b0');for(const k of streaks)inks.push(k+'26',k+'ac');for(const k of swirl)inks.push(k,k+'39');
  inks.push(core,lava,...rays,...web,...coilLines,'#d1ffff',...souls,...rims,...fall,trail);inks.push(wakeLight,rain);
  // The tongue of the Gecko from edge to edge, the light in it, and the bands of its tail.
- const lick=['#7d1033','#ff5a7e','#ffc2c6','#ff5a7e','#7d1033'],tailBands=['#0f6a45','#3fc777','#ff8a3a'],duskLine='#ffcf8a';inks.push(lick,...tailBands,duskLine);
+ const lick=['#7d1033','#ff5a7e','#ffc2c6','#ff5a7e','#7d1033'],tailBands=['#0f6a45','#3fc777','#ff8a3a'],duskLine='#ffcf8a',crack=['#fff3c0','#ff9d5c','#7f8cff'],downpour=['#c8f8ffd0','#58f0c8b0'],gust=['#58f0c800','#58f0c838','#c8fff080','#58f0c838','#58f0c800'];inks.push(...crack,...downpour,gust,lick,...tailBands,duskLine);
  const swarmInks=['#e6f187','#35ffba','#bb83ff','#6effd8','#ffbe61'];
 
  const parts={};
@@ -426,6 +426,50 @@ const creatureArt=(()=>{
   fruitBat(g){g.paired(()=>g.shape('M0 -4 L9 -12 Q24 -19 40 -5 Q32 -3 29 7 Q21 1 15 9 Q9 3 0 8Z','#ff8a45','#ffd9a0',.9));g.shape('M-5 -9 L-3 -4 L3 -4 L5 -9 L6 2 L0 11 L-6 2Z','#ffe0a4')}
  });
 
+ // The Coconut Crab: blue shell plates with rust at the joints, seen from the front, its claws raised.
+ def({
+  crabBack(g){
+   g.shape('M0 -128 Q78 -124 104 -62 Q112 -8 84 34 L0 52 L-84 34 Q-112 -8 -104 -62 Q-78 -124 0 -128Z',lin(-104,-90,104,30,shell),'#c9d6ff',2.2);
+   for(let j=0;j<4;j++){const y=-104+j*30,w=66+j*10;g.shape(`M${-w} ${y+20} Q0 ${y-16} ${w} ${y+20} Q0 ${y+4} ${-w} ${y+20}Z`,j%2?'#8f9dff':'#c9d6ff');g.shape(`M${-w+8} ${y+25} Q0 ${y+9} ${w-8} ${y+25} Q0 ${y+17} ${-w+8} ${y+25}Z`,'#131844')}
+   g.paired(()=>{for(let i=0;i<5;i++)g.disc(30+i*13,-84+i*21,4.6-i*.4,'#ff7a5a','#ffd0a0',1.2)})
+  },
+  crabFace(g){
+   g.shape('M0 -34 Q62 -32 76 6 Q70 48 34 66 L0 74 L-34 66 Q-70 48 -76 6 Q-62 -32 0 -34Z',lin(0,-34,0,74,rust),'#ffd0a0',2);
+   g.shape('M0 -26 L20 -6 L12 26 L0 34 L-12 26 L-20 -6Z','#ffdcae');g.shape('M0 -14 L10 -2 L6 18 L0 24 L-6 18 L-10 -2Z','#a32c40');
+   g.paired(()=>{g.shape('M6 44 Q22 34 30 46 L26 78 L14 70 L8 84Z',lin(6,40,30,80,shell),'#dfe6ff',1.2);g.shape('M34 28 L58 14 L62 26 L40 42Z','#ff8a6a')})
+  },
+  crabMouth(g){g.shape('M4 48 Q18 40 26 52 L20 84 L10 74Z',lin(4,44,26,84,rust),'#ffd0a0',1.2)},
+  crabEye(g){g.shape('M-7 44 L-6 0 L6 0 L7 44Z',lin(-7,0,7,0,rust),'#ffd0a0',1.2);g.disc(0,-8,19,'#0a0d2a');g.disc(0,-8,16.5,round(-4,-13,20,['#eaffff','#8ff4ff','#3a6cff','#141a5c']),'#dfe6ff',1.5)},
+  crabPupil(g){g.disc(0,0,7,'#050818');g.disc(-3,-4,2.6,'#ffffff')},
+  // The claw, from the wrist upwards, and its moving finger.
+  crabHand(g){
+   g.shape('M-20 14 Q-64 -30 -58 -92 Q-50 -146 -6 -186 Q-22 -140 -10 -112 L0 -84 L18 -70 Q44 -40 24 14Z',lin(-60,0,30,-40,shell),'#dfe6ff',2.2);
+   g.shape('M-44 -60 Q-46 -112 -18 -150 Q-30 -110 -20 -78Z','#dfe6ff');for(let i=0;i<4;i++)g.shape(`M${-13+i*3} ${-120+i*13} L${1+i*3} ${-114+i*13} L${-9+i*3} ${-106+i*13}Z`,'#fff3d8');for(let i=0;i<4;i++)g.disc(-34+i*13,-18-9*sin(i*1.3),4,'#ff7a5a','#ffd0a0',1)
+  },
+  crabThumb(g){g.shape('M-14 6 Q26 -8 30 -52 Q30 -92 0 -122 Q12 -86 0 -58 L-14 -34 L-24 -10Z',lin(-20,0,30,-30,rust),'#ffd0a0',2);for(let i=0;i<3;i++)g.shape(`M${2-i*3} ${-86+i*15} L${-11-i*3} ${-79+i*15} L${-1-i*3} ${-73+i*15}Z`,'#fff3d8')}
+ });
+ // The Palm Spirit: fronds that part over two eyes and a mouth. A frond lies along x, its stem at the left.
+ const frond=(pal,light)=>g=>{
+  for(const k of [-1,1])for(let i=0;i<13;i++){const x=16+i*14,long=(58-abs(i-4.5)*4.4)*k;g.shape(`M${x} 0 Q${x+18} ${long*.55} ${x+40} ${long} Q${x+26} ${long*.42} ${x+11} 0Z`,lin(x,0,x+34,long,pal),i%3?undefined:light,1)}
+  g.shape('M0 -5 Q110 -9 214 0 Q110 5 0 5Z',light)
+ };
+ def({
+  spiritFrond:frond(palm,'#d8f77a'),spiritDark:frond(['#020d0a','#0a3328','#1b6b52','#58f0c8','#135243','#03150f'],'#58f0c8'),
+  spiritEye(g){g.shape('M-78 0 Q0 -72 78 0 Q0 72 -78 0Z',round(0,0,80,['#fffbd0','#ffe066','#ff8a3a','#7a1f3a']))},
+  spiritIris(g){g.disc(0,0,1,round(0,0,1,['#04120d','#04120d','#0b6b58','#58f0c8','#e8fff4','#0b4a3c','#021a14']));for(let i=0;i<36;i++)g.line([polar(i*tau/36,.42),polar(i*tau/36+.09,.86)],i%2?'#eafff680':'#02201880',.028)},
+  // The lids are leaves round the opening, wide enough to cover the iris wherever it looks.
+  spiritLids(g){
+   for(const k of [-1,1]){
+    g.shape(`M-78 0 Q0 ${72*k} 78 0 L122 ${8*k} Q0 ${212*k} -122 ${8*k}Z`,lin(0,30*k,0,112*k,palm),'#d8f77a',2);
+    for(let i=0;i<9;i++){const x=-88+i*22,y=(104-abs(i-4)*15)*k;g.shape(`M${x-9} ${y*.78} Q${x-2} ${y} ${x+(i-4)*7} ${y+44*k} Q${x+8} ${y} ${x+9} ${y*.78}Z`,lin(x,y*.7,x,y+44*k,palm),'#a8e060',1)}
+    g.line(Array.from({length:13},(_,i)=>{const u=i/12;return [-78+156*u,144*u*(1-u)*k]}),'#f4ffb8',3)
+   }
+  },
+  spiritMouth(g){g.shape('M-120 0 Q-60 -26 0 -14 Q60 -26 120 0 Q60 62 0 66 Q-60 62 -120 0Z',round(0,16,120,['#fffbd0','#ffb04a','#c23a3a','#3a0a24']),'#ffe066',2);for(let i=-3;i<=3;i++)g.shape(`M${i*26-9} ${-14+abs(i)*2} L${i*26+9} ${-14+abs(i)*2} L${i*26} ${12-abs(i)*2}Z`,'#fffbe0')},
+  spiritNose(g){g.shape('M0 -84 Q17 -30 24 22 Q14 44 0 46 Q-14 44 -24 22 Q-17 -30 0 -84Z',lin(-24,0,24,0,timber),'#e4ac65',1.8);g.shape('M0 -70 L6 6 L0 22 L-6 6Z','#ffeea3');g.paired(()=>g.shape('M6 32 Q14 26 20 32 Q14 40 6 32Z','#070a0b'))},
+  nut(g){g.disc(0,0,30,round(-9,-10,38,['#ffeea3','#e4ac65','#95633b','#2a1810']),'#ffd9a0',1.6);for(const [x,y] of [[-7,-4],[7,-4],[0,8]])g.disc(x,y,3.6,'#120a06')}
+ });
+
  // From here on: a pose becomes a list. L is a creatureList, c the creature. Everything below is in output pixels.
  const bone=(L,p,q,r,kind)=>{const len=dist(p,q);if(len>.5)L.at(p[0],p[1],angle(sub(q,p)),len/100,()=>L.part(kind),r/12)};
  // Which way a point lies, fading within 175 pixels: what points there does not flip over when the point goes through it.
@@ -765,6 +809,34 @@ const creatureArt=(()=>{
    L.at(x*13,-86+9*y,.2*x,1+.08*c.hit,()=>{L.part('foxHead');L.paired(k=>L.at(21,-14,0,1,()=>{L.part('foxEye');L.at(6*x*k,5*y,0,1-.35*min(1,c.effort),()=>L.part('foxPupil'));L.at(0,8*(1-c.lid),0,1,()=>L.part('foxLid'),1+1.3*(1-c.lid))}))})
   })
  }
+ // Which claw strikes: the one on the side of the point. It goes there and back.
+ const strikes=(c,k)=>during(c,.02,.11,.24,.5)*(k===(c.attack||c.waves.length?Math.sign(((c.waves.at(-1)||{}).at?.[0]??c.aim[0])-c.center[0])||1:0)?1:0);
+ function crab(L,c,p0){
+  const s=c.scale,t=c.clock,look=c.look,e=c.effort;
+  c.grips.forEach((g,i)=>{const side=i<4?-1:1,p=add(p0,[side*64,26*(i%4)-52],s),knee=add(mix(p,g.p,.5),[side*36,-96-22*g.lift],s);bone(L,p,knee,25*s,'crabLeg');bone(L,knee,g.p,16*s,'crabFoot');joint(L,knee,15*s,'crimsonJoint')});
+  L.at(p0[0],p0[1],.07*look[0],s,()=>L.part('crabBack'),s*(1+.012*sin(t*1.7)));
+  for(const k of [-1,1]){
+   const hit=strikes(c,k),way=sub(c.aim,p0),far=min(1,430*s/max(1,hypot(...way))),rest=add(p0,[k*(196+22*look[0]*k)+30*look[0],-150+64*look[1]-54*e+9*sin(t*1.6+k)],s),wrist=mix(rest,add(p0,way,far),hit),from=add(p0,[k*74,-34],s),elbow=add(mix(from,wrist,.5),[k*62,34],s*(1-.6*hit));
+   bone(L,from,elbow,42*s,'crabArm');bone(L,elbow,wrist,34*s,'crabArm');joint(L,elbow,25*s,'crimsonJoint');
+   const a=angle(sub(c.aim,wrist))+PI/2,turn=creTurn(a)*(.3+.7*hit)+k*.1;L.at(wrist[0],wrist[1],turn,s*1.06*k,()=>{L.at(16,-22,.2+.42*e-.34*hit,1,()=>L.part('crabThumb'));L.part('crabHand')},s*1.06)
+  }
+  L.at(p0[0]+10*look[0]*s,p0[1]+(14+7*look[1])*s,.08*look[0],s,()=>{
+   L.paired(k=>L.at(33,-58,.22+.13*look[0]*k,1,()=>{L.part('crabEye');L.at(6*look[0]*k,-8+6*look[1],0,1,()=>L.part('crabPupil'),max(.15,c.lid))}));
+   L.part('crabFace');L.paired(k=>L.at(0,0,.05*sin(t*7+k)+.12*e,1,()=>L.part('crabMouth')))
+  })
+ }
+ function spirit(L,c,p0){
+  const s=c.scale,t=c.clock,b=c.hit,e=min(1,c.effort),wind=during(c,.05,.3,.7,.98),veil=smooth(c.veil),look=c.look,open=max(.04,c.lid)*rise(veil,.35,.95)*(1+.2*e);
+  L.at(p0[0],p0[1]+6*sin(t*1.1)*s,.05*look[0]+.03*sin(t*.7),s*(.86+.14*veil+.05*b),()=>{
+   // The crown round the face sways, and leans in the wind of its act.
+   for(let ringOf=0;ringOf<2;ringOf++)for(let i=0;i<13;i++){const a=tau*(i+.5*ringOf)/13-PI/2,lean=.09*sin(t*1.3+i*1.7+ringOf)+wind*(.34*sin(a)+.12*sin(t*13+i));L.at(cos(a)*(118-22*ringOf),sin(a)*(104-22*ringOf)+8,a+lean,(ringOf?1.02:1.3)*(1+.1*e),()=>L.part(ringOf?'spiritFrond':'spiritDark'))}
+   L.stamp('shade',[0,18],205,176,.9);
+   for(let i=-1;i<=1;i++)L.at(i*44,-108+abs(i)*20,i*.25+.04*sin(t+i),.82,()=>L.part('nut'));
+   L.at(9*look[0],98+6*look[1],0,.72+.1*e,()=>L.part('spiritMouth'),.16+.72*max(e*.8,b)+.05*(1+sin(t*1.9)));
+   L.paired(k=>L.at(84,-18,-.13-.1*e,.8,()=>{L.part('spiritEye');const x=look[0]*k;L.stamp('spiritIris',[24*x,13*look[1]],35);L.part('spiritLids')},.8*open));
+   L.at(13*look[0],28+8*look[1],.05*look[0],.86,()=>L.part('spiritNose'))
+  })
+ }
  // The acts that fill the picture. Each has a half behind the creature and one before it.
  const anchor=(routes,i)=>{const way=routes[i%routes.length];return way[floor((way.length-1)*(.43+.54*noise(i*17)))]};
  const flare=(L,kind,p,r,spin)=>{if(r>.05){L.stamp(kind+'Light',p,r*4);L.at(p[0],p[1],spin,r/10,()=>L.part('glint'))}};
@@ -997,6 +1069,28 @@ const creatureArt=(()=>{
     L.at(q[0],q[1],.25*sin(u*7+i),size*(.35+.65*abs(cos(t*31+i*1.7))),()=>L.part('fruitBat',sin(PI*u)),size)
    }
   },
+  // Cracks of light run from the blow along every frond, from the end nearer to it, with shards that fly off.
+  crab(L,w,t,front,c,routes){
+   const p=w.at,v=w.power,k=gate(t,.08,.14,.55,.98)*v;
+   if(front){if(L.room(80,1500))for(let i=0;i<70;i++){const u=clamp((t-.1)/.8,0,1),q=add(add(p,polar(i*2.4,(180+900*noise(i))*(1-Math.exp(-3*u)))),[0,520*u*u]);shard(L,q,i+t*(5+9*noise(i+3)),(5+26*noise(i+9))*k*(1-.7*u),i%2?'9147ff':'98efff')}return}
+   const front1=2300*rise(t,.09,.5),every=Math.ceil(routes.reduce((n,way)=>n+way.length,0)/420);
+   for(const [i,way] of routes.entries()){
+    const line=(dist(p,way[0])<dist(p,way.at(-1))?way:way.slice().reverse()).filter((_,j)=>j%every===0||j===way.length-1),n=line.length-1,first=dist(p,line[0]);
+    const to=n*clamp((front1-first*.8)/max(120,60*n),0,1);if(to<.05||!L.room(3*n+6,18*n+40))continue;
+    const points=stretch(line,0,to).map((q,j,all)=>{const d=normal(unit(sub(all[min(all.length-1,j+1)],all[max(0,j-1)])));return add(q,d,(j%2?1:-1)*(4+7*noise(i*31+j)))});
+    L.fade(k,()=>{for(let j=1;j<points.length;j++){L.line(points[j-1],points[j],cues.crab+'66',21*v);L.line(points[j-1],points[j],crack[j%3===0?1:0],5.5*v)}if(to<n)L.stamp('crabLight',points.at(-1),60)})
+   }
+   if(k>.01&&L.room(140,3000))for(let i=0;i<9;i++)bolt(L,p,add(p,polar(i*tau/9+.3,(150+130*noise(i))*rise(t,.08,.2))),i*7,5*k,streaks[i%2?4:5],5);
+   flare(L,'crab',p,64*k,.4)
+  },
+  // Rain slants over the picture and a wind of light sweeps all crowns.
+  spirit(L,w,t,front,c){
+   const v=w.power,k=gate(t,.02,.2,.72,.99)*v;
+   if(!front){for(let i=0;i<5;i++){const u=(t*1.9+i/5)%1,x=-420+2760*u;L.ribbon([[x+260,-60],[x+90+70*sin(i+t*9),330],[x-60-70*sin(i+t*9),720],[x-260,1140]],gust,330*(.6+.5*noise(i)),{steps:16,alpha:k*sin(PI*u),wood:1})}return}
+   if(!L.room(210,3000))return;
+   for(let i=0;i<180;i++){const u=(noise(i)+t*(2.6+1.8*noise(i+200)))%1,x=2350*noise(i+400)-120-330*u,y=-90+1260*u,l=40+70*noise(i+77);L.fade(k,()=>L.line([x,y],[x-.27*l,y+l],downpour[i%3?0:1],3.4+3*noise(i+5)))}
+   for(let i=0;i<14;i++){const u=(noise(i+60)+t*1.2)%1,q=[2300*u-190,1080*noise(i+80)+120*sin(u*6+i)];L.at(q[0],q[1],t*9+i*2,.3+.3*noise(i),()=>L.part('spiritFrond',.8*k*sin(PI*u)))}
+  },
   // Leaves grow on the branches, some with an eye that looks where it looked, and sparks rise.
   leshiy(L,w,t,front,c,routes){
    if(!routes.length)return;
@@ -1015,8 +1109,8 @@ const creatureArt=(()=>{
   for(const w of c.waves){const t=clamp(w.t/w.span,0,1);L.fade(gate(t,0,.068,.78,1)*(.54+.46*w.power)*shows(w),()=>{if(!front)woodWake(L,w,kind,t);acts[kind](L,w,t,front,c,routes)})}
  };
  // What the figure itself takes, things and corners, with some to spare: the act never takes its place.
- const bodies={watcher:[0,0],weaver:[80,20000],serpent:[200,104000],centipede:[300,49000],mantis:[45,9500],kraken:[220,62000],skull:[80,9500],scorpion:[70,13500],parasite:[1600,100000],leviathan:[220,50000],wraith:[110,19000],swarm:[990,60000],santa:[150,30000],mermaid:[900,32000],leshiy:[180,120000],gecko:[110,30000],fox:[60,30000]};
- const rigs={weaver,serpent,centipede,mantis,kraken,skull,scorpion,parasite,leviathan,wraith,swarm,santa,mermaid,leshiy,gecko,fox};
+ const bodies={watcher:[0,0],weaver:[80,20000],serpent:[200,104000],centipede:[300,49000],mantis:[45,9500],kraken:[220,62000],skull:[80,9500],scorpion:[70,13500],parasite:[1600,100000],leviathan:[220,50000],wraith:[110,19000],swarm:[990,60000],santa:[150,30000],mermaid:[900,32000],leshiy:[180,120000],gecko:[110,30000],fox:[60,30000],crab:[80,30000],spirit:[70,60000]};
+ const rigs={weaver,serpent,centipede,mantis,kraken,skull,scorpion,parasite,leviathan,wraith,swarm,santa,mermaid,leshiy,gecko,fox,crab,spirit};
  return {parts,inks,
   /**
    * What the second pass needs beside the list, as numbers of the frame. The Watcher: how far its eye has grown, and whether there is a list.
@@ -1032,7 +1126,7 @@ const creatureArt=(()=>{
   /** Puts a creature on the list, in the order it is drawn. routes: the branches, see creatureRoutes. */
   draw(L,kind,c,routes){const at=creatureAt(c),s=c.scale;L.clear();L.keep(...bodies[kind]);cue(L,c,kind,routes);spectacle(L,c,kind,routes,false);
    // The Watcher has a shader of its own: only what it does to the picture is on its list.
-   if(rigs[kind])L.fade(kind==='santa'?1-reveal(c):1,()=>{L.stamp('shade',at,350*s,350*s,.85);L.stamp('aura',at,(315+min(1,c.effort)*110)*s)});rigs[kind]?.(L,c,at,routes);
+   if(rigs[kind])L.fade(kind==='santa'?1-reveal(c):kind==='spirit'?smooth(c.veil)*.98+.02:1,()=>{L.stamp('shade',at,350*s,350*s,.85);L.stamp('aura',at,(315+min(1,c.effort)*110)*s)});rigs[kind]?.(L,c,at,routes);
    L.keep(0,0);spectacle(L,c,kind,routes,true);
    return L.taken()}}
 })();

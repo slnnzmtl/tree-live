@@ -10,7 +10,7 @@ const P = new Function(["paths.js", "lists.js", "project.js"].map((f) => fs.read
 after(() => page?.close());
 /** go(beats): the show runs on by that many beats at 120 a minute, by hand. shots: the acts, each with its beat. */
 const fresh = `window.nextFrame??=requestAnimationFrame.bind(window);requestAnimationFrame=()=>0;window.shots=[];if(!window.fire0){window.fire0=creatureFire;creatureFire=c=>{const r=fire0(c);if(r)shots.push(Math.round(beat*10)/10);return r}}
- window.kinds=[];window.go=n=>{for(let i=0;i<Math.round(n*30);i++){if(!paused)beat+=1/30;const was=cre.kind;creatureFrame(1/60,!paused);if(cre.kind!==was)kinds.push([Math.round(beat),cre.kind])}};
+ window.castSeen=[];window.go=n=>{for(let i=0;i<Math.round(n*30);i++){if(!paused)beat+=1/30;const was=cre.kind;creatureFrame(1/60,!paused);if(cre.kind!==was)castSeen.push([Math.round(beat),cre.kind])}};
  if(black)$('black').click();if(paused)$('pause').click();demo=false;levels=[0,0,0];bassSlow=0;outMode='program';setEditing(false);setLayout('standard');applyCreatures({...creatures0(),on:true,mode:'auto'});beat=0;go(1);shots=[];0`;
 /** The one frame that is still on its way comes first, and the timer for hidden windows is kept from taking over. */
 const still = "new Promise(r=>nextFrame(()=>{rafAt=Infinity;r(0)}))";
@@ -28,7 +28,7 @@ test("on Auto the creature acts on the first beat of every 32, and never paused,
   for (const [what, set] of Object.entries({ pause: "$('pause').click()", blackout: "$('black').click()", draft: "outMode='white'", manual: "creSet({mode:'manual'})", off: "creSwitch()" })) {
     await p.eval(`${fresh};creShowTo({acts:16,bass:true,cast:32});demo=true;go(14.9);${set};0`);
     if (what === "pause") await p.eval("go(1);beat+=40;go(1);0"); else await p.eval("go(60)");
-    assert.deepEqual(await p.eval("[shots,kinds,beastie.charging]"), [[], [], false], what);
+    assert.deepEqual(await p.eval("[shots,castSeen,beastie.charging]"), [[], [], false], what);
   }
   // Map and Sequence do not stop the show on the output.
   await p.eval(`${fresh};creShowTo({acts:16});setEditing(true);go(20);setEditing(false);0`); assert.deepEqual(await p.eval("shots"), [16]);
@@ -48,17 +48,17 @@ test("a bass hit sets the act off, at most once in 8 beats, and never without so
 test("the creatures that take part follow each other every 64 beats, in their order or shuffled, and place and gaze stay", async () => {
   const p = await open();
   await p.eval("creShowTo({cast:64,kinds:['swarm','watcher','serpent']});go(262);0");
-  assert.deepEqual(await p.eval("kinds"), [[64, "serpent"], [128, "swarm"], [192, "watcher"], [256, "serpent"]]);
+  assert.deepEqual(await p.eval("castSeen"), [[64, "serpent"], [128, "swarm"], [192, "watcher"], [256, "serpent"]]);
   await p.eval(`${fresh};creShowTo({cast:32,kinds:['swarm','watcher']});go(30.98);window.was=[beastie.body.slice(),beastie.target.slice()];go(.04);0`);
   assert.ok(await p.eval("cre.kind==='swarm'&&creGap(was[0],beastie.body)<8&&creGap(was[1],beastie.target)<30"));
   // After its own act, when both fall on one beat.
   await p.eval(`${fresh};creShowTo({cast:32,acts:32,kinds:['swarm','watcher']});go(40);0`); assert.deepEqual(await p.eval("[shots,cre.kind]"), [[32], "swarm"]);
   // Shuffled: everyone once before anyone again.
   await p.eval(`${fresh};creShowTo({cast:32,order:'random',kinds:['swarm','watcher','serpent','kraken']});go(97);0`);
-  assert.deepEqual((await p.eval("['watcher',...kinds.map(k=>k[1])]")).sort(), ["kraken", "serpent", "swarm", "watcher"]);
+  assert.deepEqual((await p.eval("['watcher',...castSeen.map(k=>k[1])]")).sort(), ["kraken", "serpent", "swarm", "watcher"]);
   // One alone stays, and everyone takes part when no one is named.
-  await p.eval(`${fresh};creShowTo({cast:32,kinds:['watcher']});go(70);0`); assert.deepEqual(await p.eval("kinds"), []);
-  await p.eval(`${fresh};creShowTo({cast:32});go(66);0`); assert.deepEqual(await p.eval("kinds.map(k=>k[1])"), ["weaver", "serpent"]);
+  await p.eval(`${fresh};creShowTo({cast:32,kinds:['watcher']});go(70);0`); assert.deepEqual(await p.eval("castSeen"), []);
+  await p.eval(`${fresh};creShowTo({cast:32});go(66);0`); assert.deepEqual(await p.eval("castSeen.map(k=>k[1])"), ["weaver", "serpent"]);
 });
 
 test("the buttons set the show, the last creature cannot be taken out, and a change of kind by the show is no edit", async () => {
