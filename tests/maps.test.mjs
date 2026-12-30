@@ -15,7 +15,9 @@ async function fresh() {
   if (!(await page.eval("syphon"))) await page.eval("$('syphon').click();0");
   await page.until("syphon&&!mapNext&&mapData===air.map&&!venueDark");
   // From here on this test answers for the app.
-  await page.eval("window.slow=true;window.answered=mapData.no;sent.length=0;window.oneFrame=()=>{sending=false;sent=sent.filter(m=>m.kind==='atlas');frame((last||1000)+16);return sent.findLast(m=>m.kind==='frame')};window.mapNos=()=>sent.filter(m=>m.kind==='atlas').map(m=>m.no);0");
+  await page.eval("window.slow=true;window.answered=mapData.no;sent.length=0;window.oneFrame=()=>{sending=false;sent=sent.filter(m=>m.kind==='atlas');frame((last||1000)+16);return sent.findLast(m=>m.kind==='frame')};window.mapLog=[];window.mapNos=()=>mapLog;0");
+  // The bridge keeps the last 200 messages, and frames would push the maps out of it within seconds.
+  await page.eval("{const t=webkit.messageHandlers.tree;if(!t.logged){const real=t.postMessage;t.logged=true;t.postMessage=m=>{if(m.kind==='atlas')window.mapLog?.push(m.no);return real.call(t,m)}}}0");
 }
 const change = async (n) => {
   await page.eval(`palmEdit(()=>{palms.fit.leaf=${n};palms.palms.find(p=>p.id==='wc').role='${n % 2 ? "far" : "left"}'});0`);
