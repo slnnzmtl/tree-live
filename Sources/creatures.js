@@ -196,9 +196,10 @@ addEventListener('pointerdown',e=>{if(!creFold||$('creMenu').contains(e.target)|
 addEventListener('keydown',e=>{if(e.code==='Escape'&&creFold&&!typing){e.preventDefault();e.stopPropagation();creMenu(false,$('creMenu').contains(document.activeElement)||document.activeElement===$('creName'))}},true);
 
 /** What it feels of the music: of the kicks the engine hears, or of the beats while there is no sound, the big moments that creMoment() picks. “Audio reactive” switches this with the light. */
-let creBeatAt=null;
+let creBeatWas=null;
 function creFelt(){
- const fed=stream||native||demo,at=Math.floor(beat+1e-6),on=creBeatAt!==null&&at!==creBeatAt;creBeatAt=at;
+ // Without sound a beat has come when the show went over it since the frame before. After the creature was away, or behind a draft, none has: the beats that went by meanwhile are not one that has just come.
+ const fed=stream||native||demo,on=creBeatWas!==null&&Math.floor(beat+1e-6)>Math.floor(creBeatWas+1e-6)&&beat-creBeatWas<.5;creBeatWas=beat;
  return {kick:!cre.sound||!cre.response?0:creMoment(beastie,{kick:fed?music.kick:on?.8:0,beat,back:!!fed&&music.events.dropCandidate,drop:!!fed&&music.events.dropConfirmed}),pulse:fed&&music.state!=='none'?music.beat:60/num('tempo'),response:cre.sound?cre.response/100:0}
 }
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
@@ -236,8 +237,8 @@ function creatureNumbers(clean){
  if(!creatureSeated(c,creShown))return out;
  const at=creatureArt.creatureThrown(c,creShown),pts=creaturePoints(c,creShown),fed=stream||native||demo,tick=.4*Math.exp(-4*(beat%1));
  out.creA=[creatureKinds.indexOf(creShown)+1,level,...at];out.creB=[c.scale,c.heading,...c.look];out.creC=[c.effort,c.lid,+(cre.surface==='wood'),c.phase];
- // Sound lights it and stirs it. Where it goes is never in it.
- out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,!cre.sound||!fed?0:(levels[1]+levels[2])/2,creTurned()];
+ // The bass lights it, or the beat while there is no sound. Mids and highs do nothing to it, and where it goes is never in the sound.
+ out.creD=[cre.gain/100,!cre.sound?0:fed?levels[0]:tick,0,creTurned()];
  for(let i=0;i<8;i++)out['creP'+(i+1)]=[...pts[i*2],...pts[i*2+1]];
  creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);return Object.assign(out,creatureArt.extra(creShown,c,cre.surface==='wood',creThings.length>0))
 }

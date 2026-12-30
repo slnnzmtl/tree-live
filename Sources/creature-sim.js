@@ -67,8 +67,8 @@ function creatureHome(holds){
  let best=null,least=Infinity;for(const h of holds){const c=creGap(h,CRE_HOME)-4*Math.min(h[2],60);if(c<least){least=c;best=h}}
  return best?creInside(best):CRE_HOME.slice()
 }
-// At rest. jolt and sway: how far the springs of the body are out, and how fast they go; felt, swayed: where they were in the last steps; lead: how strongly each limb takes the kick; response: how much of it shows; barAt, tookAt: the bar whose kick it took last, and the beat of the last break that ended or drop.
-const creStill=()=>({jolt:[0,0],sway:[0,0],felt:[],swayed:[],lead:Array(8).fill(1),kicks:0,response:0,barAt:null,tookAt:null});
+// At rest. jolt and sway: how far the springs of the body are out, and how fast they go; felt, swayed: where they were in the last steps; lead: how strongly each limb takes the kick; response: how much of it shows; barAt, tookAt: the bar whose kick it took last, and the beat of the last break that ended or drop; heardAt: where the show was when it last listened.
+const creStill=()=>({jolt:[0,0],sway:[0,0],felt:[],swayed:[],lead:Array(8).fill(1),kicks:0,response:0,barAt:null,tookAt:null,heardAt:null});
 function newCreature(seed=1){
  return {seed,rand:creRandom(seed),body:null,center:[0,0],vel:[0,0],target:[1220,448],look:[0,0],scale:0,grips:[],spine:[],belly:[0,0],bellyVel:[0,0],heading:-.35,phase:0,clock:0,tick:0,
   charge:0,charging:false,attack:null,homing:false,seat:null,blinkAt:2,lid:1,push:[0,0],slack:[0,0],slackT:0,slackIn:.25,effort:0,hit:0,hit2:0,shrink:0,turn:0,nod:[0,0],waves:[],rings:[],release:null,peaks:0,...creStill(),went:0,cue:0,cueAt:null,pull:0,aim:null,side:1,auto:{state:'still',left:1,goal:null,want:null}}
@@ -83,8 +83,8 @@ function creatureLetGo(c){creatureReseat(c);c.grips=[];c.spine=[];c.hit=c.hit2=c
 function creatureRest(c){c.attack=null;c.hit=c.hit2=c.shrink=c.cue=c.went=0;c.waves=[];c.rings=[];c.push=[0,0];c.slack=[0,0];c.vel=[0,0];Object.assign(c,creStill())}
 /** Ends what a hand had begun, without firing. */
 function creatureCalm(c){if(c.charging)creSlack(c);c.charging=false;c.charge=0;c.release=null;c.homing=false}
-/** A new hold takes over a charge that waits for its beat. */
-function creatureCharge(c){c.release=null;if(c.charging)return;creSlack(c);c.charging=true;c.charge=0;c.attack=null;c.homing=false}
+/** A new hold takes over a charge that waits for its beat. After a tap that waits it begins anew: two taps are no hold, and never the act. */
+function creatureCharge(c){const tap=c.release?.strike;c.release=null;if(c.charging){if(tap){creSlack(c);c.charge=0}return}creSlack(c);c.charging=true;c.charge=0;c.attack=null;c.homing=false}
 /** Lets the charge go: one lunge towards where it looks at that moment. strike: a tap and not the act. delay: it stays drawn back for so many seconds first, so that the act can be strongest on a beat. */
 function creatureFire(c,{strike=false,delay=0}={}){
  if(!c.charging||!c.body||c.release)return false;
@@ -110,13 +110,16 @@ function stepCreature(c,dt,how){
 }
 /**
  * Which kicks the body takes: the big moments only, so that it stands still between them and does not twitch with every beat. Gives how strong one is, 0 for none.
- * The first kick heard at a bar line, from a quarter of a beat before it to three quarters after, one a bar. The kick that ends a break, and a drop: at once and stronger, wherever in the bar; a bar that begins within two beats after one goes without.
+ * The first kick heard at a bar line, from a quarter of a beat before it to three quarters after, one a bar. The kick that ends a break, and a drop: at once, wherever in the bar, and stronger than any bar; a bar that begins less than a beat and a half after one goes without.
+ * So a drop on a bar line is that kick, the one two beats later that makes it sure, and the bars from the next on.
  * kick: how strong a kick is that was heard now, 0 for none; beat: where the show is, a bar is four beats from “Beat 1”; back: this kick ends a break; drop: a drop is sure now.
  */
 function creMoment(c,{kick=0,beat=0,back=false,drop=false}){
- if(back||drop){c.tookAt=beat;return 1.2}
+ // “Beat 1” has set the clock back: what it took before says nothing about the bars from here.
+ if(c.heardAt!==null&&beat<c.heardAt-.5)c.barAt=c.tookAt=null;c.heardAt=beat;
+ if(back||drop){c.tookAt=beat;return 1.4}
  const bar=Math.floor((beat+.25)/4);if(!(kick>0)||beat+.25-4*bar>=1||bar===c.barAt)return 0;
- c.barAt=bar;return c.tookAt!==null&&beat>=c.tookAt&&beat-c.tookAt<2?0:kick
+ c.barAt=bar;return c.tookAt!==null&&beat-c.tookAt<1.5?0:kick
 }
 /** Seconds until the body has taken a kick: most of a beat, so that at any tempo it is ready for the next. */
 const creRecovery=(pulse=.4)=>creClamp(pulse*.82,.18,.38);

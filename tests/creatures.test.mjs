@@ -10,7 +10,7 @@ import { ROOT, SOURCES, atlas, buildPage, creatureShapes, draw, openPage, receiv
 const X = creatureShapes();
 
 const load = (files, names) => new Function(files.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return {${names}}`)();
-const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf,creJolt,creMoment,creaturePeak,CRE_STRIKE");
+const S = load(["paths.js", "creature-sim.js"], "creatureHolds,creatureHome,newCreature,stepCreature,creatureCharge,creatureFire,creatureCalm,creatureRest,creatureLetGo,creatureReseat,creaturePoints,creatureAt,creatureSeated,creLimbs,creActsOf,creJolt,creMoment,creaturePeak,CRE_STRIKE,CRE_TAP");
 const P = load(["paths.js", "lists.js", "project.js"], "newProject,projectProblem,projectSettings,importLegacySettings,upgradeProject,creatures0,creatureKinds");
 const KINDS = P.creatureKinds, PLATED = KINDS.filter((k) => k !== "watcher");
 // Those that go forward with their act, some way or all of it; the others act where they are.
@@ -161,6 +161,8 @@ test("an act that waits for its moment stays drawn back, is strongest when it sh
   const c = S.newCreature(1), o = how(); run(c, 1, o); S.creatureCharge(c); run(c, .5, o); S.creatureFire(c, { delay: .3 }); S.creatureCalm(c); run(c, 1, o); assert.deepEqual([c.peaks, c.attack, c.waves.length], [0, null, 0]);
   // A new hold takes the charge over.
   S.creatureCharge(c); run(c, .3, o); S.creatureFire(c, { delay: .3 }); S.creatureCharge(c); run(c, .6, o); assert.equal(c.peaks, 0); assert.equal(c.charge, 1);
+  // A tap that follows a tap which still waits is a tap of its own: two short ones never add up to a hold, and so to an act.
+  for (const kind of KINDS) { const d = S.newCreature(1), k = how({ kind }); run(d, 1, k); S.creatureCharge(d); run(d, .15, k); assert.ok(d.charge < S.CRE_TAP); S.creatureFire(d, { strike: true, delay: .4 }); run(d, .1, k); const at = S.creatureAt(d); S.creatureCharge(d); S.stepCreature(d, 1 / 120, k); assert.ok(Math.hypot(S.creatureAt(d)[0] - at[0], S.creatureAt(d)[1] - at[1]) < 3, `${kind} jumps`); run(d, .15, k); assert.ok(d.charge < S.CRE_TAP, `${kind}: the second tap counts as a hold of ${d.charge}`); assert.equal(S.creatureFire(d, { strike: true }), true); run(d, .2, k); assert.ok(d.attack?.strike, kind); }
 });
 
 test("the acts that used to end at once are still seen at two thirds of their time", () => {
@@ -471,15 +473,20 @@ test("the body takes the first kick of a bar, the kick that ends a break and a d
   assert.equal(take(c, 12, { kick: 0 }), 0); assert.equal(take(c, 12.3), .7, "a bar whose first beat had no kick");
   // The kick that ends a break, and a drop: wherever in the bar, and stronger than any bar. A bar that begins within two beats after it goes without, the next one does not.
   for (const what of ["back", "drop"]) {
-    const d = S.newCreature(1); assert.equal(take(d, 4), .7); assert.ok(take(d, 6.5, { [what]: true }) > 1, what); assert.equal(take(d, 8), 0, "the bar after it"); assert.equal(take(d, 8.5), 0); assert.equal(take(d, 12), .7);
+    const d = S.newCreature(1); assert.equal(take(d, 4), .7); assert.ok(take(d, 7, { [what]: true }) > 1.25, what); assert.equal(take(d, 8), 0, "the bar after it"); assert.equal(take(d, 8.5), 0); assert.equal(take(d, 12), .7);
+    // Two beats are far enough, by the hundredth of a beat too: the kick comes back on a bar line, the drop is sure two beats later, and the next bar is taken.
+    const g = S.newCreature(1); assert.ok(take(g, 4.02, { back: true }) > 1.25); assert.ok(take(g, 6.03, { [what]: true }) > 1.25); assert.equal(take(g, 8.01), .7); assert.equal(take(g, 12), .7);
     const e = S.newCreature(1); assert.ok(take(e, 5.5, { [what]: true, kick: 0 }) > 1, "without a kick in that frame"); assert.equal(take(e, 8), .7, "two and a half beats after");
   }
   // “Beat 1” sets the clock back: it goes on from there. Out of sight or as another kind it starts anew.
   const f = S.newCreature(1); assert.equal(take(f, 20), .7); assert.ok(take(f, 30.5, { back: true }) > 1); assert.equal(take(f, 0), .7); assert.equal(take(f, 4), .7);
+  for (let b = 5; b < 32; b++) take(f, b); assert.equal(take(f, 32), .7, "a drop from before “Beat 1” takes no bar after it");
   for (const end of [S.creatureRest, S.creatureLetGo]) { const g = S.newCreature(1); take(g, 8); end(g); assert.equal(take(g, 8.2), .7); }
   // The first of sixteen beats is stronger, also when its kick is heard a little early.
-  const top = (beat) => { const k = S.newCreature(1), o = how({ kind: "skull", ...felt, beat }); S.stepCreature(k, 1 / 60, o); let most = 0; for (let i = 0; i < 30; i++) { S.stepCreature(k, 1 / 120, { ...o, kick: i ? 0 : 1 }); most = Math.max(most, S.creJolt(k)); } return most; };
+  const top = (beat, kick = 1, seed = 1) => { const k = S.newCreature(seed), o = how({ kind: "skull", ...felt, beat }); S.stepCreature(k, 1 / 60, o); let most = 0; for (let i = 0; i < 30; i++) { S.stepCreature(k, 1 / 120, { ...o, kick: i ? 0 : kick }); most = Math.max(most, S.creJolt(k)); } return most; };
   assert.ok(top(31.8) > 1.08 * top(27.8), `${top(31.8)} against ${top(27.8)}`); assert.ok(top(32.1) > 1.08 * top(28.1));
+  // A break that ends and a drop are stronger than the strongest bar, whatever the creature.
+  const event = take(S.newCreature(1), 21.5, { back: true }); for (let seed = 1; seed < 9; seed++) assert.ok(top(21.5, event, seed) > 1.01 * top(31.8, 1, seed), `seed ${seed}: ${top(21.5, event, seed)} against ${top(31.8, 1, seed)}`);
 });
 
 // A frame with a creature in a pose of its own.
@@ -514,9 +521,9 @@ test("with a creature on, Blackout is black, and the white mask and the outline 
   for (let i = 0; i < all[0].length; i += 4) if (all[0][i] + all[0][i + 1] + all[0][i + 2]) assert.fail("light in Blackout");
 });
 
-test("sound lights and stirs every creature", () => {
-  const all = draw(tree, KINDS.flatMap((k) => [posed(k), posed(k, { "creD.glow": 1 }), posed(k, { "creD.flutter": 1 })]), W).pictures;
-  KINDS.forEach((k, i) => { for (const [j, what] of [[1, "bass"], [2, "mids and highs"]]) assert.ok(changed(all[3 * i], all[3 * i + j]).length, `${k}: ${what}`); });
+test("the bass lights every creature, and the number that used to stir it with the mids and highs moves nothing", () => {
+  const all = draw(tree, KINDS.flatMap((k) => [posed(k), posed(k, { "creD.glow": 1 }), posed(k, { "creD.spare": 1 })]), W).pictures;
+  KINDS.forEach((k, i) => { assert.ok(changed(all[3 * i], all[3 * i + 1]).length, `${k}: bass`); assert.deepEqual(changed(all[3 * i], all[3 * i + 2]), [], `${k}: it shivers`); });
 });
 
 test("a kick is seen from afar: each creature moves by what its body can, and much of its light changes place", () => {
@@ -750,6 +757,8 @@ test("the page moves the body on the big moments only: the first kick of a bar, 
     // Without an input: on the first beat of each bar, counted from “Beat 1”, and on no other.
     await p.eval("at(8.5);0"); assert.ok(await p.eval("step(192)") > .4); assert.equal(await p.eval("beastie.kicks"), 2);
     await p.eval("at(8.5);0"); assert.equal(await p.eval("step(72)"), 0);
+    // After it was away, or behind a draft, it does not take the beats that went by meanwhile for one that has just come.
+    await p.eval("at(4.5);beat=8.6;0"); assert.equal(await p.eval("step(8)"), 0, "back in the picture just after a bar line");
     // With one, only what is heard counts, and of that the first kick at a bar line: from a quarter of a beat before it to three quarters after.
     await p.eval("demo=true;at(16.5);0"); assert.equal(await p.eval("step(192)"), 0);
     await p.eval("at(16.6);0"); assert.equal(await p.eval("step(60,[3,27,51])"), 0, "kicks in the middle of a bar");
@@ -763,6 +772,8 @@ test("the page moves the body on the big moments only: the first kick of a bar, 
     // Mids and highs light it, and move nothing of its body: no end of a limb trembles. A creature of its own, so that both poses come from the same life.
     await p.eval("window.pose=(kind,loud)=>{levels[1]=levels[2]=loud;beat=9.5;creFelt();const c=newCreature(3);for(let i=0;i<90;i++)stepCreature(c,1/60,{kind,mode:'manual',surface:'stage',size:100,speed:100,holds:creHolds,dir:[0,0],goal:null,gaze:[0,0],beat,tempo:150,...creFelt()});const out=[...creatureArt.draw(creList??=creatureList(creatureMesh()),kind,c,creRoutes)];levels[1]=levels[2]=0;return out};0");
     for (const kind of KINDS.filter((k) => k !== "watcher")) { const [quiet, loud] = await p.eval(`[pose('${kind}',0),pose('${kind}',.9)]`); assert.ok(quiet.length > 0); assert.deepEqual(loud, quiet, `the ${kind} trembles with the mids and highs`); }
+    // Nor do they reach the picture any other way: every number of its frame is as in silence.
+    const [still, noisy] = await p.eval("(()=>{const v=()=>JSON.stringify(creatureNumbers(false));levels[1]=levels[2]=0;const a=v();levels[1]=levels[2]=.9;const b=v();levels[1]=levels[2]=0;return [a,b]})()"); assert.ok(JSON.parse(still).creA[1] > 0, "it shows"); assert.equal(noisy, still, "the frame changes with the mids and highs");
     // “Audio reactive” and the slider switch it off; the slider also sets how much.
     await p.eval("creSet({sound:false});at(31.8);0"); assert.equal(await p.eval("step(20,[3])"), 0); await p.eval("creSet({sound:true,response:0});at(35.8);0"); assert.equal(await p.eval("step(20,[3])"), 0);
     await p.eval("$('creResp').value=50;$('creResp').oninput();at(39.8);0"); const half = await p.eval("step(20,[3])"); await p.eval("$('creResp').value=150;$('creResp').oninput();at(43.8);0"); const more = await p.eval("step(20,[3])"); assert.ok(half > .2 && more > 2.5 * half && more < 3.5 * half, `${half} ${more}`); assert.equal(await p.eval("$('creRespO').textContent"), "150%");

@@ -82,7 +82,7 @@ void bwatcher(inout vec4 c,vec2 p){
   float x=dot(q,dir),y=dot(q,vec2(-dir.y,dir.x)),u=clamp(x/len,0.,1.);
   if(x<-60.*s||x>len+40.*s||abs(y)>(150.+170.*max(abs(creP7.y),max(abs(creP7.z),abs(creP7.w))))*s)continue;
   // A long S between the body and the hold: the ends stay where they are, the middle sways and pulls straight with the effort.
-  float amp=(66.+24.*bwave(5.,float(i)*1.7)+16.*creD.z*bwave(37.,float(i)*2.3))*s*((i&1)==0?1.:-1.)*(1.-.7*creC.x)*sat(len/(330.*s));
+  float amp=(66.+24.*bwave(5.,float(i)*1.7))*s*((i&1)==0?1.:-1.)*(1.-.7*creC.x)*sat(len/(330.*s));
   // Every other limb is thrown the other way, and it swells where the kick is.
   float kick=bjolt(i,u),thrown=((i&1)==0?80.:-80.)*s*sat(len/(330.*s)),steeper=thrown*(bjolt(i,min(1.,u+.05))-bjolt(i,max(0.,u-.05)))*10.;amp+=thrown*(kick+.4*creP6.w);
   float bend=amp*sin(TAU*u)*sin(PI*u),slope=(amp*(TAU*cos(TAU*u)*sin(PI*u)+PI*sin(TAU*u)*cos(PI*u))+steeper*sin(TAU*u)*sin(PI*u))/len;
@@ -109,13 +109,9 @@ void bwatcher(inout vec4 c,vec2 p){
   bput(c,col,bmask(dist));
  }
 }
-// The plates at this pixel, in their own colours with a little of the scene in them; sound lights them from inside.
-vec4 bplate(vec2 uv0){
- // Mids and highs stir them: a small shiver runs through the picture. The four texels are mixed here, as the picture is not filtered.
- vec4 c;vec2 at=gl_FragCoord.xy-.5+creD.z*1.8*bScale/bAA*vec2(sin(uv0.y*50.+bwave(37.,0.)*2.),sin(uv0.x*70.+bwave(31.,1.)*2.)),part=fract(at);
- ivec2 lo=ivec2(floor(at)),end=ivec2(resolution)-1;
- if(creD.z<=0.)c=texelFetch(plates,ivec2(gl_FragCoord.xy),0);
- else c=mix(mix(texelFetch(plates,clamp(lo,ivec2(0),end),0),texelFetch(plates,clamp(lo+ivec2(1,0),ivec2(0),end),0),part.x),mix(texelFetch(plates,clamp(lo+ivec2(0,1),ivec2(0),end),0),texelFetch(plates,clamp(lo+1,ivec2(0),end),0),part.x),part.y);
+// The plates at this pixel, in their own colours with a little of the scene in them; the bass lights them from inside. Sound moves nothing of them: they do not shiver with the mids and highs.
+vec4 bplate(){
+ vec4 c=texelFetch(plates,ivec2(gl_FragCoord.xy),0);
  vec3 own=c.rgb;own=mix(own,bTint*dot(own,vec3(.3,.59,.11))*1.6,.16);c.rgb=own*(1.+.5*creD.y);return c;
 }
 // The cut of the Mantis: two lines cross at creP1.xy, and the four pieces of the picture between them move apart by creP1.z. light: how bright what shows in the gaps is; the pieces have their light already.
@@ -143,8 +139,8 @@ void main(){
  if(creD.w!=0.)bTint=bturn(bTint,-creD.w);
  vec4 c=vec4(0.),under=vec4(0.);
  // creP8.z says that there are plates over the Watcher. Its eye looks through them.
- if(creA.x<1.5){bwatcher(c,uv0*vec2(1920.,1080.));if(creP8.z>.5){vec4 over=bplate(uv0);c=over+c*(1.-over.a);}bstare(c,uv0*vec2(1920.,1080.));}
- else{c=bplate(uv0);if(creP1.w>0.)under=vec4(bcut(uv0*vec2(1920.,1080.),creD.x*vig*show.w),1.)*creP1.w*creA.y;}
+ if(creA.x<1.5){bwatcher(c,uv0*vec2(1920.,1080.));if(creP8.z>.5){vec4 over=bplate();c=over+c*(1.-over.a);}bstare(c,uv0*vec2(1920.,1080.));}
+ else{c=bplate();if(creP1.w>0.)under=vec4(bcut(uv0*vec2(1920.,1080.),creD.x*vig*show.w),1.)*creP1.w*creA.y;}
  if(creD.w!=0.)c.rgb=bturn(c.rgb,creD.w);
  if(c.a>0.)frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;
  frag+=under*(1.-frag.a);
