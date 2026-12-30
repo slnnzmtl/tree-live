@@ -90,7 +90,7 @@ const backReactNow=()=>back.snd?back.sets[back.mode][4]/100:0;
 function backLive(){
  const t=backDur?backFade/backDur:0,w=t*t*(3-2*t),now=back.sets[back.mode],old=back.sets[backPrev],L=i=>now[i]+(old[i]-now[i])*w;
  const a=now[6]/360+backTurn[back.mode],b=old[6]/360+backTurn[backPrev],arc=((b-a+.5)%1+1)%1-.5;
- return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain,speed:L(1)/100*backRate,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
+ return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain*stageNow.back.gain,speed:L(1)/100*backRate*stageNow.back.speed,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100*stageNow.back.scale,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
 }
 const backFlight=()=>[backFlown[back.mode],backFlown[backPrev],+(back.sets[back.mode][8]>0),+(back.sets[backPrev][8]>0)];
 // A motion shape only leans on the background's pace: half as far as on the tree's and never backwards.
@@ -112,7 +112,7 @@ function backAdvance(db,dt){
  backPairHue=((backPairHue+turn*(fd>0?1-Math.exp(-db*3/fd):1))%360+540)%360-180;
  backTime+=dt*backLive().speed;
  // “Flight”: how far each background on screen has flown towards the viewer, at its own speed and flight sliders.
- for(const i of new Set([back.mode,backPrev]))backFlown[i]+=dt*back.sets[i][1]/100*back.sets[i][8]/100*backRate;
+ for(const i of new Set([back.mode,backPrev]))backFlown[i]+=dt*back.sets[i][1]/100*back.sets[i][8]/100*backRate*stageNow.back.speed;
  // Each preset keeps its own spin angle, in turns; a spin of zero stands it upright again.
  for(const i of new Set([back.mode,backPrev])){const spin=back.sets[i][7];backTurn[i]=spin?((backTurn[i]+dt*spin/100*.05*backRate)%1+1)%1:0}
 }

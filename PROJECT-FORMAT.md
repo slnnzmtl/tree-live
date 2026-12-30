@@ -120,6 +120,8 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 
 `parts`: `tree` and `circles`, each shown or not.
 
+`stage`, optional: “Stage response”, how far the tree and the background answer the music together, above 0 and up to 100 percent. Missing: 0. An older Tree Live opens the file without it and drops it when it saves.
+
 `creatures`, optional: the creature over the tree. A show whose creature is off and as the program starts it has no such field, and a file without it always opens with the creature off. The version stays: an older Tree Live opens the file without its creature, and drops it when it saves.
 
 | Field | |

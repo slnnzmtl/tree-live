@@ -627,6 +627,10 @@ body.dark:not(.editing) #outTag{display:none}.dark .monitor{border-color:#c8372c
 <div id="listeners"></div>
 <p class="note">Click a row to go to its settings. Audio reaction works without auto.</p>
 </div>
+<div class="blk"><h3>Whole stage</h3>
+<label class="sl"><span>Stage response</span><output id="stageRespO"></output><input id="stageResp" type="range" min="0" max="100" value="0" aria-label="Stage response"></label>
+<p class="note">Tree and background answer the music together: a kick, a break, the tension before a drop, the drop, and the act of the creature. An experiment, off at 0%.</p>
+</div>
 </div>
 
 <div id="outPane" class="pane" role="tabpanel" aria-labelledby="outPaneTab" hidden>
@@ -997,6 +1001,8 @@ const later=(key,check)=>(v,at)=>v===undefined?creatures0()[key]:check(v,at);
 // How far a kick moves it is the one thing a new show starts with and an older file does not get: it would look different.
 const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo,color:later('color',oneOf(creatureColors)),hue:later('hue',inRange(...creatureRanges.hue)),onBeat:later('onBeat',yesNo),hitsTree:later('hitsTree',yesNo),mood:later('mood',oneOf(creatureMoods)),acts:later('acts',oneOf(creatureActs)),response:(v,at)=>v===undefined?0:inRange(...creatureRanges.response)(v,at)});
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
+// “Stage response”: a show without it, at 0, has no field.
+const stageShape=inRange(0,100),putStage=(show,v)=>{if(v)show.stage=v;else delete show.stage};
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
@@ -1008,7 +1014,7 @@ const showShape={
 };
 const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));return s}
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));if(v.stage!==undefined)putStage(s,stageShape(v.stage,at+'.stage'));return s}
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
@@ -1073,7 +1079,7 @@ function projectSettings(p){
  const {scene,sliders,tree,background,accents,parts}=p.show,{vignette,...rest}=sliders,{route,own,...values}=treeTo(tree);
  return {version:'TreeLive-2',values:Object.fromEntries(Object.entries({...rest,...values}).map(([k,v])=>[k,String(v)])),vignette,route,scene,
   auto:{seq:tree.seq,mod:tree.mod,profile:tree.profile,dirty:tree.dirty,manual:treeTo(tree.manual),sound:tree.sound,...(own?{own}:{})},
-  back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles},...(p.show.creatures?{creatures:{...p.show.creatures}}:{})}
+  back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles},...(p.show.creatures?{creatures:{...p.show.creatures}}:{}),...(p.show.stage?{stage:p.show.stage}:{})}
 }
 // A settings file of 2.0 or older, checked: its values and the state of the tree's automation. Its blocks for the background, accents, circles and parts have checks of their own.
 function readSettings(o){
@@ -1099,6 +1105,7 @@ function importLegacySettings(file,project){
  take(validFx(o.fx),()=>{const {entry,rate,duty,dark,color,layer}=o.fx;show.accents={entry,rate,duty,dark,color,layer}});
  take(validParts(o.parts),()=>show.parts={tree:o.parts.tree,circles:o.parts.orbs});
  take(validCreatures(o.creatures),()=>putCreatures(show,creaturesShape(o.creatures,'creatures')));
+ putStage(show,validStage(o.stage)?o.stage:0);
  take(validOrbs(o.orbs),()=>{
   let c=orbUpgrade(o.orbs);
   // Four circles are from before the crowns became circles: the first two of the project stay in front of them.
@@ -1199,6 +1206,7 @@ function validBack(o){
  }catch{return false}
 }
 const validFx=o=>{try{fxUpgrade(o);return Object.keys(fxChoices).every(k=>fxChoices[k].includes(o[k]))&&[o.duty,o.dark].every(Number.isFinite)&&o.duty>=5&&o.duty<=90&&o.dark>=0&&o.dark<=100}catch{return false}};
+const validStage=v=>Number.isFinite(v)&&v>=0&&v<=100;
 const validCreatures=o=>{try{creaturesShape(o,'creatures');return true}catch{return false}};
 const validParts=o=>{try{return typeof o.tree==='boolean'&&typeof o.orbs==='boolean'}catch{return false}};
 const validOrbs=o=>{try{if(o.move===undefined)o.move=40;if(o.shade===undefined)o.shade=0;const n=o.six===true?6:4;if(o.six!==undefined&&o.six!==true)return false;if(!(Number.isFinite(o.shade)&&o.shade>=0&&o.shade<=100))return false;return Number.isFinite(o.move)&&o.move>=0&&o.move<=100&&Number.isInteger(o.count)&&o.count>=0&&o.count<=n&&Number.isFinite(o.size)&&o.size>=50&&o.size<=150&&Array.isArray(o.manual)&&o.manual.length===n&&o.manual.every(p=>p===null||(Array.isArray(p)&&(p.length===3||p.length===4)&&p.every(Number.isFinite)&&p.slice(2).every(r=>r>=30&&r<=500)))}catch{return false}};
@@ -3164,12 +3172,12 @@ function advance(db,dt,dbc=db){
  // Sound works apart from automation: mids turn the hue here, bass pushes the scene clock below, and the picture's brightness follows the levels in the shader.
  // modTurn is the hue without the sound, for the dot on the bar.
  rate+=(r-rate)*s;modGain+=(g-modGain)*s;modHue+=(h+60*levels[1]*k-modHue)*s;modTurn+=(h-modTurn)*s;
- tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k);drift+=dt*.2*rate*num('speed')/100;
+ tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k)*stageNow.tree.pace;drift+=dt*.2*rate*num('speed')/100*stageNow.tree.pace;
  if(uiNow){const w=(tMod?x*100:0).toFixed(1);if(w!==progShown){progShown=w;$('progress').style.width=w+'%'}}
 }
 function config(){
  let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String(vals[id]);
- return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts},...(creSaved()?{creatures:creSaved()}:{})}
+ return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts},...(creSaved()?{creatures:creSaved()}:{}),...(num('stageResp')?{stage:num('stageResp')}:{})}
 }
 function applyConfig(o){
  const s=readSettings(o),v=s.values;dropCues();
@@ -3179,13 +3187,13 @@ function applyConfig(o){
  // The strobe goes off with every loaded file, whatever its accents hold.
  fxs.strobe=strobeHold=false;fxShow();
  if(o.fx)applyFx(o.fx);
- if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);if(validCreatures(o.creatures))applyCreatures(creaturesShape(o.creatures,'creatures'));
+ if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);if(validCreatures(o.creatures))applyCreatures(creaturesShape(o.creatures,'creatures'));setStage(validStage(o.stage)?o.stage:0);
  tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
  route=o.route.slice();treeOwn=s.own;item=-1;phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
 }
 // The file holds the show, so its circles are those on the output, not the ones of a draft.
-$('saveSet').onclick=()=>{const o=config();o.creatures={...cre};Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
+$('saveSet').onclick=()=>{const o=config();o.creatures={...cre};o.stage=num('stageResp');Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
 $('readSet').onchange=e=>openInput(e.target);
 resetRoute();
 
@@ -3281,7 +3289,7 @@ const backReactNow=()=>back.snd?back.sets[back.mode][4]/100:0;
 function backLive(){
  const t=backDur?backFade/backDur:0,w=t*t*(3-2*t),now=back.sets[back.mode],old=back.sets[backPrev],L=i=>now[i]+(old[i]-now[i])*w;
  const a=now[6]/360+backTurn[back.mode],b=old[6]/360+backTurn[backPrev],arc=((b-a+.5)%1+1)%1-.5;
- return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain,speed:L(1)/100*backRate,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
+ return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain*stageNow.back.gain,speed:L(1)/100*backRate*stageNow.back.speed,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100*stageNow.back.scale,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
 }
 const backFlight=()=>[backFlown[back.mode],backFlown[backPrev],+(back.sets[back.mode][8]>0),+(back.sets[backPrev][8]>0)];
 // A motion shape only leans on the background's pace: half as far as on the tree's and never backwards.
@@ -3303,7 +3311,7 @@ function backAdvance(db,dt){
  backPairHue=((backPairHue+turn*(fd>0?1-Math.exp(-db*3/fd):1))%360+540)%360-180;
  backTime+=dt*backLive().speed;
  // “Flight”: how far each background on screen has flown towards the viewer, at its own speed and flight sliders.
- for(const i of new Set([back.mode,backPrev]))backFlown[i]+=dt*back.sets[i][1]/100*back.sets[i][8]/100*backRate;
+ for(const i of new Set([back.mode,backPrev]))backFlown[i]+=dt*back.sets[i][1]/100*back.sets[i][8]/100*backRate*stageNow.back.speed;
  // Each preset keeps its own spin angle, in turns; a spin of zero stands it upright again.
  for(const i of new Set([back.mode,backPrev])){const spin=back.sets[i][7];backTurn[i]=spin?((backTurn[i]+dt*spin/100*.05*backRate)%1+1)%1:0}
 }
@@ -5744,6 +5752,37 @@ function creatureNumbers(clean){
  creThings=creatureArt.draw(creList??=creatureList(creatureMesh()),creShown,c,creRoutes);return Object.assign(out,creatureArt.extra(creShown,c,cre.surface==='wood',creThings.length>0))
 }
 creShow();
+// How the tree and the background answer what the music engine hears (music.js) and what the creature does. Numbers in, numbers out: at 0 every factor is exactly 1.
+const newStage=()=>({hush:0,swell:0,blow:0,push:0,held:0,strike:false,tree:{gain:1,pace:1},back:{gain:1,speed:1,scale:1}});
+/**
+ * One frame. s changes; s.strike is true on the frame that sets off the impulse of the tree.
+ * how: {music: as musicTake() gives it, or null without an input; amount 0-1; act 0-1: how much the creature charges or acts; dt: seconds; tree, back: whether each reacts to sound}
+ */
+function stageStep(s,{music,amount,act,dt,tree=true,back=true}){
+ const heard=music&&music.state!=='none',ease=(from,to,seconds)=>{const v=from+(to-from)*(1-Math.exp(-dt/seconds));return Math.abs(v-to)<.001?to:v};
+ // A break sinks over its first 8 beats; the music back again lifts it at once. Tension stays over a kick, so it is eased slowly.
+ const hush=heard&&music.state==='break'?Math.min(1,music.stateBeats/8):0;
+ s.hush=ease(s.hush,hush,hush<s.hush?.1:.3);
+ const swell=heard?music.tension:0;s.swell=ease(s.swell,swell,swell<s.swell?.2:.5);
+ const dropped=!!(heard&&amount&&music.events.dropCandidate);s.strike=dropped&&tree;
+ // The expansion is there after some 80 ms and gone after a second and a half.
+ s.blow=dropped?1:ease(s.blow,0,.32);s.push=ease(s.push,s.blow,.04);
+ s.held=ease(s.held,act,act>s.held?.12:.3);
+ const kick=heard?Math.min(1,music.kickEnvelope):0,t=tree?amount:0,b=back?amount:0;
+ s.tree={gain:(1+.22*kick*t)*(1+.35*s.swell*t),pace:1-.5*s.hush*t};
+ // The dark behind the creature is not a reaction to sound: it has no part in “Audio reactive”.
+ s.back={gain:(1-.2*kick*b)*(1-.35*s.hush*b)*(1-.6*s.held*amount),speed:(1-.55*s.hush*b)*(1+1.5*s.push*b),scale:(1-.14*s.swell*b)*(1+.42*s.push*b)};
+ return s
+}
+// The page's side.
+let stageNow=newStage();
+/** Once a frame, not while paused. A creature that shows dims the background as far as it is drawn back, and all through its act; a strike does it by half. */
+function stageFrame(dt){
+ const amount=num('stageResp')/100,a=beastie.attack,act=creLevel*Math.max(beastie.charge,a?a.strike?.5:1:0);
+ stageStep(stageNow,{music:sharp||native||demo?music:null,amount,act,dt,tree:tSnd,back:back.snd});if(stageNow.strike)drop=1
+}
+function setStage(v){$('stageResp').value=v;$('stageResp').oninput()}
+{const s=$('stageResp');s.title='Double-click to reset';s.oninput=()=>$('stageRespO').textContent=s.value+'%';s.onchange=()=>s.blur();s.ondblclick=()=>setStage(0);s.oninput()}
 
 // A still of each scene and each background on its pad, as it looks on this tree: made again when the map or the circles on the output change, one at a time, into a small picture of its own. The output's picture is drawn before and is not touched.
 const STILL_W=192,STILL_H=108,stillPads=[...buttons,...backPads].map(b=>b.querySelector('.still').getContext('2d'));
@@ -6355,7 +6394,7 @@ function frame(now){
  soundFrame(real,now);
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
- creatureFrame(dt,!paused);
+ creatureFrame(dt,!paused);if(!paused)stageFrame(dt);
  const span=treeSpan(),at=Math.floor(phrase)%span;
  const uiKey=at+'/'+span;
  if(uiKey!==uiShown){
@@ -6372,7 +6411,7 @@ function frame(now){
  const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
-  knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
+  knobs:{gain:num('gain')/100*modGain*stageNow.tree.gain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
   audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
   show:{scene,mix,white,master:outLevel(white)},

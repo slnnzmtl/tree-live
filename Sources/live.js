@@ -361,6 +361,7 @@ function fft(dt){
 /*include:creature-mesh.js*/
 /*include:creature-art.js*/
 /*include:creatures.js*/
+/*include:stage.js*/
 
 /*include:stills.js*/
 /*include:look.js*/
@@ -419,7 +420,7 @@ function frame(now){
  soundFrame(real,now);
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
- creatureFrame(dt,!paused);
+ creatureFrame(dt,!paused);if(!paused)stageFrame(dt);
  const span=treeSpan(),at=Math.floor(phrase)%span;
  const uiKey=at+'/'+span;
  if(uiKey!==uiShown){
@@ -436,7 +437,7 @@ function frame(now){
  const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
-  knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
+  knobs:{gain:num('gain')/100*modGain*stageNow.tree.gain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
   audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
   show:{scene,mix,white,master:outLevel(white)},

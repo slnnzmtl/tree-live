@@ -77,7 +77,7 @@ test("sliders can be pinned to Quick Mix, moved and taken out, and the choice is
   // Everything pinned still fits the lowest window.
   await p.width(1280, 720);
   await p.eval("setMix([...mixBars.keys()]);0");
-  assert.equal((await quick()).length, 28);
+  assert.equal((await quick()).length, 29);
   assert.deepEqual(await p.eval("[$('details').getBoundingClientRect().bottom<=innerHeight,document.documentElement.scrollHeight<=innerHeight]"), [true, true]);
   await p.eval("$('mixReset').click()");
   assert.deepEqual(await quick(), start);

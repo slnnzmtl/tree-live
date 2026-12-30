@@ -84,6 +84,8 @@ const later=(key,check)=>(v,at)=>v===undefined?creatures0()[key]:check(v,at);
 // How far a kick moves it is the one thing a new show starts with and an older file does not get: it would look different.
 const creaturesShape=fields({on:yesNo,kind:is('text of 1 to 40 characters',v=>typeof v==='string'&&v.trim().length>0&&v.length<=40),mode:oneOf(creatureModes),surface:oneOf(creatureSurfaces),size:inRange(...creatureRanges.size),speed:inRange(...creatureRanges.speed),gain:inRange(...creatureRanges.gain),sound:yesNo,color:later('color',oneOf(creatureColors)),hue:later('hue',inRange(...creatureRanges.hue)),onBeat:later('onBeat',yesNo),hitsTree:later('hitsTree',yesNo),mood:later('mood',oneOf(creatureMoods)),acts:later('acts',oneOf(creatureActs)),response:(v,at)=>v===undefined?0:inRange(...creatureRanges.response)(v,at)});
 const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures0()))show.creatures=c;else delete show.creatures;return show};
+// “Stage response”: a show without it, at 0, has no field.
+const stageShape=inRange(0,100),putStage=(show,v)=>{if(v)show.stage=v;else delete show.stage};
 const showShape={
  scene:whole(0,names.length-1),
  sliders:fields({...Object.fromEntries(sliderIds.map(k=>[k,inRange(...ranges[k])])),vignette:inRange(0,100)}),
@@ -95,7 +97,7 @@ const showShape={
 };
 const projectShape=fields({
  format:oneOf(['treelive']),version:oneOf([PROJECT_VERSION]),id:is('8 to 64 letters, digits or dashes',v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,64}$/.test(v)),name:label(1),
- output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));return s}
+ output:fields({width:oneOf([OUTPUT[0]]),height:oneOf([OUTPUT[1]])}),photo:orNull(photoShape),mask:maskShape,draft:orNull(draftShape),circles:circlesShape,show:(v,at)=>{const s=fields(showShape)(v,at);if(v.banks!==undefined){const l=banksShape(v.banks,at+'.banks');if(l.length)s.banks=l}if(v.creatures!==undefined)putCreatures(s,creaturesShape(v.creatures,at+'.creatures'));if(v.stage!==undefined)putStage(s,stageShape(v.stage,at+'.stage'));return s}
 });
 // The same check, with a message that says which file is at fault.
 function readShape(p,what){try{return projectShape(p,'')}catch(e){throw Error('This '+what+' is damaged: '+e.message)}}
@@ -160,7 +162,7 @@ function projectSettings(p){
  const {scene,sliders,tree,background,accents,parts}=p.show,{vignette,...rest}=sliders,{route,own,...values}=treeTo(tree);
  return {version:'TreeLive-2',values:Object.fromEntries(Object.entries({...rest,...values}).map(([k,v])=>[k,String(v)])),vignette,route,scene,
   auto:{seq:tree.seq,mod:tree.mod,profile:tree.profile,dirty:tree.dirty,manual:treeTo(tree.manual),sound:tree.sound,...(own?{own}:{})},
-  back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles},...(p.show.creatures?{creatures:{...p.show.creatures}}:{})}
+  back:backTo(background),fx:{...accents,strobe:false},orbs:{...clone(p.circles),six:true},parts:{tree:parts.tree,orbs:parts.circles},...(p.show.creatures?{creatures:{...p.show.creatures}}:{}),...(p.show.stage?{stage:p.show.stage}:{})}
 }
 // A settings file of 2.0 or older, checked: its values and the state of the tree's automation. Its blocks for the background, accents, circles and parts have checks of their own.
 function readSettings(o){
@@ -186,6 +188,7 @@ function importLegacySettings(file,project){
  take(validFx(o.fx),()=>{const {entry,rate,duty,dark,color,layer}=o.fx;show.accents={entry,rate,duty,dark,color,layer}});
  take(validParts(o.parts),()=>show.parts={tree:o.parts.tree,circles:o.parts.orbs});
  take(validCreatures(o.creatures),()=>putCreatures(show,creaturesShape(o.creatures,'creatures')));
+ putStage(show,validStage(o.stage)?o.stage:0);
  take(validOrbs(o.orbs),()=>{
   let c=orbUpgrade(o.orbs);
   // Four circles are from before the crowns became circles: the first two of the project stay in front of them.
@@ -286,6 +289,7 @@ function validBack(o){
  }catch{return false}
 }
 const validFx=o=>{try{fxUpgrade(o);return Object.keys(fxChoices).every(k=>fxChoices[k].includes(o[k]))&&[o.duty,o.dark].every(Number.isFinite)&&o.duty>=5&&o.duty<=90&&o.dark>=0&&o.dark<=100}catch{return false}};
+const validStage=v=>Number.isFinite(v)&&v>=0&&v<=100;
 const validCreatures=o=>{try{creaturesShape(o,'creatures');return true}catch{return false}};
 const validParts=o=>{try{return typeof o.tree==='boolean'&&typeof o.orbs==='boolean'}catch{return false}};
 const validOrbs=o=>{try{if(o.move===undefined)o.move=40;if(o.shade===undefined)o.shade=0;const n=o.six===true?6:4;if(o.six!==undefined&&o.six!==true)return false;if(!(Number.isFinite(o.shade)&&o.shade>=0&&o.shade<=100))return false;return Number.isFinite(o.move)&&o.move>=0&&o.move<=100&&Number.isInteger(o.count)&&o.count>=0&&o.count<=n&&Number.isFinite(o.size)&&o.size>=50&&o.size<=150&&Array.isArray(o.manual)&&o.manual.length===n&&o.manual.every(p=>p===null||(Array.isArray(p)&&(p.length===3||p.length===4)&&p.every(Number.isFinite)&&p.slice(2).every(r=>r>=30&&r<=500)))}catch{return false}};

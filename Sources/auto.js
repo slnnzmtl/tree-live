@@ -229,12 +229,12 @@ function advance(db,dt,dbc=db){
  // Sound works apart from automation: mids turn the hue here, bass pushes the scene clock below, and the picture's brightness follows the levels in the shader.
  // modTurn is the hue without the sound, for the dot on the bar.
  rate+=(r-rate)*s;modGain+=(g-modGain)*s;modHue+=(h+60*levels[1]*k-modHue)*s;modTurn+=(h-modTurn)*s;
- tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k);drift+=dt*.2*rate*num('speed')/100;
+ tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k)*stageNow.tree.pace;drift+=dt*.2*rate*num('speed')/100*stageNow.tree.pace;
  if(uiNow){const w=(tMod?x*100:0).toFixed(1);if(w!==progShown){progShown=w;$('progress').style.width=w+'%'}}
 }
 function config(){
  let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String(vals[id]);
- return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts},...(creSaved()?{creatures:creSaved()}:{})}
+ return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts},...(creSaved()?{creatures:creSaved()}:{}),...(num('stageResp')?{stage:num('stageResp')}:{})}
 }
 function applyConfig(o){
  const s=readSettings(o),v=s.values;dropCues();
@@ -244,12 +244,12 @@ function applyConfig(o){
  // The strobe goes off with every loaded file, whatever its accents hold.
  fxs.strobe=strobeHold=false;fxShow();
  if(o.fx)applyFx(o.fx);
- if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);if(validCreatures(o.creatures))applyCreatures(creaturesShape(o.creatures,'creatures'));
+ if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);if(validCreatures(o.creatures))applyCreatures(creaturesShape(o.creatures,'creatures'));setStage(validStage(o.stage)?o.stage:0);
  tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
  route=o.route.slice();treeOwn=s.own;item=-1;phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
 }
 // The file holds the show, so its circles are those on the output, not the ones of a draft.
-$('saveSet').onclick=()=>{const o=config();o.creatures={...cre};Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
+$('saveSet').onclick=()=>{const o=config();o.creatures={...cre};o.stage=num('stageResp');Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
 $('readSet').onchange=e=>openInput(e.target);
 resetRoute();
