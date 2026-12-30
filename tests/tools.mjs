@@ -105,6 +105,8 @@ const BRIDGE = `window.sent=[];window.webkit={messageHandlers:{tree:{postMessage
   window.sent.push(m);if(window.sent.length>200)window.sent.shift();
   if(m.kind==='start')setTimeout(()=>syphonState(true,'Syphon'),0);
   if(m.kind==='frame')setTimeout(()=>frameAck(),0);
+  // window.slow: the test answers for the maps itself.
+  if(m.kind==='atlas'&&!window.slow)setTimeout(()=>mapReady(m.no),0);
 }}}};`;
 
 const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&mapData&&frameTotal>1";

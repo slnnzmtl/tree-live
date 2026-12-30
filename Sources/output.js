@@ -61,7 +61,7 @@ if(bridge){
  $('syphon').onclick=()=>{stopping=syphon&&!lost;$('syphon').disabled=true;bridge.postMessage({kind:stopping?'stop':'start'})};
  window.syphonState=(on,msg)=>{
   const was=syphon||!!lost;syphon=on;sending=false;unanswered=0;$('syphon').disabled=false;
-  farMap=null;farMaps.clear();if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
+  farMaps.clear();farFrom=farNo;if(mapNext)putAir(mapNext);if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
   stopping=false
  };
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
@@ -73,12 +73,16 @@ if(bridge){
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
  projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
 };
-// The app could not read the map it was sent. It goes on with the one before.
-// The palms of a frame belong to the map the app draws them on. That is a moment behind this page after “Apply”, as the app has to unpack it first: it says when it has.
-let farMap=null;const farMaps=new Map;let farNo=0;
-window.mapReady=n=>{farMap=farMaps.get(n)??farMap;for(const k of farMaps.keys())if(k<=n)farMaps.delete(k)};
-const palmsFar=()=>farMap?.grove?palmNumbers(farMap,airTable(),palmWhite,palmStrobe):null;
-window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
+// The numbers of the maps that were sent since Syphon was switched on, and those maps. The app says when it has unpacked one; the page then goes over to it, and the app with the first frame that names it.
+// They go on from the clock, eight a second: a page that was loaded again must not start below what the app has had.
+const farMaps=new Map;let farNo=Math.floor((Date.now()-Date.UTC(2026,0))/125),farFrom=farNo;
+window.mapReady=n=>{
+ const got=farMaps.get(n);if(!got||!mapNext)return;
+ // While a mask is dragged each map is late by one: the newest that is there is shown, and the next one after it. One of another mode or project is not.
+ if(got.map===mapNext||got.mode===onDraft()&&n>(mapData.no??0)&&got.map.venue===mapNext.venue){const next=mapNext===got.map?null:mapNext;putAir(got.map);mapNext=next}
+};
+// The app could not read a map. It goes on with the one before, and so does the page.
+window.mapRefused=n=>{if(n===undefined||mapNext?.no===n)mapNext=null;say('The output could not read this map and keeps the last good map. Change the map and send it again.')};
 const SILENT='Syphon stopped answering.';
 // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
 // The shapes of the creatures go to the app once, before its first map; a frame then brings only the list of what goes where.
@@ -87,5 +91,5 @@ function base64(numbers){const b=new Uint8Array(numbers.buffer,numbers.byteOffse
 function sendFrame(v,now){
  if(!syphon||sending&&now-sentAt<=250)return;
  if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
- sending=true;sentAt=now;const P=palmsFar(v);bridge.postMessage({kind:'frame',v,...(creThings.length?{plates:base64(creThings)}:{}),...(venue?{venue:mapData.venue??0}:{}),...(P?{palms:base64(P)}:{})})
+ sending=true;sentAt=now;const P=palmNumbers(mapData,mapData.table,palmWhite,palmStrobe);bridge.postMessage({kind:'frame',v,map:mapData.no,...(creThings.length?{plates:base64(creThings)}:{}),...(venue?{venue:mapData.venue??0}:{}),...(P?{palms:base64(P)}:{})})
 }

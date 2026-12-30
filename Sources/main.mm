@@ -9,6 +9,7 @@
 #include <vector>
 #include <cmath>
 #include "render.hpp"
+#include "maps.hpp"
 #include <dlfcn.h>
 #include <zlib.h>
 #include <fstream>
@@ -56,7 +57,7 @@ static Class sourceClass(){
  CGLContextObj context;
  Engine engine;
  LiveServer *server;
- BOOL hasMap;int venue; // the project the map belongs to, as the page counts them where palms are
+ struct Unpacked{std::shared_ptr<std::vector<unsigned char>> atlas,permit,look,info;bool palms;int venue;};Maps<Unpacked> maps;BOOL hasMap;int venue; // the project the map belongs to, as the page counts them where palms are
  id activity;
  BOOL outputWanted,audioWanted,restoring,asking,quitAfterSave,pageReady;
  int scrollKind;
@@ -157,7 +158,7 @@ static Class sourceClass(){
 }
 -(void)shutdown{
  if(context)CGLSetCurrentContext(context);
- [server stop];server=nil;hasMap=NO;venue=0;
+ [server stop];server=nil;hasMap=NO;venue=0;maps.clear();
  if(context){CGLSetCurrentContext(NULL);CGLReleaseContext(context);context=NULL;}
  engine=Engine();
 }
@@ -205,8 +206,8 @@ static bool inflated(id text,std::vector<unsigned char>&to,size_t size){
  dispatch_async(self->renderQueue,^{
   if(!self->server)return;
   // The last good map stays on the output. Only when there is none yet is there nothing to show.
-  if(fault){if(self->hasMap)[self send:@"mapRefused" args:@[]];else{[self shutdown];[self state:NO text:fault];}return;}
-  CGLSetCurrentContext(self->context);self->engine.update(bytes->data());if(palms)self->engine.palms(permit->data(),look->data(),info->data());else self->engine.palms();self->hasMap=YES;self->venue=from;CGLSetCurrentContext(NULL);
+  if(fault){if(self->hasMap)[self send:@"mapRefused" args:@[@(no)]];else{[self shutdown];[self state:NO text:fault];}return;}
+  self->maps.add(no,{bytes,permit,look,info,(bool)palms,from});self->hasMap=YES;
   if(no)[self send:@"mapReady" args:@[@(no)]];
  });
  }});
@@ -222,12 +223,15 @@ static bool inflated(id text,std::vector<unsigned char>&to,size_t size){
  auto numbers=[&](NSString*name)->NSData*{return [msg[name] isKindOfClass:NSString.class]?[[NSData alloc]initWithBase64EncodedString:msg[name] options:0]:nil;};
  if([kind isEqual:@"shapes"]){NSData*d=numbers(@"data");if(!engine.shapes((const float*)d.bytes,d.length/sizeof(float)))NSLog(@"The shapes of the creatures could not be read.");}
  if([kind isEqual:@"frame"]&&hasMap&&[msg[@"v"] count]==FRAME_SIZE){
+ // The map goes over with the first frame that was made for it. A frame of a map that is not here is not drawn, unless it is black: that never waits.
+ bool here=maps.take([msg[@"map"] intValue],[&](const Unpacked&m){engine.update(m.atlas->data());if(m.palms)engine.palms(m.permit->data(),m.look->data(),m.info->data());else engine.palms();venue=m.venue;});
+ if(here||[msg[@"v"][F_show_master] floatValue]<=0){
  float v[FRAME_SIZE];for(int i=0;i<FRAME_SIZE;i++)v[i]=[msg[@"v"][i] floatValue];
  // The map of this project is not here yet, or was refused: nothing of the one before may be seen.
  if([msg[@"venue"] intValue]!=venue)v[F_show_master]=0;
  NSData*list=numbers(@"plates"),*palms=v[F_show_master]>0?numbers(@"palms"):nil;engine.draw(v,(const float*)list.bytes,list.length/sizeof(float),(const float*)palms.bytes,palms.length/sizeof(float));rendered++;glBindFramebuffer(GL_FRAMEBUFFER,0);
  [server publishFrameTexture:engine.output textureTarget:GL_TEXTURE_2D imageRegion:NSMakeRect(0,0,1920,1080) textureDimensions:NSMakeSize(1920,1080) flipped:NO];glFlush();
- }
+ }}
  }
  }@catch(NSException*e){[self shutdown];[self state:NO text:e.reason?:@"Syphon error"];}
  CGLSetCurrentContext(NULL);

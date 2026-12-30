@@ -231,7 +231,7 @@ function creShowSet(){
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
- if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
+ if(air.map&&!mapNext&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
  if((creHeld.size||creBy||creDrag||beastie.homing||beastie.release)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.

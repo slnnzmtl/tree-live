@@ -19,8 +19,10 @@ const onDraft=()=>holding()&&!!draftMap;
 const edits=()=>maskText(m)+JSON.stringify(circlesOf(orbs))+tableText(palms);
 const hasDraft=()=>edits()!==mapText(air.mask)+JSON.stringify(air.circles)+tableText(air.table);
 // The wood and the circles on the output.
-const airMask=()=>onDraft()?m:air.mask,airTable=()=>onDraft()?palms:air.table;
-const airCircles=()=>onDraft()?{count:orbs.count,list:orbList}:{count:air.list.length,list:air.list};
+const airMask=()=>onDraft()?m:air.mask;
+// While the output still has the map before, its circles stay with it.
+let circlesShown=[];
+const airCircles=()=>{if(onDraft())return {count:orbs.count,list:orbList};if(!mapNext)circlesShown=air.list;return {count:circlesShown.length,list:circlesShown}};
 
 // One request at a time. A newer draft takes the place of one that still waits.
 function queueField(){
@@ -62,7 +64,7 @@ try{
 
 // A project comes in: its map goes to the output, and what is edited is its draft, or the same map. The old map stays on the output until the new one is computed.
 function loadMaps(p,setup){
- epoch++;wantApply='';leaving=false;outMode=setup&&!black?'draft':'program';airBefore=draftMap=null;draftText='';
+ epoch++;wantApply='';leaving=false;outMode=setup&&!black?'draft':'program';airBefore=draftMap=mapNext=null;draftText='';
  const mask=pageMask(p.mask),table=p.player?copy(p.player):null,own=p.draft&&p.draft.player!==undefined,old=p.draft&&!own&&table?draftTable(p.mask,table,p.draft.mask):null;
  const dark=!!(table||own&&p.draft.player||air.table||air.map?.grove||mapData?.grove);mapFault='';if(dark){venue++;venueDark=true}
  air={mask:projectMask(mask),circles:circlesOf(p.circles),list:air.list,map:dark?null:air.map,table};palms=copy(old?old.table:own?p.draft.player:table);palmPower=table?.intensity??p.draft?.player?.intensity??70;
@@ -71,10 +73,16 @@ function loadMaps(p,setup){
  pump();placeOrbs();orbShow();showDraft();palmTell();
  draftNews=!old?.doubt.length?'':(' The draft is from an older version that knows no palms. '+(old.doubt.length===1?'“'+old.doubt[0]+'” was changed in it and is':old.doubt.length+' parts were changed in it and are')+' off in the draft: look at them in Map and turn them on. The map on the output is as it was.');if(draftNews)say(draftNews.trim())
 }
-// Puts the map that belongs on the output there.
+// Puts the map that belongs on the output there. While Syphon is on, the page waits until the app has unpacked it, a moment later: page and output change with the same frame, and no frame is made of two maps.
+// mapNext: the map that waits. Later ones take its place; the app's answers are in output.js.
+let mapNext=null;
 function showAir(){
- const next=onDraft()?draftMap:air.map;if(!next)return;mapData=next;venueDark=false;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
+ const next=onDraft()?draftMap:air.map;if(!next)return;
+ if(next===mapNext)return;
+ // A map that was out before gets a new number: the app has let go of the old one.
+ if(syphon&&mapData&&next!==mapData){mapNext=next;next.no=0;sendMap(next)}else putAir(next)
 }
+function putAir(next){mapNext=null;const same=mapData===next&&!venueDark;mapData=next;venueDark=false;strikePoints();if(uniforms&&!same)upload();if(syphon)sendMap(next)}
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
 // A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
 const publish=()=>{

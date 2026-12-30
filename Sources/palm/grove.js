@@ -107,13 +107,15 @@ function grove(m,table,sway){
   return [Math.sqrt(best),at,side]
  };
  // A leaf pixel belongs to the nearest rib, whatever crown its outline was drawn for: the outlines cut a crown into pieces, not into fronds. A leaf far from every rib stays dark.
+ // A surface with ribs “own” follows only those of its palm. They are looked for by themselves: among the nearest of all there may be none of its own, and the leaf would go dark.
+ const owner=table.surfaces.map(r=>r.ribs==='own'?table.palms.findIndex(p=>p.id===r.palm):-1);
  for(let by=0;by<H;by+=16)for(let bx=0;bx<W;bx+=16){
   let any=false;for(let y=by;y<Math.min(H,by+16)&&!any;y++)for(let x=bx;x<bx+16;x++)if(permit[y*W+x]){any=true;break}
   if(!any)continue;
-  const d=ribs.map(r=>to(r,bx+8,by+8)[0]),least=Math.min(1e9,...d)+23,close=ribs.filter((r,i)=>d[i]<=least);
+  const d=ribs.map(r=>to(r,bx+8,by+8)[0]),near=o=>{const least=ribs.reduce((a,r,i)=>o<0||r.palm===o?Math.min(a,d[i]):a,1e9)+23;return ribs.filter((r,i)=>(o<0||r.palm===o)&&d[i]<=least)},close=new Map;
   for(let y=by;y<Math.min(H,by+16);y++)for(let x=bx;x<bx+16;x++){
    const i=y*W+x;if(!permit[i]||!part[i])continue;
-   let mine=null,b=[170,0,0];for(const r of close){const q=to(r,x+.5,y+.5);if(q[0]<b[0]){b=q;mine=r}}
+   const o=owner[part[i]-1];if(!close.has(o))close.set(o,near(o));let mine=null,b=[170,0,0];for(const r of close.get(o)){const q=to(r,x+.5,y+.5);if(q[0]<b[0]){b=q;mine=r}}
    if(mine){put(i,mine.way,b[1]/mine.len,b[2]);mine.wide[Math.min(255,Math.floor(Math.abs(b[2])))]++;mine.seen++}
   }
  }

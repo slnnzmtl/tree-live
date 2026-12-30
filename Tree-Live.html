@@ -1158,13 +1158,15 @@ function grove(m,table,sway){
   return [Math.sqrt(best),at,side]
  };
  // A leaf pixel belongs to the nearest rib, whatever crown its outline was drawn for: the outlines cut a crown into pieces, not into fronds. A leaf far from every rib stays dark.
+ // A surface with ribs “own” follows only those of its palm. They are looked for by themselves: among the nearest of all there may be none of its own, and the leaf would go dark.
+ const owner=table.surfaces.map(r=>r.ribs==='own'?table.palms.findIndex(p=>p.id===r.palm):-1);
  for(let by=0;by<H;by+=16)for(let bx=0;bx<W;bx+=16){
   let any=false;for(let y=by;y<Math.min(H,by+16)&&!any;y++)for(let x=bx;x<bx+16;x++)if(permit[y*W+x]){any=true;break}
   if(!any)continue;
-  const d=ribs.map(r=>to(r,bx+8,by+8)[0]),least=Math.min(1e9,...d)+23,close=ribs.filter((r,i)=>d[i]<=least);
+  const d=ribs.map(r=>to(r,bx+8,by+8)[0]),near=o=>{const least=ribs.reduce((a,r,i)=>o<0||r.palm===o?Math.min(a,d[i]):a,1e9)+23;return ribs.filter((r,i)=>(o<0||r.palm===o)&&d[i]<=least)},close=new Map;
   for(let y=by;y<Math.min(H,by+16);y++)for(let x=bx;x<bx+16;x++){
    const i=y*W+x;if(!permit[i]||!part[i])continue;
-   let mine=null,b=[170,0,0];for(const r of close){const q=to(r,x+.5,y+.5);if(q[0]<b[0]){b=q;mine=r}}
+   const o=owner[part[i]-1];if(!close.has(o))close.set(o,near(o));let mine=null,b=[170,0,0];for(const r of close.get(o)){const q=to(r,x+.5,y+.5);if(q[0]<b[0]){b=q;mine=r}}
    if(mine){put(i,mine.way,b[1]/mine.len,b[2]);mine.wide[Math.min(255,Math.floor(Math.abs(b[2])))]++;mine.seen++}
   }
  }
@@ -1384,8 +1386,8 @@ function directed(D,beat,palms){
 const releaseOf=(M,role,firm)=>M&&M.release<8?Math.exp(-.35*M.release)*(role==='far'?firm:1):0;
 // A project of palms: which contours are palms and may be lit, next to the mask. The table is player in the file; a project without one is a tree, and nothing here touches it.
 // Pure functions. mapsOf runs in the map worker, with sample, polygon, field and grove.
-/** What the map of the light depends on. Names, roles and the intensity are left out: they change nothing on it. */
-const tableShape=t=>t&&{palms:t.palms.map(({id,hub})=>({id,hub})),surfaces:t.surfaces,guides:t.guides,fit:t.fit,wind:t.wind};
+/** What a map is made of, and what it is shown with: one belongs to the other, so a map carries this table along and is never drawn with a later one. Names and the intensity are left out. */
+const tableShape=t=>t&&{palms:t.palms.map(({id,hub,role,canopy})=>({id,hub,role,...(canopy?{canopy}:{})})),surfaces:t.surfaces,guides:t.guides,fit:t.fit,wind:t.wind};
 /** A mask and its table as the text of one request: they are always computed together. */
 const jobText=(m,table)=>JSON.stringify({m:JSON.parse(mapText(m)),table:tableShape(table)??null,sway:table?windSway[table.wind]:0});
 /** Everything the output needs to know about one mask, made at once. For palms the wood is what may be lit, full up to its edge: the soft edge is put on once, by the gate, after every layer. */
@@ -1397,8 +1399,10 @@ function mapsOf({m,table,sway}){
   if(lit){const j=4*(N+(i%W>>1)+((i/W|0)>>1)*W),d=b[j]<<8|b[j+1];if(d>far)far=d}
  }
  // Palms stand apart: their way from the root goes on across the gaps, and none of them is loose.
- const {permit,look,info,palms,ids,missing,lit,total}=g;return {...map,reach:far/16,broken:[],grove:{permit,look,info,palms,ids,missing,lit,total}}
+ const {permit,look,info,palms,ids,missing,lit,total}=g;return {...map,reach:far/16,broken:[],table,zoom:m.zoom,grove:{permit,look,info,palms,ids,missing,lit,total}}
 }
+/** The bindings of a map, resolved once. */
+const boundOf=map=>map?.grove?map.bound??=resolveObjects({zoom:map.zoom},map.table,map.grove):null;
 /**
  * The table of a draft that brings none, from an older version, for a project that has one. Its outlines may be others under the same names, and then the table says nothing about them:
  * a surface stays on only when its contour is the same in both masks. What was turned off is named.
@@ -2854,7 +2858,7 @@ function setup(){
 const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
  fillTexture(mapData);rigLoad(mapData);
- warn.hidden=true;if(mapData.grove&&rigFault)fail(rigFault+' The picture of this page stays black.');if(syphon)sendMap()
+ warn.hidden=true;if(mapData.grove&&rigFault)fail(rigFault+' The picture of this page stays black.');
 }
 // Packs RGBA bytes as a PNG (RGB, the alpha is always full) and returns it in base64. It runs inside the map worker, where WebKit can read neither a canvas blob nor any other blob for a page opened from a file, so the PNG is put together by hand around the browser's own deflate.
 async function packPNG(buf,W,H){
@@ -2873,17 +2877,19 @@ async function packPNG(buf,W,H){
  return btoa(s)
 }
 // The app gets the map as a PNG. While Syphon is on, the worker that computes the map also packs it (mapData.png), so the panel's own thread, which drives every output frame, does not stall on each mask edit. Without that copy (Syphon just switched on, or no worker) it is packed here, once.
-function sendMap(){
- if(!mapData)return;
- const map=mapData,send=()=>{
-  if(mapData!==map||!syphon)return;farMaps.set(++farNo,map);
-  bridge.postMessage({kind:'atlas',data:map.png,no:farNo,...(venue?{venue:map.venue??0}:{}),...(map.grove?map.zip:{})})
+// A map gets its number when it is sent, and every frame says the number of the map it was made for. One the app has is not sent again.
+function sendMap(map=mapData){
+ if(!map||!syphon||map.no>farFrom&&farMaps.has(map.no))return;
+ const no=map.no=++farNo;farMaps.set(no,{map,mode:onDraft()});for(const k of farMaps.keys())if(k<no-8&&farMaps.get(k).map!==mapData)farMaps.delete(k);
+ const send=()=>{
+  if(map.no!==no||!syphon||map!==mapData&&map!==mapNext)return;
+  bridge.postMessage({kind:'atlas',data:map.png,no,...(venue?{venue:map.venue??0}:{}),...(map.grove?map.zip:{})})
  };
  if(map.png&&(!map.grove||map.zip))return send();
  const c=make();c.height=1620;
- c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
+ c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(map.buf.buffer),1920,1620),0,0);
  map.png=c.toDataURL().split(',')[1];if(!map.grove)return send();
- packGrove(map.grove).then(z=>{map.zip=z;send()},()=>say('The map of the palms could not be sent to the output. It keeps what it has.'))
+ packGrove(map.grove).then(z=>{map.zip=z;send()},()=>mapRefused(no))
 }
 // Two maps: the one on the output (air) and the one being edited (m and orbs, with draftMap as its computed map).
 // outMode is what the output shows while Map is open: program (the applied map, and the show runs on), or the draft as draft (the scene), outline or white. Only “Apply map” changes the applied map.
@@ -2906,8 +2912,10 @@ const onDraft=()=>holding()&&!!draftMap;
 const edits=()=>maskText(m)+JSON.stringify(circlesOf(orbs))+tableText(palms);
 const hasDraft=()=>edits()!==mapText(air.mask)+JSON.stringify(air.circles)+tableText(air.table);
 // The wood and the circles on the output.
-const airMask=()=>onDraft()?m:air.mask,airTable=()=>onDraft()?palms:air.table;
-const airCircles=()=>onDraft()?{count:orbs.count,list:orbList}:{count:air.list.length,list:air.list};
+const airMask=()=>onDraft()?m:air.mask;
+// While the output still has the map before, its circles stay with it.
+let circlesShown=[];
+const airCircles=()=>{if(onDraft())return {count:orbs.count,list:orbList};if(!mapNext)circlesShown=air.list;return {count:circlesShown.length,list:circlesShown}};
 
 // One request at a time. A newer draft takes the place of one that still waits.
 function queueField(){
@@ -2949,7 +2957,7 @@ try{
 
 // A project comes in: its map goes to the output, and what is edited is its draft, or the same map. The old map stays on the output until the new one is computed.
 function loadMaps(p,setup){
- epoch++;wantApply='';leaving=false;outMode=setup&&!black?'draft':'program';airBefore=draftMap=null;draftText='';
+ epoch++;wantApply='';leaving=false;outMode=setup&&!black?'draft':'program';airBefore=draftMap=mapNext=null;draftText='';
  const mask=pageMask(p.mask),table=p.player?copy(p.player):null,own=p.draft&&p.draft.player!==undefined,old=p.draft&&!own&&table?draftTable(p.mask,table,p.draft.mask):null;
  const dark=!!(table||own&&p.draft.player||air.table||air.map?.grove||mapData?.grove);mapFault='';if(dark){venue++;venueDark=true}
  air={mask:projectMask(mask),circles:circlesOf(p.circles),list:air.list,map:dark?null:air.map,table};palms=copy(old?old.table:own?p.draft.player:table);palmPower=table?.intensity??p.draft?.player?.intensity??70;
@@ -2958,10 +2966,16 @@ function loadMaps(p,setup){
  pump();placeOrbs();orbShow();showDraft();palmTell();
  draftNews=!old?.doubt.length?'':(' The draft is from an older version that knows no palms. '+(old.doubt.length===1?'“'+old.doubt[0]+'” was changed in it and is':old.doubt.length+' parts were changed in it and are')+' off in the draft: look at them in Map and turn them on. The map on the output is as it was.');if(draftNews)say(draftNews.trim())
 }
-// Puts the map that belongs on the output there.
+// Puts the map that belongs on the output there. While Syphon is on, the page waits until the app has unpacked it, a moment later: page and output change with the same frame, and no frame is made of two maps.
+// mapNext: the map that waits. Later ones take its place; the app's answers are in output.js.
+let mapNext=null;
 function showAir(){
- const next=onDraft()?draftMap:air.map;if(!next)return;mapData=next;venueDark=false;strikePoints();if(uniforms)upload();else if(syphon)sendMap()
+ const next=onDraft()?draftMap:air.map;if(!next)return;
+ if(next===mapNext)return;
+ // A map that was out before gets a new number: the app has let go of the old one.
+ if(syphon&&mapData&&next!==mapData){mapNext=next;next.no=0;sendMap(next)}else putAir(next)
 }
+function putAir(next){mapNext=null;const same=mapData===next&&!venueDark;mapData=next;venueDark=false;strikePoints();if(uniforms&&!same)upload();if(syphon)sendMap(next)}
 // The wood and its computed map are of the same moment, also while a later edit is being computed.
 // A mask out of bounds could not be saved, so it stays an edit; the circles go out all the same.
 const publish=()=>{
@@ -5027,7 +5041,7 @@ if(bridge){
  $('syphon').onclick=()=>{stopping=syphon&&!lost;$('syphon').disabled=true;bridge.postMessage({kind:stopping?'stop':'start'})};
  window.syphonState=(on,msg)=>{
   const was=syphon||!!lost;syphon=on;sending=false;unanswered=0;$('syphon').disabled=false;
-  farMap=null;farMaps.clear();if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
+  farMaps.clear();farFrom=farNo;if(mapNext)putAir(mapNext);if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
   stopping=false
  };
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
@@ -5039,12 +5053,16 @@ if(bridge){
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
  projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
 };
-// The app could not read the map it was sent. It goes on with the one before.
-// The palms of a frame belong to the map the app draws them on. That is a moment behind this page after “Apply”, as the app has to unpack it first: it says when it has.
-let farMap=null;const farMaps=new Map;let farNo=0;
-window.mapReady=n=>{farMap=farMaps.get(n)??farMap;for(const k of farMaps.keys())if(k<=n)farMaps.delete(k)};
-const palmsFar=()=>farMap?.grove?palmNumbers(farMap,airTable(),palmWhite,palmStrobe):null;
-window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
+// The numbers of the maps that were sent since Syphon was switched on, and those maps. The app says when it has unpacked one; the page then goes over to it, and the app with the first frame that names it.
+// They go on from the clock, eight a second: a page that was loaded again must not start below what the app has had.
+const farMaps=new Map;let farNo=Math.floor((Date.now()-Date.UTC(2026,0))/125),farFrom=farNo;
+window.mapReady=n=>{
+ const got=farMaps.get(n);if(!got||!mapNext)return;
+ // While a mask is dragged each map is late by one: the newest that is there is shown, and the next one after it. One of another mode or project is not.
+ if(got.map===mapNext||got.mode===onDraft()&&n>(mapData.no??0)&&got.map.venue===mapNext.venue){const next=mapNext===got.map?null:mapNext;putAir(got.map);mapNext=next}
+};
+// The app could not read a map. It goes on with the one before, and so does the page.
+window.mapRefused=n=>{if(n===undefined||mapNext?.no===n)mapNext=null;say('The output could not read this map and keeps the last good map. Change the map and send it again.')};
 const SILENT='Syphon stopped answering.';
 // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
 // The shapes of the creatures go to the app once, before its first map; a frame then brings only the list of what goes where.
@@ -5053,7 +5071,7 @@ function base64(numbers){const b=new Uint8Array(numbers.buffer,numbers.byteOffse
 function sendFrame(v,now){
  if(!syphon||sending&&now-sentAt<=250)return;
  if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
- sending=true;sentAt=now;const P=palmsFar(v);bridge.postMessage({kind:'frame',v,...(creThings.length?{plates:base64(creThings)}:{}),...(venue?{venue:mapData.venue??0}:{}),...(P?{palms:base64(P)}:{})})
+ sending=true;sentAt=now;const P=palmNumbers(mapData,mapData.table,palmWhite,palmStrobe);bridge.postMessage({kind:'frame',v,map:mapData.no,...(creThings.length?{plates:base64(creThings)}:{}),...(venue?{venue:mapData.venue??0}:{}),...(P?{palms:base64(P)}:{})})
 }
 
 // The palms on the picture of the page, as render.hpp draws them for the Mac app: the palm show over the scenes, and, after every other layer, the gate that leaves light only where the map allows it.
@@ -7192,7 +7210,7 @@ function creShowSet(){
 /** One step of the show. moving is false while the show is paused: then nothing of it moves, and only the layer can still be switched. */
 function creatureFrame(dt,moving){
  // The holds change with the applied map and in one go. A draft on the output touches neither them nor the pose.
- if(air.map&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
+ if(air.map&&!mapNext&&air.map!==creMap){creMap=air.map;creHolds=creatureHolds(air.mask,creMap);creRoutes=creatureRoutes(air.mask,creMap);creDrop();creatureReseat(beastie)}
  if((creHeld.size||creBy||creDrag||beastie.homing||beastie.release)&&!creCan())creDrop();
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.25,0,1);if(!creLevel)creatureRest(beastie);
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
@@ -7295,7 +7313,7 @@ function stills(now){
  if(!due&&(stillNo>=stillPads.length||now<stillAt))return;
  if(!stillGL)stillSetup();
  const v=new Float32Array(due?due.v:stillFrame(stillNo)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
- gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);if(due?.palm)drawAll(mapData,palmNumbers(mapData,airTable(),0,[0,0,0,1],1),'air',false,v,w,h);else drawShow(v,w,h);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);if(due?.palm)drawAll(mapData,palmNumbers(mapData,mapData.table,0,[0,0,0,1],1),'air',false,v,w,h);else drawShow(v,w,h);
  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
  stillWait={i:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height)
@@ -7918,7 +7936,7 @@ function frame(now){
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);drawAll(mapData,palmNumbers(mapData,airTable(),white,ST));
+  vf.set(v);drawAll(mapData,palmNumbers(mapData,mapData.table,white,ST));
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.

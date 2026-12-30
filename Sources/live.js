@@ -44,7 +44,7 @@ function setup(){
 const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
  fillTexture(mapData);rigLoad(mapData);
- warn.hidden=true;if(mapData.grove&&rigFault)fail(rigFault+' The picture of this page stays black.');if(syphon)sendMap()
+ warn.hidden=true;if(mapData.grove&&rigFault)fail(rigFault+' The picture of this page stays black.');
 }
 // Packs RGBA bytes as a PNG (RGB, the alpha is always full) and returns it in base64. It runs inside the map worker, where WebKit can read neither a canvas blob nor any other blob for a page opened from a file, so the PNG is put together by hand around the browser's own deflate.
 async function packPNG(buf,W,H){
@@ -63,17 +63,19 @@ async function packPNG(buf,W,H){
  return btoa(s)
 }
 // The app gets the map as a PNG. While Syphon is on, the worker that computes the map also packs it (mapData.png), so the panel's own thread, which drives every output frame, does not stall on each mask edit. Without that copy (Syphon just switched on, or no worker) it is packed here, once.
-function sendMap(){
- if(!mapData)return;
- const map=mapData,send=()=>{
-  if(mapData!==map||!syphon)return;farMaps.set(++farNo,map);
-  bridge.postMessage({kind:'atlas',data:map.png,no:farNo,...(venue?{venue:map.venue??0}:{}),...(map.grove?map.zip:{})})
+// A map gets its number when it is sent, and every frame says the number of the map it was made for. One the app has is not sent again.
+function sendMap(map=mapData){
+ if(!map||!syphon||map.no>farFrom&&farMaps.has(map.no))return;
+ const no=map.no=++farNo;farMaps.set(no,{map,mode:onDraft()});for(const k of farMaps.keys())if(k<no-8&&farMaps.get(k).map!==mapData)farMaps.delete(k);
+ const send=()=>{
+  if(map.no!==no||!syphon||map!==mapData&&map!==mapNext)return;
+  bridge.postMessage({kind:'atlas',data:map.png,no,...(venue?{venue:map.venue??0}:{}),...(map.grove?map.zip:{})})
  };
  if(map.png&&(!map.grove||map.zip))return send();
  const c=make();c.height=1620;
- c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
+ c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(map.buf.buffer),1920,1620),0,0);
  map.png=c.toDataURL().split(',')[1];if(!map.grove)return send();
- packGrove(map.grove).then(z=>{map.zip=z;send()},()=>say('The map of the palms could not be sent to the output. It keeps what it has.'))
+ packGrove(map.grove).then(z=>{map.zip=z;send()},()=>mapRefused(no))
 }
 /*include:draft.js*/
 /*include:palm-edit.js*/
@@ -422,7 +424,7 @@ function frame(now){
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);drawAll(mapData,palmNumbers(mapData,airTable(),white,ST));
+  vf.set(v);drawAll(mapData,palmNumbers(mapData,mapData.table,white,ST));
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
   if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
