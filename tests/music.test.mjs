@@ -140,6 +140,17 @@ test("an input that is lost and comes back is no break and no drop", () => {
   }
 });
 
+test("the first kick of an input is heard, wherever in a kick the one before it stopped", () => {
+  const all = measure(music([{ beats: 16, ...g, bass: "rolling" }])), first = replay(all, 150).kicks[0][0];
+  for (let stop = 300; stop < 330; stop++) {
+    const m = M.newMusic(); for (const s of all.slice(0, stop)) M.musicHear(m, s, 150);
+    // The next one comes 15 s later: a hole like that is a lost input.
+    M.musicTake(m, all[stop].at); let heard = null;
+    for (const s of all) { M.musicHear(m, { ...s, at: s.at + 20 }, 150); if (M.musicTake(m, s.at + 20).kick) { heard = s.at; break; } }
+    assert.equal(heard, first, `stopped at ${all[stop].at.toFixed(2)} s`);
+  }
+});
+
 test("a kick and an event are handed out once, and tension grows with a build-up only", () => {
   const m = M.newMusic(), [s] = [{ at: 0, db: [-60, -60, -80] }]; M.musicHear(m, s, 150);
   for (let i = 1; i < 20; i++) M.musicHear(m, { at: i / 60, db: [-60, -60, -80] }, 150);
