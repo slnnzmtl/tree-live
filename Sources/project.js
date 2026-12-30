@@ -113,10 +113,10 @@ const showShape={
 const slug=is('1 to 12 small letters and digits',v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v));
 const eachOnce=(l,at)=>{is('ids, each once',l=>new Set(l.map(x=>x.id)).size===l.length)(l,at);return l};
 // The bindings of a palm for the canopy show. A name in them that is not in the table is no damage: resolveObjects says so, and nothing takes its place.
-const canopyShape=fields({zone:orNull(whole(0,2)),follow:orNull(slug),centre:orNull(slug),rig:oneOf(canopyRigs),offset:listOf(place,2),scale:inRange(25,200),small:yesNo,phase:inRange(0,1),delay:inRange(0,8),gain:inRange(0,200)});
+// A key that may be missing stays missing.
+const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
+const canopyShape=more(fields({zone:orNull(whole(0,2)),follow:orNull(slug),centre:orNull(slug),rig:oneOf(canopyRigs),offset:listOf(place,2),scale:inRange(25,200),small:yesNo,phase:inRange(0,1),delay:inRange(0,8),gain:inRange(0,200)}),{character:oneOf(Object.keys(canopyCharacters)),blink:inRange(25,300)});
 const playerShape=(v,at)=>{
- // A key that may be missing stays missing.
- const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
  const o=fields({fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
   palms:listOf(more(fields({id:slug,name:label(1),hub:orNull(listOf(place,2)),role:oneOf(palmRoles)}),{canopy:canopyShape}),0,PALMS_MAX),
   surfaces:listOf(more(fields({id:slug,contour:label(0),kind:oneOf(['trunk','leaf']),palm:slug,on:yesNo}),{light:slug,creature:slug,ribs:oneOf(['own'])}),0,150),guides:listOf(fields({id:slug,line:label(0),palm:slug}),0,100)})(v,at);

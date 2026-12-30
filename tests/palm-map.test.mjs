@@ -249,7 +249,7 @@ test("nothing of another venue is seen while a project comes in, and a map that 
   await page.eval("worker.postMessage=realPost;0");
 });
 
-test("the owners of a part go with it through rename, copy, split and join, and parts of different owners are not joined", async () => {
+test("the owners of a part go with it through rename, copy, split and join, and a join of different owners asks which to keep", async () => {
   await fresh();
   const own = () => page.eval("palms.surfaces.filter(r=>/^(Broken|West . leaf 1)/.test(r.contour)).map(r=>[r.light,r.creature,r.ribs])");
   await page.eval("palmEdit(()=>{Object.assign(palms.surfaces.find(r=>r.contour==='West · leaf 1'),{light:'ec',creature:'h',ribs:'own'})});0");
@@ -257,10 +257,18 @@ test("the owners of a part go with it through rename, copy, split and join, and 
   await pick("West · leaf 1");
   await page.eval("palmRename(choose(),'Broken frond');$('palmCopy').click();0");
   assert.deepEqual(await own(), [["ec", "h", "own"], ["ec", "h", "own"]]);
-  const both2 = "pickSet(new Map(m.groups.filter(s=>/^Broken/.test(s.n)).map(s=>[s,everyPoint(s)])),m.groups[0],0);sync();$('palmJoin').click();0";
+  const both2 = "pickSet(new Map(m.groups.filter(s=>/^Broken/.test(s.n)).map(s=>[s,everyPoint(s)])),m.groups[0],0);sync();$('palmJoin').click();0", ask = () => page.eval("[$('palmAsk').hidden,[...$('palmAskList').children].map(b=>b.textContent)]");
   await page.eval("palmEdit(()=>{palms.surfaces.find(r=>r.contour==='Broken frond 2').light='wc'});" + both2);
-  assert.equal((await own()).length, 2);
-  assert.match(await page.eval("$('msg').textContent"), /Not joined: these parts/);
+  assert.equal((await own()).length, 2, "nothing is joined before somebody chose");
+  assert.deepEqual(await ask(), [false, ["Light of East, creature of Hanging, own ribs", "Light of West, creature of Hanging, own ribs", "Do not join"]]);
+  await page.eval("$('palmAskList').lastChild.click();0");
+  assert.deepEqual([(await own()).length, (await ask())[0]], [2, true]);
+  await page.eval(both2 + ";$('palmAskList').children[1].click();0");
+  assert.deepEqual([await own(), (await ask())[0]], [[["wc", "h", "own"]], true]);
+  // The question goes with the selection it is about.
+  await page.eval("$('undo').click();" + both2);
+  await pick("East · leaf 1");
+  assert.equal((await ask())[0], true);
   await page.eval("$('undo').click();" + both2);
   assert.deepEqual(await own(), [["ec", "h", "own"]]);
   const [x, y] = await page.eval("(c=>[c.reduce((s,p)=>s+p[0],0)/c.length,c.reduce((s,p)=>s+p[1],0)/c.length])(choose().p)");
@@ -288,4 +296,135 @@ test("bindings make the file version 4, also when only the draft has them; a com
     [3, ["who lights and sits on which part"], "", null, "ec"]);
   await page.eval("while(historyStack.length)$('undo').click();0");
   assert.equal(await page.eval("snapshot().version"), 3);
+});
+
+const choose = (id, v) => page.eval(`$('${id}').value=${JSON.stringify(v)};$('${id}').onchange();0`);
+const canopy = (id) => page.eval(`palmById('${id}').canopy??null`);
+const drained = () => page.eval("while(historyStack.length)$('undo').click();0");
+
+test("a palm gets its zone, light, creature and character in Map, in the draft only, and back at the start the project is as it was", async () => {
+  await fresh();
+  const was = await both(), out = await applied();
+  await page.eval("palmWhole('wc');0");
+  await choose("cvRig", "watcher"); await choose("cvZone", "2"); await choose("cvCharacter", "shy");
+  assert.deepEqual(await canopy("wc"), { zone: 2, follow: null, centre: null, rig: "watcher", offset: [0, 0], scale: 80, small: false, phase: .35, delay: .65, gain: 100, character: "shy", blink: 180 });
+  await page.until(IDLE);
+  assert.equal(await applied(), out, "nothing of it is on the output");
+  assert.deepEqual(await page.eval("[air.table.palms.some(p=>p.canopy),boundOf(draftMap).objects[3].zone,boundOf(draftMap).objects[3].anchor.blink,snapshot().version,projectProblem(snapshot())]"), [false, 2, 180, 4, ""]);
+  // One slider is one step of Undo, from where it was taken.
+  const steps = await page.eval("historyStack.length");
+  await page.eval("$('cvDelay').onpointerdown({type:'pointerdown'});for(const v of [1,2,3]){$('cvDelay').value=v;$('cvDelay').oninput()}0");
+  assert.deepEqual(await page.eval("[historyStack.length,palmById('wc').canopy.delay,palmById('wc').canopy.character]"), [steps + 1, 3, "shy"]);
+  await page.eval("$('undo').click();0");
+  assert.equal((await canopy("wc")).delay, .65);
+  // Applied, it goes out; the earlier map brings it back.
+  await page.until(IDLE);
+  await page.eval("$('applyMap').click();0");
+  await page.until("!hasDraft()&&mapData===air.map");
+  assert.equal(await page.eval("boundOf(mapData).objects[3].anchor.rig"), "watcher");
+  await page.eval("palmWhole('wc');0");
+  await choose("cvRig", "none"); await choose("cvZone", ""); await choose("cvCharacter", "");
+  assert.equal(await canopy("wc"), null, "nothing is left to write");
+  assert.equal(await both(), was);
+  await page.eval("$('dropDraft').click();0");
+  assert.equal((await canopy("wc")).rig, "watcher");
+});
+
+test("a palm that follows another takes its followers along, and what names a palm that is gone can be cleared", async () => {
+  await fresh();
+  await page.eval("palmWhole('w');0");
+  await choose("cvFollow", "wc");
+  await page.eval("palmWhole('wc');0");
+  assert.equal(await page.eval("[...$('cvFollow').options].find(o=>o.value==='w').disabled"), true, "nobody follows a follower");
+  await choose("cvFollow", "ec");
+  assert.deepEqual([(await canopy("wc")).follow, (await canopy("w")).follow], ["ec", "ec"]);
+  assert.match(await page.eval("$('msg').textContent"), /West stem/);
+  await page.until(IDLE);
+  assert.deepEqual(await page.eval("palmUnbound()"), []);
+  await page.eval("palmRemove('ec');0");
+  await page.until(IDLE);
+  await page.eval("palmWhole('wc');0");
+  assert.deepEqual(await page.eval("[palmUnbound().map(w=>w.about),$('cvFault').hidden,$('cvFollow').selectedOptions[0].textContent]"), [["w", "wc"], false, "A palm that is not there"]);
+  await page.eval("[...$('palmFixList').querySelectorAll('button')].filter(b=>b.textContent==='Clear')[0].click();0");
+  assert.deepEqual([await canopy("w"), (await canopy("wc")).follow], [null, "ec"]);
+  await drained();
+});
+
+test("a part takes the light and creature of another palm; its own ribs only show at once what would go dark", async () => {
+  await fresh();
+  const row = (n) => page.eval(`palms.surfaces.find(r=>r.contour===${JSON.stringify(n)})`), was = await both(), out = await applied();
+  await pick("West · leaf 1");
+  await choose("palmLightOf", "ec"); await choose("palmCastOf", "h");
+  assert.deepEqual([(await row("West · leaf 1")).light, (await row("West · leaf 1")).creature], ["ec", "h"]);
+  await choose("palmLightOf", ""); await choose("palmCastOf", "");
+  assert.equal(await both(), was, "none of it is left in the file");
+  // Two parts that differ show no choice, and one choice is for both.
+  await choose("palmLightOf", "ec");
+  await page.eval("pickSet(new Map(m.groups.filter(s=>/^West . leaf [12]$/.test(s.n)).map(s=>[s,everyPoint(s)])),m.groups.find(s=>s.n==='West · leaf 1'),0);sync();0");
+  assert.equal(await page.eval("$('palmLightOf').selectedIndex"), -1);
+  await choose("palmLightOf", "h");
+  assert.deepEqual([(await row("West · leaf 1")).light, (await row("West · leaf 2")).light], ["h", "h"]);
+  await drained();
+  // The hanging leaf is given to the west crown: its own rib is no longer one of its palm.
+  await pick("Hanging leaf");
+  await page.eval("rowFor(choose()).palm='wc';sync();0");
+  await page.until(IDLE);
+  const lit = await page.eval("palmLit().get(rowFor(choose()).id)");
+  assert.ok(lit > 2000);
+  assert.equal(await page.eval("$('palmLost').hidden"), true);
+  await page.eval("$('palmOwnRibs').click();0");
+  await page.until(IDLE);
+  assert.equal((await row("Hanging leaf")).ribs, "own");
+  const [left, dark, marked, hidden, text] = await page.eval("[palmLit().get(rowFor(choose()).id),palmSeen.dark.get(rowFor(choose()).id),draftMap.grove.lost.length,$('palmLost').hidden,$('palmLost').textContent]");
+  assert.deepEqual([left + dark, marked, hidden], [lit, dark, false], "every pixel that goes dark is counted and marked");
+  assert.ok(dark > 1000, `${dark}`);
+  assert.match(text, /% of it goes dark/);
+  assert.equal(await applied(), out);
+  await page.eval("showProject(newProject('Tree'),null,false);0");
+});
+
+test("In front and Behind say which leaf a shared place belongs to, and are off where they change nothing", async () => {
+  await fresh();
+  // A copy of a leaf lies on the first one but for 36 pixels, and is in front.
+  await pick("West · leaf 1");
+  await page.eval("$('palmCopy').click();0");
+  await page.until(IDLE);
+  const ids = await page.eval("[palms.surfaces.find(r=>r.contour==='West · leaf 1').id,rowFor(choose()).id]");
+  const lit = () => page.eval(`${JSON.stringify(ids)}.map(i=>palmLit().get(i))`), [a, b] = await lit();
+  assert.deepEqual(await page.eval("[$('palmFront').disabled,$('palmBack').disabled]"), [true, false]);
+  await page.eval("$('palmBack').click();0");
+  await page.until(IDLE);
+  const [c, d] = await lit();
+  assert.ok(c > a && d < b, `${[a, b, c, d]}`);
+  assert.equal(c + d, a + b, "the light itself is where it was");
+  assert.deepEqual(await page.eval("[$('palmFront').disabled,$('palmBack').disabled]"), [false, true]);
+  await whole();
+  await drained();
+});
+
+test("the creature is placed with a click, goes with its crown, and Suggest leaves alone what was set by hand", async () => {
+  await fresh();
+  await page.eval("palmWhole('wc');0");
+  await choose("cvRig", "spirit");
+  await page.eval("$('cvSeat').click();0");
+  const [x, y] = at(500, 460);
+  await page.click("#stage", x, y);
+  const [ox, oy] = (await canopy("wc")).offset;
+  assert.ok(Math.abs(ox - 20) < 2 && Math.abs(oy + 40) < 2, `${ox} ${oy}`);
+  assert.equal(await page.eval("palmTool"), null);
+  await page.eval("palmTurn(1,Math.PI/2);0");
+  const turned = (await canopy("wc")).offset;
+  assert.ok(Math.abs(turned[0] + oy) < .1 && Math.abs(turned[1] - ox) < .1, `${turned}`);
+  await page.eval("$('undo').click();$('cvSeatBack').click();0");
+  assert.deepEqual((await canopy("wc")).offset, [0, 0]);
+  await page.until(IDLE);
+  const mine = await canopy("wc");
+  await page.eval("$('palmSuggest').click();0");
+  assert.deepEqual(await canopy("wc"), mine);
+  assert.deepEqual([(await canopy("ec")).rig, (await canopy("w")).follow, (await canopy("e")).follow], ["watcher", "wc", "ec"]);
+  await page.until(IDLE);
+  assert.deepEqual(await page.eval("palmUnbound()"), []);
+  await page.eval("$('undo').click();0");
+  assert.deepEqual([await canopy("ec"), await canopy("wc")], [null, mine], "one step of Undo");
+  await drained();
 });

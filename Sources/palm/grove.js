@@ -109,6 +109,8 @@ function grove(m,table,sway){
  // A leaf pixel belongs to the nearest rib, whatever crown its outline was drawn for: the outlines cut a crown into pieces, not into fronds. A leaf far from every rib stays dark.
  // A surface with ribs “own” follows only those of its palm. They are looked for by themselves: among the nearest of all there may be none of its own, and the leaf would go dark.
  const owner=table.surfaces.map(r=>r.ribs==='own'?table.palms.findIndex(p=>p.id===r.palm):-1);
+ // lost: the pixels such a surface keeps dark, though a rib of another palm would reach them; dark: how many by surface.
+ let lost=[];const dark=new Array(rows.length).fill(0);
  for(let by=0;by<H;by+=16)for(let bx=0;bx<W;bx+=16){
   let any=false;for(let y=by;y<Math.min(H,by+16)&&!any;y++)for(let x=bx;x<bx+16;x++)if(permit[y*W+x]){any=true;break}
   if(!any)continue;
@@ -117,6 +119,7 @@ function grove(m,table,sway){
    const i=y*W+x;if(!permit[i]||!part[i])continue;
    const o=owner[part[i]-1];if(!close.has(o))close.set(o,near(o));let mine=null,b=[170,0,0];for(const r of close.get(o)){const q=to(r,x+.5,y+.5);if(q[0]<b[0]){b=q;mine=r}}
    if(mine){put(i,mine.way,b[1]/mine.len,b[2]);mine.wide[Math.min(255,Math.floor(Math.abs(b[2])))]++;mine.seen++}
+   else if(o>=0){if(!close.has(-1))close.set(-1,near(-1));if(close.get(-1).some(r=>to(r,x+.5,y+.5)[0]<170))lost.push(i)}
   }
  }
  for(const r of ribs){let h=0;for(let s=0;h<255&&s<r.seen*.9;h++)s+=r.wide[h];ways[r.way][3]=Math.max(12,h)}
@@ -125,7 +128,9 @@ function grove(m,table,sway){
  for(const {r,top,low,at} of stems)if(!ribs.some(q=>q.palm===r.palm)){const p=palms[r.palm];p.mid=at((top+low)>>1)[0];p.r=low-top}
  ways.slice(0,255).forEach((w,i)=>info.set(w,i*8));const lit=new Array(rows.length).fill(0);
  for(let i=0;i<N;i++)if(permit[i]){if(look[4*i])lit[(look[4*i]>>8)-1]++;else permit[i]=0}
- return {permit,look,info,palms,roles:table.palms.map(p=>p.role),ids:table.palms.map(p=>p.id),missing,lit,ways:ways.length,total:lit.reduce((a,b)=>a+b,0)}
+ // A trunk in front has light of its own.
+ lost=Uint32Array.from(lost.filter(i=>!permit[i]));for(const i of lost)dark[part[i]-1]++;
+ return {permit,look,info,palms,lost,dark,roles:table.palms.map(p=>p.role),ids:table.palms.map(p=>p.id),missing,lit,ways:ways.length,total:lit.reduce((a,b)=>a+b,0)}
 }
 // The table for a mask that has none yet, from the names and shapes of its contours. A leaf that mostly lies far from every rib starts switched off: a person has to look at it first.
 function groveTable(mask){

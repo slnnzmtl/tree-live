@@ -2,8 +2,17 @@
 // Five things are kept apart. Surface: the outline a pixel is in. Motion: the rib it follows. Light: the object whose level it takes. Centre: the middle of its effect. Creature: the object whose creature may be drawn on it.
 /** What a palm without settings of its own has. zone null: from its place on the picture. follow: the object whose light it takes. centre: the object whose middle its effects use. offset: of the creature from the hub, in units of the mask. */
 const canopy0=()=>({zone:null,follow:null,centre:null,rig:'none',offset:[0,0],scale:100,small:false,phase:0,delay:0,gain:100});
+// What a palm has only when it is set, and what it means when it is missing.
+const canopyMore=()=>({character:null,blink:100});
+/** The settings of a palm with some of them changed, in the order of the file. undefined when nothing is left that a palm without settings does not have: the project then needs no version 4 for it. */
+function canopyWith(was,change){
+ const base={...canopy0(),...canopyMore()},o={...base,...was,...change},same=k=>JSON.stringify(o[k])===JSON.stringify(base[k]);
+ return Object.keys(base).every(same)?undefined:Object.fromEntries(Object.keys(base).filter(k=>!(k in canopyMore()&&same(k))).map(k=>[k,o[k]]))
+}
 /** The settings of a surface that go where it goes: with a copy, and with both parts of a split. */
 const partOwn=r=>Object.fromEntries(['light','creature','ribs'].filter(k=>r?.[k]!==undefined).map(k=>[k,r[k]]));
+/** Other owners for a surface, in place and in the order of the file; undefined takes one away. */
+function ownWith(r,change){const o={...partOwn(r),...change};for(const k of ['light','creature','ribs']){delete r[k];if(o[k]!==undefined)r[k]=o[k]}}
 const sameOwn=(a,b)=>['light','creature','ribs'].every(k=>a?.[k]===b?.[k]);
 /** An id for a new palm. One that a binding still names is not given out again: the binding would mean the new palm. */
 function freePalmId(t){const used=new Set([...t.palms.flatMap(p=>[p.id,p.canopy?.follow,p.canopy?.centre]),...t.surfaces.flatMap(r=>[r.light,r.creature])]);let i=t.palms.length+1;while(used.has('p'+i))i++;return 'p'+i}
@@ -32,7 +41,7 @@ function resolveObjects(mask,table,g,names=table.palms){
   let anchor=null;
   if(o.rig!=='none'){
    const x=q.x+o.offset[0]*k,y=q.y+o.offset[1]*k,off=why=>say(p.id,'No creature on “'+name(p.id)+'”: '+why);
-   if(!q.hub)off('it has no crown centre.');else if(!lit[i])off('none of its leaves gets light.');else if(x<60||x>1860||y<60||y>1020)off('its centre is at the edge of the picture.');else anchor={rig:o.rig,x,y,scale:o.scale/100}
+   if(!q.hub)off('it has no crown centre.');else if(!lit[i])off('none of its leaves gets light.');else if(x<60||x>1860||y<60||y>1020)off('its centre is at the edge of the picture.');else anchor={rig:o.rig,x,y,scale:o.scale/100,blink:o.blink??100}
   }
   return {id:p.id,i,zone:Math.max(0,Math.min(2,o.zone??own)),phase:o.phase,delay:o.delay,gain:o.gain/100,small:o.small,centre:middle(c<0?i:c),anchor}
  });

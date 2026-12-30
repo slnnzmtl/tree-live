@@ -32,7 +32,9 @@ function castStep(K,C,show,dt,heard){
   c.target=[x+175*a.aim[0],y+175*a.aim[1]];a.attention=canopyGo(a.attention,Math.max(together,.48*n.burst,C.solo===z?.76:0,.3*C.hint),dt*6);
   const breath=Math.sin(t*.78+a.i),pulse=heard?Math.min(1,C.fx.kick):.5+.5*Math.cos(2*Math.PI*b),size=(n.small?CAST_SIZES.small:CAST_SIZES[a.kind])*n.anchor.scale*show.size/100;
   c.body=[x+6*c.nod[0],y+4*breath+6*c.nod[1]+2*pulse];
-  stepCreature(c,dt,{kind:a.kind,mode:'manual',surface:'stage',size:size*(1+.045*breath+.105*a.attention),speed:100,holds:a.holds,dir:[0,0],goal:null,gaze:[0,0]});
+  const {blinkAt}=c;stepCreature(c,dt,{kind:a.kind,mode:'manual',surface:'stage',size:size*(1+.045*breath+.105*a.attention),speed:100,holds:a.holds,dir:[0,0],goal:null,gaze:[0,0]});
+  // A blink that was just set for later comes sooner or later, by the character of the palm.
+  if(c.blinkAt!==blinkAt)c.blinkAt=c.clock+(c.blinkAt-c.clock)*100/(n.anchor.blink??100);
   c.effort=.61*a.attention+.1*pulse;c.hit=.29*a.attention+.09*pulse;c.lid*=.75+.25*ease(.05,.88,n.level);n.size=a.opacity*c.scale
  }
 }

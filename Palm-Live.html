@@ -317,12 +317,23 @@ const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady
 const canopyEffects=['Original','Acid Scales','Deep Tide','Cinders','Twin Snakes','Prism Fan','Eclipse','Spectrum','Shockwave','Voltage','Lotus','Crystal','Vortex','Op Spiral','Oil Slick','Third Eye'];
 /** As a project without the block has it: the four looks of before, nothing moves or dims by itself, and no creature sits on a crown. */
 const canopyShow0=()=>({effect:0,auto:false,set:'rave',bars:64,rate:1,mode:'steady',cast:'off',sway:0,drift:0,size:100,dark:70});
+// The characters a palm can have: how late it answers, where in its effect it begins, how large its creature is and how often it blinks, in percent of the usual.
+const canopyCharacters={curious:{delay:.25,phase:.2,scale:95,blink:140},dominant:{delay:0,phase:0,scale:120,blink:60},conductor:{delay:0,phase:.5,scale:105,blink:100},shy:{delay:.65,phase:.35,scale:80,blink:180},predator:{delay:.4,phase:.7,scale:110,blink:35}};
 // The objects on the stage: which outline belongs to whom, who lights it, and where a creature sits. Pure functions, for the editors, the show and the tests; nothing here knows the page or a venue.
 // Five things are kept apart. Surface: the outline a pixel is in. Motion: the rib it follows. Light: the object whose level it takes. Centre: the middle of its effect. Creature: the object whose creature may be drawn on it.
 /** What a palm without settings of its own has. zone null: from its place on the picture. follow: the object whose light it takes. centre: the object whose middle its effects use. offset: of the creature from the hub, in units of the mask. */
 const canopy0=()=>({zone:null,follow:null,centre:null,rig:'none',offset:[0,0],scale:100,small:false,phase:0,delay:0,gain:100});
+// What a palm has only when it is set, and what it means when it is missing.
+const canopyMore=()=>({character:null,blink:100});
+/** The settings of a palm with some of them changed, in the order of the file. undefined when nothing is left that a palm without settings does not have: the project then needs no version 4 for it. */
+function canopyWith(was,change){
+ const base={...canopy0(),...canopyMore()},o={...base,...was,...change},same=k=>JSON.stringify(o[k])===JSON.stringify(base[k]);
+ return Object.keys(base).every(same)?undefined:Object.fromEntries(Object.keys(base).filter(k=>!(k in canopyMore()&&same(k))).map(k=>[k,o[k]]))
+}
 /** The settings of a surface that go where it goes: with a copy, and with both parts of a split. */
 const partOwn=r=>Object.fromEntries(['light','creature','ribs'].filter(k=>r?.[k]!==undefined).map(k=>[k,r[k]]));
+/** Other owners for a surface, in place and in the order of the file; undefined takes one away. */
+function ownWith(r,change){const o={...partOwn(r),...change};for(const k of ['light','creature','ribs']){delete r[k];if(o[k]!==undefined)r[k]=o[k]}}
 const sameOwn=(a,b)=>['light','creature','ribs'].every(k=>a?.[k]===b?.[k]);
 /** An id for a new palm. One that a binding still names is not given out again: the binding would mean the new palm. */
 function freePalmId(t){const used=new Set([...t.palms.flatMap(p=>[p.id,p.canopy?.follow,p.canopy?.centre]),...t.surfaces.flatMap(r=>[r.light,r.creature])]);let i=t.palms.length+1;while(used.has('p'+i))i++;return 'p'+i}
@@ -351,7 +362,7 @@ function resolveObjects(mask,table,g,names=table.palms){
   let anchor=null;
   if(o.rig!=='none'){
    const x=q.x+o.offset[0]*k,y=q.y+o.offset[1]*k,off=why=>say(p.id,'No creature on “'+name(p.id)+'”: '+why);
-   if(!q.hub)off('it has no crown centre.');else if(!lit[i])off('none of its leaves gets light.');else if(x<60||x>1860||y<60||y>1020)off('its centre is at the edge of the picture.');else anchor={rig:o.rig,x,y,scale:o.scale/100}
+   if(!q.hub)off('it has no crown centre.');else if(!lit[i])off('none of its leaves gets light.');else if(x<60||x>1860||y<60||y>1020)off('its centre is at the edge of the picture.');else anchor={rig:o.rig,x,y,scale:o.scale/100,blink:o.blink??100}
   }
   return {id:p.id,i,zone:Math.max(0,Math.min(2,o.zone??own)),phase:o.phase,delay:o.delay,gain:o.gain/100,small:o.small,centre:middle(c<0?i:c),anchor}
  });
@@ -495,6 +506,8 @@ function grove(m,table,sway){
  // A leaf pixel belongs to the nearest rib, whatever crown its outline was drawn for: the outlines cut a crown into pieces, not into fronds. A leaf far from every rib stays dark.
  // A surface with ribs “own” follows only those of its palm. They are looked for by themselves: among the nearest of all there may be none of its own, and the leaf would go dark.
  const owner=table.surfaces.map(r=>r.ribs==='own'?table.palms.findIndex(p=>p.id===r.palm):-1);
+ // lost: the pixels such a surface keeps dark, though a rib of another palm would reach them; dark: how many by surface.
+ let lost=[];const dark=new Array(rows.length).fill(0);
  for(let by=0;by<H;by+=16)for(let bx=0;bx<W;bx+=16){
   let any=false;for(let y=by;y<Math.min(H,by+16)&&!any;y++)for(let x=bx;x<bx+16;x++)if(permit[y*W+x]){any=true;break}
   if(!any)continue;
@@ -503,6 +516,7 @@ function grove(m,table,sway){
    const i=y*W+x;if(!permit[i]||!part[i])continue;
    const o=owner[part[i]-1];if(!close.has(o))close.set(o,near(o));let mine=null,b=[170,0,0];for(const r of close.get(o)){const q=to(r,x+.5,y+.5);if(q[0]<b[0]){b=q;mine=r}}
    if(mine){put(i,mine.way,b[1]/mine.len,b[2]);mine.wide[Math.min(255,Math.floor(Math.abs(b[2])))]++;mine.seen++}
+   else if(o>=0){if(!close.has(-1))close.set(-1,near(-1));if(close.get(-1).some(r=>to(r,x+.5,y+.5)[0]<170))lost.push(i)}
   }
  }
  for(const r of ribs){let h=0;for(let s=0;h<255&&s<r.seen*.9;h++)s+=r.wide[h];ways[r.way][3]=Math.max(12,h)}
@@ -511,7 +525,9 @@ function grove(m,table,sway){
  for(const {r,top,low,at} of stems)if(!ribs.some(q=>q.palm===r.palm)){const p=palms[r.palm];p.mid=at((top+low)>>1)[0];p.r=low-top}
  ways.slice(0,255).forEach((w,i)=>info.set(w,i*8));const lit=new Array(rows.length).fill(0);
  for(let i=0;i<N;i++)if(permit[i]){if(look[4*i])lit[(look[4*i]>>8)-1]++;else permit[i]=0}
- return {permit,look,info,palms,roles:table.palms.map(p=>p.role),ids:table.palms.map(p=>p.id),missing,lit,ways:ways.length,total:lit.reduce((a,b)=>a+b,0)}
+ // A trunk in front has light of its own.
+ lost=Uint32Array.from(lost.filter(i=>!permit[i]));for(const i of lost)dark[part[i]-1]++;
+ return {permit,look,info,palms,lost,dark,roles:table.palms.map(p=>p.role),ids:table.palms.map(p=>p.id),missing,lit,ways:ways.length,total:lit.reduce((a,b)=>a+b,0)}
 }
 // The table for a mask that has none yet, from the names and shapes of its contours. A leaf that mostly lies far from every rib starts switched off: a person has to look at it first.
 function groveTable(mask){
@@ -733,10 +749,10 @@ const showShape={
 const slug=is('1 to 12 small letters and digits',v=>typeof v==='string'&&/^[a-z0-9]{1,12}$/.test(v));
 const eachOnce=(l,at)=>{is('ids, each once',l=>new Set(l.map(x=>x.id)).size===l.length)(l,at);return l};
 // The bindings of a palm for the canopy show. A name in them that is not in the table is no damage: resolveObjects says so, and nothing takes its place.
-const canopyShape=fields({zone:orNull(whole(0,2)),follow:orNull(slug),centre:orNull(slug),rig:oneOf(canopyRigs),offset:listOf(place,2),scale:inRange(25,200),small:yesNo,phase:inRange(0,1),delay:inRange(0,8),gain:inRange(0,200)});
+// A key that may be missing stays missing.
+const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
+const canopyShape=more(fields({zone:orNull(whole(0,2)),follow:orNull(slug),centre:orNull(slug),rig:oneOf(canopyRigs),offset:listOf(place,2),scale:inRange(25,200),small:yesNo,phase:inRange(0,1),delay:inRange(0,8),gain:inRange(0,200)}),{character:oneOf(Object.keys(canopyCharacters)),blink:inRange(25,300)});
 const playerShape=(v,at)=>{
- // A key that may be missing stays missing.
- const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
  const o=fields({fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
   palms:listOf(more(fields({id:slug,name:label(1),hub:orNull(listOf(place,2)),role:oneOf(palmRoles)}),{canopy:canopyShape}),0,PALMS_MAX),
   surfaces:listOf(more(fields({id:slug,contour:label(0),kind:oneOf(['trunk','leaf']),palm:slug,on:yesNo}),{light:slug,creature:slug,ribs:oneOf(['own'])}),0,150),guides:listOf(fields({id:slug,line:label(0),palm:slug}),0,100)})(v,at);

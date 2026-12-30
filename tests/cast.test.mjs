@@ -99,3 +99,13 @@ test("in the page: the creatures come with W, go with the frame, make way for th
   await page.eval("palmOpen({on:true,look:'auto'},{...canopyShow0(),cast:'all'});0"); assert.deepEqual(await page.eval("[cre.on,canopy.cast]"), [true, "off"]);
   assert.deepEqual(page.errors, []);
 });
+
+test("a creature blinks as often as its palm says, and as ever when it says nothing", () => {
+  const count = (blink) => {
+    const t = structuredClone(table), p = t.palms.find((p) => p.id === "wc"); if (blink) p.canopy.blink = blink;
+    const b = S.resolveObjects(mask, t, g), s = { C: S.newCanopy(), K: S.newCast() }; S.canopySeat(s.C, b); S.castSeat(s.K, s.C, b, g.look, holds);
+    let n = 0, was = by(s.K, "wc").c.blinkAt; run(s, show(), 300, {}, () => { const { blinkAt } = by(s.K, "wc").c; n += blinkAt !== was; was = blinkAt; }); return n;
+  };
+  const [plain, usual, often, seldom] = [count(), count(100), count(300), count(25)];
+  assert.equal(plain, usual); assert.ok(seldom > 0 && seldom * 2.5 < usual && usual * 2 < often, `${[plain, usual, often, seldom]}`);
+});

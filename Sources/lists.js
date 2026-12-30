@@ -94,3 +94,5 @@ const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady
 const canopyEffects=['Original','Acid Scales','Deep Tide','Cinders','Twin Snakes','Prism Fan','Eclipse','Spectrum','Shockwave','Voltage','Lotus','Crystal','Vortex','Op Spiral','Oil Slick','Third Eye'];
 /** As a project without the block has it: the four looks of before, nothing moves or dims by itself, and no creature sits on a crown. */
 const canopyShow0=()=>({effect:0,auto:false,set:'rave',bars:64,rate:1,mode:'steady',cast:'off',sway:0,drift:0,size:100,dark:70});
+// The characters a palm can have: how late it answers, where in its effect it begins, how large its creature is and how often it blinks, in percent of the usual.
+const canopyCharacters={curious:{delay:.25,phase:.2,scale:95,blink:140},dominant:{delay:0,phase:0,scale:120,blink:60},conductor:{delay:0,phase:.5,scale:105,blink:100},shy:{delay:.65,phase:.35,scale:80,blink:180},predator:{delay:.4,phase:.7,scale:110,blink:35}};

@@ -7,7 +7,7 @@ import { groveMask, groveTable } from "./grove.mjs";
 import { SOURCES } from "./tools.mjs";
 
 const O = new Function(["paths.js", "lists.js", "objects/table.js", "palm/grove.js", "project.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
-  ";return {canopy0,canopyShow0,resolveObjects,suggestObjects,grove,newProject,upgradeProject,projectProblem,compatibleCopy}")();
+  ";return {canopy0,canopyShow0,resolveObjects,suggestObjects,canopyWith,ownWith,canopyCharacters,grove,newProject,upgradeProject,projectProblem,compatibleCopy}")();
 const mask = groveMask(), g = O.grove(mask, groveTable(mask), 0);
 const table = (over = {}) => { const t = groveTable(mask); for (const [id, more] of Object.entries(over)) { const p = t.palms.find((p) => p.id === id); if (p) p.canopy = { ...O.canopy0(), ...more }; else Object.assign(t.surfaces.find((r) => r.contour === id), more); } return t; };
 const project = (t, canopy) => { const p = { ...O.newProject("Grove"), mask, player: t }; if (canopy) p.show.canopy = { ...O.canopyShow0(), ...canopy }; return p; };
@@ -73,4 +73,28 @@ test("a crown that takes the light of another keeps its own creature, and what i
   const q = O.resolveObjects(mask, l, g); l.surfaces.forEach((s, n) => { if (s.palm === "ec") assert.deepEqual([q.light[n], q.creature[n]], [i("wc"), i(s.kind === "leaf" ? "ec" : "wc")], s.contour); });
   const lost = table({ ec: { follow: "gone" } }), bare = { ...lost, palms: lost.palms.map(({ name, ...p }) => p) };
   assert.match(O.resolveObjects(mask, bare, g, lost.palms).faults[0].text, new RegExp(`“${lost.palms.find((p) => p.id === "ec").name}”`));
+});
+
+test("settings are written in one order and only when there are any; a character and its blinking are read again, a wrong one is named", () => {
+  assert.equal(O.canopyWith(undefined, {}), undefined);
+  assert.equal(O.canopyWith({ ...O.canopy0(), zone: 1, blink: 50 }, { zone: null, blink: 100 }), undefined);
+  const a = O.canopyWith(O.canopyWith(undefined, { blink: 50 }), { character: "shy", zone: 1 }), b = O.canopyWith(O.canopyWith(undefined, { zone: 1, character: "shy" }), { blink: 50 });
+  assert.equal(JSON.stringify(a), JSON.stringify(b));
+  assert.equal(JSON.stringify(O.upgradeProject(project(table({ wc: a }))).player.palms[3].canopy), JSON.stringify(a), "as the file has it");
+  assert.deepEqual(Object.keys(O.canopyWith(undefined, { zone: 1 })), Object.keys(O.canopy0()), "a file without them stays as it was");
+  for (const [c, v] of Object.entries(O.canopyCharacters)) assert.equal(O.projectProblem(project(table({ wc: { character: c, ...v } }))), "");
+  assert.match(O.projectProblem(project(table({ wc: { character: "grumpy" } }))), /canopy\.character must be one of/);
+  assert.match(O.projectProblem(project(table({ wc: { blink: 0 } }))), /canopy\.blink must be/);
+  const r = { id: "s1", ribs: "own" }; O.ownWith(r, { light: "a" });
+  assert.equal(JSON.stringify(r), '{"id":"s1","light":"a","ribs":"own"}');
+  O.ownWith(r, { light: undefined, ribs: undefined });
+  assert.deepEqual(r, { id: "s1" });
+});
+
+test("only its own ribs: what goes dark is counted by part, and without the setting there is none", () => {
+  assert.deepEqual([g.lost.length, g.dark.some(Boolean)], [0, false]);
+  const t = table({ "West · leaf 1": { palm: "ec", ribs: "own" } }), h = O.grove(mask, t, 0), i = t.surfaces.findIndex((r) => r.contour === "West · leaf 1");
+  const free = O.grove(mask, table({ "West · leaf 1": { palm: "ec" } }), 0);
+  assert.ok(h.dark[i] > 0 && h.lost.length === h.dark[i] && h.lit[i] + h.dark[i] === free.lit[i], `${h.lit[i]} ${h.dark[i]} ${free.lit[i]}`);
+  assert.ok([...h.lost].every((n) => !h.permit[n] && free.permit[n]));
 });

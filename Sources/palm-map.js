@@ -13,7 +13,7 @@ function mapsOf({m,table,sway}){
   if(lit){const j=4*(N+(i%W>>1)+((i/W|0)>>1)*W),d=b[j]<<8|b[j+1];if(d>far)far=d}
  }
  // Palms stand apart: their way from the root goes on across the gaps, and none of them is loose.
- const {permit,look,info,palms,ids,missing,lit,total}=g;return {...map,reach:far/16,broken:[],table,zoom:m.zoom,grove:{permit,look,info,palms,ids,missing,lit,total}}
+ const {permit,look,info,palms,ids,missing,lit,total,lost,dark}=g;return {...map,reach:far/16,broken:[],table,zoom:m.zoom,grove:{permit,look,info,palms,ids,missing,lit,total,lost,dark}}
 }
 /** The bindings of a map, resolved once. */
 const boundOf=map=>map?.grove?map.bound??=resolveObjects({zoom:map.zoom},map.table,map.grove):null;
