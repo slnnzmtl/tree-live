@@ -1,5 +1,5 @@
 // The creature over the palms: one of the kinds of Tree Live, inside the same gate as everything else. It walks on what may be lit and nowhere else. Its settings are those of the project (show.creatures), so both pages know the same creature.
-let cre=creatures0(),beastie=newCreature(7),creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown='watcher',creHand=null,creWas=null,creDue=false,creBag=[];
+let cre=creatures0(),beastie=newCreature(7),creHolds=[],creRoutes=[],creLevel=0,creSwap=1,creShown='watcher',creHand=null,creWas=null,creDue=false,creBag=[],creActed=0,creCame=0;
 const creNames={...Object.fromEntries(creatureKinds.map(k=>[k,k[0].toUpperCase()+k.slice(1)])),fox:'Flying Fox',crab:'Coconut Crab',spirit:'Palm Spirit'},creShowing=()=>cre.auto??creatureShow0(),creCastOf=()=>{const l=creShowing().kinds.filter(k=>creatureKinds.includes(k));return l.length?l:creatureKinds};
 const creatureLevel=()=>creHolds.length?creEase(creLevel)*creEase(creSwap):0;
 // A project came in. A kind this version does not know leaves the creature off.
@@ -17,18 +17,24 @@ const creShowTo=o=>creSet({auto:{...creShowing(),...o}});
 function creatureMap(){creHolds=creatureHolds(groveAir.mask,groveAir.map);creRoutes=creatureRoutes(groveAir.mask,groveAir.map);creatureReseat(beastie)}
 function creatureDrop(){creHand=null;creWas=null;creDue=false;creatureCalm(beastie)}
 // Half a charge, let go at once.
-function creatureAct(){if(!cre.on||!playing()||!beastie.body||beastie.attack)return;creatureCharge(beastie);beastie.charge=.6;creatureFire(beastie)}
+function creatureAct(){if(!cre.on||!playing()||!beastie.body||beastie.attack)return;creActed=palmBeat;creatureCharge(beastie);beastie.charge=.6;creatureFire(beastie)}
 function creNextKind(){
  const list=creCastOf();if(creShowing().order==='set')return list[(list.indexOf(cre.kind)+1)%list.length];
  creBag=creBag.filter(k=>list.includes(k)&&k!==cre.kind);if(!creBag.length)creBag=list.filter(k=>k!==cre.kind).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return creBag.pop()??cre.kind
 }
 function creatureFrame(dt){
  const show=cre.on&&creHolds.length>0;creLevel=creClamp(creLevel+(show?dt:-dt)/.6,0,1);if(!creLevel){creatureRest(beastie);creWas=null;return}
- // By itself it acts and changes on the beat.
- if(show&&cre.mode==='auto'){
-  const A=creShowing(),over=n=>n>0&&creWas!==null&&Math.floor(palmBeat/n)>Math.floor(creWas/n);if(over(A.acts))creatureAct();if(over(A.cast))creDue=true;creWas=palmBeat;
-  if(creDue&&!beastie.attack){creDue=false;const kind=creNextKind();if(kind!==cre.kind){cre.kind=kind;creatureTell()}}
+ // By itself it acts and changes on the beat. With music it waits for a reason: the act for a kick of the groove or a return, another creature for a change of the look.
+ if(show&&cre.mode==='auto'&&micOn){
+  const A=creShowing();if(palmBeat<creActed)creActed=creCame=0;
+  if(A.acts&&(mood.returned||facts?.kick&&mood.state==='groove'&&palmBeat-creActed>=A.acts))creatureAct();
+  if(A.cast&&palmBeat-creCame>=A.cast&&director.cut)creDue=true;creWas=null
+ }else if(show&&cre.mode==='auto'){
+  const A=creShowing(),over=n=>n>0&&creWas!==null&&Math.floor(palmBeat/n)>Math.floor(creWas/n);if(over(A.acts))creatureAct();if(over(A.cast))creDue=true;creWas=palmBeat
  }else creWas=null;
+ if(show&&cre.mode==='auto'){
+  if(creDue&&!beastie.attack){creDue=false;creCame=palmBeat;const kind=creNextKind();if(kind!==cre.kind){cre.kind=kind;creatureTell()}}
+ }
  // Another kind takes the place of this one: the anatomy changes in the dark, the place, the size and the gaze stay.
  if(creShown!==cre.kind){creSwap-=dt/.3;if(creSwap<=0){creSwap=0;creShown=cre.kind;creatureLetGo(beastie)}}else creSwap=Math.min(1,creSwap+dt/.3);
  if(creHand)beastie.target=creHand.slice();
@@ -36,9 +42,10 @@ function creatureFrame(dt){
 }
 // Lit from the looks of the palms: green in sap, blue in the helix, amber in the canopy.
 const creTints=[[.2,1,.55],[.25,.55,1],[1,.55,.2],[.4,.8,.9]];
-function creatureDraw(looks,kick){
+function creatureDraw(looks,kick,detail=0){
  if(!creatureLevel())return;
- vf.fill(0);const n={...creaturePose(beastie,{kind:creShown,level:creatureLevel(),gain:cre.gain/100,wood:true,routes:creRoutes,sound:[.45*kick,0]}),show:[0,0,0,1],backC:[...[0,1,2].map(k=>creTints.reduce((a,t,i)=>a+t[k]*looks[i],0)),0]};
+ // It steps back with the grove when the music does.
+ const gain=cre.gain/100*(micOn?Math.min(1,director.energy+.1):1);vf.fill(0);const n={...creaturePose(beastie,{kind:creShown,level:creatureLevel(),gain,wood:true,routes:creRoutes,sound:[.45*kick,.5*detail]}),show:[0,0,0,1],backC:[...[0,1,2].map(k=>creTints.reduce((a,t,i)=>a+t[k]*looks[i],0)),0]};
  FRAME_NAMES.forEach((name,i)=>{if(n[name])vf.set(n[name],i*4)});drawCreature()
 }
 

@@ -1,6 +1,6 @@
 // From the mask to the projector: the map of the light, the gate every frame goes through, the show on the palms, and the projector window with its guard.
 // play is what the output does: setup is black, align shows the mask in a dim grey while it is edited, show runs. It is in no file and starts at setup, so a page that was loaded again is black until a person starts it.
-let play='setup',alignPart=-1,palmBeat=0,palmHold=false,palmCue=0,rigGL=null,rigFault=null,groveAir=null,groveNext=null,groveAsked='',groveFault='',groveWorker=null,projection=null,screenCtx=null,lost='',stray=null,strays=0,airShown='';
+let play='setup',alignPart=-1,palmBeat=0,palmHold=false,rigGL=null,rigFault=null,groveAir=null,groveNext=null,groveAsked='',groveFault='',groveWorker=null,projection=null,screenCtx=null,lost='',stray=null,strays=0,airShown='';
 const playing=()=>play==='show',ARMED='The show is running. Press Stop first.',tempo=()=>proj.show.sliders.tempo,projecting=()=>!!projection&&!projection.closed;
 // All that the light depends on, as text. The wind is not part of what was approved: it may change during a show and only ever takes light away. Neither are names and roles of palms.
 const groveText=()=>{const {palms,surfaces,guides,fit}=proj.player;return JSON.stringify([proj.mask,palms.map(p=>[p.id,p.hub]),surfaces,guides,fit])},groveKey=()=>groveText()+proj.player.wind;
@@ -101,15 +101,15 @@ function playerFrame(){
 function palmSetup(){
  const program=buildProgram(palmFragment),at=n=>gl.getUniformLocation(program,n);
  gl.useProgram(program);gl.uniform1i(at('look'),7);gl.uniform1i(at('info'),8);
- return {program,...Object.fromEntries(['palmA','palmB','looks','clockP'].map(n=>[n,at(n)])),a:new Float32Array(48),b:new Float32Array(48)}
+ return {program,...Object.fromEntries(['palmA','palmB','looks','clockP','music'].map(n=>[n,at(n)])),a:new Float32Array(48),b:new Float32Array(48)}
 }
 // The palms at this beat, in their own coordinates, and the creature over them.
 function showDraw(G){
- const P=G.palm,palms=groveAir.palms.map((p,i)=>({...p,role:proj.player.palms.find(q=>q.id===groveAir.ids[i])?.role??groveAir.roles[i]})),s=palmState(palmCue,palmBeat,palms),kick=Math.exp(-5*(palmBeat%1)),c=creatureLevel();
+ const P=G.palm,palms=groveAir.palms.map((p,i)=>({...p,role:proj.player.palms.find(q=>q.id===groveAir.ids[i])?.role??groveAir.roles[i]})),s=directed(director,palmBeat,palms),{kick,detail,build,release}=musicNow(),c=creatureLevel();
  // Behind a creature the palms step back, or it would drown in them.
- palms.forEach((p,i)=>{const q=s.palms[i];P.a.set([q.phrase%4096,q.wind,p.r,q.level*(1-.55*c)],i*4);P.b.set([0,q.front,q.way,q.phase],i*4)});
- gl.useProgram(P.program);gl.uniform4fv(P.palmA,P.a);gl.uniform4fv(P.palmB,P.b);gl.uniform4fv(P.looks,s.looks);gl.uniform4f(P.clockP,palmBeat%4096,kick,proj.player.intensity/100,0);gl.drawArrays(gl.TRIANGLES,0,3);
- creatureDraw(s.looks,kick)
+ palms.forEach((p,i)=>{const q=s.palms[i];P.a.set([q.phrase%4096,q.wind,p.r,q.level*(1-.55*c)],i*4);P.b.set([micOn?releaseOf(mood,p.role,mood.firm):0,q.front,q.way,q.phase],i*4)});
+ gl.useProgram(P.program);gl.uniform4fv(P.palmA,P.a);gl.uniform4fv(P.palmB,P.b);gl.uniform4fv(P.looks,s.looks);gl.uniform4f(P.clockP,palmBeat%4096,kick,proj.player.intensity/100,0);gl.uniform4f(P.music,detail,build,release,0);gl.drawArrays(gl.TRIANGLES,0,3);
+ creatureDraw(s.looks,kick,micOn?detail:0)
 }
 
 // Runs inside the projector window, on its own clock: the canvas is shown dot for dot in the middle and never stretched, and goes black when no new frame has come for a second. Both windows share one thread, so a page that hangs stops this clock too: then the fade of the canvas, which the browser runs elsewhere, ends the light a moment later. shown counts the frames this window has really put up.
@@ -144,7 +144,7 @@ function showOutput(){
   // A window that was loaded again is empty and white. It is made black at once: by this page, or, when the browser no longer lets this page into it, by sending it to a black one. Reconnect then opens another.
   if(gone&&!projection.closed)try{dressWindow();gone=false}catch{stray=projection;try{stray.location.replace(URL.createObjectURL(new Blob(['<body style="background:black;cursor:none">'],{type:'text/html'})))}catch{}return loseOutput('The projector window was loaded again.')}
   if(gone)loseOutput('The projector window was closed.')}
- const why=darkReason(),to=lost?'Disconnected':projecting()?'Projector':'No projector',what=play==='align'&&!why?'dim mask':why?'black · '+why:cueName(palmCue)+(master<100?' · '+master+'%':''),key=[to,what].join(' · ');if(key===airShown)return;airShown=key;
+ const why=darkReason(),to=lost?'Disconnected':projecting()?'Projector':'No projector',what=play==='align'&&!why?'dim mask':why?'black · '+why:(micOn?MOODS[mood.state]+' · ':'')+cueName(cueNow())+(master<100?' · '+master+'%':''),key=[to,what].join(' · ');if(key===airShown)return;airShown=key;
  $('air').textContent=key;$('air').className='air '+(lost||play!=='setup'&&why&&!black?'bad':!why&&projecting()?'on':'');
  $('screen').textContent=lost?'Reconnect':'Projector ↗';active($('screen'),projecting()&&!lost)
 }
@@ -158,7 +158,7 @@ if(keep.get(DARK))$('black').click();
 function setPlay(to){
  if(to==='show'){
   if(editing)setEditing(false);const why=groveLate()||projecting()&&(screenFault()||approvalFault());if(why)return say('Not started. '+why.replace(/\.?$/,'.'));
-  palmBeat=palmCue=0;palmHold=false
+  soundStart();palmHold=false
  }
  play=to;creatureDrop();showAll()
 }
@@ -172,7 +172,7 @@ $('master').oninput=()=>{master=+$('master').value;playerShow()};$('master').onc
 $('intensity').oninput=()=>{proj.player.intensity=+$('intensity').value;playerShow();changed()};$('intensity').onchange=()=>$('intensity').blur();
 $('hold').onclick=()=>{palmHold=!palmHold;$('hold').blur();playerShow()};
 for(const b of document.querySelectorAll('[data-wind]'))b.onclick=()=>{b.blur();proj.player.wind=b.dataset.wind;groveAsk();playerShow();changed()};
-let taps=[];const setTempo=v=>{proj.show.sliders.tempo=Math.max(ranges.tempo[0],Math.min(ranges.tempo[1],Math.round(v)))||120;playerShow();changed()};
+let taps=[];const setTempo=v=>{proj.show.sliders.tempo=Math.max(ranges.tempo[0],Math.min(ranges.tempo[1],Math.round(v)))||120;if(ear.sure<.5)ear.P=0;playerShow();changed()};
 $('tempo').onchange=()=>{setTempo(+$('tempo').value);$('tempo').blur()};[$('tempo').min,$('tempo').max]=ranges.tempo;
 // The beat put right by hand moves the look by less than a phrase.
 $('tap').onclick=()=>{const now=performance.now();if(now-taps.at(-1)>2000)taps=[];taps.push(now);taps=taps.slice(-8);palmBeat=Math.round(palmBeat);if(taps.length>3)setTempo(60000*(taps.length-1)/(taps.at(-1)-taps[0]))};
@@ -190,7 +190,7 @@ function playerHealth(now=performance.now()){
  if(now-fpsAt>1000){let n=null;try{n=projecting()?projection.shown:null}catch{}fpsText=n==null?'no projector window':Math.max(0,Math.round((n-fpsShown)*1000/(now-fpsAt)))+' FPS on the projector';fpsShown=n??0;fpsAt=now}
  const why=darkReason(),a=groveAir;let to='Not open';
  if(lost)to='Disconnected';else if(projecting())try{to=dots(projection,projection.screen.width)+' × '+dots(projection,projection.screen.height)+(screenFault()?' · '+screenFault():'')+(projection.dark?' · black, no new frames':'')}catch{to='Does not answer'}
- const list=[['Projector',to],['Mask',groveFault||(a?(a.total/(W*H)*100).toFixed(0)+'% of the picture may be lit'+(groveAsked?' · computing the new one':''):'Computing…')],['Alignment',!projecting()?'No projector to check':approvalFault()||'Approved'],['Now',why?'Black · '+why:cueName(palmCue)+(palmHold?' · held':'')],['Frames',fpsText],['Last fault',lastFault||'None']];
+ const list=[['Projector',to],['Mask',groveFault||(a?(a.total/(W*H)*100).toFixed(0)+'% of the picture may be lit'+(groveAsked?' · computing the new one':''):'Computing…')],['Alignment',!projecting()?'No projector to check':approvalFault()||'Approved'],['Now',why?'Black · '+why:cueName(cueNow())+(palmHold?' · held':'')],['Music',soundWords()],['Frames',fpsText],['Last fault',lastFault||'None']];
  const text=JSON.stringify(list);if(text===healthText)return;healthText=text;
  $('health').replaceChildren(...list.flatMap(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;return [t,d]}));
  $('health').classList.toggle('bad',play!=='setup'&&!!why)

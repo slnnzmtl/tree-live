@@ -121,10 +121,11 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *   keepMaps: true     computes the map of a mask once. It takes half a second of CPU, and a test file that starts every test
  *                      from the same tree asks for the same two each time; not for tests of how a map is computed or applied
  *   file, ready       another page of the build, and what is true once it runs
+ *   asFile: true       opens the page from the disk, as people do, and not from a server: the browser allows it less
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, still = false, shaders = false, small = false, keepMaps = false, storage = {}, file = "Tree-Live.html", ready = READY, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, shaders = false, small = false, keepMaps = false, asFile = false, storage = {}, file = "Tree-Live.html", ready = READY, width = 1360, height = 855, dir = buildPage() } = {}) {
   const browser = chromium();
   let html = fs.readFileSync(path.join(dir, file), "utf8");
   if (small) {
@@ -253,7 +254,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
     await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") + (still && !shaders ? NO_SHADERS : "") + (keepMaps ? KEEP_MAPS : "") });
-    await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
+    await send("Page.navigate", { url: asFile ? "file://" + path.join(dir, file) : `http://127.0.0.1:${server.address().port}/` });
     await page.until(ready);
   } catch (e) { page.close(); throw e; }
   return page;

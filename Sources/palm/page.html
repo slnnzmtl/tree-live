@@ -24,6 +24,10 @@
 <div class="chips" role="group" aria-label="Wind"><span class="note">Wind</span><button data-wind="calm" title="The crowns stand still">Calm</button><button data-wind="breeze" title="Keeps the light off what a crown leaves when its tips swing by 8 px">Breeze</button><button data-wind="wind" title="Keeps the light off what a crown leaves when its tips swing by 18 px">Wind</button></div>
 <div class="chips"><label class="note" for="tempo">BPM</label><input id="tempo" type="number" min="60" max="200" step="1"><button id="tap" title="Tap the beat, four times or more">Tap</button><button id="beatOne" title="The phrase starts now">Beat 1</button></div>
 <button id="hold" class="switch" role="switch" aria-checked="false" title="The look on the palms stays. The movement goes on">Hold look<i class="tgl"></i></button></section>
+<section class="card" id="soundCard"><div class="row"><h3>Music</h3><button id="micBtn" class="switch push" role="switch" aria-checked="false" aria-label="Listen to the music" title="The show follows the music in the room, through a microphone"><i class="tgl"></i></button></div>
+<div id="soundBody" hidden><p id="soundSay" role="status"></p>
+<div class="sl"><span>Level</span><output id="levelO"></output></div><div id="level"><i id="kickLamp" title="Lights up with every kick it hears"></i><div><b id="levelBar"></b></div></div>
+<label class="field"><span>Microphone</span><select id="micDevice"><option value="">The system’s input</option></select></label></div></section>
 <section class="card" id="creCard"><div class="row"><h3>Creature</h3><button id="creOn" class="switch push" role="switch" aria-checked="false" aria-label="Creature" title="A creature over the palms, inside the same outlines (C)"><i class="tgl"></i></button></div>
 <div id="creBody"><div id="creKinds" class="grid" role="group" aria-label="Which creature"></div>
 <div class="row"><button id="creAuto" class="switch" role="switch" aria-checked="false" title="Off: drag it over the picture">Moves by itself<i class="tgl"></i></button><button id="creAct" class="push" title="It does its act now (A)">Act</button></div>
@@ -63,6 +67,8 @@
 /*include:palm/grove.js*/
 /*include:project.js*/
 /*include:palm/cues.js*/
+/*include:palm/hear.js*/
+/*include:palm/mood.js*/
 /*include:frame.gen.js*/
 const creatureFragment=/*include:creature.glsl as json*/,partFragment=/*include:creature-parts.glsl as json*/,gateFragment=/*include:palm/gate.glsl as json*/,palmFragment=/*include:palm/palm.glsl as json*/;
 const PALMS=/*include:../Palms/Palms.treelive as json*/;

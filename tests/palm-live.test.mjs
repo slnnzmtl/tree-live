@@ -182,14 +182,24 @@ test("the projector needs an approved alignment for this display and this map, i
 test("every look of the minute stays inside at the highest intensity, and lights the palms it is for", async () => {
   const p = await open(); await p.eval("proj.player.intensity=100;proj.show.sliders.tempo=0;setPlay('show');0");
   // Also in the changes from one look to the next.
-  for (const t of [2.5, 13.5, 30, 45, 70, 80, 95, 110, 119, 126]) { const l = await p.eval(`(palmBeat=palmCue=${t},light())`); assert.equal(l.out, 0, `beat ${t}`); assert.ok(l.lit > 5000 && l.top > 40, `beat ${t}: ${l.lit}, ${l.top}`); }
+  for (const t of [2.5, 13.5, 30, 45, 70, 80, 95, 110, 119, 126]) { const l = await p.eval(`(palmBeat=director.layers.at(-1).at=${t},light())`); assert.equal(l.out, 0, `beat ${t}`); assert.ok(l.lit > 5000 && l.top > 40, `beat ${t}: ${l.lit}, ${l.top}`); }
   // Held, the look stays and the movement goes on.
-  await p.eval("proj.show.sliders.tempo=120;palmHold=true;palmBeat=palmCue=50;0"); await p.eval("light(),new Promise(r=>setTimeout(r,300)).then(()=>light())"); assert.deepEqual(await p.eval("[palmCue,palmBeat>50]"), [50, true]);
+  await p.eval("proj.show.sliders.tempo=120;palmHold=true;palmBeat=director.layers.at(-1).at=50;0"); await p.eval("light(),new Promise(r=>setTimeout(r,300)).then(()=>light())"); assert.deepEqual(await p.eval("[cueNow(),palmBeat>50]"), [50, true]);
   assert.deepEqual(p.errors, []);
 });
 
+test("every mood stays inside at the highest intensity, a break is darker than a groove, and the return goes up the palms as a wave", async () => {
+  const p = await open(); await p.eval("setPlay('show');micOn=true;proj.player.intensity=100;window.realFrame=soundFrame;soundFrame=()=>{};0");
+  const see = (state, at, more = {}) => p.eval(`(()=>{Object.assign(mood,{state:'${state}',build:0,release:99,firm:true},${JSON.stringify(more)});ear.detail=1;palmBeat=${at};director={...newDirector(),energy:ENERGY['${state}'],kick:1,layers:[{at:${at},end:${at}+20,g:1,takes:4}]};return light()})()`);
+  const seen = {}; try {
+    for (const [name, ...ask] of [["groove", "groove", 50], ["canopy", "groove", 96], ["break", "break", 119], ["low", "build", 90, { build: 0 }], ["build", "build", 90, { build: 1 }], ["none", "return", 50], ["first", "return", 50, { release: .3, firm: false }], ["wave", "return", 50, { release: 1.4 }], ["gone", "return", 50, { release: 9 }]]) { seen[name] = await see(...ask); assert.equal(seen[name].out, 0, name); assert.ok(seen[name].lit > 0, name); }
+  } finally { await p.eval("soundFrame=realFrame;micOn=false;mood=newMood();director=newDirector();0"); }
+  const sum = (k) => seen[k].sum, all = JSON.stringify(seen); assert.ok(sum("break") < .6 * sum("groove"), all); assert.ok(sum("build") > 1.15 * sum("low"), all);
+  assert.ok(sum("first") > sum("none") && sum("wave") > 1.1 * sum("none"), all); assert.equal(sum("gone"), sum("none"), all);
+});
+
 test("every creature at its largest and brightest, at rest and in its act, lights palms and nothing else", async () => {
-  const p = await open(); await p.eval("creSet({on:true,mode:'auto',size:creatureRanges.size[1],gain:creatureRanges.gain[1]});proj.show.sliders.tempo=0;setPlay('show');palmBeat=palmCue=120;creLevel=1;0");
+  const p = await open(); await p.eval("creSet({on:true,mode:'auto',size:creatureRanges.size[1],gain:creatureRanges.gain[1]});proj.show.sliders.tempo=0;setPlay('show');palmBeat=director.layers.at(-1).at=120;creLevel=1;0");
   const bare = await p.eval("(cre.on=false,creLevel=0,light().sum)"); await p.eval("cre.on=true;creLevel=1;0");
   const kinds = await p.eval("creatureKinds");
   for (const kind of kinds) {

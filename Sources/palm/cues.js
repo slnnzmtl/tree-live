@@ -7,6 +7,8 @@ const ease=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2
 function cueLooks(t){const b=inRound(t),up=ease(0,4,t),turn=i=>ease(CUES[i][2]-4,CUES[i][2],b),[a,c,d,e]=[0,1,2,3].map(turn);return [1-a+e,a-c,c-d,d-e].map(v=>v*up)}
 // How far a front has come that starts at beat lag of every so many: 0 at the start of its way, 1 at the end, and on until its tail is gone too.
 const runFrom=(t,every,lag,takes)=>inRoundOf(t-lag,every)/takes,inRoundOf=(t,n)=>((t%n)+n)%n;
+// Where the fronts of a palm are: they start lag beats after the beat, the wind blow beats after it. The way it turns is its own and never changes, or the bands would jump.
+const palmRuns=(p,beat)=>({front:runFrom(beat,8,p.lag,3.4),wind:runFrom(beat,16,p.blow,5)-1,phrase:Math.floor((beat-p.lag)/8)});
 // One entry for each palm of the map of the light, by its role. cue is the place in the show, beat the clock of the movement: they part while a look is held.
 // front runs for sap and helix, wind for the canopy, phrase counts the fronts of this palm.
 function palmState(cue,beat,palms){
@@ -22,6 +24,6 @@ function palmState(cue,beat,palms){
   // Canopy: the crowns hand the light on, one dimming while the next wakes; at the end it is the grove around them.
    +canopy*(trunk?.4:near?1-.72*over:small?.22+.78*over-.6*out:.16+.24*over+.5*out)
    +rest*(first?.8:second?.25:near?.5:small?.7:i%2?.35:0);
-  return {level:Math.max(0,Math.min(1,level)),front:runFrom(beat,8,lag,3.4),wind:runFrom(beat,16,8*x,5)-1,way:small||second?-1:1,phase:i*2.399,phrase:Math.floor((beat-lag)/8)}
+  const q={level:Math.max(0,Math.min(1,level)),lag,blow:8*x,way:small||p.role==='right'?-1:1,phase:i*2.399};return {...q,...palmRuns(q,beat)}
  })}
 }

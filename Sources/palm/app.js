@@ -11,6 +11,7 @@ function say(s){$('msg').textContent=s;clearTimeout(msgTimer);if(s)msgTimer=setT
 /*include:creature-mesh.js*/
 /*include:creature-art.js*/
 /*include:palm/output.js*/
+/*include:palm/sound.js*/
 /*include:palm/creature.js*/
 /*include:palm/editor.js*/
 
@@ -84,7 +85,7 @@ function setEditing(on){
 $('tabShow').onclick=()=>{if(editing)setEditing(false)};$('tabMask').onclick=()=>setEditing(true);
 function showAll(){
  $('projName').textContent=proj.name;$('unsaved').hidden=!unsaved();$('tabShow').setAttribute('aria-selected',!editing);$('tabMask').setAttribute('aria-selected',editing);$('tabMask').disabled=playing();
- $('showPane').hidden=editing;$('maskPane').hidden=$('draw').hidden=$('tools').hidden=!editing;playerShow();creatureTell();if(editing)editorTell()
+ $('showPane').hidden=editing;$('maskPane').hidden=$('draw').hidden=$('tools').hidden=!editing;playerShow();soundTell();creatureTell();if(editing)editorTell()
 }
 
 // One place for the keys of both windows. While the show runs, B is Blackout, C and A are the creature, and nothing else does anything.
@@ -107,9 +108,9 @@ let last=0,startTime=0,told=0,lastFault='',errAt=-1e9;
 function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;
  // The beat follows real time across a stall of up to two seconds, so the grid stays on the music; the creature moves by at most a quarter of a second a frame.
- showOutput();const db=Math.min(2,real)*tempo()/60;if(play==='show'){palmBeat+=db;if(!palmHold)palmCue+=db;creatureFrame(dt)}
+ showOutput();soundFrame(Math.min(2,real),playing());if(playing())creatureFrame(dt)
  if(gl&&!gl.isContextLost()&&(!document.hidden||projecting()))playerFrame();
- if(now-told>250){told=now;playerHealth(now)}
+ soundLamp();if(now-told>250){told=now;soundTell();playerHealth(now)}
 }
 // An error in one frame must not end the loop: the next frame is asked for first, and the error is shown at most once every two seconds.
 function safeFrame(now){try{frame(now)}catch(e){lastFault=e.message;if(now-errAt>2000){errAt=now;console.error(e);say('Frame error: '+e.message)}}}
@@ -123,7 +124,7 @@ async function begin(){
  store('readonly',s=>s.get('aside')).then(l=>{if(l?.length)$('asideBtn').hidden=false},()=>{});
  try{if(!kept)throw 0;openProject(JSON.parse(kept.project),false);filed=kept.filed}catch{openProject(JSON.parse(PALMS));if(kept){unread=true;say('The project kept in this browser could not be opened. These are the palms the app came with; the project is put aside.')}}
  try{setup()}catch(e){gl=null;lastFault=e.message;say(e.message)}
- $('unsaved').hidden=!unsaved();window.ready=true;requestAnimationFrame(loop);
+ $('unsaved').hidden=!unsaved();if(keep.get(MIC))micSet(true);window.ready=true;requestAnimationFrame(loop);
  try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),8)'],{type:'text/javascript'}))).onmessage=tick}catch{setInterval(tick,8)}
 }
 begin()
