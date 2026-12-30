@@ -170,6 +170,12 @@ test("the projector needs an approved alignment for this display and this map, i
   await p.eval("setPlay('setup');setPlay('show');0"); assert.deepEqual(await p.eval("[play,$('msg').textContent]"), ["setup", `Not started. ${bar}.`]);
   await p.eval("outer=1056;0"); assert.equal(await p.eval("screenFault()"), "The projector window is not full screen");
   await p.eval("beam.style.height='1080px';setPlay('show');0"); assert.deepEqual(await p.eval(say), ["", true]);
+  // On the screen of this page, which is no projector: move the window, do not change the display. With one display only there is nowhere to move it.
+  await p.eval("window.rigWas={...rig};Object.assign(rig,{width:1710,height:1112,left:0,top:0});window.mine={width:1710,height:1112,left:0,top:0,isExtended:true};Object.defineProperty(window,'screen',{value:mine,configurable:true});0");
+  assert.deepEqual(await p.eval(say), ["The projector window is on this screen. Move it to the projector", false]);
+  await p.eval("mine.isExtended=false;0"); assert.match(await p.eval("screenFault()"), /is 1710 × 1112. Set it to 1920 × 1080/);
+  await p.eval("mine.isExtended=true;rig.left=1710;0"); assert.match(await p.eval("screenFault()"), /is 1710 × 1112. Set it to 1920 × 1080/);
+  await p.eval("delete window.screen;Object.assign(rig,rigWas);0"); assert.deepEqual(await p.eval(say), ["", true]);
   // A projector window that was loaded again is white and empty: it is black and guarded again with the next frame, and the show goes on.
   await p.eval("window.oldDoc=projection.document;projection.location.reload();0"); await p.until("projection.document!==oldDoc&&projection.document.readyState==='complete'");
   await p.eval("Object.defineProperty(projection,'screen',{value:rig,configurable:true});showOutput();drawn(performance.now());0");

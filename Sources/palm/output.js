@@ -70,10 +70,13 @@ function darkReason(){
 }
 // The display the projector window is on. Another one, or another size of it, has another key.
 const dots=(w,n)=>Math.round(n*w.devicePixelRatio);
-function screenKey(){const w=projection,s=w.screen;return [dots(w,s.width),dots(w,s.height),w.devicePixelRatio,s.left??s.availLeft??0,s.top??s.availTop??0].join()}
+function screenKey(w=projection){const s=w.screen;return [dots(w,s.width),dots(w,s.height),w.devicePixelRatio,s.left??s.availLeft??0,s.top??s.availTop??0].join()}
 function screenFault(){
  try{
-  const w=projection,s=w.screen;if(Math.abs(dots(w,s.width)-W)>1||Math.abs(dots(w,s.height)-H)>1)return 'The projector display is '+dots(w,s.width)+' × '+dots(w,s.height)+'. Set it to '+W+' × '+H;
+  const w=projection,s=w.screen,other=Math.abs(dots(w,s.width)-W)>1||Math.abs(dots(w,s.height)-H)>1;
+  // Still on the screen of this page: the window is in the wrong place, not the display at the wrong size. With one display there is no other place.
+  if(other&&screen.isExtended!==false&&screenKey()===screenKey(window))return 'The projector window is on this screen. Move it to the projector';
+  if(other)return 'The projector display is '+dots(w,s.width)+' × '+dots(w,s.height)+'. Set it to '+W+' × '+H;
   // Full screen by the green button keeps the browser's bar over the page: the window covers the display, the page does not.
   const covers=Math.abs(w.outerWidth-s.width)<=1&&Math.abs(w.outerHeight-s.height)<=1;
   if(covers&&s.height-w.innerHeight>1&&Math.abs(w.innerWidth-s.width)<=1)return "The browser's bar is in the way. Double-click the projector picture";
