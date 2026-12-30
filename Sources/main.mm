@@ -174,7 +174,8 @@ static Class sourceClass(){
  try{engine.start(1920,1080,shader(@"tree"),shader(@"optical"),shader(@"creature"),shader(@"creature-parts"),shader(@"palm"),shader(@"gate"));}catch(const std::exception&e){
  [self shutdown];[self state:NO text:[NSString stringWithUTF8String:e.what()]];return;}
  glBindFramebuffer(GL_FRAMEBUFFER,0);
- server=[(LiveServer*)[cls alloc] initWithName:@"Tree Live" context:context options:nil];
+ // A test build has a name of its own (package.sh), so that Arena never takes it for the show.
+ server=[(LiveServer*)[cls alloc] initWithName:[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleName"]?:@"Tree Live" context:context options:nil];
  if(!server){[self shutdown];[self state:NO text:@"Syphon did not start."];return;}
  [self state:YES text:@"Syphon · Tree Live · 1920 × 1080"];
 }

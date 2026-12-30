@@ -16,16 +16,16 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | Field | Value |
 |---|---|
 | `format` | always `"treelive"` |
-| `version` | `2` |
+| `version` | `3` |
 | `id` | 8 to 64 letters, digits or dashes. Stays the same for the life of the project; the autosave is kept under it |
 | `name` | 1 to 200 characters, not only spaces |
 | `output` | `width` 1920 and `height` 1080, the only size so far |
 | `photo` | the reference photo, or `null`. A JPEG of at most 1920 × 1080 and 9 MB (12,000,000 characters in base64), without the `data:` prefix. It is stretched over the whole output |
 | `mask` | the mask in use |
-| `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual` |
+| `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual`. In a project of palms also its own `player`, see “The table of a draft” |
 | `circles` | the circles around the tree |
 | `show` | everything else |
-| `player`, optional | the palms of Palm-Live.html, see below. Left out by a project that has none. Tree Live keeps the field as it is; one from before Palm Live opens the file without it, and drops it when it saves |
+| `player`, optional | what the outlines of `mask` are as palms, see below. A project with this field is a project of palms, in Tree Live and in Palm Live; one without it is a tree, whatever its name and its outlines. A Tree Live from before Palm Live opens the file without it, as a tree, and drops it when it saves |
 
 ## `mask`
 
@@ -149,11 +149,15 @@ An older Tree Live opens a file with the optional fields without them, and drops
 
 Where it stands, where it looks and what a hand is doing with it are never saved.
 
+### `grove`
+
+Optional: the palm show of Tree Live. `on` is `true` or `false`; `look` is `auto`, `sap`, `helix`, `canopy` or `rest`. Left out while it is off and on `auto`, and a file without it opens with the palm show off: no project turns it on by being a project of palms. Palm Live does not use it and keeps it. An older version opens the file without it and drops it when it saves. The queues of `tree` and `background` hold no looks of the palms.
+
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
 
 ## `player`
 
-What Palm Live knows about the mask. It names contours of the mask; Palm Live changes both together.
+What the outlines of the mask are as palms. It names contours of the mask; whatever renames, copies, joins, splits or removes one there does the same here, in Tree Live and in Palm Live.
 
 | Field | Value |
 |---|---|
@@ -165,6 +169,20 @@ What Palm Live knows about the mask. It names contours of the mask; Palm Live ch
 | `guides` | 0 to 100 of `id`, `line` (the name of a branch of the mask, a rib) and `palm`. They steer the movement and give no light |
 
 An `id` is unique in its list. That an alignment was approved is not in the file: it belongs to the computer and its projector.
+
+A contour of the mask with `g` 0 is an outline of a trunk or a leaf: which of the two, `kind` says. `g` 1 is a rib, `g` 2 a cutout, which darkens every outline. An outline without a surface gets no light. A name that is missing or there twice is not repaired when the file is read: that surface or rib is left out, its light too, and Map lists it for somebody to settle. Nothing else lights up in its place.
+
+### The table of a draft
+
+`mask` belongs with `player`, and `draft.mask` with `draft.player`. They are never mixed:
+
+- `draft.player` has the shape of `player`. It is there whenever a project of palms has a draft. It is `null` when the project is one of palms and its draft is a tree again. A tree whose draft has a `player` is one that somebody is trying as palms.
+- A draft without the field, in a project with a `player`, was written by a version that knows no palms. Its outlines may have changed under the same names. Tree Live then takes the table of the project for it, but a surface stays on only when its contour is the same in both masks; the others are off in the draft, and a message names them. The map on the output is not touched.
+- `intensity` is part of the show and not of the map: it changes at once, and both tables get the same one when the project is saved. `wind` and `fit` change the map, so they wait in the draft like an outline.
+
+An older version ignores `draft.player` and reads `mask` and `player` as before, so it shows the right map. That is why the version stays 3.
+
+What each program does with a file of the other: Palm Live edits `mask` and `player` and gives `draft`, with its table, back as it came. Tree Live keeps every field of `player`. The approval of a projector in Palm Live is for one mask and one table, so it asks again after a change was applied in Tree Live.
 
 ## Files of 2.0 and older
 

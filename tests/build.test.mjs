@@ -69,8 +69,16 @@ test("the Mac app builds, is signed, and finds Syphon", () => {
   const out = tempDir();
   const log = run("bash", ["package.sh", out], { cwd: copySources(), env: { ...process.env, SKIP_CHECK: "1" } });
   assert.match(log, /OK: SyphonOpenGLServer|OK: Syphon/);
-  for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
+  for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl", "palm.glsl", "gate.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, "Tripfoundation.treelive"), "utf8")).format, "treelive");
+});
+
+test("a test build has its own name, settings and Syphon output, and leaves the files to the installed app", () => {
+  const out = tempDir();
+  run("bash", ["package.sh", out], { cwd: copySources(), env: { ...process.env, SKIP_CHECK: "1", TEST_NAME: "Tree Live Trial" } });
+  const json = JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", path.join(out, "Tree Live Trial.app/Contents/Info.plist")]));
+  assert.deepEqual([json.CFBundleName, json.CFBundleIdentifier, json.CFBundleDocumentTypes, json.UTExportedTypeDeclarations], ["Tree Live Trial", "com.raptom.tripfoundation.treelive.test.TreeLiveTrial", undefined, undefined]);
+  assert.ok(!fs.existsSync(path.join(out, "TreeLive.app")));
 });
 
 test("the Mac app is registered for .treelive files, and asks for the microphone only", () => {
