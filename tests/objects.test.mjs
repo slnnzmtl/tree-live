@@ -61,7 +61,7 @@ test("version 4 only with bindings, 3 with settings of the show, and a damaged b
   assert.deepEqual([copy.project.version, copy.left.length, O.projectProblem(copy.project), four.player.palms[3].canopy.rig], [3, 2, "", "watcher"]);
   assert.match(O.projectProblem(project(table({ wc: { rig: "dragon" } }))), /player\.palms\[3\]\.canopy\.rig must be one of/);
   assert.match(O.projectProblem(project(table({ "West · leaf 1": { ribs: "all" } }))), /player\.surfaces\[\d+\]\.ribs must be one of/);
-  assert.match(O.projectProblem(project(table(), { effect: 16 })), /show\.canopy\.effect must be/);
+  assert.match(O.projectProblem(project(table(), { effect: 24 })), /show\.canopy\.effect must be/);
 });
 
 test("a crown that takes the light of another keeps its own creature, and what is missing is told by name", () => {

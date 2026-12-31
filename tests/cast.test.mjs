@@ -7,7 +7,7 @@ import { GROVE, groveMask, groveTable } from "./grove.mjs";
 import { SOURCES, draw, groveAtlas, openPage } from "./tools.mjs";
 
 const read = (f) => fs.readFileSync(path.join(SOURCES, f), "utf8");
-const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "frame.gen.js", "creature-sim.js", "creature-mesh.js", "creature-art.js", "creature-draw.js", "objects/score.js", "objects/cast.js"].map(read).join("\n") +
+const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "frame.gen.js", "creature-sim.js", "creature-mesh.js", "creature-art.js", "creature-draw.js", "objects/score.js", "objects/voice.js", "objects/cast.js"].map(read).join("\n") +
   ";return {newCanopy,canopySeat,canopyStep,canopySolo,canopyFocus,canopyNumbers,canopyShow0,newCast,castSeat,castStep,castPack,creatureHolds,resolveObjects,suggestObjects,PALM_NUMBERS,PALM_SEAT,FRAME_SIZE,CAST_HEAD}")();
 const mask = groveMask(), plain = groveTable(mask), base = groveAtlas(mask, plain), g = base.grove, table = S.suggestObjects(mask, plain, g);
 table.palms.find((p) => p.id === "ec").canopy.rig = "spirit";

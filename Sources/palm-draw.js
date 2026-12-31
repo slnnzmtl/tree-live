@@ -2,9 +2,9 @@
 // The gate belongs to the map and not to a switch: a map with palms is never drawn without it, and when it cannot be drawn the picture is black.
 let rig=null,rigFault='';
 // The uniforms of the palms: a name, where its numbers begin, how many vec4. render.hpp has the same.
-const RIG_PARTS=[['palmA',0,12],['palmB',48,12],['looks',96,1],['clockP',100,1],['music',104,1],['fxMix',120,1],['fxSound',124,1],['motion',128,1],['fxHub',136,12],['life',184,12],['light',232,38]];
+const RIG_PARTS=[['palmA',0,12],['palmB',48,12],['looks',96,1],['clockP',100,1],['music',104,1],['fxMix',120,1],['fxSound',124,1],['motion',128,1],['fxHub',136,12],['life',184,12],['light',232,38],['voice',788,48],['ear',980,2],['own',988,12]];
 // The New Year, a program of its own, see objects/nye.glsl. render.hpp has the same.
-const NYE_PARTS=[['light',232,38],['fxHub',136,12],['nyeMain',536,3],['nyeCell',548,4],['nyeBar',564,20],['nyeShell',644,24],['nyeFuse',740,12]];
+const NYE_PARTS=[['light',232,38],['fxHub',136,12],['nyeMain',536,3],['nyeCell',548,4],['nyeBar',564,20],['nyeShell',644,24],['nyeFuse',740,12],['nyeStill',1036,1]];
 const rigReset=()=>{rig=null;rigFault=''};
 function rigSetup(){
  const palm=buildProgram('#define SCALED\n'+palmFragment+effectFragment+kitFragment),gate=buildProgram('#define IN_PLACE\n'+gateFragment),nye=buildProgram(nyeFragment),of=(p,l)=>Object.fromEntries(l.map(n=>[n,gl.getUniformLocation(p,n)]));

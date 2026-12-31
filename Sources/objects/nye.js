@@ -2,8 +2,8 @@
 // Midnight follows the wall clock and never the beat. What a moment shows depends on that moment alone: a frame that was lost is not made up for, and nothing is played twice.
 // What is in memory only: “armed” is never saved, so a page that was loaded again is disarmed.
 const NYE_TARGET=Date.UTC(2026,11,31,18,30); // 1 January 2027, 00:00 in Asia/Kolkata (UTC+5:30, no summer time)
-// In seconds from midnight. in: it comes up, before the 10. late: the page that first sees midnight this long after it does not begin. year: how long 2027 stays. show: from here the show comes back. end: all of it is over. volley: how long one by hand lasts.
-const NYE={in:-10.6,first:-10,late:2,year:4,flanks:4.2,willow:12,show:19,end:25,volley:6.5};
+// In seconds from midnight. in: time freezes: what runs over the leaves slows down until rest, and stands for two seconds. red: the leaves of the countdown come up, before the 10. late: the page that first sees midnight this long after it does not begin. year: how long 2027 stays. show: from here the show comes back. end: all of it is over. volley: how long one by hand lasts.
+const NYE={in:-15,rest:-12,red:-10.6,first:-10,late:2,year:4,flanks:4.2,willow:12,show:19,end:25,volley:6.5};
 /** armed: midnight may begin. played: it has, and does not again. missed: nobody was there for it. zero: the running clock at midnight. own: the running clock at the start of a rehearsal, which only the console ever shows. plain: fireworks only, without the numbers. t: the seconds of now, or null. */
 const newNye=()=>({armed:false,played:false,missed:false,zero:null,own:null,plain:false,volleys:[],shots:0,run:'',t:null,last:null});
 // at: {wall, mono} in milliseconds: the clock of the day, which somebody may set, and one that only runs.
@@ -11,8 +11,8 @@ const nyeLeft=at=>(at.wall-NYE_TARGET)/1000;
 /** Arms midnight; false when it has passed. */
 function nyeArm(N,at){if(nyeLeft(at)>=0)return false;Object.assign(N,{armed:true,played:false,missed:false,zero:null,last:null,own:null,volleys:[]});return true}
 const nyeDisarm=N=>nyeCancel(N);
-/** The countdown from 10 and what follows, now, with a clock of its own. Not while midnight is armed: nothing may stand in its way. */
-function nyeRehearse(N,at){if(N.armed)return false;N.own=at.mono;return true}
+/** The countdown from 10, or from an earlier second, and what follows, now, with a clock of its own. Not while midnight is armed: nothing may stand in its way. */
+function nyeRehearse(N,at,from=NYE.first){if(N.armed)return false;N.own=at.mono-(from-NYE.first)*1000;return true}
 /** One volley of fireworks by hand, without a date; not while midnight is armed or a rehearsal runs, which nobody but the console may see. The sides take turns. */
 function nyeVolley(N,at){if(N.armed||N.own!==null)return false;N.volleys=[...N.volleys.slice(-1),{at:at.mono,n:N.shots++}];return true}
 /** Stops at once whatever runs, and disarms. */
@@ -122,14 +122,16 @@ function nyeShells(stage,t,volleys=[]){
  const seen=new Map;return o.sort((a,b)=>a.age-b.age).filter(s=>{const k=(seen.get(s.crown)??0)+1;seen.set(s.crown,k);return k<3})
 }
 // The numbers of a frame, from PALM_NYE on. head: how much of the show it covers, its light, its clock, the vignette. tone: the red of the leaves, the light of the numbers, how dense the tails are, half a bar in pixels. vein: the crown and the trunk that lead back into the show, how far, how bright.
-// Then the boxes of the digits, their bars, two shells for each object, one fuse for each palm (how far, its light, 1 for a leaf, the glow of the bark).
-const NYE_HEAD=PALM_NYE,NYE_TONE=NYE_HEAD+4,NYE_VEIN=NYE_HEAD+8,NYE_CELL=NYE_HEAD+12,NYE_STROKE=NYE_CELL+4*NYE_CELLS,NYE_SHELL=NYE_STROKE+4*NYE_STROKES,NYE_FUSE=NYE_SHELL+96;
+// Then the boxes of the digits, their bars, two shells for each object, one fuse for each palm (how far, its light, 1 for a leaf, the glow of the bark). still, at the very end: how much of the frozen time, how far its drops have run, their glints.
+const NYE_HEAD=PALM_NYE,NYE_TONE=NYE_HEAD+4,NYE_VEIN=NYE_HEAD+8,NYE_CELL=NYE_HEAD+12,NYE_STROKE=NYE_CELL+4*NYE_CELLS,NYE_SHELL=NYE_STROKE+4*NYE_STROKES,NYE_FUSE=NYE_SHELL+96,NYE_STILL=1036;
 /** Puts a moment into the numbers a. N: after nyeStep. place, stage: of the map. light: of the output. more: {mono, dense 0 to 1, rim}. False when there is nothing to show. */
 function nyeNumbers(a,N,place,stage,light,{mono,dense=.5,rim=0}){
  const t=N.t,volleys=N.volleys.map(v=>({n:v.n,age:(mono-v.at)/1000}));if(t===null&&!volleys.length||light<=0)return false;
  const by=volleys.reduce((m,v)=>Math.max(m,.82*nyeEase(0,.12,v.age)*(1-nyeEase(4,NYE.volley,v.age))),0);
- const cover=Math.max(by,t===null?0:nyeEase(NYE.in,NYE.first,t)*(1-nyeEase(20,NYE.end,t))),text=place&&!N.plain?nyeText(t):'';
+ const cover=Math.max(by,t===null?0:nyeEase(NYE.in,NYE.in+.8,t)*(1-nyeEase(20,NYE.end,t))),text=place&&!N.plain?nyeText(t):'';
  a.set([cover,light,t===null?(mono/1000)%512:t+16,rim],NYE_HEAD);
+ // The way of the drops is that of something that brakes evenly for three seconds.
+ if(t!==null&&t<NYE.first){const x=Math.min(NYE.rest-NYE.in,t-NYE.in);a.set([1-nyeEase(NYE.red+.1,NYE.first,t),x-x*x/(2*(NYE.rest-NYE.in)),nyeEase(NYE.rest-.7,NYE.rest,t)*(1-nyeEase(NYE.red,NYE.first,t))],NYE_STILL)}
  let ink=0;
  if(text){
   const [x,y,h]=text==='2027'?place.year:place.digits,I=nyeInk(text,x,y,h),into=t<0?t+Math.ceil(-t):t;
@@ -137,14 +139,14 @@ function nyeNumbers(a,N,place,stage,light,{mono,dense=.5,rim=0}){
   ink=t<0?(1-.22*nyeEase(.1,.85,into))*(1-nyeEase(.9,.98,into)):1-nyeEase(3.5,NYE.year,t);
   I.cells.forEach((c,i)=>a.set(c,NYE_CELL+4*i));I.strokes.forEach((s,i)=>a.set(s,NYE_STROKE+4*i));a[NYE_TONE+3]=I.half
  }
- const red=t===null?0:t<0?.62*nyeEase(NYE.in,NYE.first,t):.62-.36*nyeEase(0,1,t)-.2*nyeEase(4,12,t)-.06*nyeEase(12,18,t);
+ const red=t===null?0:t<0?.62*nyeEase(NYE.red,NYE.first,t):.62-.36*nyeEase(0,1,t)-.2*nyeEase(4,12,t)-.06*nyeEase(12,18,t);
  a.set([Math.max(0,red),ink,dense],NYE_TONE);
  for(const [i,s] of nyeShells(stage,t,volleys).entries()){
   const at=NYE_SHELL+8*s.crown,slot=a[at+1]>0?4:0;a.set([s.age,s.power,s.core+4*s.willow,4*s.seed+s.side+1],at+slot)
  }
  if(t!==null){
   // The bark glows faintly from the first number on, then with the fireworks.
-  const glow=t<0?.42*nyeEase(NYE.in,NYE.first,t):.95*Math.exp(-.5*t)+.3*(1-nyeEase(12,19,t));
+  const glow=t<0?.42*nyeEase(NYE.red,NYE.first,t):.95*Math.exp(-.5*t)+.3*(1-nyeEase(12,19,t));
   for(const p of stage.trunks)a.set([-1,0,0,glow],NYE_FUSE+4*p);
   // All fuses arrive at midnight, whatever time they had.
   for(const f of stage.fuses){const u=(t-f.from)/-f.from;if(u>=0&&t<.6)a.set([Math.min(1,u),1-nyeEase(0,.6,t),+f.leaf,f.leaf?0:glow],NYE_FUSE+4*f.palm)}
@@ -152,4 +154,6 @@ function nyeNumbers(a,N,place,stage,light,{mono,dense=.5,rim=0}){
  }
  return true
 }
+/** How far the lids of the creatures are closed: they go to sleep as time stands still and wake when the show comes back. */
+const nyeLids=t=>t===null||t<NYE.in?0:nyeEase(NYE.in,NYE.in+.5,t)*(1-nyeEase(21,23.5,t));
 const nyeNear=stage=>stage.trunks[Math.floor(stage.trunks.length/2)]??-1;

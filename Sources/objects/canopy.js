@@ -27,7 +27,7 @@ function canopyShow(){
  for(const k of ['light','colour','cast'])sw('cnH-'+k,N.hold[k]);
  for(const k of ['sway','drift','size','dark']){if(document.activeElement!==$('cn-'+k))$('cn-'+k).value=canopy[k];$('cn-'+k+'O').textContent=canopy[k]+'%'}
 }
-$('cnEffect').replaceChildren(...[['','0'],['Along the leaves','1 2 3 4 5 6'],['Over the stage','7 8 9 10 11 12 13 14 15']].flatMap(([name,l])=>{const o=l.split(' ').map(n=>new Option(canopyEffects[n],n));if(!name)return o;const g=document.createElement('optgroup');g.label=name;g.append(...o);return [g]}));
+$('cnEffect').replaceChildren(...[['','0'],['Along the leaves','1 2 3 4 5 6'],['Over the stage','7 8 9 10 11 12 13 14 15'],['Crowns take roles','16 17 18 19 20 21 22 23']].flatMap(([name,l])=>{const o=l.split(' ').map(n=>new Option(canopyEffects[n],n));if(!name)return o;const g=document.createElement('optgroup');g.label=name;g.append(...o);return [g]}));
 $('cnEffect').onchange=e=>{canopyEffect(+e.target.value);e.target.blur()};
 $('cnAuto').onclick=()=>{$('cnAuto').blur();canopyAuto()};
 $('cnSet').onchange=e=>{canopy.set=e.target.value;const l=canopySets[canopy.set];if(canopy.auto&&!l.includes(canopyNow.fx.target))canopyPick(canopyNow,l[0]);e.target.blur();canopyShow()};

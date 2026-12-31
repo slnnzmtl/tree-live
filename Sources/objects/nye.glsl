@@ -13,6 +13,7 @@ uniform vec4 nyeCell[4];    // the box of each digit
 uniform vec4 nyeBar[20];    // five bars for each digit
 uniform vec4 nyeShell[24];  // two for each object: age in seconds, power, core and kind, seed and side
 uniform vec4 nyeFuse[12];   // for each palm: how far it has burnt, its light, 1 when it is a leaf, the glow of the bark
+uniform vec4 nyeStill;      // the seconds before the countdown: how much, how far the drops have run, their glints
 out vec4 color;
 const float TAU=6.2831853;
 float bell(float x,float w){return exp(-x*x/(w*w));}
@@ -54,6 +55,13 @@ vec3 shell(vec4 q,int way,float along,float side,float far,float turnX,vec2 at,f
  float flash=hub*bell(far,.10+.10*min(a,1.))*exp(-3.*a)*(.35+.65*line);
  return mine*q.y*(fade*(fire*(strandLight*2.4+head*line*4.)+GOLD*drip*2.4+dye*inner*(.05+.30*line)*exp(-a*.6))+PALE*flash*2.4);
 }
+/** Time stands still: long drops of white gold on leaves that hardly show. They slow down, and only glint. */
+vec3 still(bool stem,int way,float along,float side,float x,float comb,float spine,float bark){
+ vec3 c=stem?vec3(.30,.03,.62)*bark*.55:mix(vec3(.16,.02,.42),vec3(.42,.12,.02),step(.62,dice(way,11,2)))*(.05+.22*comb*comb+.55*spine);
+ float pitch=stem?13.:17.,lane=floor(side/pitch+64.),r=dice(way,int(lane),71),q=along/(stem?150.:118.)-nyeStill.y*(.55+.5*r)+r*17.,cell=floor(q),f=fract(q),on=step(.52,dice(int(cell)+way*31,int(lane),72));
+ float slim=bell(fract(side/pitch)-.5,.10+.10*smoothstep(.45,.92,f)),body=smoothstep(.30,.86,f)*(1.-smoothstep(.93,.97,f)),head=bell(f-.915,.035);
+ return c+on*slim*(vec3(1.,.66,.26)*body*.9+vec3(1.,.93,.78)*head*(1.3+1.8*nyeStill.z*(.4+.6*dice(int(cell),int(lane),way))))*(stem?.8:1.15)*(1.-.7*smoothstep(.8,1.2,abs(x)));
+}
 void main(){
  ivec2 size=textureSize(look,0),p=ivec2(gl_FragCoord.x/resolution.x*float(size.x),(1.-gl_FragCoord.y/resolution.y)*float(size.y));
  vec2 at=vec2(gl_FragCoord.x/resolution.x*float(size.x),(1.-gl_FragCoord.y/resolution.y)*float(size.y));
@@ -88,6 +96,7 @@ void main(){
   float place=stem?u*.8:(v.y>=0.?.8:0.)+u,b=v.z-place;vec3 vein=mix(GOLD,vec3(.10,.95,.52),smoothstep(.7,2.4,v.z));
   c+=vein*v.w*(b<0.?bell(b,.02):exp(-b*2.2))*(stem?bell(x-.34*sin(u*7.+t*.4),.22):bell(side,5.+2.*comb)*(1.-smoothstep(.95,1.15,u)))*1.1;
  }
+ if(nyeStill.x>0.)c=mix(c,still(stem,way,along,side,x,comb,spine,bark),nyeStill.x);
  // The leaf stays to be seen in the numbers, but its bars are whole: their gaps are never dark.
  float grain=.62+.38*comb,warm=.5+.5*wide;
  c=mix(c*(1.-on),mix(vec3(1.,.50,.10),vec3(1.,.84,.44),smoothstep(.55,1.,grain)*(.45+.55*warm))*grain*1.7*nyeMain[1].y,on*step(.001,nyeMain[1].y));

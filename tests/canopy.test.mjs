@@ -7,7 +7,7 @@ import { GROVE, groveMask, groveTable } from "./grove.mjs";
 import { SOURCES, draw, groveAtlas, openPage } from "./tools.mjs";
 
 const read = (f) => fs.readFileSync(path.join(SOURCES, f), "utf8");
-const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js"].map(read).join("\n") +
+const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js"].map(read).join("\n") +
   ";return {newCanopy,canopySeat,canopyStep,canopyScore,canopyDark,canopyPick,canopySolo,canopyFocus,canopyNumbers,canopyShow0,canopyEffects,canopySets,resolveObjects,suggestObjects,PALM_NUMBERS,PALM_LEVEL,PALM_LIFE,PALM_DIM,PALM_LIGHT}")();
 const mask = groveMask(), plain = groveTable(mask), base = groveAtlas(mask, plain), table = S.suggestObjects(mask, plain, base.grove);
 const map = { ...base, table }, bound = S.resolveObjects(mask, table, base.grove);

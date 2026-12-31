@@ -31,7 +31,7 @@ function nyeBlocks(){
  if(N.solo>=0)o.push('a side is on Solo: midnight covers it');if(N.focus)o.push('Focus is on: midnight covers it');if(palmHold||Object.values(N.hold).some(v=>v))o.push('Hold is on: it stays on after midnight');
  const p=nyeOf(mapData)?.place;if(!nyeOf(mapData)?.stage.crowns.length)o.push('no crown on this map has light: there is no place for fireworks');if(!nye.plain&&(!p||p.poor))o.push('the numbers can hardly be read on this map: choose “Fireworks only”');return o
 }
-const nyePhase=t=>t<0?'Countdown':t<NYE.willow?'Fireworks':t<NYE.show?'Gold Willow':'Back to the show';
+const nyePhase=t=>t<NYE.first?'Time Freeze':t<0?'Countdown':t<NYE.willow?'Fireworks':t<NYE.show?'Gold Willow':'Back to the show';
 /** The section of the console. Its first button is the one thing to do in each state; the other two say what is locked. */
 function nyeShow(){
  const on=!!air.table&&!!mapData?.grove;if(!on){if(nyeAs!=='off'){nyeAs='off';$('nyeBar').hidden=true}return}
@@ -57,7 +57,7 @@ $('nyeMain').onclick=e=>{
  else{const l=nyeBlocks();if(l.length)say('Armed. '+l[0][0].toUpperCase()+l[0].slice(1)+(l.length>1?', and '+(l.length-1)+' more: see ⚠':'')+'.')}
  nyeShow()
 };
-$('nyeTry').onclick=e=>{$('nyeTry').blur();if(nye.volleys.length)nyeEnd();else if(!(e?.detail>1))nyeRehearse(nye,nyeAt());nyeShow()};
+$('nyeTry').onclick=e=>{$('nyeTry').blur();if(nye.volleys.length)nyeEnd();else if(!(e?.detail>1))nyeRehearse(nye,nyeAt(),e?.altKey?NYE.in:NYE.first);nyeShow()};
 $('nyeVol').onclick=()=>{$('nyeVol').blur();nyeShoot()};$('nyePlain').onclick=()=>{$('nyePlain').blur();nye.plain=!nye.plain;nyeShow()};
 $('nyeSnd').onclick=()=>{$('nyeSnd').blur();nyeSound=!nyeSound;nyeShow()};
 /** ⇧P stops everything and disarms, from every tab, list and open card, as Blackout does. True when it was that. */

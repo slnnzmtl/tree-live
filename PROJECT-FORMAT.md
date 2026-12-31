@@ -159,8 +159,8 @@ Optional: the canopy show, left out while it is as the program starts it. The ve
 
 | Field | Value |
 |---|---|
-| `effect` | 0 to 15: Original, Acid Scales, Deep Tide, Cinders, Twin Snakes, Prism Fan, Eclipse, Spectrum, Shockwave, Voltage, Lotus, Crystal, Vortex, Op Spiral, Oil Slick, Third Eye |
-| `auto`, `set`, `bars`, `rate` | whether the effects take turns, from `rave`, `roots` or `both`, every 32, 64 or 128 beats, at 0.5, 1 or 1.5 times the speed |
+| `effect` | 0 to 23: Original, Acid Scales, Deep Tide, Cinders, Twin Snakes, Prism Fan, Eclipse, Spectrum, Shockwave, Voltage, Lotus, Crystal, Vortex, Op Spiral, Oil Slick, Third Eye, Acid Siphon, Ghost Wind, Five Minds, Folding Temple, Black Hole, DNA Revolution, Polyrhythm, Possession |
+| `auto`, `set`, `bars`, `rate` | whether the effects take turns, from `story` (with the music), `rave`, `roots` or `both`, every 32, 64 or 128 beats, at 0.5, 1 or 1.5 times the speed |
 | `mode` | how the crowns take turns: `chase`, `tide` or `steady` |
 | `cast` | the creatures of the crowns: `all`, `trio` (not on small crowns) or `off` |
 | `sway`, `drift`, `size`, `dark` | movement of the leaves 0 to 140, drift of the colours 0 to 100, size of the creatures 60 to 130, how much stays dark 0 to 100 |

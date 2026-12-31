@@ -12,12 +12,12 @@ struct Engine{
  static const int ITEM=16,ITEMS=4096,CORNERS=1<<18;
  GLuint partProgram=0,partVao=0,corners=0,parts=0,things=0,smooth=0,smoothFbo=0,plates=0,platesFbo=0,below=0;GLint partSizes=-1;std::vector<GLint> table;std::vector<GLuint> run;std::vector<float> page;
  // The palms, see palm/palm.glsl and palm/gate.glsl. gated belongs to the map: with it no picture is handed on that has not gone through the gate. light: where light may go, which palm each pixel is on, and the ways along them.
- static const int PALM_NUMBERS=788,PALM_LEVEL=103,PALM_AIM=108,PALM_DIM=132,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,PALM_NYE=536,CAST_HEAD=4;
- GLuint palm=0,gate=0,nye=0,light[3]={0,0,0};bool gated=false;GLint palmLoc[12]={},nyeLoc[7]={},aimLoc=-1,seatLoc=-1,dimLoc[2]={};
+ static const int PALM_NUMBERS=1040,PALM_LEVEL=103,PALM_AIM=108,PALM_DIM=132,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,PALM_NYE=536,CAST_HEAD=4;
+ GLuint palm=0,gate=0,nye=0,light[3]={0,0,0};bool gated=false;GLint palmLoc[14]={},nyeLoc[8]={},aimLoc=-1,seatLoc=-1,dimLoc[2]={};
  // The uniforms of the palms: a name, where its numbers begin, how many vec4. palm-draw.js has the same.
- struct Part{const char*name;int from,many;};static constexpr Part PARTS[11]={{"palmA",0,12},{"palmB",48,12},{"looks",96,1},{"clockP",100,1},{"music",104,1},{"fxMix",120,1},{"fxSound",124,1},{"motion",128,1},{"fxHub",136,12},{"life",184,12},{"light",232,38}};
+ struct Part{const char*name;int from,many;};static constexpr Part PARTS[14]={{"palmA",0,12},{"palmB",48,12},{"looks",96,1},{"clockP",100,1},{"music",104,1},{"fxMix",120,1},{"fxSound",124,1},{"motion",128,1},{"fxHub",136,12},{"life",184,12},{"light",232,38},{"voice",788,48},{"ear",980,2},{"own",988,12}};
  // Those of the New Year, see objects/nye.glsl.
- static constexpr Part NYE_PARTS[7]={{"light",232,38},{"fxHub",136,12},{"nyeMain",536,3},{"nyeCell",548,4},{"nyeBar",564,20},{"nyeShell",644,24},{"nyeFuse",740,12}};
+ static constexpr Part NYE_PARTS[8]={{"light",232,38},{"fxHub",136,12},{"nyeMain",536,3},{"nyeCell",548,4},{"nyeBar",564,20},{"nyeShell",644,24},{"nyeFuse",740,12},{"nyeStill",1036,1}};
  static GLuint build(std::string src,std::string vertex="void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}"){
  GLuint program=glCreateProgram();
  auto add=[&](GLenum type,std::string code){
@@ -38,9 +38,9 @@ struct Engine{
  W=w;H=h;program=build(src);optical=build("#define OPTICAL\n"+opticalSrc+src);creature=build("#define OWNED\n"+creatureSrc);partProgram=build(partSrc,"#define VERTEX\n"+partSrc);
  palm=build("#define SCALED\n"+palmSrc);gate=build("#define IN_PLACE\n"+gateSrc);nye=build(nyeSrc);
  glUseProgram(nye);glUniform1i(glGetUniformLocation(nye,"look"),6);glUniform1i(glGetUniformLocation(nye,"info"),7);glUniform2f(glGetUniformLocation(nye,"resolution"),w,h);
- for(int i=0;i<7;i++)nyeLoc[i]=glGetUniformLocation(nye,NYE_PARTS[i].name);
+ for(int i=0;i<8;i++)nyeLoc[i]=glGetUniformLocation(nye,NYE_PARTS[i].name);
  glUseProgram(palm);glUniform1i(glGetUniformLocation(palm,"look"),6);glUniform1i(glGetUniformLocation(palm,"info"),7);glUniform2f(glGetUniformLocation(palm,"resolution"),w,h);
- for(int i=0;i<11;i++)palmLoc[i]=glGetUniformLocation(palm,PARTS[i].name);
+ for(int i=0;i<14;i++)palmLoc[i]=glGetUniformLocation(palm,PARTS[i].name);
  glUseProgram(gate);glUniform1i(glGetUniformLocation(gate,"permit"),5);glUniform1i(glGetUniformLocation(gate,"look"),6);glUniform2f(glGetUniformLocation(gate,"resolution"),w,h);aimLoc=glGetUniformLocation(gate,"aim");dimLoc[0]=glGetUniformLocation(gate,"light");dimLoc[1]=glGetUniformLocation(gate,"life");
  glGenVertexArrays(1,&vao);glBindVertexArray(vao);
  glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
@@ -111,7 +111,7 @@ struct Engine{
  }
  // The New Year covers what is there: its own light, and that much less of the show.
  void year(const float*numbers){
- glUseProgram(nye);for(int i=0;i<7;i++)glUniform4fv(nyeLoc[i],NYE_PARTS[i].many,numbers+NYE_PARTS[i].from);
+ glUseProgram(nye);for(int i=0;i<8;i++)glUniform4fv(nyeLoc[i],NYE_PARTS[i].many,numbers+NYE_PARTS[i].from);
  glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
  }
  // The gate, after every layer: what is there times what is allowed at this pixel, or the mask itself in a dim grey, for aiming.
@@ -131,7 +131,7 @@ struct Engine{
  for(int i=0;i<UNIFORM_COUNT;i++)glUniform4fv(at[i],1,values+4*i);
  glDrawArrays(GL_TRIANGLES,0,3);
  if(numbers&&numbers[PALM_LEVEL]>0){
-  glUseProgram(palm);for(int i=0;i<11;i++)glUniform4fv(palmLoc[i],PARTS[i].many,numbers+PARTS[i].from);
+  glUseProgram(palm);for(int i=0;i<14;i++)glUniform4fv(palmLoc[i],PARTS[i].many,numbers+PARTS[i].from);
   glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE);glDrawArrays(GL_TRIANGLES,0,3);glDisable(GL_BLEND);
  }
  if(numbers&&numbers[PALM_DIM]>.5f)dim(numbers);

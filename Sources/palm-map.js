@@ -16,7 +16,7 @@ function mapsOf({m,table,sway}){
  const {permit,look,info,palms,ids,missing,lit,total,lost,dark}=g;return {...map,reach:far/16,broken:[],table,zoom:m.zoom,grove:{permit,look,info,palms,ids,missing,lit,total,lost,dark}}
 }
 /** The bindings of a map, resolved once. */
-const boundOf=map=>map?.grove?map.bound??=resolveObjects({zoom:map.zoom},map.table,map.grove):null;
+const boundOf=map=>map?.grove?map.bound??=Object.defineProperty(resolveObjects({zoom:map.zoom},map.table,map.grove),'g',{value:map.grove}):null;
 /** What could not be resolved in it, by the names the palms have now. */
 const boundFaults=(map,names)=>boundOf(map)?.faults.length?resolveObjects({zoom:map.zoom},map.table,map.grove,names??undefined).faults:[];
 /**

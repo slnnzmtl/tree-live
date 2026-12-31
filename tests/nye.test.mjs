@@ -6,8 +6,8 @@ import test, { after } from "node:test";
 import { GROVE, groveMask, groveTable } from "./grove.mjs";
 import { SOURCES, draw, groveAtlas, openPage } from "./tools.mjs";
 
-const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/nye.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
-  ";return {newNye,nyeArm,nyeDisarm,nyeRehearse,nyeVolley,nyeCancel,nyeStep,nyeText,nyeWord,nyePlace,nyeStage,nyeShells,nyeNumbers,nyeInk,nyeAway,resolveObjects,NYE,NYE_TARGET,NYE_FUSE,NYE_SHELL,NYE_TONE,PALM_NYE,PALM_NUMBERS,PALM_HUB,PALM_LIGHT}")();
+const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/nye.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
+  ";return {nyeLids,NYE_STILL,newNye,nyeArm,nyeDisarm,nyeRehearse,nyeVolley,nyeCancel,nyeStep,nyeText,nyeWord,nyePlace,nyeStage,nyeShells,nyeNumbers,nyeInk,nyeAway,resolveObjects,NYE,NYE_TARGET,NYE_FUSE,NYE_SHELL,NYE_TONE,PALM_NYE,PALM_NUMBERS,PALM_HUB,PALM_LIGHT}")();
 const at = (t, mono = t) => ({ wall: S.NYE_TARGET + t * 1000, mono: 5e6 + mono * 1000 });
 /** Steps through the seconds and gives what each showed. */
 const seen = (N, list) => list.map((t) => { const k = typeof t === "number" ? at(t) : at(...t); S.nyeStep(N, k); return N.t === null ? "" : S.nyeText(N.t) || (N.t < 0 ? "in" : "fire"); });
@@ -51,7 +51,7 @@ test("a rehearsal and the volleys have clocks of their own, are locked while mid
   // A new second of a cancelled rehearsal never comes, also when frames were lost in between.
   S.nyeRehearse(N, at(-300)); seen(N, [-298]); S.nyeCancel(N); assert.ok(seen(N, range(-297, -260, .5)).every((v) => v === ""));
   S.nyeRehearse(N, at(-200)); S.nyeVolley(N, at(-200)); S.nyeArm(N, at(-199)); assert.ok(N.own === null && !N.volleys.length, "arming clears the stage");
-  assert.ok(!S.nyeRehearse(N, at(-190)) && !S.nyeVolley(N, at(-190))); assert.ok(seen(N, range(-189, -11, 1)).every((v) => v === ""));
+  assert.ok(!S.nyeRehearse(N, at(-190)) && !S.nyeVolley(N, at(-190))); assert.ok(seen(N, range(-189, -16, 1)).every((v) => v === ""));
   S.nyeCancel(N); assert.ok(!N.armed, "also while it only waits"); S.nyeRehearse(N, at(-190)); assert.ok(!S.nyeVolley(N, at(-190)), "nor to the audience in a rehearsal"); S.nyeArm(N, at(-189));
   seen(N, [-9]); assert.equal(N.run, "midnight"); S.nyeCancel(N); assert.ok(!N.armed); assert.ok(seen(N, range(-8, 5, .5)).every((v) => v === ""));
   assert.equal(S.nyeWord(846), "00:14:06"); assert.equal(S.nyeWord(8, false), "00:08");
@@ -102,18 +102,26 @@ test("one crown or many: every launch has a place, two shells a crown at most, a
   for (const t of range(-11, 26, .13)) assert.ok(numbers(t).every(Number.isFinite));
 });
 
+test("time freezes before the 10: the drops only slow down, stand still for two seconds, and are gone with the first number", () => {
+  const still = (t) => numbers(t).slice(S.NYE_STILL, S.NYE_STILL + 3), way = range(-15, -10.7, .1).map((t) => still(t)[1]), steps = way.slice(1).map((v, i) => v - way[i]);
+  assert.ok(steps.every((v, i) => v >= -1e-6 && (i === 0 || v <= steps[i - 1] + 1e-6))); assert.ok(steps[0] > .09 && steps.at(-1) < 1e-6);
+  assert.deepEqual([...still(-10)].map(Math.abs), [0, 0, 0]); assert.equal(still(-11)[0], 1); assert.equal(S.nyeText(-12), "");
+  assert.ok(S.nyeLids(-15) === 0 && S.nyeLids(-14) === 1 && S.nyeLids(5) === 1 && S.nyeLids(24) === 0);
+  const N = S.newNye(); S.nyeRehearse(N, at(-100), S.NYE.in); S.nyeStep(N, at(-99)); assert.equal(N.t, -14);
+});
+
 const frame = (a) => Object.assign(new Float32Array(140), { palms: a });
 // At a third of the size each pixel is read at the middle of one of the map, so no rounding decides it.
 const W = 640, H = 360, lookAt = (i) => (3 * (H - 1 - Math.floor(i / W)) + 1) * 1920 + 3 * (i % W) + 1;
 const light = (p, i) => p[4 * i] + p[4 * i + 1] + p[4 * i + 2];
 
 test("in the renderer of the app nothing is lit past the gate, the numbers are the brightest thing, and no spark crosses them", () => {
-  const times = [-9.5, -7.5, -.4, .5, 3, 6, 10, 13, 18, 22], list = [...times.map((t) => numbers(t)), numbers(null, { volleys: [{ at: -900, n: 0 }] }), numbers(-5, { light: 0 }), numbers(.5, { light: .5 })];
+  const times = [-13.5, -11, -9.5, -7.5, -.4, .5, 3, 6, 10, 13, 18, 22], list = [...times.map((t) => numbers(t)), numbers(null, { volleys: [{ at: -900, n: 0 }] }), numbers(-5, { light: 0 }), numbers(.5, { light: .5 })];
   const { pictures } = draw(map, list.map(frame), W), sum = (p) => { let s = 0; for (let i = 0; i < W * H; i++) s += light(p, i); return s; };
   pictures.forEach((p, k) => { for (let i = 0; i < W * H; i++) if (!g.permit[lookAt(i)] && light(p, i)) assert.fail(`picture ${k} is outside`); });
-  pictures.slice(0, 11).forEach((p, k) => assert.ok(sum(p) > 20000, `${k}: ${sum(p)}`)); assert.equal(sum(pictures[11]), 0, "Blackout");
-  assert.ok(sum(pictures[12]) < .6 * sum(pictures[3]) && sum(pictures[12]) > .4 * sum(pictures[3]), "Master");
-  const [x, y, h] = place.year, ink = S.nyeInk("2027", x, y, h), p = pictures[3]; let on = 0, n = 0, by = 0, m = 0;
+  pictures.slice(0, 13).forEach((p, k) => assert.ok(sum(p) > 20000, `${k}: ${sum(p)}`)); assert.equal(sum(pictures[13]), 0, "Blackout");
+  assert.ok(sum(pictures[14]) < .6 * sum(pictures[5]) && sum(pictures[14]) > .4 * sum(pictures[5]), "Master");
+  const [x, y, h] = place.year, ink = S.nyeInk("2027", x, y, h), p = pictures[5]; let on = 0, n = 0, by = 0, m = 0;
   for (let i = 0; i < W * H; i++) { const q = lookAt(i); if (g.permit[q] < 255) continue; const d = S.nyeAway(ink, q % 1920 + .5, Math.floor(q / 1920) + .5); if (d < -2) { on += light(p, i); n++; } else if (d > 2 && d < ink.half * .3) { by += light(p, i); m++; } }
   assert.ok(n > 50 && m > 10 && on / n > 300 && by / m < 40, `${on / n} on them, ${by / m} beside them`);
 });
