@@ -86,6 +86,8 @@ test("the optical backgrounds play as the others do: pads, keys, cue, All and th
   assert.deepEqual(await p.eval("[back.mode,+$('backGain').value,+$('backSpeed').value,+$('backFly').value]"), [15, 24, 48, 65]);
   await p.eval("$('backGain').value=70;$('backGain').oninput();backPads[1].click();backPads[15].click()");
   assert.equal(await p.eval("+$('backGain').value"), 70);
+  // “Go” is enabled by the first frame after the background came on: wait for that, or a quick run clicks a disabled button.
+  await p.until("!$('goBack').disabled");
   await p.eval("backPads[13].dispatchEvent(new MouseEvent('click',{altKey:true}));$('goBack').click()");
   assert.equal(await p.eval("back.mode"), 13);
   assert.deepEqual(await p.eval("(()=>{const o=snapshot();return [o.version,o.show.background.mode,o.show.background.sets.length,o.show.background.sets[15].gain]})()"), [3, 13, 17, 70]);

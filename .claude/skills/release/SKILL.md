@@ -36,7 +36,7 @@ Tell the user to merge once they have tried it, and then to run `/release` again
 1. The packaged commit must be what is on main: `git diff --quiet <packaged commit> origin/main`. `commit.txt` beside the zip holds that commit. When they differ, or there is no zip, check out `origin/main` in a new worktree, run `check.mjs` and package that.
 2. Write the notes in a temporary file, in the shape of the last release (`gh release view`): what each download is, macOS and Apple Silicon needs, that it is signed locally and not notarized, what Syphon needs, then the changes and the SHA-256 of both files.
 3. Show the user the notes, the commit, and what nobody has tested. **Then wait for their "publish" in reply to this.** The request that started the skill does not count, even if it said publish.
-4. `gh release create v<version> <zip> <Tree-Live.html> --target <full sha of origin/main> --title "Tree Live <version>" --notes-file <file>`, both files from `output/release-<version>/`.
+4. `gh release create v<version> <zip> <Tree-Live.html> <Palm-Live.html> --target <full sha of origin/main> --title "Tree Live <version>" --notes-file <file>`, all three files from `output/release-<version>/`.
 5. Check it: the uploaded files' digests equal the local SHA-256, the tag is on that commit, and the release is the latest.
 
 Report the link and what is still untested. Offer to remove the release worktree and branch.

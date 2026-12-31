@@ -5,7 +5,7 @@ let lost='',unanswered=0,airShown='';
 const MASTER='treelive2.master',masterOf=v=>/^\d+(\.\d)?$/.test(v??'')&&+v<=100?+v:100;
 let master=100;try{master=masterOf(localStorage.getItem(MASTER))}catch{}
 // The white mask and the outline are for aiming and stay at full light.
-const outLevel=white=>black?0:white?1:master/100;
+const outLevel=white=>black||venueDark?0:white?1:master/100;
 function setMaster(){master=masterOf($('master').value);$('masterO').textContent=master+'%'}
 $('master').value=master;setMaster();
 $('master').oninput=setMaster;
@@ -18,8 +18,8 @@ function outputState(){
  return {
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before everything.
-  what:black?'Blackout':{program:'Program',draft:'Draft',outline:'Outline',white:'White mask'}[outMode],
-  play:paused?'Paused':holding()?'Scenes wait':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
+  what:black?'Blackout':venueDark?mapFault?'Black · no map':'Black · preparing':{program:'Program',draft:'Draft',outline:'Outline',white:'White mask',align:'Dim mask'}[outMode],
+  play:paused?'Paused':holding()?'Scenes wait':kitOn()?'Running · '+$('fps').textContent.replace(/[^\d]/g,'')+' fps':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
  }
 }
 function showOutput(){
@@ -49,7 +49,8 @@ $('black').onclick=()=>{
 function keyDown(e){
  // While Cmd is down macOS tells of no other key that is let go.
  if(e.key==='Meta')creDrop();
- if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
+ if(nyeStopKey(e))return;
+ if(sequencing&&kitOn())kitSeqKey(e);else if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
 }
 function keyUp(e){if(e.code==='KeyF')strobeHold=false;if(e.code==='Space')space=false;creKeyUp(e)}
 // A key that is released while another window has the focus is never heard of. What is being dragged or traced in Map goes back: without its end it would stay moved, with no step to undo.
@@ -61,7 +62,7 @@ if(bridge){
  $('syphon').onclick=()=>{stopping=syphon&&!lost;$('syphon').disabled=true;bridge.postMessage({kind:stopping?'stop':'start'})};
  window.syphonState=(on,msg)=>{
   const was=syphon||!!lost;syphon=on;sending=false;unanswered=0;$('syphon').disabled=false;
-  if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
+  farMaps.clear();farFrom=farNo;if(mapNext)putAir(mapNext);if(on){lost='';sendShapes();sendMap()}else if(stopping){lost='';say(msg)}else if(was)loseOutput(msg);else say(msg);
   stopping=false
  };
  // The app's answer to a frame brings the audio levels along while the output runs, so they need no message of their own.
@@ -73,8 +74,16 @@ if(bridge){
  screenCtx=C.getContext('2d',{alpha:false});C.ondblclick=()=>d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();
  projection.onkeydown=keyDown;projection.onkeyup=keyUp;projection.onblur=keysLost;say('Double-click the projector window for full screen.')
 };
-// The app could not read the map it was sent. It goes on with the one before.
-window.mapRefused=()=>say('The output could not read this map and keeps the last good map. Change the map and send it again.');
+// The numbers of the maps that were sent since Syphon was switched on, and those maps. The app says when it has unpacked one; the page then goes over to it, and the app with the first frame that names it.
+// They go on from the clock, eight a second: a page that was loaded again must not start below what the app has had.
+const farMaps=new Map;let farNo=Math.floor((Date.now()-Date.UTC(2026,0))/125),farFrom=farNo;
+window.mapReady=n=>{
+ const got=farMaps.get(n);if(!got||!mapNext)return;
+ // While a mask is dragged each map is late by one: the newest that is there is shown, and the next one after it. One of another mode or project is not.
+ if(got.map===mapNext||got.mode===onDraft()&&n>(mapData.no??0)&&got.map.venue===mapNext.venue){const next=mapNext===got.map?null:mapNext;putAir(got.map);mapNext=next}
+};
+// The app could not read a map. It goes on with the one before, and so does the page.
+window.mapRefused=n=>{if(n===undefined||mapNext?.no===n)mapNext=null;say('The output could not read this map and keeps the last good map. Change the map and send it again.')};
 const SILENT='Syphon stopped answering.';
 // A frame that got no answer in a quarter of a second is given up, so one lost answer cannot stop the output. Eight in a row are a lost output; it is tried on, and one answer ends the alarm.
 // The shapes of the creatures go to the app once, before its first map; a frame then brings only the list of what goes where.
@@ -83,5 +92,5 @@ function base64(numbers){const b=new Uint8Array(numbers.buffer,numbers.byteOffse
 function sendFrame(v,now){
  if(!syphon||sending&&now-sentAt<=250)return;
  if(sending&&++unanswered>=8&&!lost)loseOutput(SILENT);
- sending=true;sentAt=now;bridge.postMessage(creThings.length?{kind:'frame',v,plates:base64(creThings)}:{kind:'frame',v})
+ sending=true;sentAt=now;const P=nyeInto(palmNumbers(mapData,mapData.table,palmWhite,palmStrobe),true);bridge.postMessage({kind:'frame',v,map:mapData.no,...(creThings.length?{plates:base64(creThings)}:{}),...(venue?{venue:mapData.venue??0}:{}),...(P?{palms:base64(P)}:{}),...(P&&castNow?{cast:base64(castNow)}:{})})
 }

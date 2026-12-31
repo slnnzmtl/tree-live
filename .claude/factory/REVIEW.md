@@ -2,7 +2,7 @@
 
 You did not write this change. Decide whether it can go to a VJ who runs it for hours in front of an audience.
 
-You were given a brief with numbered criteria, a checkout path and a commit. Review `git diff origin/main...<commit> -- . ':(exclude)Tree-Live.html'` there, and read the surrounding code as well as the diff. `Tree-Live.html` is generated, and a test proves that it matches `Sources`. Leave the checkout as it is: no edits, commits, stashes or checkouts. You may run tests: `.claude/factory/check.mjs --only "<name>"`. Put anything you write to try an idea in a temporary folder; it can import `tests/tools.mjs`. Don't open TreeLive.app: it would use the user's own mask and settings.
+You were given a brief with numbered criteria, a checkout path and a commit. Review `git diff origin/main...<commit> -- . ':(exclude)Tree-Live.html' ':(exclude)Palm-Live.html'` there, and read the surrounding code as well as the diff. Both pages are generated, and a test proves that they match `Sources`. Leave the checkout as it is: no edits, commits, stashes or checkouts. You may run tests: `.claude/factory/check.mjs --only "<name>"`. Put anything you write to try an idea in a temporary folder; it can import `tests/tools.mjs`. Don't open TreeLive.app: it would use the user's own mask and settings.
 
 Check, in this order:
 

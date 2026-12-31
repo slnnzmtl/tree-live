@@ -58,7 +58,7 @@ const usesQueue=()=>vals.order!=='all';
 // Which item a scene chosen by hand or cued is: the next one with it after the place the queue is at, or just the scene when it is in no queue.
 function itemFor(q,at,s){const from=q.indexOf(at),n=q.length;for(let k=1;k<=n;k++){const id=q[(from+k+n)%n];if(id%100===s)return id}return s}
 // What the item that plays has of its own, and how long it lasts.
-const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>itemOwn().len||num('auto')||64;
+const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>kitOn()?64:itemOwn().len||num('auto')||64;
 // The background of an item and the turn of its colour: its own, or those of its scene.
 const pairOf=(id,o,pairs,shifts)=>({back:o?.[id]?.back??pairs[id%100],shift:o?.[id]?.shift??shifts[id%100]});
 const pairNow=()=>pairOf(item,{[item]:itemOwn()},back.auto.pairs,back.auto.shifts);
@@ -174,14 +174,14 @@ function peekNext(p=seq.tree.pend){
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
- return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
+ return kitOn()||!tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
 }
 let shown='';
 function showNext(){
  showRun();
  const span=treeSpan(),c=cue.tree>=0,go=goPeek('tree'),nx=treeNext(),auto=nx>-2,left=auto?Math.max(1,Math.ceil(span-phrase%span)):0;
  const secs=auto?Math.ceil((span-phrase%span)*60/num('tempo')):0,empty=go===-2&&!holding()&&usesQueue()&&!route.length;
- const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
+ const tag=orbEdit&&!onDraft()?'DRAFT · NOT THE OUTPUT':black?'BLACKOUT':holding()?{draft:'DRAFT ON THE OUTPUT',outline:'OUTLINE',white:'WHITE MASK',align:'DIM MASK'}[outMode]:paused?'PAUSED':'OUTPUT · 1920 × 1080';
  const key=[scene,nx,go,c,onHold.tree,left,tSeq,route.length,tag,secs,paused,parts.tree].join();if(key===shown)return;shown=key;
  $('nowNum').textContent=(parts.tree?'LIVE · ':'OFF · ')+two(scene+1);$('nowBar').style.background=$('tNextFill').style.background='#'+palette[scene];$('treeDeck').classList.toggle('off',!parts.tree);
  $('nextWhen').textContent=go===-2?'NEXT':!auto?onHold.tree?'HELD · GO':c?'CUED · GO':'NEXT · GO':(paused?'PAUSED · ':c?'CUED · ':'NEXT · ')+dol(left).toUpperCase();
@@ -217,10 +217,10 @@ const treeReact=()=>tSnd?num('pulse')/100:0;
 const leanTree=([r,g,h],d)=>[1+(r-1)*d,1+(g-1)*d,h*d];
 let progShown='';
 function advance(db,dt,dbc=db){
- const live=!holding();
+ const live=!autoWaits();
  let before=phase;if(live)phase+=db;
  const span=treeSpan();
- if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
+ if(live&&tSeq&&!kitOn()&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
  // A program that has just come in brings its own impulse and cycle, from their start.
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
@@ -229,12 +229,12 @@ function advance(db,dt,dbc=db){
  // Sound works apart from automation: mids turn the hue here, bass pushes the scene clock below, and the picture's brightness follows the levels in the shader.
  // modTurn is the hue without the sound, for the dot on the bar.
  rate+=(r-rate)*s;modGain+=(g-modGain)*s;modHue+=(h+60*levels[1]*k-modHue)*s;modTurn+=(h-modTurn)*s;
- tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k);drift+=dt*.2*rate*num('speed')/100;
+ tm+=dbc*num('speed')/100*rate*(1+1.2*levels[0]*k)*stageNow.tree.pace;drift+=dt*.2*rate*num('speed')/100*stageNow.tree.pace;
  if(uiNow){const w=(tMod?x*100:0).toFixed(1);if(w!==progShown){progShown=w;$('progress').style.width=w+'%'}}
 }
 function config(){
  let values={};for(let id of Object.keys({...ranges,...choices}))values[id]=String(vals[id]);
- return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts},...(creSaved()?{creatures:creSaved()}:{})}
+ return {version:'TreeLive-2',values,vignette:num('vignette'),route:route.slice(),scene,auto:{seq:tSeq,mod:tMod,profile,dirty:tDirty,manual:tMan,sound:tSnd,...ownPart()},back:backConfig(),fx:fxConfig(),orbs:orbConfig(),parts:{...parts},...(creSaved()?{creatures:creSaved()}:{}),...(num('stageResp')?{stage:num('stageResp')}:{})}
 }
 function applyConfig(o){
  const s=readSettings(o),v=s.values;dropCues();
@@ -244,12 +244,12 @@ function applyConfig(o){
  // The strobe goes off with every loaded file, whatever its accents hold.
  fxs.strobe=strobeHold=false;fxShow();
  if(o.fx)applyFx(o.fx);
- if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);if(validCreatures(o.creatures))applyCreatures(creaturesShape(o.creatures,'creatures'));
+ if(o.orbs)applyOrbs(o.orbs);if(o.parts)applyParts(o.parts);if(validCreatures(o.creatures))applyCreatures(creaturesShape(o.creatures,'creatures'));setStage(validStage(o.stage)?o.stage:0);
  tSeq=s.seq;tMod=s.mod;tMemo=[true,true];profile=s.profile;tDirty=s.dirty;tMan=s.manual;
  if(typeof s.sound==='boolean')tSnd=s.sound;
  route=o.route.slice();treeOwn=s.own;item=-1;phase=0;resetRoute();select(o.scene);displayAuto();seqForget()
 }
 // The file holds the show, so its circles are those on the output, not the ones of a draft.
-$('saveSet').onclick=()=>{const o=config();o.creatures={...cre};Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
+$('saveSet').onclick=()=>{const o=config();o.creatures={...cre};o.stage=num('stageResp');Object.assign(o.orbs,copy(air.circles));download(new Blob([JSON.stringify(o)],{type:'application/json'}),'Tree-Automation.json')};
 $('readSet').onchange=e=>openInput(e.target);
 resetRoute();

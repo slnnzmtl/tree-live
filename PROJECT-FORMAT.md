@@ -1,4 +1,4 @@
-# The `.treelive` file, version 3
+# The `.treelive` file, versions 3 and 4
 
 One tree and its show in one file: the photo, the mask, the circles and every setting that travels with the show. It is JSON in UTF-8. `Sources/project.js` reads and checks it; `tests/fixtures/projects/` holds a blank and a full example.
 
@@ -16,15 +16,16 @@ One tree and its show in one file: the photo, the mask, the circles and every se
 | Field | Value |
 |---|---|
 | `format` | always `"treelive"` |
-| `version` | `2` |
+| `version` | `3`, or `4` when `player` or `draft.player` holds bindings of the canopy show, see [Bindings](#bindings) |
 | `id` | 8 to 64 letters, digits or dashes. Stays the same for the life of the project; the autosave is kept under it |
 | `name` | 1 to 200 characters, not only spaces |
 | `output` | `width` 1920 and `height` 1080, the only size so far |
 | `photo` | the reference photo, or `null`. A JPEG of at most 1920 × 1080 and 9 MB (12,000,000 characters in base64), without the `data:` prefix. It is stretched over the whole output |
 | `mask` | the mask in use |
-| `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual` |
+| `draft` | the map being worked on that is not on the output yet, or `null`: its `mask`, in the same shape, and its `circles`, only `count`, `size` and `manual`. In a project of palms also its own `player`, see “The table of a draft” |
 | `circles` | the circles around the tree |
 | `show` | everything else |
+| `player`, optional | what the outlines of `mask` are as palms, see below. A project with this field is a project of palms, in Tree Live and in Palm Live; one without it is a tree, whatever its name and its outlines. A Tree Live from before Palm Live opens the file without it, as a tree, and drops it when it saves |
 
 ## `mask`
 
@@ -104,6 +105,7 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 | Field | Value |
 |---|---|
 | `on` | the layer is on |
+| `inside`, optional | `true`: the background is drawn on the wood instead of around it. Left out otherwise. The version stays: an older Tree Live opens the file with the background around the wood, and drops the field when it saves |
 | `mode` | the background, 0 to 16 |
 | `follow` | the colour follows the tree |
 | `sound` | the background answers sound |
@@ -120,22 +122,103 @@ radius in pixels = radius × zoom × 0.9375 × width of the zone
 
 `parts`: `tree` and `circles`, each shown or not.
 
+`stage`, optional: “Stage response”, how far the tree and the background answer the music together, above 0 and up to 100 percent. Missing: 0. An older Tree Live opens the file without it and drops it when it saves.
+
 `creatures`, optional: the creature over the tree. A show whose creature is off and as the program starts it has no such field, and a file without it always opens with the creature off. The version stays: an older Tree Live opens the file without its creature, and drops it when it saves.
 
 | Field | |
 |---|---|
 | `on` | shown or not |
-| `kind` | `watcher`, `weaver`, `serpent`, `centipede`, `mantis`, `kraken`, `skull`, `scorpion`, `parasite`, `leviathan`, `wraith`, `swarm`, `santa`, `mermaid` or `leshiy`. Another name of 1 to 40 characters is taken for one of a newer version: the file opens, the creature is off, and a message says so |
+| `kind` | `watcher`, `weaver`, `serpent`, `centipede`, `mantis`, `kraken`, `skull`, `scorpion`, `parasite`, `leviathan`, `wraith`, `swarm`, `santa`, `mermaid`, `leshiy`, `gecko`, `fox` (Flying Fox), `crab` (Coconut Crab) or `spirit` (Palm Spirit). Another name of 1 to 40 characters is taken for one of a newer version: the file opens, the creature is off, and a message says so |
 | `mode` | `manual` or `auto` |
 | `surface` | `stage`, over the whole picture, or `wood`, on the wood alone |
 | `size` | 50 to 165 percent |
 | `speed` | 25 to 200 percent |
 | `gain` | brightness, 0 to 175 percent |
 | `sound` | it answers sound |
+| `color` | optional: `own`, `match`, turned to the colour of the tree scene, or `contrast`, turned to the opposite. Missing: `own` |
+| `hue` | optional: turns its colours on from there, −180 to 180 degrees. Missing: 0 |
+| `onBeat` | optional: its act is strongest on a beat. Missing: `false` |
+| `hitsTree` | optional: its act sets off the impulse of the tree. Missing: `false` |
+| `mood` | optional: how it goes about in Auto, `calm`, `prowl` or `hunt`. Missing: `calm` |
+| `acts` | optional: when it acts by itself in Auto, `never`, every `8`, `16`, `32` or `64` beats, `scene` or `bass`. Missing: `never` |
+| `response` | optional: “Physical response”, how far a kick moves its body and limbs, 0 to 150 percent. Missing: 0, so that an older file looks as it did; a new show starts with 100 |
+| `auto` | optional: what Palm Live lets it do by itself while `mode` is `auto`; left out while everything in it is off. `acts`: `0`, `16`, `32` or `64`, its act every so many beats; `bass`: `true` or `false`, its act on a bass hit. Tree Live reads these two only when `acts` above is missing, and writes a changed `acts` into them as near as they can hold it; `cast`: `0`, `32`, `64` or `128`, another kind every so many beats; `order`: `set` (down the list of kinds) or `random`; `kinds`: the kinds that take part, each once, all of them when empty |
+
+An older Tree Live opens a file with the optional fields without them, and drops them when it saves.
 
 Where it stands, where it looks and what a hand is doing with it are never saved.
 
+### `grove`
+
+Optional: the palm show of Tree Live. `on` is `true` or `false`; `look` is `auto`, `sap`, `helix`, `canopy` or `rest`. Palms light in every project with a `player`, whatever `on` says or when the field is missing; Tree Live writes `true` there, for older versions. A project without a `player` has no such field. Palm Live does not use it and keeps it. An older version opens the file without it and drops it when it saves. The queues of `tree` hold no looks of the palms and are not played in a project of palms; that of `background` is.
+
+### `canopy`
+
+Optional: the canopy show, left out while it is as the program starts it. The version stays: an older one opens the file without it and drops it when it saves.
+
+| Field | Value |
+|---|---|
+| `effect` | 0 to 23: Original, Acid Scales, Deep Tide, Cinders, Twin Snakes, Prism Fan, Eclipse, Spectrum, Shockwave, Voltage, Lotus, Crystal, Vortex, Op Spiral, Oil Slick, Third Eye, Acid Siphon, Ghost Wind, Five Minds, Folding Temple, Black Hole, DNA Revolution, Polyrhythm, Possession |
+| `auto`, `set`, `bars`, `rate` | whether the effects take turns, from `story` (with the music), `rave` (over the stage), `roots` (along the leaves) or `both`, every 32, 64 or 128 beats, at 0.5, 1 or 1.5 times the speed |
+| `mode` | how the crowns take turns: `chase`, `tide` or `steady` |
+| `cast` | the creatures of the crowns: `all`, `trio` (not on small crowns) or `off` |
+| `sway`, `drift`, `size`, `dark` | movement of the leaves 0 to 140, drift of the colours 0 to 100, size of the creatures 60 to 130, how much stays dark 0 to 100 |
+| `steps` | optional: the sequence, 1 to 64 of `effect` (0 to 23), `look` (as in `grove`, for `effect` 0), `bars` (2, 4, 8, 16 or 32), `solo` (0, 1 or 2 from left to right, or `null`), `focus` (`true` or `false`) and `cast` (as above, or `null`: as it is). Left out while there are none |
+| `queue` | optional: `true` when Auto plays the `steps`. `set` is `story` then, for a version that knows no steps: it opens the file without them |
+| `tale` | optional, here and in a step: 24 to 33, a story that plays in place of `effect`, which is 0 then: Neural Network, Bioluminescence, Electric Tentacles, Liquid Mercury, Dimensional Shift, Chromatic Rain, The Hunt, Collective Consciousness, Sleeping Gods (not in a step), Alien Language. A version that knows no stories plays Original |
+| `tales` | optional: `true` when Auto plays the stories. `set` is `story` then, for a version that knows none |
+
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
+
+## `player`
+
+What the outlines of the mask are as palms. It names contours of the mask; whatever renames, copies, joins, splits or removes one there does the same here, in Tree Live and in Palm Live.
+
+| Field | Value |
+|---|---|
+| `fit` | `trunk` 1 to 30, `leaf` 1 to 60: how far inside its outline the light stays; `fade` 1 to 20: the soft edge inside of that. Output pixels |
+| `wind` | `calm`, `breeze` or `wind` |
+| `intensity` | 0 to 100 |
+| `palms` | 0 to 12 of `id`, `name`, `hub` (the middle of the crown as `[x, y]` in the coordinates of the mask, before its shift and zoom, or `null` for a palm without a crown of its own) and `role`: `left` and `right` are the two trunks in front, `reveal` the main crown, `echo` the one that answers it, `far` the others |
+| `surfaces` | 0 to 150 of `id`, `contour` (the name of a contour of the mask), `kind` `trunk` or `leaf`, `palm` (an `id` of `palms`) and `on`. Only these get light. One whose contour is not in the mask, or is there twice, gets none |
+| `guides` | 0 to 100 of `id`, `line` (the name of a branch of the mask, a rib) and `palm`. They steer the movement and give no light |
+
+An `id` is unique in its list. An `id` of a palm that a binding still names is not given to another palm. That an alignment was approved is not in the file: it belongs to the computer and its projector.
+
+A contour of the mask with `g` 0 is an outline of a trunk or a leaf: which of the two, `kind` says. `g` 1 is a rib, `g` 2 a cutout, which darkens every outline. An outline without a surface gets no light. A name that is missing or there twice is not repaired when the file is read: that surface or rib is left out, its light too, and Map lists it for somebody to settle. Nothing else lights up in its place.
+
+### Bindings
+
+Who lights, moves and sits on which part. All are optional, in both programs. A project with any of them, in `player` or in `draft.player`, is written as version 4: they are set by hand at the place, and an older version, which would drop them, refuses the file. Without them the file is version 3, also when `show.canopy` is there. “Compatible copy” writes a version 3 file without both.
+
+`canopy` of a palm, all of it or nothing:
+
+| Field | Value |
+|---|---|
+| `zone` | 0, 1 or 2 from left to right, or `null`: from its place on the picture |
+| `follow` | the `id` of the palm whose light it takes, or `null`. One that follows another palm itself cannot be followed |
+| `centre` | the `id` of the palm whose middle its effects use, or `null` for that of its light |
+| `rig` | the creature on its crown: `none`, `watcher` or `spirit` |
+| `offset`, `scale` | of that creature: `[x, y]` from `hub` in the coordinates of the mask, and 25 to 200 % |
+| `small` | `true` for a small crown, which answers the others |
+| `phase`, `delay`, `gain` | 0 to 1, 0 to 8 beats, 0 to 200 % |
+
+On a surface: `light` and `creature`, the `id` of another palm than its own, and `ribs`: `own` when its light follows only ribs of its own palm. Where two surfaces overlap, the later one in the list is in front.
+
+An `id` that is not in `palms` does not make the file damaged. The part then has the light of its own palm, or the palm has no creature, and a message says so. Nothing else takes its place.
+
+### The table of a draft
+
+`mask` belongs with `player`, and `draft.mask` with `draft.player`. They are never mixed:
+
+- `draft.player` has the shape of `player`. It is there whenever a project of palms has a draft. It is `null` when the project is one of palms and its draft is a tree again. A tree whose draft has a `player` is one that somebody is trying as palms.
+- A draft without the field, in a project with a `player`, was written by a version that knows no palms. Its outlines may have changed under the same names. Tree Live then takes the table of the project for it, but a surface stays on only when its contour is the same in both masks; the others are off in the draft, and a message names them. The map on the output is not touched.
+- `intensity` is part of the show and not of the map: it changes at once, and both tables get the same one when the project is saved. `wind` and `fit` change the map, so they wait in the draft like an outline.
+
+An older version ignores `draft.player` and reads `mask` and `player` as before, so it shows the right map. That is why the version stays 3.
+
+What each program does with a file of the other: Palm Live edits `mask` and `player` and gives `draft`, with its table, back as it came. Tree Live keeps every field of `player`. The approval of a projector in Palm Live is for one mask and one table, so it asks again after a change was applied in Tree Live.
 
 ## Files of 2.0 and older
 

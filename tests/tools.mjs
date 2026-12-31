@@ -31,11 +31,12 @@ export function run(cmd, args, options = {}) {
 /** A copy of Sources, so that building never writes into the checkout. */
 export function copySources() {
   const to = path.join(tempDir(), "Sources");
+  fs.cpSync(path.join(ROOT, "Palms"), path.join(to, "../Palms"), { recursive: true });
   fs.cpSync(SOURCES, to, { recursive: true, filter: (f) => !["dist", "TreeLive", "check"].includes(path.relative(SOURCES, f)) });
   return to;
 }
 
-/** Build Tree-Live.html from Sources and return the folder that holds it. */
+/** Build both pages from Sources and return the folder that holds it. */
 export function buildPage() {
   const out = tempDir();
   execFileSync(process.execPath, ["build.cjs", out], { cwd: SOURCES });
@@ -73,7 +74,7 @@ const KEEP_MAPS = `{const Real=Worker;let starting=3;window.Worker=class extends
   #kept=new Map();#asked=null;
   constructor(...a){super(...a);this.addEventListener("message",({data})=>{if(!data?.buf||!this.#asked)return;
     const key=this.#asked,{buf,...rest}=data;this.#asked=null;this.#keep(key,structuredClone(data));
-    if(starting-->0&&!data.png)fetch("/map",{method:"PUT",headers:{"x-map":JSON.stringify(rest)},body:new Blob([key,"\\n",buf])})})}
+    if(!data.grove&&starting-->0&&!data.png)fetch("/map",{method:"PUT",headers:{"x-map":JSON.stringify(rest)},body:new Blob([key,"\\n",buf])})})}
   #keep(key,data){this.#kept.delete(key);this.#kept.set(key,data);if(this.#kept.size>4)this.#kept.delete(this.#kept.keys().next().value)}
   #answer(key,data){this.#keep(key,data);this.onmessage?.({data:structuredClone(data)})}
   postMessage(ask,...a){const key=JSON.stringify(ask),was=this.#kept.get(key),compute=()=>{this.#asked=key;super.postMessage(ask,...a)};
@@ -104,6 +105,8 @@ const BRIDGE = `window.sent=[];window.webkit={messageHandlers:{tree:{postMessage
   window.sent.push(m);if(window.sent.length>200)window.sent.shift();
   if(m.kind==='start')setTimeout(()=>syphonState(true,'Syphon'),0);
   if(m.kind==='frame')setTimeout(()=>frameAck(),0);
+  // window.slow: the test answers for the maps itself.
+  if(m.kind==='atlas'&&!window.slow)setTimeout(()=>mapReady(m.no),0);
 }}}};`;
 
 const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&mapData&&frameTotal>1";
@@ -119,19 +122,22 @@ const READY = "document.readyState==='complete'&&typeof frames!=='undefined'&&ma
  *                      all cores for a good part of a second; for tests that look at the picture and not at its size
  *   keepMaps: true     computes the map of a mask once. It takes half a second of CPU, and a test file that starts every test
  *                      from the same tree asks for the same two each time; not for tests of how a map is computed or applied
+ *   file, ready       another page of the build, and what is true once it runs
+ *   asFile: true       opens the page from the disk, as people do, and not from a server: the browser allows it less
  *   storage: {k: v}    localStorage as an earlier version left it
  * The page's own top-level names (scene, back, config …) work in page.eval().
  */
-export async function openPage({ native = false, still = false, shaders = false, small = false, keepMaps = false, storage = {}, width = 1360, height = 855, dir = buildPage() } = {}) {
+export async function openPage({ native = false, still = false, shaders = false, small = false, gpu = false, keepMaps = false, asFile = false, storage = {}, file = "Tree-Live.html", ready = READY, width = 1360, height = 855, dir = buildPage() } = {}) {
   const browser = chromium();
-  let html = fs.readFileSync(path.join(dir, "Tree-Live.html"), "utf8");
+  let html = fs.readFileSync(path.join(dir, file), "utf8");
   if (small) {
     const full = '<canvas width="1920" height="1080" id="gpu">';
     if (!html.includes(full)) throw new Error(`small: the page has no ${full}`);
     html = html.replace(full, '<canvas width="160" height="90" id="gpu">');
   }
   const server = http.createServer((q, r) => {
-    if (q.url === "/map") return void mapRequest(q, r);
+    // A page that is closed may still be sending a map. That request ends with it, and is no error of the test.
+    if (q.url === "/map") return void mapRequest(q, r).catch((e) => { if (e.code !== "ECONNRESET") throw e; });
     if (q.url !== "/") return r.writeHead(204).end();
     r.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
   });
@@ -142,7 +148,7 @@ export async function openPage({ native = false, still = false, shaders = false,
     // emulated one, and putting the page together there 60 times a second takes over half a core for as long as it is open.
     // Not with the show at full size: copying that into a 2D canvas then stalls the page.
     ...(still || small ? ["--disable-accelerated-2d-canvas", "--disable-gpu-rasterization", "--disable-gpu-compositing"] : []),
-    "--remote-debugging-port=0", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio",
+    "--remote-debugging-port=0", ...(gpu ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--mute-audio",
     `--user-data-dir=${tempDir()}`, `--window-size=${width},${height}`, "about:blank",
   ], { stdio: ["ignore", "ignore", "pipe"] });
   const kill = () => child.kill("SIGKILL");
@@ -186,6 +192,8 @@ export async function openPage({ native = false, still = false, shaders = false,
 const ACTING = { Escape: [27], Enter: [13, "\r"], Space: [32, " "] };
 const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n && { windowsVirtualKeyCode: n }), ...(text && { type: "keyDown", text }) }; };
   const page = {
+    /** One DevTools call. */
+    send,
     /** Errors the page threw or logged so far. */
     errors,
     async eval(expression) {
@@ -202,7 +210,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     },
     /** Press a key by its event.code, e.g. press("KeyG") or press("Digit3", { shift: true }). down() holds it, up() lets go. */
     async press(code, options) { await page.down(code, options); await page.up(code, options); },
-    down: (code, { shift = false, meta = false, repeat = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", autoRepeat: repeat, code, key: keyOf(code), modifiers: (shift ? 8 : 0) + (meta ? 4 : 0), ...acting(code) }),
+    down: (code, { shift = false, meta = false, alt = false, repeat = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", autoRepeat: repeat, code, key: keyOf(code), modifiers: (shift ? 8 : 0) + (meta ? 4 : 0) + (alt ? 1 : 0), ...acting(code) }),
     up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), windowsVirtualKeyCode: ACTING[code]?.[0], modifiers: shift ? 8 : 0 }),
     /** Click at x, y of an element (CSS pixels from its corner, after its own scale: canvas pixels for a canvas). count 2 is a double-click. */
     async click(selector, x, y, count = 1, to) {
@@ -235,7 +243,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
       const again = new Promise((r) => { loaded = r; });
       await send("Page.reload");
       await again;
-      await page.until(READY);
+      await page.until(ready);
     },
     async shot(file) {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
@@ -251,19 +259,23 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     await send("Page.enable");
     const before = `for(const [k,v] of Object.entries(${JSON.stringify(storage)}))localStorage.setItem(k,v);`;
     await send("Page.addScriptToEvaluateOnNewDocument", { source: before + (native ? BRIDGE : "") + (still ? STILL : "") + (still && !shaders ? NO_SHADERS : "") + (keepMaps ? KEEP_MAPS : "") });
-    await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
-    await page.until(READY);
+    await send("Page.navigate", { url: asFile ? "file://" + path.join(dir, file) : `http://127.0.0.1:${server.address().port}/` });
+    await page.until(ready);
   } catch (e) { page.close(); throw e; }
   return page;
 }
 
-const field = new Function(["paths.js", "atlas.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + ";return field")();
+const code = (list, out) => new Function(list.map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") + `;return ${out}`)();
+const { field, mapsOf } = code(["paths.js", "atlas.js", "lists.js", "palm/grove.js", "palm-map.js"], "{field,mapsOf}");
 const maps = new Map();
 /** The map the page computes from a mask: { buf, reach, broken }. One per mask object. */
 export function atlas(mask) {
   if (!maps.has(mask)) maps.set(mask, field(mask));
   return maps.get(mask);
 }
+
+/** The map of a mask with its table of palms, as the page makes it. It can stand where draw() and received() take a mask. */
+export const groveAtlas = (mask, table) => mapsOf({ m: mask, table, sway: { calm: 0, breeze: 8, wind: 18 }[table.wind] });
 
 let shapes;
 /** The plates of the creatures, as the page makes them. A frame with a list of them carries it as its property list. */
@@ -275,17 +287,23 @@ function rendererFiles(mask, frames) {
   if (!renderer) {
     renderer = tempDir();
     for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
+    fs.copyFileSync(path.join(SOURCES, "palm/gate.glsl"), path.join(renderer, "gate.glsl"));
+    fs.copyFileSync(path.join(SOURCES, "objects/nye.glsl"), path.join(renderer, "nye.glsl"));
+    // main.mm puts the four together in the same way.
+    fs.writeFileSync(path.join(renderer, "palm.glsl"), ["palm/palm.glsl", "objects/effects.glsl", "objects/tales.glsl", "objects/kits.glsl"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join(""));
     fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes().mesh.data);
   }
-  fs.writeFileSync(path.join(renderer, "atlas.bin"), atlas(mask).buf);
-  return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
+  const map = mask.buf ? mask : atlas(mask), g = map.grove;
+  fs.writeFileSync(path.join(renderer, "atlas.bin"), map.buf);
+  fs.writeFileSync(path.join(renderer, "grove.bin"), g ? Buffer.concat([g.permit, g.look, g.info].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))) : "");
+  return Buffer.concat(frames.flatMap((f) => [f, new Float32Array([f.list?.length ?? 0]), f.list ?? new Float32Array(0), new Float32Array([f.palms?.length ?? 0]), f.palms ?? new Float32Array(0), new Float32Array([f.cast?.length ?? 0]), f.cast ?? new Float32Array(0)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))));
 }
 /** Builds one of the two, once. */
 function rendererTool(name, source, flags) {
   const file = path.join(renderer, name);
   if (!fs.existsSync(file)) run("clang++", ["-O2", "-std=c++17", "-framework", "OpenGL", ...flags, `-I${SOURCES}`, path.join(ROOT, "tests", source), "-o", file]);
 }
-/** The frames through the real Syphon to a receiver. For each: how many pixels it got differ from the first frame, and from what was drawn. */
+/** The frames through the real Syphon to a receiver. For each: how many pixels it got differ from the first frame, how many from what was drawn, how many are not opaque, and how many are lit outside of a map of the light. */
 export function received(mask, frames) {
   const input = rendererFiles(mask, frames);
   rendererTool("syphon", "syphon.mm", ["-fobjc-arc", "-framework", "Foundation"]);

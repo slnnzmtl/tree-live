@@ -35,7 +35,7 @@ function backShow(){
  backIds.forEach((id,i)=>{$(id).value=back.sets[back.mode][i];$(id+'O').textContent=$(id).value+(backUnits[id]||'%');$(id).dataset.def=backDefaults[back.mode][i]});
  backPads.forEach((b,i)=>{b.classList.toggle('active',i===back.mode);b.setAttribute('aria-pressed',i===back.mode)});
  $('backBank').classList.toggle('off',!back.on);backNone.classList.toggle('active',!back.on);backNone.setAttribute('aria-pressed',!back.on);backNone.querySelector('.cue').hidden=back.on;
- sw('backOn',back.on);sw('backFollow',back.follow);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
+ sw('backOn',back.on);sw('backFollow',back.follow);sw('backInside',!!back.inside);sw('backInsideBar',!!back.inside);sw('bSnd',back.snd);sw('backArm',any);sw('bMod',a.mod);
  $('backNow').classList.toggle('off',!back.on);$('backNum').textContent=(back.on?'LIVE · ':'OFF · ')+two(back.mode+1);$('backNowName').textContent=backNames[back.mode];$('backBar').style.background=$('bNextFill').style.background='#'+backColors[back.mode];
  $('deckBackName').textContent=backNames[back.mode];
  sw('bSeqPill',a.seq);$('bSeqSum').textContent=!a.seq?'Off: you change it':!own?'With the tree':dol(backSpan())+' · '+(backUsesQueue()?'Queue':'All');
@@ -90,13 +90,13 @@ const backReactNow=()=>back.snd?back.sets[back.mode][4]/100:0;
 function backLive(){
  const t=backDur?backFade/backDur:0,w=t*t*(3-2*t),now=back.sets[back.mode],old=back.sets[backPrev],L=i=>now[i]+(old[i]-now[i])*w;
  const a=now[6]/360+backTurn[back.mode],b=old[6]/360+backTurn[backPrev],arc=((b-a+.5)%1+1)%1-.5;
- return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain,speed:L(1)/100*backRate,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
+ return {w,prev:w>0?backPrev+1:0,gain:L(0)/100*backModGain*stageNow.back.gain,speed:L(1)/100*backRate*stageNow.back.speed,hue:(L(2)+backModHue+backPairHue)/360,scale:L(3)/100*stageNow.back.scale,react:back.snd?L(4)/100:0,gap:L(5),angle:a+arc*w}
 }
 const backFlight=()=>[backFlown[back.mode],backFlown[backPrev],+(back.sets[back.mode][8]>0),+(back.sets[backPrev][8]>0)];
 // A motion shape only leans on the background's pace: half as far as on the tree's and never backwards.
 const leanBack=([r,g,h],d)=>[Math.max(.3,Math.min(2,1+(r-1)*d*.5)),1+(g-1)*d,h*d];
 function backAdvance(db,dt){
- const a=back.auto,live=!holding();
+ const a=back.auto,live=!autoWaits();
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
  if(live&&a.seq&&back.on&&a.link==='queue'&&!onHold.back&&backPhrase>=backSpan()){const rem=backPhrase%backSpan();seqBoundary('back');if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backGoOn(backNext(true));else backFollowScene();backPhrase=rem}
@@ -112,7 +112,7 @@ function backAdvance(db,dt){
  backPairHue=((backPairHue+turn*(fd>0?1-Math.exp(-db*3/fd):1))%360+540)%360-180;
  backTime+=dt*backLive().speed;
  // “Flight”: how far each background on screen has flown towards the viewer, at its own speed and flight sliders.
- for(const i of new Set([back.mode,backPrev]))backFlown[i]+=dt*back.sets[i][1]/100*back.sets[i][8]/100*backRate;
+ for(const i of new Set([back.mode,backPrev]))backFlown[i]+=dt*back.sets[i][1]/100*back.sets[i][8]/100*backRate*stageNow.back.speed;
  // Each preset keeps its own spin angle, in turns; a spin of zero stands it upright again.
  for(const i of new Set([back.mode,backPrev])){const spin=back.sets[i][7];backTurn[i]=spin?((backTurn[i]+dt*spin/100*.05*backRate)%1+1)%1:0}
 }
@@ -177,5 +177,7 @@ $('bSnd').onclick=()=>{back.snd=!back.snd;backShow();$('bSnd').blur()};
 $('backOn').onclick=()=>{back.on=!back.on;if(back.on)backPhrase=0;backShow();$('backOn').blur()};
 $('backPrev').onclick=()=>{stepBack(-1);$('backPrev').blur()};$('backFwd').onclick=()=>{stepBack(1);$('backFwd').blur()};
 $('backFollow').onclick=()=>{back.follow=!back.follow;backShow();$('backFollow').blur()};
+// On the wood instead of around it. A show without it has no such field.
+for(const id of ['backInside','backInsideBar'])$(id).onclick=()=>{if(back.inside)delete back.inside;else back.inside=true;backShow();$(id).blur()};
 $('backReset').onclick=()=>{back.sets[back.mode]=backDefaults[back.mode].slice();backShow();$('backReset').blur()};
 backShow();

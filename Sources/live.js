@@ -1,57 +1,14 @@
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
 let editing=false,gl,program,uniforms,sizeAt,optical,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
-let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
+let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,drop=0,struck=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 /*include:state.js*/
 const active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
 $('vignette').onchange=()=>$('vignette').blur();
 $('vignette').oninput();
 function fail(s){warn.hidden=false;warn.classList.add('fault');warn.textContent=s;$('nativeStatus').textContent=s}
-let creatureProgram=null,creatureUniforms=null,plates=null;
-function buildProgram(source,vertex='void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'){
- const program=gl.createProgram();
- for(let [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,source]]){
-  let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n'+src);gl.compileShader(s);
-  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
-  gl.attachShader(program,s);gl.deleteShader(s)
- }
- gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));return program
-}
-// The plates of a creature, as render.hpp draws them for the Mac app: the shapes once, then one draw of everything on the list into a picture with soft edges.
-function platesSetup(){
- const program=buildProgram(partFragment,'#define VERTEX\n'+partFragment),at=n=>gl.getUniformLocation(program,n),numbers=unit=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);return t};
- const {data}=creatureMesh(),head=Math.ceil((4+2*data[0])/4),lines=Math.ceil(data.length/4096),full=new Float32Array(lines*4096);full.set(data);
- numbers(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,lines,0,gl.RGBA,gl.FLOAT,full);
- numbers(2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,CRE_ITEM*CRE_ITEMS/4096,0,gl.RGBA,gl.FLOAT,null);
- plates={program,picture:numbers(3),page:new Float32Array(CRE_ITEM*CRE_ITEMS),run:new Uint32Array(CRE_CORNERS),soft:gl.createRenderbuffer(),softTo:gl.createFramebuffer(),to:gl.createFramebuffer(),vao:gl.createVertexArray(),corners:gl.createBuffer(),w:0,h:0};
- gl.useProgram(program);gl.uniform1i(at('atlas'),0);gl.uniform1i(at('mesh'),1);gl.uniform1i(at('list'),2);gl.uniform2i(at('sizes'),head,head+data[1]*2);
- gl.bindVertexArray(plates.vao);gl.bindBuffer(gl.ARRAY_BUFFER,plates.corners);const corner=gl.getAttribLocation(program,'corner');gl.enableVertexAttribArray(corner);gl.vertexAttribIPointer(corner,1,gl.UNSIGNED_INT,0,0);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)
-}
-function drawPlates(list){
- const P=plates,w=gpu.width,h=gpu.height,count=creatureCorners(creatureMesh().table,list,P.run),lines=Math.ceil(list.length/4096);
- if(P.w!==w||P.h!==h){
-  P.w=w;P.h=h;gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.activeTexture(gl.TEXTURE0);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,P.to);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,P.picture,0);
-  gl.bindRenderbuffer(gl.RENDERBUFFER,P.soft);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,4,gl.RGBA8,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,P.softTo);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,P.soft)
- }
- P.page.set(list);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,1024,lines,gl.RGBA,gl.FLOAT,P.page,0);gl.activeTexture(gl.TEXTURE0);
- gl.bindFramebuffer(gl.FRAMEBUFFER,P.softTo);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- gl.useProgram(P.program);gl.bindVertexArray(P.vao);gl.bindBuffer(gl.ARRAY_BUFFER,P.corners);gl.bufferData(gl.ARRAY_BUFFER,P.run,gl.STREAM_DRAW,0,count);
- gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,count);gl.disable(gl.BLEND);gl.bindVertexArray(null);
- gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.softTo);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,P.to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null)
-}
-// The second pass, over the picture tree.glsl has just made. list: the plates; the Watcher has some only during its act.
-function drawCreature(list=creThings){
- if(vf[FRAME['creA.kind']]<.5)return;
- const plated=vf[FRAME['creA.kind']]>1.5;
- // The Mantis cuts the picture itself: a copy of it goes to unit 4.
- if(plated&&vf[FRAME['creP1.y2']]>0){gl.activeTexture(gl.TEXTURE4);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,gpu.width,gpu.height,0);gl.activeTexture(gl.TEXTURE0)}
- if(plated||vf[FRAME['creP8.x2']]>.5){if(!list.length)return;drawPlates(list)}
- gl.useProgram(creatureProgram);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- creatureUniforms.forEach((u,i)=>u&&gl.uniform4fv(u,vf,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);
- gl.disable(gl.BLEND);gl.useProgram(program)
-}
+/*include:creature-draw.js*/
 // tree.glsl once more with optical.glsl before it, for the backgrounds from 12 on. render.hpp has the same two.
 function opticalSetup(){
  const program=buildProgram('#define OPTICAL\n'+opticalFragment+fragment),at=n=>gl.getUniformLocation(program,n);
@@ -63,13 +20,12 @@ function drawShow(v,w=gpu.width,h=gpu.height){
  gl.useProgram(P.program);gl.uniform2f(P.sizeAt,w,h);P.uniforms.forEach((u,i)=>gl.uniform4fv(u,v,i*4,4));gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(program);gl.uniform2f(sizeAt,gpu.width,gpu.height)
 }
 function setup(){
+ rigReset();
  if(bridge){gpu.width=960;gpu.height=540}
  gl=gpu.getContext('webgl2',{alpha:false,depth:false,antialias:false});
  if(!gl)throw Error('WebGL 2 is needed. Check hardware acceleration.');
- program=buildProgram(fragment);optical=opticalSetup();creatureProgram=buildProgram(creatureFragment);
- gl.useProgram(creatureProgram);creatureUniforms=FRAME_NAMES.map(n=>gl.getUniformLocation(creatureProgram,n));gl.uniform2f(gl.getUniformLocation(creatureProgram,'resolution'),gpu.width,gpu.height);gl.uniform1i(gl.getUniformLocation(creatureProgram,'atlas'),0);
-gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);gl.uniform1i(gl.getUniformLocation(creatureProgram,'below'),4);platesSetup();
- gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
+ program=buildProgram(fragment);optical=opticalSetup();
+ creatureSetup();
  gl.useProgram(program);gl.viewport(0,0,gpu.width,gpu.height);
  const loc=n=>gl.getUniformLocation(program,n);
  uniforms=FRAME_NAMES.map(loc);
@@ -87,8 +43,8 @@ gl.uniform1i(gl.getUniformLocation(creatureProgram,'plates'),3);gl.uniform1i(gl.
 }
 const fillTexture=map=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1620,0,gl.RGBA,gl.UNSIGNED_BYTE,map.buf);
 function upload(){
- fillTexture(mapData);
- warn.hidden=true;if(syphon)sendMap()
+ fillTexture(mapData);rigLoad(mapData);
+ warn.hidden=true;if(mapData.grove&&rigFault)fail(rigFault+' The picture of this page stays black.');
 }
 // Packs RGBA bytes as a PNG (RGB, the alpha is always full) and returns it in base64. It runs inside the map worker, where WebKit can read neither a canvas blob nor any other blob for a page opened from a file, so the PNG is put together by hand around the browser's own deflate.
 async function packPNG(buf,W,H){
@@ -107,14 +63,22 @@ async function packPNG(buf,W,H){
  return btoa(s)
 }
 // The app gets the map as a PNG. While Syphon is on, the worker that computes the map also packs it (mapData.png), so the panel's own thread, which drives every output frame, does not stall on each mask edit. Without that copy (Syphon just switched on, or no worker) it is packed here, once.
-function sendMap(){
- if(!mapData)return;
- if(mapData.png){bridge.postMessage({kind:'atlas',data:mapData.png});return}
+// A map gets its number when it is sent, and every frame says the number of the map it was made for. One the app has is not sent again.
+function sendMap(map=mapData){
+ if(!map||!syphon||map.no>farFrom&&farMaps.has(map.no))return;
+ const no=map.no=++farNo;farMaps.set(no,{map,mode:onDraft()});for(const k of farMaps.keys())if(k<no-8&&farMaps.get(k).map!==mapData)farMaps.delete(k);
+ const send=()=>{
+  if(map.no!==no||!syphon||map!==mapData&&map!==mapNext)return;
+  bridge.postMessage({kind:'atlas',data:map.png,no,...(venue?{venue:map.venue??0}:{}),...(map.grove?map.zip:{})})
+ };
+ if(map.png&&(!map.grove||map.zip))return send();
  const c=make();c.height=1620;
- c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mapData.buf.buffer),1920,1620),0,0);
- mapData.png=c.toDataURL().split(',')[1];bridge.postMessage({kind:'atlas',data:mapData.png})
+ c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(map.buf.buffer),1920,1620),0,0);
+ map.png=c.toDataURL().split(',')[1];if(!map.grove)return send();
+ packGrove(map.grove).then(z=>{map.zip=z;send()},()=>mapRefused(no))
 }
 /*include:draft.js*/
+/*include:palm-edit.js*/
 
 // WebKit's canvas has no blur filter, so the exported PNG gets its soft edge here: three box blurs of the coverage, which is a Gaussian of the same width to within a pixel.
 function softAlpha(c,sigma,hex){
@@ -141,6 +105,7 @@ function setEditing(on){
 }
 $('edit').onclick=()=>setEditing(true);$('tabLive').onclick=()=>setEditing(false);
 const hints=['A photo taken from the place of the projector shows where the branches are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunk in the photo and in the projection match.','Drag a branch to move it, click it for its points. Shift+click or drag beside the wood to select several. Esc selects nothing.','The draft with its circles: drag to move them, scroll to resize.','This is how the mask will light the tree.'];
+const palmHints=['A photo taken from the place of the projector shows where the leaves are. It never reaches the output.','Move the whole mask with the sliders on the right until the trunks in the photo and in the projection match.','Drag a part to move it, click it for its points. Shift+click or drag beside the palms to select several. Esc selects nothing.',hints[3],'This is how the mask will light the palms.'];
 function setStep(n){
  if(n!==3)penStop();
  stepNo=n;orbEdit=editing&&n===4;document.body.classList.toggle('orbstep',orbEdit);orbShow();
@@ -181,7 +146,7 @@ function select(i,id){
   // The shader gets the scene clock as a 32-bit number, which turns coarse after hours. At a scene change the incoming scene starts on a clock brought back under 4000, and the outgoing one keeps its own (tmOldOff) until it has faded.
   if(fade>0&&i===previous&&tmOldOff){tmBase-=tmOldOff;tmOldOff=-tmOldOff}
   else{tmOldOff=0;if(tm-tmBase>=4000){const nb=tmBase+Math.floor((tm-tmBase)/4000)*4000;tmOldOff=nb-tmBase;tmBase=nb}}
-  previous=scene;scene=i;fade=duration=num('fade')
+  creNow('scene');previous=scene;scene=i;fade=duration=num('fade')
  }
  if(cue.tree===scene)cue.tree=-1;
  seqSum();backFollowScene();
@@ -190,7 +155,7 @@ function select(i,id){
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;creDrop();active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
 let hitLit=0;
-$('hit').onclick=()=>{drop=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
+$('hit').onclick=()=>{drop=struck=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
 // A field left empty or out of range goes back to the tempo that plays.
@@ -209,7 +174,8 @@ const heads=[...document.querySelectorAll('.dtabs [data-pane]')];
 const paneOpen=id=>!$(id).hidden;
 function showPane(id){
  for(const b of heads){const on=b.dataset.pane===id;b.setAttribute('aria-selected',on);$(b.dataset.pane).hidden=!on}
- try{localStorage.setItem('treelive2.panes',JSON.stringify([id]))}catch{}
+ // The palms have fewer tabs: which one is open there says nothing about a tree.
+ if(!air.table)try{localStorage.setItem('treelive2.panes',JSON.stringify([id]))}catch{}
 }
 // A pad of one layer brings up that layer's tab in place of the other layer's.
 function swapPane(from,to){if(paneOpen(from))showPane(to)}
@@ -225,16 +191,17 @@ for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']
 }
 const tint=i=>[0,2,4].map(k=>parseInt(palette[i].slice(k,k+2),16)/255);
 function shortcut(e){
+ if(kitTaleKey(e))return;
  if(e.ctrlKey||e.metaKey||e.altKey||e.target?.type==='text')return;
  // Blackout works from everywhere, a focused number or list included; the letter never gets into it. Only a field for a name takes it as text.
  if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){
   // On a button that was reached with Tab, Return presses that button.
-  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
+  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(kitOn()){if(!e.shiftKey)kitGo()}else if(e.shiftKey)goBack();else goTree()}
   return
  }
- if(creKey(e))return;
+ if(traceKey(e)||creKey(e)||canopyKey(e)||nyeKey(e)||kitKey(e))return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -259,8 +226,9 @@ let native=null,nativeLabel='',bassSlow=0,hitWait=0,bassHit=false;
 function showBassHit(){sw('bassHit',bassHit)}
 $('bassHit').onclick=()=>{bassHit=!bassHit;showBassHit();$('bassHit').blur()};showBassHit();
 function stopAudio(){
+ traceStop();
  if(bridge&&native){native=null;bridge.postMessage({kind:'audio',on:false})}
- stream?.getTracks().forEach(t=>t.stop());stream=analyser=source=sink=null;if(ac)ac.onstatechange=null;ac?.close();ac=null;demo=false;quiet=audioTick=0;ref=-30;
+ stream?.getTracks().forEach(t=>t.stop());stream=analyser=sharp=source=sink=null;if(ac)ac.onstatechange=null;ac?.close();ac=null;demo=false;quiet=audioTick=0;ref=-30;
  $('audioStatus').textContent='Input is off. The beat follows the BPM.';soundShow()
 }
 // The input switch in “Sound”, its copy in the time strip, and “Demo”.
@@ -279,7 +247,7 @@ if(bridge){
   soundShow();$('audioStatus').textContent='Analysing the input. Nothing is recorded or played back.';
   $('device').replaceChildren(new Option('System input',''),...list.map(([uid,name])=>new Option(name,uid)));$('device').value=id
  };
- window.nativeLevels=(lo,mid,hi,amp)=>{if(native){native.b=[lo,mid,hi];native.amp=amp;native.at=performance.now()}}
+ window.nativeLevels=(lo,mid,hi,amp)=>{if(native){native.b=[lo,mid,hi];native.amp=amp;native.at=performance.now();hear([lo,mid,hi],amp,native.at/1000,'app')}}
 }
 async function listen(){
  stopAudio();$('listen').disabled=$('demo').disabled=true;$('audioStatus').textContent='Waiting for access to the audio input…';
@@ -291,7 +259,10 @@ async function listen(){
  // The context is created after capture starts, and the graph is kept pulled through a silent output.
  ac=new AudioContext();wake();ac.onstatechange=wake;
  source=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=.54;
- source.connect(analyser);sink=ac.createGain();sink.gain.value=0;analyser.connect(sink);sink.connect(ac.destination);
+ source.connect(analyser);
+ // The same without smoothing, for the music engine: a kick is over before a smoothed level has followed it.
+ sharp=ac.createAnalyser();sharp.fftSize=2048;sharp.smoothingTimeConstant=0;source.connect(sharp);sharpBins=new Float32Array(sharp.frequencyBinCount);sharpWave=new Float32Array(sharp.fftSize);
+ sink=ac.createGain();sink.gain.value=0;analyser.connect(sink);sharp.connect(sink);sink.connect(ac.destination);
  spectrum=new Float32Array(analyser.frequencyBinCount);wave=new Float32Array(analyser.fftSize);
  soundShow();$('audioStatus').textContent='Analysing the input. Nothing is recorded or played back.';
  let ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
@@ -303,15 +274,16 @@ $('listen').onclick=()=>{stream||native?stopAudio():listen();$('listen').blur()}
 for(const b of document.querySelectorAll('[data-act]'))b.onclick=()=>{if(b.dataset.act==='demo'){if(!demo)$('demo').click()}else if(!(stream||native))listen();b.blur()};
 $('device').onchange=()=>{if(stream||native)listen();$('device').blur()};
 window.onpagehide=()=>{autosave();stopAudio();if(projection&&!projection.closed)projection.close()};
+// The loudest line of each band, in dB.
+const bandLevels=(lines,rate)=>[[35,160],[160,2200],[2200,12000]].map(([lo,hi])=>{let max=-100;for(let i=Math.ceil(lo*2048/rate);i<Math.min(hi*2048/rate,lines.length);i++)max=Math.max(max,lines[i]);return max});
+// Is this a bass hit, one that stands out from the running average?
+const bassNow=()=>!!(analyser||native||demo)&&levels[0]>.55&&levels[0]-bassSlow>.3;
 function fft(dt){
  let a=[0,0,0],db=null,amp=0,issue='',label='';
  if(analyser){
  analyser.getFloatFrequencyData(spectrum);analyser.getFloatTimeDomainData(wave);
  for(let i=0;i<wave.length;i++){let v=Math.abs(wave[i]);if(v>amp)amp=v}
- db=[[35,160],[160,2200],[2200,12000]].map(([lo,hi])=>{
- let max=-100;for(let i=Math.ceil(lo*2048/ac.sampleRate);i<Math.min(hi*2048/ac.sampleRate,spectrum.length);i++)max=Math.max(max,spectrum[i]);
- return max
- });
+ db=bandLevels(spectrum,ac.sampleRate);
  const t=stream.getAudioTracks()[0];label=t?.label||'Input';
  issue=ac.state!=='running'?'The system stopped the audio engine ('+ac.state+'). Click in the window or turn the input on again.':!t||t.readyState!=='live'?'The input was disconnected. Turn it on again.':t.muted?'The system gives no sound from this input. Check microphone access in System Settings.':''
  }else if(native){
@@ -335,8 +307,11 @@ function fft(dt){
  if(uiNow)bars.forEach((b,i)=>{const w=Math.round(levels[i]*100);if(w!==barShown[i]){barShown[i]=w;b.style.width=w+'%';chipBars[i].style.height=Math.round(3+levels[i]*11)+'px'}});
  // A bass hit that stands out from the running average fires the impulse wave, at most once a bar.
  bassSlow+=(levels[0]-bassSlow)*(1-Math.exp(-dt*3));hitWait=Math.max(0,hitWait-dt);
- if(bassHit&&(analyser||native||demo)&&!hitWait&&levels[0]>.55&&levels[0]-bassSlow>.3){drop=1;hitWait=240/num('tempo')}
+ if(bassNow()&&!hitWait){if(bassHit)drop=1;creNow('bass');hearOld=true;hitWait=240/num('tempo')}
 }
+/*include:music.js*/
+/*include:sound.js*/
+
 /*include:cue.js*/
 /*include:auto.js*/
 
@@ -351,10 +326,16 @@ function fft(dt){
 
 /*include:output.js*/
 
+/*include:palm-draw.js*/
+/*include:palm-show.js*/
+/*include:objects/canopy.js*/
+/*include:objects/nye-live.js*/
+/*include:kit/palm-kit.js*/
 /*include:creature-sim.js*/
 /*include:creature-mesh.js*/
 /*include:creature-art.js*/
 /*include:creatures.js*/
+/*include:stage.js*/
 
 /*include:stills.js*/
 /*include:look.js*/
@@ -370,25 +351,25 @@ function fft(dt){
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
 const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane'],['Creature','fxPane']].map(([name,pane])=>{
- const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);
+ const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);b.classList.toggle('treeOnly',name==='Tree');
  b.onclick=()=>{showPane(pane);b.blur()};$('listeners').append(b);return st
 });
 let sumKey='';
 function summaries(){
- const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4];
- const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette'),cre.on,cre.sound].join();
+ const src=!!(stream||native),ok=src||demo,tAny=tSeq||tMod,a=back.auto,bAny=a.seq||a.mod,byBass=fxs.rate==='bass',hit=num('punch'),flash=fxs.strobe||strobeHold,re=back.sets[back.mode][4],creBass=cre.on&&cre.mode==='auto'&&cre.acts==='bass';
+ const key=[src,demo,tSeq,tMod,profile,tSnd,num('gain'),num('speed'),num('hue'),num('depth'),vals.motion,a.motion,num('pulse'),back.on,back.mode,back.snd,a.seq,a.mod,a.profile,a.depth,re,...back.sets[back.mode].slice(0,3),flash,strobeHold,byBass,hit,bassHit,orbs.count,num('vignette'),creBass,cre.on,cre.sound].join();
  if(key===sumKey)return;sumKey=key;
  const set=(pane,live,text)=>{const h=heads.find(b=>b.dataset.pane===pane);h.classList.toggle('lit',!!live);h.title=text[0].toUpperCase()+text.slice(1)};
  set('treePane',tAny,'brightness '+num('gain')+'% · auto '+(!tAny?'off':profile<0?'no program':programs[profile][0]));
  set('backPane',bAny&&back.on,!back.on?'layer off':backNames[back.mode]+' · auto '+(!bAny?'off':a.profile<0?'no program':backPrograms[a.profile][0]));
  set('fxPane',flash,flash?'strobe on':hit?'impulse every '+hit:bassHit?'impulse on bass':'impulse and strobe');
  set('soundPane',ok,src?'input listening':demo?'demo':'input off');
- set('outPane',false,kinds(orbs.count)+' · vignette '+num('vignette')+'%');
+ set('outPane',false,(kitOn()?'':kinds(orbs.count)+' · ')+'vignette '+num('vignette')+'%');
  active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
  // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.
- $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass));
- [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on'],[cre.on&&cre.sound,'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
+ $('soundChip').classList.toggle('warn',!ok&&(bassHit||byBass||creBass));
+ [[tSnd,'strength '+num('pulse')+'%'],[back.snd,'strength '+re+'%'],[bassHit,'on'],[byBass,'on'],[cre.on&&cre.sound||creBass,creBass?'acts':'on']].forEach(([on,text],i)=>{listenRows[i].textContent=on?text:'off';listenRows[i].className=!on?'':ok?'on':'wait'});
  showBands()
 }
 let last=0,frames=0,startTime=0,msgTimer=0,frameTotal=0,sentAt=0,errAt=-1e9,frameFault=false,uiNow=true,uiTick=0,uiShown='';
@@ -406,12 +387,15 @@ function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
  // The beat follows real time across a stall of up to two seconds, so the grid stays on the music; the pictures move by at most a quarter of a second a frame (dbc), so they do not jump.
- const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
+ const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);struck=Math.max(0,struck-dbc*.45);fade=Math.max(0,fade-db);
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
- treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
+ // The music goes on while the show is paused.
+ soundFrame(real,now);palmFrame(paused?0:Math.min(2,real)*num('tempo')/60,dt);nyeFrame(dt);
+ // In a project of palms there is no tree and no circle, not for one frame.
+ if(kitOn())treeLevel=orbLevel=0;else{treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs}
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
- creatureFrame(dt,!paused);
+ creatureFrame(dt,!paused);if(!paused)stageFrame(dt);
  const span=treeSpan(),at=Math.floor(phrase)%span;
  const uiKey=at+'/'+span;
  if(uiKey!==uiShown){
@@ -419,21 +403,21 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
+ showNext();backShowNext();showOutput();showDraft(now);canopyShow();kitShow(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
- const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
- const white=onDraft()?+(outMode==='white')+2*(outMode==='outline'):0;
+ const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=kitOn()?KIT_LIME:to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const white=draftSeen()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;castFrame();
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
-  knobs:{gain:num('gain')/100*modGain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
+  knobs:{gain:num('gain')/100*modGain*stageNow.tree.gain,hue:(num('hue')+modHue)/360,react:treeReact(),previous},
   audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
   show:{scene,mix,white,master:outLevel(white)},
-  backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
-  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
+  backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel*(1-(canopyNow.copper??0)),time:backTime-backBase,hue:B.hue},
+  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+(back.follow&&!kitOn())},
   backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
   backD:{angle:B.angle,shade:orbs.shade/100,previous:B.prev,mix:B.w},
   fx:{entry:fxChoices.entry.indexOf(fxs.entry),flash:ST[1],color:ST[2],floor:ST[3]},
@@ -441,19 +425,22 @@ function frame(now){
   drift2:tipLen.slice(0,4),
   fly:backFlight(),
   parts:{tree:treeLevel,circles:orbLevel,tip5:tipLen[4],tip6:tipLen[5]},
-  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,spare2:0},
+  clk:{scene:tmOldOff,back:backOldOff,reach:mapData.reach,inside:+backInside()},
   ...creatureNumbers(onDraft())
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);drawShow(vf);drawCreature();
-  if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
-  if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
+  vf.set(v);const P=palmNumbers(mapData,mapData.table,white,ST),apart=projecting()&&nyeApart();
+  // A rehearsal is for the console only: the projector gets its own picture first.
+  if(apart){drawAll(mapData,nyeInto(P&&P.slice(),true));screenCtx.drawImage(gpu,0,0)}
+  drawAll(mapData,nyeInto(P));
+  if(editing){$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);const t=nyeApart()?'Rehearsal · preview only':'Output now';if($('outNow').textContent!==t)$('outNow').textContent=t}
+  if(!apart&&projecting())screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
   if(orbEdit&&!onDraft()&&draftMap){
-   gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap)}
+   gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap);rigLoad(draftMap,'draft')}
    const own=orbUniform(SW.map(()=>[0,0]),{count:orbs.count,list:orbList});FRAME_NAMES.forEach((n,i)=>{const z='ABCDEF'.indexOf(n.at(-1));if(/^zone[A-F]$/.test(n))vf.set(own.slice(z*4,z*4+4),i*4)});vf[FRAME['clk.reach']]=draftMap.reach;vf[FRAME['show.master']]=1;
-   drawShow(vf);gl.bindTexture(gl.TEXTURE_2D,texture)
+   drawAll(draftMap,new Float32Array(PALM_NUMBERS),'draft',false);gl.bindTexture(gl.TEXTURE_2D,texture)
   }
  }
  frameTotal++;if(orbEdit)orbRings();

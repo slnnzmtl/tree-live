@@ -91,7 +91,7 @@ test("a file that is damaged, newer or something else changes nothing", async ()
     ["null", /not a Tree Live file/],
     [{ hello: 1 }, /not a Tree Live file/],
     [{ ...full, circles: { ...full.circles, count: 9 } }, /circles\.count must be/],
-    [{ ...full, version: 4 }, /newer version/],
+    [{ ...full, version: 5 }, /newer version/],
     [{ version: 1, groups: [] }, /not a Tree Live mask file/],
     [{ version: "TreeLive-2" }, /not a Tree Live settings file/],
   ]) assert.match(await openFile(file), message);
@@ -475,7 +475,7 @@ test("what an older version kept on this Mac opens, is saved, and goes into its 
   try {
     await app.eval(`keep.set=()=>{};localStorage.clear();${put({ ...full, id: "open-one", name: "Open one" }, false)}${put({ ...full, id: "other-one", name: "Other one" }, true)}localStorage.setItem('treelive.current','open-one')`);
     await app.reload();
-    assert.deepEqual(await app.eval("[proj.name,proj.version===PROJECT_VERSION,quitState()]"), ["Open one", true, { name: "Open one", dirty: false, fault: "" }]);
+    assert.deepEqual(await app.eval("[proj.name,proj.version===3,quitState()]"), ["Open one", true, { name: "Open one", dirty: false, fault: "" }]);
     // An edit is kept, and “Save and Quit” sends the whole project to its file.
     await app.eval("setControl('gain',111);sent.length=0;0");
     assert.deepEqual(await app.eval("quitState()"), { name: "Open one", dirty: true, fault: "" });

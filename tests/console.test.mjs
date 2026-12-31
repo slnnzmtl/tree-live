@@ -14,7 +14,7 @@ const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const hand = (p, id, ...steps) => p.eval(`(()=>{const s=$('${id}'),r=s.getBoundingClientRect(),o=$('${id}O').getBoundingClientRect();s.setPointerCapture=()=>{};for(const [type,at,shift] of ${JSON.stringify(steps)})s.dispatchEvent(new PointerEvent('pointer'+type,{pointerId:3,bubbles:true,button:0,buttons:type==='up'?0:1,shiftKey:!!shift,clientX:at==='number'?o.left+o.width/2:r.left+1+(r.width-2)*at,clientY:r.top+4}));return num('${id}')})()`);
 
 test("a message never lies on the pads or the picture in Live, and Map keeps its line", () => run(async (p) => {
-  for (const [w, h] of [[1280, 720], [1440, 900]]) for (const k of ["standard", "performance", "preview"]) {
+  for (const [w, h] of [[1280, 720], [1440, 900]]) for (const k of ["standard", "performance", "preview", "simple"]) {
     await p.width(w, h);
     await p.eval(`setLayout('${k}');say('The map is on the output. '+'A long message goes on and on. '.repeat(3));0`);
     assert.deepEqual(await p.eval("(()=>{const m=$('msg').getBoundingClientRect(),hit=e=>{const r=e.getBoundingClientRect();return r.width&&m.left<r.right&&r.left<m.right&&m.top<r.bottom&&r.top<m.bottom};return [m.width>200,m.bottom<=innerHeight,[...document.querySelectorAll('.monitor,#bank button,#backBank button,.deck,.hits')].filter(hit).length]})()"), [true, true, 0], `${k} at ${w}`);
@@ -77,7 +77,7 @@ test("sliders can be pinned to Quick Mix, moved and taken out, and the choice is
   // Everything pinned still fits the lowest window.
   await p.width(1280, 720);
   await p.eval("setMix([...mixBars.keys()]);0");
-  assert.equal((await quick()).length, 26);
+  assert.equal((await quick()).length, 29);
   assert.deepEqual(await p.eval("[$('details').getBoundingClientRect().bottom<=innerHeight,document.documentElement.scrollHeight<=innerHeight]"), [true, true]);
   await p.eval("$('mixReset').click()");
   assert.deepEqual(await quick(), start);

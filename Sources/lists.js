@@ -38,8 +38,20 @@ const BACKS_FIRST=11;
 const backIds=['backGain','backSpeed','backHue','backScale','backReact','backGap','backRot','backSpin','backFly'];
 const backRanges=[[0,150],[0,300],[-180,180],[40,250],[0,200],[0,120],[-180,180],[-100,100],[0,200]];
 // Creatures, by name in what is saved, and the range of each of their sliders.
-const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175]};
-const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true});
+const creatureKinds=['watcher','weaver','serpent','centipede','mantis','kraken','skull','scorpion','parasite','leviathan','wraith','swarm','santa','mermaid','leshiy','gecko','fox','crab','spirit'],creatureModes=['manual','auto'],creatureSurfaces=['stage','wood'],creatureRanges={size:[50,165],speed:[25,200],gain:[0,175],hue:[-180,180],response:[0,150]},creatureColors=['own','match','contrast'],creatureMoods=['calm','prowl','hunt'],creatureActs=['never','8','16','32','64','scene','bass'];
+// The hue each of them has by itself, in degrees: the one its body shows most. “Match” and “Contrast” turn it from here.
+const creatureHues={watcher:185,weaver:0,serpent:110,centipede:265,mantis:85,kraken:262,skull:38,scorpion:32,parasite:357,leviathan:337,wraith:206,swarm:191,santa:355,mermaid:200,leshiy:100,gecko:130,fox:28,crab:18,spirit:150};
+// What Palm Live knows of a creature on Auto, a block of its own in the file: its act every so many beats and on a bass hit, and another kind every so many beats. kinds: who takes part, everyone while it is empty.
+const creatureShow0=()=>({acts:0,bass:false,cast:0,order:'set',kinds:[]}),creatureEvery=[0,16,32,64],creatureCasts=[0,32,64,128],creatureOrders=['set','random'];
+// Tree Live has one setting for the act, `acts`, and Palm Live has two in that block. Either is read from the other where the file has only one, and a change goes into both.
+const actsOfShow=a=>a.acts?String(a.acts):a.bass?'bass':'never',showOfActs=v=>({acts:v==='8'?16:creatureEvery.includes(+v)?+v:0,bass:v==='bass'});
+const creatureShowing=c=>c.auto??{...creatureShow0(),...showOfActs(c.acts)};
+/** Changes the block of a creature in place, and its `acts` where the act changed. A block that says nothing is left out. */
+function creatureShowTo(c,o){
+ const was=creatureShowing(c),a={...was,...o};if(a.acts!==was.acts||a.bass!==was.bass)c.acts=actsOfShow(a);
+ if(JSON.stringify(a)===JSON.stringify(creatureShow0()))delete c.auto;else c.auto=a
+}
+const creatures0=()=>({on:false,kind:'watcher',mode:'manual',surface:'stage',size:100,speed:100,gain:100,sound:true,color:'own',hue:0,onBeat:false,hitsTree:false,mood:'calm',acts:'never',response:100});
 const backAll=backNames.map((_,i)=>i);
 // The last value is “Flight”: the three perspective grids and the warp fly at their old pace at 100, the flat patterns get a gentle approach.
 const backDefaults=[[40,100,0,100,70,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,36,0,0,100],[45,100,0,100,80,30,0,0,60],[45,100,0,100,70,30,0,0,50],[45,100,0,100,90,30,0,0,50],[50,100,0,100,70,30,0,0,60],[60,100,0,100,70,24,0,0,100],[40,100,0,100,60,36,0,0,50],[35,100,0,100,70,40,0,0,70],[100,100,0,100,60,0,0,0,0],
@@ -75,3 +87,16 @@ const fxChoices={entry:['fade','fill','grow','flash'],rate:['0.5','1','2','4','8
 // What the strobe hits: t the tree's wood, o the circles (both crowns and the extra ones), b the background. Older saves had tree (with circles), back, all.
 const fxUpgrade=o=>{try{o.layer={tree:'to',back:'b',all:'tob'}[o.layer]||o.layer}catch{}return o};
 const ORBMAX=6;
+// Palm Live: how far the tips of a crown swing in each wind, in pixels of the output, and what a palm does in the show.
+const PALMS_MAX=12,windSway={calm:0,breeze:8,wind:18},palmRoles=['left','right','reveal','echo','far'];
+// The canopy show: what may sit on a crown, how the light is handed on, and the effects of objects/effects.glsl by number. New effects only at the end.
+const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={queue:[],story:[16,17,18,19,20,21,22,23],rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12],tales:[24,25,26,27,28,29,30,31,33]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
+const canopyEffects=['Original','Acid Scales','Deep Tide','Cinders','Twin Snakes','Prism Fan','Eclipse','Spectrum','Shockwave','Voltage','Lotus','Crystal','Vortex','Op Spiral','Oil Slick','Third Eye',
+ // Played by voices, see objects/voice.js.
+ 'Acid Siphon','Ghost Wind','Five Minds','Folding Temple','Black Hole','DNA Revolution','Polyrhythm','Possession',
+ // The stories, see objects/tales.js.
+ 'Neural Network','Bioluminescence','Electric Tentacles','Liquid Mercury','Dimensional Shift','Chromatic Rain','The Hunt','Collective Consciousness','Sleeping Gods','Alien Language'];
+/** As a project without the block has it: the four looks of before, nothing moves or dims by itself, and no creature sits on a crown. */
+const canopyShow0=()=>({effect:0,auto:false,set:'rave',bars:64,rate:1,mode:'steady',cast:'off',sway:0,drift:0,size:100,dark:70});
+// The characters a palm can have: how late it answers, where in its effect it begins, how large its creature is and how often it blinks, in percent of the usual.
+const canopyCharacters={curious:{delay:.25,phase:.2,scale:95,blink:140},dominant:{delay:0,phase:0,scale:120,blink:60},conductor:{delay:0,phase:.5,scale:105,blink:100},shy:{delay:.65,phase:.35,scale:80,blink:180},predator:{delay:.4,phase:.7,scale:110,blink:35}};

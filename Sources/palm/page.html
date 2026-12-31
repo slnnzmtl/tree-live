@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Palm Live</title><style>
+/*include:palm/app.css*/
+</style></head><body>
+<header><strong>PALM LIVE</strong>
+<div class="menu"><button id="fileBtn" aria-haspopup="true" aria-expanded="false" title="Open, save, another photo"><span id="projName"></span><i id="unsaved" hidden title="There are changes that are in no file"></i> ▾</button>
+<div id="fileMenu" class="pop" hidden><button id="openBtn">Open…</button><button id="saveBtn">Save…</button><button id="palmsBtn">The palms this app came with</button><button id="newBtn">New, from a photo…</button><button id="photoBtn">Another photo for this mask…</button><button id="asideBtn" hidden>What was put aside, as files</button></div></div>
+<nav role="tablist"><button id="tabShow" role="tab">Show</button><button id="tabMask" role="tab">Mask</button></nav>
+<span id="air" class="air" role="status"></span>
+<button id="screen">Projector ↗</button><button id="black" class="danger">Blackout · B</button>
+<input id="openFile" type="file" accept=".treelive,.json" hidden><input id="photoFile" type="file" accept="image/*" hidden></header>
+<main>
+<section id="stageBox"><div id="stage"><canvas width="1920" height="1080" id="gpu"></canvas><canvas id="draw" hidden tabindex="0" aria-label="The mask over the photo"></canvas><p id="stageHint" hidden></p></div>
+<div id="tools" hidden><div class="group" role="group" aria-label="Tools">
+<button data-tool="select" title="Click a part. Drag it, or one of its points. Click its edge for another point (V)">Select</button><button data-tool="edge" title="Trace a better edge along the selected part, from edge to edge: it replaces that stretch (E)">Redraw edge</button></div>
+<div class="group" role="group" aria-label="Draw"><span class="note">Draw</span><button data-tool="leaf" title="An outline that lights leaves: a whole crown or one frond (L)">Leaves</button><button data-tool="trunk" title="An outline that lights a trunk (T)">Trunk</button><button data-tool="hole" title="Nothing inside this outline gets light (H)">Cutout</button><button data-tool="rib" title="A line the light runs along, from the crown out. It adds no light (R)">Rib</button></div>
+<div class="group"><button id="undoBtn" title="Cmd/Ctrl + Z">Undo</button><button id="redoBtn" title="Shift + Cmd/Ctrl + Z">Redo</button></div>
+<div class="group push"><button id="zoomOut" class="sq" aria-label="Smaller">−</button><button id="zoomFit" title="The whole picture (0)">Fit</button><button id="zoomIn" class="sq" aria-label="Larger">+</button></div></div>
+<p id="msg" role="status"></p></section>
+<aside>
+<div id="showPane">
+<section class="card"><div class="row"><h3>Show</h3><button id="startBtn" class="go">Start</button></div>
+<label class="sl" title="Dims the whole output"><span>Master</span><output id="masterO"></output><input id="master" type="range" min="0" max="100" aria-label="Master"></label>
+<label class="sl" title="How strong the movement is"><span>Intensity</span><output id="intensityO"></output><input id="intensity" type="range" min="0" max="100" aria-label="Intensity"></label>
+<div class="chips" role="group" aria-label="Wind"><span class="note">Wind</span><button data-wind="calm" title="The crowns stand still">Calm</button><button data-wind="breeze" title="Keeps the light off what a crown leaves when its tips swing by 8 px">Breeze</button><button data-wind="wind" title="Keeps the light off what a crown leaves when its tips swing by 18 px">Wind</button></div>
+<div class="chips"><label class="note" for="tempo">BPM</label><input id="tempo" type="number" min="60" max="200" step="1"><button id="tap" title="Tap the beat, four times or more">Tap</button><button id="beatOne" title="The phrase starts now">Beat 1</button></div>
+<button id="hold" class="switch" role="switch" aria-checked="false" title="The look on the palms stays. The movement goes on">Hold look<i class="tgl"></i></button></section>
+<section class="card" id="soundCard"><div class="row"><h3>Music</h3><button id="micBtn" class="switch push" role="switch" aria-checked="false" aria-label="Listen to the music" title="The show follows the music in the room, through a microphone"><i class="tgl"></i></button></div>
+<div id="soundBody" hidden><p id="soundSay" role="status"></p>
+<div class="sl"><span>Level</span><output id="levelO"></output></div><div id="level"><i id="kickLamp" title="Lights up with every kick it hears"></i><div><b id="levelBar"></b></div></div>
+<label class="field"><span>Microphone</span><select id="micDevice"><option value="">The system’s input</option></select></label></div></section>
+<section class="card" id="creCard"><div class="row"><h3>Creature</h3><button id="creOn" class="switch push" role="switch" aria-checked="false" aria-label="Creature" title="A creature over the palms, inside the same outlines (C)"><i class="tgl"></i></button></div>
+<div id="creBody"><div id="creKinds" class="grid" role="group" aria-label="Which creature"></div>
+<div class="row"><button id="creAuto" class="switch" role="switch" aria-checked="false" title="Off: drag it over the picture">Moves by itself<i class="tgl"></i></button><button id="creAct" class="push" title="It does its act now (A)">Act</button></div>
+<label class="sl"><span>Size</span><output id="creSizeO"></output><input id="creSize" type="range" aria-label="Size of the creature"></label>
+<label class="sl"><span>Speed</span><output id="creSpeedO"></output><input id="creSpeed" type="range" aria-label="Speed of the creature"></label>
+<label class="sl"><span>Brightness</span><output id="creGainO"></output><input id="creGain" type="range" aria-label="Brightness of the creature"></label>
+<div class="chips" role="group" aria-label="Act every"><span class="note">Act every</span><span id="creActs"></span></div>
+<div class="chips" role="group" aria-label="Another creature every"><span class="note">Another every</span><span id="creCasts"></span></div>
+<div id="castBox"><p class="note">Who takes turns</p><div id="creCast" class="grid" role="group" aria-label="Who takes turns"></div></div></div></section>
+<section class="card"><h3>Output</h3><dl id="health"></dl></section>
+</div>
+<div id="maskPane" hidden>
+<section class="card"><div id="peek"></div>
+<button id="dimOn" class="switch" role="switch" aria-checked="true" title="The projector shows the mask in a dim grey while you edit, about a second behind">Dim light on the palms<i class="tgl"></i></button>
+<button id="dimOne" class="switch" role="switch" aria-checked="true" title="Only the selected part gets the dim light">Selected part only<i class="tgl"></i></button>
+<div class="row"><span id="approvedO" class="note"></span><button id="approve" class="push" title="The light lies on the palms: allow this projector and this mask">Approve</button></div></section>
+<section class="card" id="partCard"><div class="row"><h3 id="partName">Nothing selected</h3><button id="partOn" class="switch push" role="switch" aria-checked="false" title="A part that is off gets no light">Lit<i class="tgl"></i></button></div>
+<p class="note" id="partHint">Click a part in the picture or in the list. Scroll moves the picture, pinch or Ctrl + scroll zooms.</p>
+<p class="note" id="darkHint" hidden></p>
+<div id="partBody" hidden><label class="field"><span>Name</span><input id="nameIn" maxlength="200"></label>
+<label class="field"><span>Palm</span><select id="palmIn"></select></label><label class="field"><span>Is</span><select id="kindIn"><option value="leaf">Leaves</option><option value="trunk">Trunk</option></select></label>
+<div class="chips"><button id="bigger">Larger</button><button id="smaller">Smaller</button><button id="turnL" aria-label="Turn left">↺</button><button id="turnR" aria-label="Turn right">↻</button><button id="allOfPalm" title="Every part and rib of this palm">Whole palm</button><button id="joinBtn" title="The selected parts become one outline">Join</button><button id="delBtn" class="danger">Delete</button></div></div>
+<div id="palmBody" hidden><label class="field"><span>Palm’s name</span><input id="palmName" maxlength="200"></label><label class="field"><span>In the show</span><select id="roleIn"><option value="left">Left trunk, leads</option><option value="right">Right trunk, answers</option><option value="reveal">First crown</option><option value="echo">Second crown</option><option value="far">Background</option></select></label></div></section>
+<section class="card"><h3>Whole mask</h3><div class="three"><label>X<input id="mx" type="number" step="1"></label><label>Y<input id="my" type="number" step="1"></label><label>Size %<input id="mz" type="number" step="0.1" min="10" max="400"></label></div>
+<p class="note">How far inside its outline the light stays.</p>
+<label class="sl"><span>Trunks</span><output id="fitTrunkO"></output><input id="fitTrunk" type="range" min="1" max="30" aria-label="Inset of the trunks"></label>
+<label class="sl"><span>Leaves</span><output id="fitLeafO"></output><input id="fitLeaf" type="range" min="1" max="60" aria-label="Inset of the leaves"></label>
+<label class="sl"><span>Soft edge</span><output id="fitFadeO"></output><input id="fitFade" type="range" min="1" max="20" aria-label="Width of the soft edge"></label>
+<label class="sl"><span>Photo</span><output id="photoO"></output><input id="photoLight" type="range" min="0" max="100" value="70" aria-label="Brightness of the photo"></label>
+<button id="ribsOn" class="switch" role="switch" aria-checked="true" title="The lines the light runs along">Show ribs<i class="tgl"></i></button></section>
+<section class="card"><h3>Parts</h3><div id="parts"></div></section>
+</div></aside></main>
+<script>
+/*include:paths.js*/
+/*include:atlas.js*/
+/*include:lists.js*/
+/*include:objects/table.js*/
+/*include:palm/grove.js*/
+/*include:palm/shape.js*/
+/*include:project.js*/
+/*include:palm/cues.js*/
+/*include:palm/hear.js*/
+/*include:palm/mood.js*/
+/*include:frame.gen.js*/
+const creatureFragment=/*include:creature.glsl as json*/,partFragment=/*include:creature-parts.glsl as json*/,gateFragment=/*include:palm/gate.glsl as json*/,palmFragment=/*include:palm/palm.glsl as json*/;
+const PALMS=/*include:../Palms/Palms.treelive as json*/;
+/*include:palm/app.js*/
+</script></body></html>

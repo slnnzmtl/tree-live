@@ -93,7 +93,7 @@
  * @property {number} "clk.scene" added to clockData.time for the previous scene
  * @property {number} "clk.back" added to backA.time for the previous background
  * @property {number} "clk.reach" longest connected path along the wood from the root, output pixels; 0 is taken as 2193
- * @property {number} "clk.spare2" unused, 0
+ * @property {number} "clk.inside" 1 draws the background on the wood instead of around it
  * @property {number} "creA.kind" 0 none, 1 watcher, 2 and up the other kinds in the order of creatureKinds in lists.js, drawn from a list of plates
  * @property {number} "creA.level" how much of it shows, 0 to 1
  * @property {number} "creA.x" centre x, output pixels
@@ -108,8 +108,8 @@
  * @property {number} "creC.phase" its own clock, in turns of 20 s
  * @property {number} "creD.gain" brightness, 1 = 100%
  * @property {number} "creD.glow" inner glow from the bass or the beat, 0 to 1
- * @property {number} "creD.flutter" small motion from mids and highs, 0 to 1
- * @property {number} "creD.spare" unused, 0
+ * @property {number} "creD.owner" the number of the crown it sits on, from 1: it is drawn on no other. 0 for the creature that goes over all of them
+ * @property {number} "creD.hue" how far its colours are turned, in turns, -0.5 to 0.5
  * @property {number} "creP1.x1" point 1, x
  * @property {number} "creP1.y1" point 1, y
  * @property {number} "creP1.x2" point 2, x
@@ -236,7 +236,7 @@ const FRAME={
  'clk.scene':88,
  'clk.back':89,
  'clk.reach':90,
- 'clk.spare2':91,
+ 'clk.inside':91,
  'creA.kind':92,
  'creA.level':93,
  'creA.x':94,
@@ -251,8 +251,8 @@ const FRAME={
  'creC.phase':103,
  'creD.gain':104,
  'creD.glow':105,
- 'creD.flutter':106,
- 'creD.spare':107,
+ 'creD.owner':106,
+ 'creD.hue':107,
  'creP1.x1':108,
  'creP1.y1':109,
  'creP1.x2':110,

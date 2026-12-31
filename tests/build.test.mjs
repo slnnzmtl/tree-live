@@ -8,9 +8,9 @@ import { ROOT, SOURCES, buildPage, copySources, run, tempDir } from "./tools.mjs
 const read = (...p) => fs.readFileSync(path.join(...p), "utf8");
 const plist = (key) => new RegExp(`<key>${key}</key><string>(.*?)</string>`).exec(read(SOURCES, "Info.plist"))[1];
 
-test("the committed Tree-Live.html is what Sources builds", () => {
-  const same = read(buildPage(), "Tree-Live.html") === read(ROOT, "Tree-Live.html");
-  assert.ok(same, "Tree-Live.html is out of date. Run: (cd Sources && node build.cjs ..)");
+test("the committed pages are what Sources builds", () => {
+  const built = buildPage();
+  for (const page of ["Tree-Live.html", "Palm-Live.html"]) assert.ok(read(built, page) === read(ROOT, page), `${page} is out of date. Run: (cd Sources && node build.cjs ..)`);
 });
 
 test("a build with a wrong include marker stops and says which", () => {
@@ -45,7 +45,7 @@ test("a build with a wrong include marker stops and says which", () => {
 });
 
 test("the page and the app speak English only", () => {
-  const texts = { "Tree-Live.html": read(buildPage(), "Tree-Live.html"), ...Object.fromEntries(["main.mm", "Info.plist"].map((f) => [f, read(SOURCES, f)])) };
+  const built = buildPage(), texts = { "Tree-Live.html": read(built, "Tree-Live.html"), "Palm-Live.html": read(built, "Palm-Live.html"), ...Object.fromEntries(["main.mm", "Info.plist"].map((f) => [f, read(SOURCES, f)])) };
   for (const [name, text] of Object.entries(texts)) assert.equal(/.{0,40}[\u0400-\u04ff].{0,40}/.exec(text)?.[0], undefined, name);
   assert.match(texts["Tree-Live.html"], /<html lang="en">/);
 });
@@ -69,8 +69,16 @@ test("the Mac app builds, is signed, and finds Syphon", () => {
   const out = tempDir();
   const log = run("bash", ["package.sh", out], { cwd: copySources(), env: { ...process.env, SKIP_CHECK: "1" } });
   assert.match(log, /OK: SyphonOpenGLServer|OK: Syphon/);
-  for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
+  for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl", "palm.glsl", "gate.glsl", "effects.glsl", "tales.glsl", "kits.glsl", "nye.glsl", "Tree-Live.html"]) assert.ok(fs.existsSync(path.join(out, "TreeLive.app/Contents/Resources", f)), f);
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, "Tripfoundation.treelive"), "utf8")).format, "treelive");
+});
+
+test("a test build has its own name, settings and Syphon output, and leaves the files to the installed app", () => {
+  const out = tempDir();
+  run("bash", ["package.sh", out], { cwd: copySources(), env: { ...process.env, SKIP_CHECK: "1", TEST_NAME: "Tree Live Trial" } });
+  const json = JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", path.join(out, "Tree Live Trial.app/Contents/Info.plist")]));
+  assert.deepEqual([json.CFBundleName, json.CFBundleIdentifier, json.CFBundleDocumentTypes, json.UTExportedTypeDeclarations], ["Tree Live Trial", "com.raptom.tripfoundation.treelive.test.TreeLiveTrial", undefined, undefined]);
+  assert.ok(!fs.existsSync(path.join(out, "TreeLive.app")));
 });
 
 test("the Mac app is registered for .treelive files, and asks for the microphone only", () => {

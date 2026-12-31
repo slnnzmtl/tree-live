@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RAPTOM · Tree Live</title>
 <style>
-/*include:shell/base.css*//*include:live.css*/
+/*include:shell/base.css*//*include:live.css*//*include:kit/palm-kit.css*/
 </style>/*include:shell/header.html*/
 <main><article>/*include:panel.html*/
 <div id="seqBox" hidden>/*include:sequence.html*/
@@ -15,6 +15,18 @@
 /*include:atlas.js*/
 
 /*include:lists.js*/
+/*include:objects/table.js*/
+/*include:palm/grove.js*/
+/*include:palm/shape.js*/
+/*include:palm/cues.js*/
+/*include:palm/mood.js*/
+/*include:objects/score.js*/
+/*include:objects/voice.js*/
+/*include:objects/tales.js*/
+/*include:objects/wow.js*/
+/*include:objects/nye.js*/
+/*include:objects/cast.js*/
+/*include:palm-map.js*/
 /*include:project.js*/
 // The Tripfoundation photo, which comes with the page.
 const samplePhoto='/*include:ref.jpg as base64*/';
@@ -25,7 +37,7 @@ const samplePhoto='/*include:ref.jpg as base64*/';
 
 /*include:mask-editor.js*/
 const fragment=/*include:tree.glsl as json*/,opticalFragment=/*include:optical.glsl as json*/;
-const creatureFragment=/*include:creature.glsl as json*/,partFragment=/*include:creature-parts.glsl as json*/;
+const creatureFragment=/*include:creature.glsl as json*/,partFragment=/*include:creature-parts.glsl as json*/,gateFragment=/*include:palm/gate.glsl as json*/,palmFragment=/*include:palm/palm.glsl as json*/,effectFragment=/*include:objects/effects.glsl as json*/,taleFragment=/*include:objects/tales.glsl as json*/,kitFragment=/*include:objects/kits.glsl as json*/,nyeFragment=/*include:objects/nye.glsl as json*/;
 /*include:frame.gen.js*/
 /*include:live.js*/
 

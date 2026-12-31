@@ -94,7 +94,7 @@ enum FrameSlot{
  F_clk_scene=88, // added to clockData.time for the previous scene
  F_clk_back=89, // added to backA.time for the previous background
  F_clk_reach=90, // longest connected path along the wood from the root, output pixels; 0 is taken as 2193
- F_clk_spare2=91, // unused, 0
+ F_clk_inside=91, // 1 draws the background on the wood instead of around it
  F_creA_kind=92, // 0 none, 1 watcher, 2 and up the other kinds in the order of creatureKinds in lists.js, drawn from a list of plates
  F_creA_level=93, // how much of it shows, 0 to 1
  F_creA_x=94, // centre x, output pixels
@@ -109,8 +109,8 @@ enum FrameSlot{
  F_creC_phase=103, // its own clock, in turns of 20 s
  F_creD_gain=104, // brightness, 1 = 100%
  F_creD_glow=105, // inner glow from the bass or the beat, 0 to 1
- F_creD_flutter=106, // small motion from mids and highs, 0 to 1
- F_creD_spare=107, // unused, 0
+ F_creD_owner=106, // the number of the crown it sits on, from 1: it is drawn on no other. 0 for the creature that goes over all of them
+ F_creD_hue=107, // how far its colours are turned, in turns, -0.5 to 0.5
  F_creP1_x1=108, // point 1, x
  F_creP1_y1=109, // point 1, y
  F_creP1_x2=110, // point 2, x

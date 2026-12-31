@@ -15,7 +15,7 @@ HEAD="$(git rev-parse HEAD)"
 REVIEWED="$(git rev-parse --quiet --verify "$1^{commit}")" || fail "$1 is not a commit."
 # What a branch changes, whatever main it sits on. Without Tree-Live.html: it is
 # generated, it changes with main, and check.mjs proves it is what Sources builds.
-patch_id() { git diff "$(git merge-base origin/main "$1")" "$1" -- ':/' ':(top,exclude)Tree-Live.html' | git patch-id --verbatim | cut -d' ' -f1; }
+patch_id() { git diff "$(git merge-base origin/main "$1")" "$1" -- ':/' ':(top,exclude)Tree-Live.html' ':(top,exclude)Palm-Live.html' | git patch-id --verbatim | cut -d' ' -f1; }
 
 [[ "$BRANCH" != main ]] || fail "this is main."
 [[ -z "$(git status --porcelain)" ]] || fail "there are uncommitted changes."

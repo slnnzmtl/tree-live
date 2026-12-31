@@ -7,7 +7,7 @@ let page;
 const open = async () => (page ??= await openPage({ still: true, dir: buildPage(), native: true }));
 after(() => page?.close());
 
-const IDLE = "!working&&!jobs.air&&!jobs.draft&&draftText===JSON.stringify(m)";
+const IDLE = "!working&&!jobs.air&&!jobs.draft&&draftText===jobText(m,palms)";
 // A sum over the wood of a map, so that two maps can be told apart.
 const SUM = "(x=>{let s=0;for(let i=0;i<x.buf.length;i+=4001)s=(s*31+x.buf[i])%1e9;return s})";
 const out = () => page.eval(`[${SUM}(mapData),airCircles(),strikes]`);

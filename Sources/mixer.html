@@ -32,12 +32,13 @@
 <label class="sl"><span>Speed</span><em class="autoTag" id="backSpeedTag" hidden>auto</em><output id="backSpeedO"></output><input id="backSpeed" type="range" min="0" max="300" step="5" value="100" aria-label="Background speed"></label>
 <label class="sl"><span>Hue</span><em class="autoTag" id="backHueTag" hidden>auto</em><output id="backHueO"></output><input id="backHue" type="range" min="-180" max="180" value="0" aria-label="Background hue"></label>
 <label class="sl"><span>Scale</span><output id="backScaleO"></output><input id="backScale" type="range" min="40" max="250" step="5" value="100" aria-label="Background scale"></label>
-<label class="sl" title="A dark margin between the tree and the background"><span>Gap around the tree</span><output id="backGapO"></output><input id="backGap" type="range" min="0" max="120" step="2" value="36" aria-label="Background gap around the tree"></label>
+<label class="sl" id="gapBox" title="A dark margin between the tree and the background"><span id="gapWord">Gap around the tree</span><output id="backGapO"></output><input id="backGap" type="range" min="0" max="120" step="2" value="36" aria-label="Background gap around the tree"></label>
 <label class="sl" title="A fixed angle for the background"><span>Angle</span><output id="backRotO"></output><input id="backRot" type="range" min="-180" max="180" step="5" value="0" aria-label="Background angle"></label>
 <label class="sl" title="The background turns slowly; the sign sets the direction"><span>Spin</span><output id="backSpinO"></output><input id="backSpin" type="range" min="-100" max="100" step="5" value="0" aria-label="Background spin"></label>
 <label class="sl" title="Movement towards the viewer: grids and stars fly faster, flat patterns grow out of the centre. 0 keeps the background at one depth"><span>Flight to the viewer</span><output id="backFlyO"></output><input id="backFly" type="range" min="0" max="200" step="5" value="100" aria-label="Background flight to the viewer"></label>
 </div>
 <button id="backFollow" class="switch wide" role="switch" aria-checked="false" title="The background takes the colour of the current tree scene">Colour from the tree scene<i class="tgl"></i></button>
+<button id="backInside" class="switch wide" role="switch" aria-checked="false" title="The background lights the wood of the map, and nothing beside it. The gap does not count then">On the wood, not around it<i class="tgl"></i></button>
 </div>
 <div class="blk"><h3>Background transition</h3>
 <div class="opt inline"><span title="How many beats the new background takes to fade in over the old one">Length, beats</span><div class="chips" data-for="backFade" role="group" aria-label="Background transition, beats"></div><select id="backFade" hidden><option>0</option><option>1</option><option>2</option><option>4</option><option>8</option></select></div>
@@ -60,15 +61,22 @@
 <label class="sl"><span>Size</span><output id="creSizeO"></output><input id="creSize" type="range" min="50" max="165" value="100" aria-label="Creature size"></label>
 <label class="sl"><span>Speed</span><output id="creSpeedO"></output><input id="creSpeed" type="range" min="25" max="200" value="100" aria-label="Creature speed"></label>
 <label class="sl"><span>Brightness</span><output id="creGainO"></output><input id="creGain" type="range" min="0" max="175" value="100" aria-label="Creature brightness"></label>
-</div><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, mids and highs stir it. Its way and its act stay yours">Audio reactive<i class="tgl"></i></button></div></div>
-<div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note">a wave from the trunk to the branches · D</span></div>
+<label class="sl"><span>Physical response</span><output id="creRespO"></output><input id="creResp" type="range" min="0" max="150" value="100" aria-label="Physical response"></label>
+<label class="sl"><span>Hue</span><output id="creHueO"></output><input id="creHue" type="range" min="-180" max="180" value="0" aria-label="Creature hue"></label>
+</div><div class="opt inline"><span title="Where its colours come from. “Hue” turns them on from there">Colour</span><div class="chips" role="group" aria-label="Colour of the creature"><button data-cre="color:own" title="The colours it was drawn in">Own</button><button data-cre="color:match" title="Turned to the colour of the tree scene">Match</button><button data-cre="color:contrast" title="Turned to the opposite of the colour of the tree scene">Contrast</button></div></div><div class="opt inline"><span title="How it goes about in Auto">Auto mood</span><div class="chips" role="group" aria-label="Mood in Auto"><button data-cre="mood:calm" title="Walks, stops and looks around in its own time">Calm</button><button data-cre="mood:prowl" title="Sets out every 4 beats, on the beat, and looks at the circles">Prowl</button><button data-cre="mood:hunt" title="Sets out every 2 beats, faster">Hunt</button></div></div><div class="opt inline"><span title="When it acts by itself in Auto">Auto acts</span><div class="chips" id="creWhen" role="group" aria-label="Acts in Auto"><button data-cre="acts:never" title="It acts only when you do">Never</button><button data-cre="acts:8" title="Every 8 beats, strongest on the beat">8</button><button data-cre="acts:16" title="Every 16 beats, strongest on the beat">16</button><button data-cre="acts:32" title="Every 32 beats, strongest on the beat">32</button><button data-cre="acts:64" title="Every 64 beats, strongest on the beat">64</button><button data-cre="acts:scene" title="When the tree changes its scene">Scene</button><button data-cre="acts:bass" title="A strike on a bass hit, at most once a bar">Bass</button></div></div><button id="creBeat" class="switch wide" role="switch" aria-checked="false" title="Let go at any time: it waits until it can be strongest on a beat, for less than one">Land on the beat<i class="tgl"></i></button><button id="creHits" class="switch wide" role="switch" aria-checked="false" title="When its act or its strike is strongest, the impulse runs through the tree">Act hits the tree<i class="tgl"></i></button><button id="creSnd" class="switch wide" role="switch" aria-checked="true" title="Bass lights it from inside, and “Physical response” moves its body. Its way and its act stay yours">Audio reactive<i class="tgl"></i></button>
+<div id="creAutoBox" role="group" aria-label="Other creatures in Auto"><div class="blkHead"><h3>Changes in Auto</h3><span class="note" id="creAutoSay"></span></div>
+<div class="opt inline"><span title="On Auto another creature takes its place every so many beats">Every, beats</span><div class="chips" role="group" aria-label="The creature changes every, beats"><button data-show="cast:0">Off</button><button data-show="cast:32">32</button><button data-show="cast:64">64</button><button data-show="cast:128">128</button></div></div>
+<div class="opt inline"><span title="In which order the creatures below follow each other">Order</span><div class="chips" role="group" aria-label="Order of the creatures"><button data-show="order:set">As listed</button><button data-show="order:random">Shuffled</button></div></div>
+<div id="creCast" role="group" aria-label="Creatures that take part"></div>
+<p class="note keep">Some acts flash over the whole picture: warn the audience, as for the strobe.</p></div></div></div>
+<div class="blk"><div class="blkHead"><h3>Impulse</h3><span class="note" id="hitNote">a wave from the trunk to the branches · D</span></div>
 <div class="opt inline"><span title="An automatic impulse every N beats">Auto, every</span><div class="chips" data-for="punch" role="group" aria-label="Impulse every, beats"></div><select id="punch" hidden><option value="0">Off</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option></select></div>
 <button id="bassHit" class="switch wide" role="switch" aria-checked="false">On a bass hit<i class="tgl"></i></button>
-<p class="note">From bass: at most once a bar, needs the sound input or “Demo”. A tree program also sets “every”.</p>
+<p class="note" id="bassNote">From bass: at most once a bar, needs the sound input or “Demo”. A tree program also sets “every”.</p>
 </div>
 <div class="blk"><div class="blkHead"><h3>Strobe</h3><span class="note">S on / off · F while held</span><button id="strobeArm" class="switch bare push" role="switch" aria-checked="false" aria-label="Strobe"><i class="tgl"></i></button></div>
 <div class="opt inline"><span title="How many flashes there are in one beat. “Bass” flashes on every bass hit">Flashes per beat</span><div class="chips" data-for="strobeRate" role="group" aria-label="Flashes per beat"></div><select id="strobeRate" hidden><option value="0.5">½</option><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="bass">Bass</option></select></div>
-<div class="opt inline"><span title="“Tint” flashes in the colour of the current scene. “Picture” flashes the scene itself, without a fill">Flash colour</span><div class="chips" data-for="strobeColor" role="group" aria-label="Flash colour"></div><select id="strobeColor" hidden><option value="white">White</option><option value="tint">Tint</option><option value="scene">Picture</option></select></div>
+<div class="opt inline"><span id="flashWord" title="“Tint” flashes in the colour of the current scene. “Picture” flashes the scene itself, without a fill">Flash colour</span><div class="chips" data-for="strobeColor" role="group" aria-label="Flash colour"></div><select id="strobeColor" hidden><option value="white">White</option><option value="tint">Tint</option><option value="scene">Picture</option></select></div>
 <div class="opt inline"><span title="You can turn on several. The background flashes only while it is on">What flashes</span><div class="chips" id="strobeTargets" role="group" aria-label="What flashes"><button data-t="t">Tree</button><button data-t="o">Circles</button><button data-t="b">Background</button></div></div>
 <div class="look">
 <label class="sl" title="How much of the period the flash is lit"><span>Flash length</span><output id="strobeDutyO"></output><input id="strobeDuty" type="range" min="5" max="90" step="5" value="25" aria-label="Flash length"></label>
@@ -83,11 +91,24 @@
 <select id="device" class="full" aria-label="Audio device"><option value="">System input</option></select>
 <div id="meters"></div>
 <div id="audioStatus" class="note">Input is off. The beat follows the BPM.</div>
+<dl id="hearNow" title="What Tree Live hears in the music. The number after the state counts its beats."><div><dt>Music</dt><dd id="hearState">No signal</dd></div><div><dt>Energy</dt><dd id="hearEnergy">0%</dd></div><div><dt>Kick sure</dt><dd id="hearSure">0%</dd></div></dl>
 <label class="sl"><span>Sensitivity</span><output id="senseO"></output><input id="sense" type="range" min="10" max="300" value="120" aria-label="Sensitivity"></label>
+<details id="hearBox"><summary>Detector</summary><canvas id="hearView" role="img" aria-label="The last 15 seconds: bass, kicks and states"></canvas>
+<p class="note">The last 15 seconds of bass. <b class="k">Green</b> above: kicks. <b class="o">Orange</b> below: hits of “Impulse on bass”. The band at the foot is the state.</p>
+<div class="row"><button id="traceGo" class="mini">Record trace</button><span id="traceSay" class="note"></span></div>
+<div id="traceMarks" class="chips" role="group" aria-label="Mark what you hear" hidden><button data-mark="break">Break <kbd>Z</kbd></button><button data-mark="build">Build <kbd>X</kbd></button><button data-mark="drop">Drop <kbd>V</kbd></button><button data-mark="false" title="What was just shown is wrong">Wrong <kbd>E</kbd></button></div>
+<p class="note">A trace holds levels and what was detected, no sound. It stops by itself after 10 minutes.</p></details>
 </div>
+<div class="blk kitOnly"><button id="nyeIntro" class="switch wide" role="switch" aria-checked="false" title="Part of an armed midnight: from 23:58 the colours gather in copper, from 23:59 twelve ribs go out one after the other, and the eyes turn to the dance floor. Off again when the page is loaded">New Year: begin at 23:58<i class="tgl"></i></button>
+<button id="nyeLong" class="switch wide" role="switch" aria-checked="false" title="Part of an armed midnight: after the fireworks a spectrum goes to the middle, the eyes open again one after the other, and at 00:01 the show is back. Off again when the page is loaded">New Year: go on until 00:01<i class="tgl"></i></button>
+<button id="nyeSnd" class="switch wide" role="switch" aria-checked="false" title="With a sound input the tails of the fireworks are thicker when it is loud. Nothing starts by sound">New Year: tails follow the sound<i class="tgl"></i></button></div>
 <div class="blk"><h3>What listens to sound</h3>
 <div id="listeners"></div>
 <p class="note">Click a row to go to its settings. Audio reaction works without auto.</p>
+</div>
+<div class="blk"><h3>Whole stage</h3>
+<label class="sl"><span>Stage response</span><output id="stageRespO"></output><input id="stageResp" type="range" min="0" max="100" value="0" aria-label="Stage response"></label>
+<p class="note" id="stageNote">Tree and background answer the music together: a kick, a break, the tension before a drop, the drop, and the act of the creature. An experiment, off at 0%.</p>
 </div>
 </div>
 
@@ -102,7 +123,7 @@
 <label class="sl" title="A soft fade to black at the edges of the whole projection"><span>Edge vignette</span><output id="vignetteO"></output><input id="vignette" type="range" min="0" max="100" step="5" value="40" aria-label="Edge vignette"></label>
 </div>
 <div class="blk"><h3>Settings file</h3>
-<p class="note">Scenes, backgrounds, auto, accents, circles and tempo in one file. The mask is saved separately. The strobe is always off after loading.</p>
+<p class="note" id="fileNote">Scenes, backgrounds, auto, accents, circles and tempo in one file. The mask is saved separately. The strobe is always off after loading.</p>
 <div class="row"><button id="saveSet">Save</button><label class="btn">Load<input id="readSet" hidden type="file" accept=".json"></label></div>
 </div>
 </div>
