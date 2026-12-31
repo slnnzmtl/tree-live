@@ -103,3 +103,8 @@ test("Focus and an impulse light every crown in a story too, a drop or a bass im
   assert.ok(crowns.some((i) => x[i] < 5), `one is dark: ${x}`); assert.ok(crowns.every((i) => y[i] > 60), `all have light: ${y}`); assert.ok(crowns.every((i) => by(e)[i] > 60), `struck: ${by(e)}`); assert.ok(by(f).every((n, i) => Math.abs(n - by(h)[i]) < 30), "the gods sleep on");
   const sum = (p) => { let n = 0; for (let i = 0; i < W * H; i++) n += light(p, i); return n; }; assert.ok(sum(c) > 1.1 * sum(d), "the slits are there without creatures only");
 });
+
+test("a story keeps its colours, whatever the drift says: together all crowns are gold", () => {
+  const W = 480, H = 270, C = start(T.mind); play(C, show(), 9.8); const { pictures: [a, b] } = draw(map, [frame(C, show({ drift: 0 })), frame(C, show({ drift: 100 }))], W), at = (i) => (4 * (H - 1 - Math.floor(i / W)) + 1) * 1920 + 4 * (i % W) + 1;
+  for (const p of [a, b]) for (const o of C.stage.filter((o) => o.crown)) { let r = 0, g_ = 0, l = 0; for (let i = 0; i < W * H; i++) { const s = (g.look[4 * at(i)] >> 8) - 1; if (s >= 0 && real.light[s] === o.i) { r += p[4 * i]; g_ += p[4 * i + 1]; l += p[4 * i + 2]; } } assert.ok(r > g_ && g_ > 1.25 * l, `${o.i}: ${[r, g_, l]}`); }
+});

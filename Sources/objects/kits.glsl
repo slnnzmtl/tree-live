@@ -28,8 +28,8 @@ vec3 leafLight(vec3 base,vec4 I,vec4 J,float u,float side,float seed,vec4 L){
  float chase=bell(front,.119);
  float tint=motion.w/32.+L.x+.27*travel+.14*seed+.076*sin(TAU*(b/8.-u+seed));
  vec3 dye=.5+.5*cos(TAU*(tint+vec3(0.,.667,.333)));dye*=dye;
- // A story keeps its dark: nothing else runs over the leaves.
- float strength=fxSound.w*fxSound.z*(1.-mix(step(23.5,fxMix.x),step(23.5,fxMix.y),fxMix.z));
+ // A story keeps its dark, nothing else runs over the leaves, and its colours, which the drift only tints.
+ float own_=1.-mix(step(23.5,fxMix.x),step(23.5,fxMix.y),fxMix.z),strength=fxSound.w*fxSound.z*own_;
  float crest=bell(cycleDist(travel*.79-b/8.+.18*J.x),.15);
  float turn=TAU*(b/8.-u*.5+seed);
  float fold=u*I.z-d*(.46+.22*sin(turn))+.9*sin(side*.12+turn);
@@ -37,7 +37,7 @@ vec3 leafLight(vec3 base,vec4 I,vec4 J,float u,float side,float seed,vec4 L){
  float spine=bell(d,3.4+chase*2.);
  float edge=1.-smoothstep(.50+.12*sin(turn),1.19,x);
  float shading=stem?.78+.22*cos(side/w*2.5):(.28+.72*blade)*(.36+.64*edge);
- vec3 tinted=mix(base,dye*max(max(base.r,base.g),base.b)*1.23,.56*motion.y);
+ vec3 tinted=mix(base,dye*max(max(base.r,base.g),base.b)*1.23,.56*motion.y*mix(.2,1.,own_));
  vec3 lit=tinted*mix(1.,.28+1.06*shading,clamp(motion.x,0.,1.));
  float glitter=stem?.78+.22*cos(4.*side/w):.23*spine+.85*blade*edge;
  lit+=strength*(dye*(.09+.74*chase+.43*crest+.75*L.z)*glitter*motion.y+
