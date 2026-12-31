@@ -3,6 +3,8 @@
 const nye=newNye(),nyeAt=()=>({wall:Date.now(),mono:performance.now()});let nyeAs='',nyeSound=false,nyeDense=.5;
 /** Where the numbers go on a map and who takes part, found once for each map. */
 const nyeOf=map=>map?.grove?map.nye??={place:nyePlace(map.grove,boundOf(map).light.map(o=>o>=0)),stage:(s=>({...s,...nyeRibs(map.grove,boundOf(map),s.hubs)}))(nyeStage(map.grove,boundOf(map)))}:null;
+/** The map the console speaks of. A draft on the output shows no New Year, and while the mask is dragged there is a new one every moment: finding the place of the numbers on each would hold the frames up, so the applied map answers. */
+const nyeMap=()=>draftOut&&air.map?.grove?air.map:mapData;
 /** Before anything is drawn, also in a pause: midnight does not wait. */
 function nyeFrame(dt){
  // Another project without palms has no New Year, and must not find itself in one.
@@ -31,13 +33,13 @@ function nyeBlocks(){
  const o=[],N=canopyNow;if(black)o.push('Blackout is on');if(holding())o.push('the output shows '+outputState().what.toLowerCase());if(venueDark)o.push('the map is not on the output');if(!master)o.push('Master is at 0');
  if(outputState().to==='Preview only')o.push('no output is running');else if(lost)o.push('the output is lost');
  if(N.solo>=0)o.push('a side is on Solo: midnight covers it');if(N.focus)o.push('Focus is on: midnight covers it');if(Object.values(N.hold).some(v=>v))o.push('Hold is on: it stays on after midnight');
- const p=nyeOf(mapData)?.place;if(!nyeOf(mapData)?.stage.crowns.length)o.push('no crown on this map has light: there is no place for fireworks');if(!nye.plain&&(!p||p.poor))o.push('the numbers can hardly be read on this map: choose “Fireworks only”');return o
+ const p=nyeOf(nyeMap())?.place;if(!nyeOf(nyeMap())?.stage.crowns.length)o.push('no crown on this map has light: there is no place for fireworks');if(!nye.plain&&(!p||p.poor))o.push('the numbers can hardly be read on this map: choose “Fireworks only”');return o
 }
 const nyePhase=(t,N)=>t<NYE.in?'Last minute':t<NYE.first?'Time Freeze':t<0?'Countdown':t<NYE.willow?'Fireworks':t<NYE.show?'Gold Willow':N.finale&&t>=NYE.end?'Second birth':'Back to the show';
 /** The section of the console. Its first button is the one thing to do in each state; the other two say what is locked. */
 function nyeShow(){
  const on=!!air.table&&!!mapData?.grove;if(!on){if(nyeAs!=='off'){nyeAs='off';$('nyeBar').hidden=true}return}
- const left=-nyeLeft(nyeAt()),t=nye.t,p=nyeOf(mapData).place,stop=nyeBlocks(),shots=nye.volleys.length>0,past=(n,h)=>n<0?'T−'+nyeWord(Math.ceil(-n),h):'+'+nyeWord(n,false);
+ const left=-nyeLeft(nyeAt()),t=nye.t,p=nyeOf(nyeMap()).place,stop=nyeBlocks(),shots=nye.volleys.length>0,past=(n,h)=>n<0?'T−'+nyeWord(Math.ceil(-n),h):'+'+nyeWord(n,false);
  const state=nye.run==='midnight'?'live':nye.run||(nye.missed?'missed':nye.armed?'armed':'off');
  const [name,time,first,second,third]={off:[nye.played?'DONE':left>0?'OFF':'PAST',left>0?past(-left):'—','Arm midnight',shots?'Stop':'Rehearse 10s','Fireworks'],rehearsal:['REHEARSAL','TEST '+(t<0?nyeWord(Math.ceil(-t),false):past(t)),'Cancel test','Preview only','No output'],
   armed:['ARMED',past(-left),'Disarm','Test locked','Clock ready'],live:['LIVE',t===null?'':t<0?past(t):(nyeText(t)&&!nye.plain?nyeText(t)+' ':'')+past(t),'Cancel cue',t===null?'':nyePhase(t,nye),t!==null&&t<NYE.in?'Auto goes on':'Auto held'],missed:['MISSED','It did not run','Clear','Test locked','Asleep or late']}[state];
