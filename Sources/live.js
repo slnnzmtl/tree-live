@@ -415,7 +415,7 @@ function frame(now){
   audio:{bass:levels[0],mid:levels[1],high:levels[2],strobe:ST[0]},
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
   show:{scene,mix,white,master:outLevel(white)},
-  backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
+  backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel*(1-(canopyNow.copper??0)),time:backTime-backBase,hue:B.hue},
   backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+(back.follow&&!kitOn())},
   backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
   backD:{angle:B.angle,shade:orbs.shade/100,previous:B.prev,mix:B.w},

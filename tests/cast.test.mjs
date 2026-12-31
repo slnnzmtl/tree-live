@@ -35,6 +35,14 @@ test("a focus and a drop that is certain bring all eyes to one place, one that m
   run(s, show(), 2, (i) => ({ confirmed: i === 0 })); assert.ok(miss().every((v) => v < .06), `${miss()}`);
 });
 
+test("at the New Year they turn to the audience, sleep, and are seen when they wake, also on a crown that is out", () => {
+  const s = start(), o = show({ mode: "chase", dark: 100 }); run(s, o, 40); const night = (e) => { s.C.night = () => ({ shut: 0, look: 0, wake: 0, ...e }); };
+  night({ look: 1 }); run(s, o, 8); for (const a of s.K.actors) { const { x, y } = s.C.nodes[a.i].anchor, r = Math.max(120, Math.hypot(960 - x, 1100 - y)); assert.ok(Math.hypot(a.aim[0] - (960 - x) / r * .96, a.aim[1] - (1100 - y) / r * .92) < .05); }
+  night({ shut: 1 }); run(s, o, 2); assert.ok(s.K.actors.every((a) => a.c.lid === 0));
+  night({ wake: 1 }); let least = 9, open = 0; run(s, o, 32, {}, (i) => { if (i > 60) { least = Math.min(least, S.castPack(s.K, s.C, 1, 1, 0)?.[0] ?? 0); open = Math.max(open, s.K.actors[0].c.lid); } }); assert.equal(least, 2); assert.ok(open > .8);
+  s.C.night = null; let few = 9; run(s, o, 64, {}, () => { few = Math.min(few, S.castPack(s.K, s.C, 1, 1, 0)?.[0] ?? 0); }); assert.ok(few < 2, "afterwards the dark is the show's again");
+});
+
 test("held they keep their gaze and go on breathing; off they leave, and on a crown that is out there is none", () => {
   const s = start(); run(s, show(), 8); s.C.hold.cast = true; const aim = s.K.actors.map((a) => [...a.aim]), y = by(s.K, "wc").c.body[1];
   run(s, show(), 20); assert.deepEqual(s.K.actors.map((a) => a.aim), aim); assert.notEqual(by(s.K, "wc").c.body[1], y); s.C.hold.cast = false;

@@ -3,23 +3,25 @@
 // What is in memory only: “armed” is never saved, so a page that was loaded again is disarmed.
 const NYE_TARGET=Date.UTC(2026,11,31,18,30); // 1 January 2027, 00:00 in Asia/Kolkata (UTC+5:30, no summer time)
 // In seconds from midnight. in: time freezes: what runs over the leaves slows down until rest, and stands for two seconds. red: the leaves of the countdown come up, before the 10. late: the page that first sees midnight this long after it does not begin. year: how long 2027 stays. show: from here the show comes back. end: all of it is over. volley: how long one by hand lasts.
-const NYE={in:-15,rest:-12,red:-10.6,first:-10,late:2,year:4,flanks:4.2,willow:12,show:19,end:25,volley:6.5};
-/** armed: midnight may begin. played: it has, and does not again. missed: nobody was there for it. zero: the running clock at midnight. own: the running clock at the start of a rehearsal, which only the console ever shows. plain: fireworks only, without the numbers. t: the seconds of now, or null. */
-const newNye=()=>({armed:false,played:false,missed:false,zero:null,own:null,plain:false,volleys:[],shots:0,run:'',t:null,last:null});
+// Two parts more, each off until somebody turns it on. night: the last two minutes begin; copper: the colours have gathered in it; strip: a rib goes out every so many seconds from there; gaze: the eyes begin to turn. wake: the first eye opens after midnight; long: all of it is over.
+const NYE={in:-15,rest:-12,red:-10.6,first:-10,late:2,year:4,flanks:4.2,willow:12,show:19,end:25,volley:6.5,night:-120,copper:-60,strip:5,gaze:-30,wake:40,long:60};
+/** armed: midnight may begin. played: it has, and does not again. missed: nobody was there for it. zero: the running clock at midnight. own: the running clock at the start of a rehearsal, which only the console ever shows. plain: fireworks only, without the numbers. intro, finale: with the last two minutes, with the second birth. since: when the last minute was asked for; soft: how far it has come up since then, for one that is turned on in the middle of it. t: the seconds of now, or null. */
+const newNye=()=>({armed:false,played:false,missed:false,zero:null,own:null,plain:false,intro:false,finale:false,volleys:[],shots:0,run:'',t:null,last:null,since:null,soft:1});
 // at: {wall, mono} in milliseconds: the clock of the day, which somebody may set, and one that only runs.
 const nyeLeft=at=>(at.wall-NYE_TARGET)/1000;
 /** Arms midnight; false when it has passed. */
-function nyeArm(N,at){if(nyeLeft(at)>=0)return false;Object.assign(N,{armed:true,played:false,missed:false,zero:null,last:null,own:null,volleys:[]});return true}
+function nyeArm(N,at){if(nyeLeft(at)>=0)return false;Object.assign(N,{armed:true,played:false,missed:false,zero:null,last:null,own:null,volleys:[],since:at.mono});return true}
 const nyeDisarm=N=>nyeCancel(N);
 /** The countdown from 10, or from an earlier second, and what follows, now, with a clock of its own. Not while midnight is armed: nothing may stand in its way. */
-function nyeRehearse(N,at,from=NYE.first){if(N.armed)return false;N.own=at.mono-(from-NYE.first)*1000;return true}
+function nyeRehearse(N,at,from=NYE.first){if(N.armed)return false;N.own=at.mono-(from-NYE.first)*1000;N.since=null;return true}
 /** One volley of fireworks by hand, without a date; not while midnight is armed or a rehearsal runs, which nobody but the console may see. The sides take turns. */
 function nyeVolley(N,at){if(N.armed||N.own!==null)return false;N.volleys=[...N.volleys.slice(-1),{at:at.mono,n:N.shots++}];return true}
 /** Stops at once whatever runs, and disarms. */
 function nyeCancel(N){Object.assign(N,{armed:false,missed:false,zero:null,last:null,own:null,volleys:[],run:'',t:null})}
+const nyeFrom=N=>N.intro?NYE.night:NYE.in,nyeTo=N=>N.finale?NYE.long:NYE.end;
 /** Once a frame, also in a pause. */
 function nyeStep(N,at){
- N.volleys=N.volleys.filter(v=>at.mono-v.at<NYE.volley*1000);N.run='';N.t=null;
+ N.volleys=N.volleys.filter(v=>at.mono-v.at<NYE.volley*1000);N.run='';N.t=null;N.soft=N.since===null?1:nyeEase(0,2000,at.mono-N.since);
  if(N.armed){
   let t=nyeLeft(at);
   if(N.zero===null&&t>=0){
@@ -30,11 +32,11 @@ function nyeStep(N,at){
   }
   if(N.zero!==null){
    // From here time only goes on: neither a clock that was set back nor a sleep plays anything again.
-   t=N.last=Math.max(t,(at.mono-N.zero)/1000,N.last??0);if(t>=NYE.end){N.armed=false;N.zero=null;return N}
+   t=N.last=Math.max(t,(at.mono-N.zero)/1000,N.last??0);if(t>=nyeTo(N)){N.armed=false;N.zero=null;return N}
   }else N.last=t>=NYE.in&&t<0?t:null;
-  if(t>=NYE.in){N.run='midnight';N.t=t;N.own=null;return N}
+  if(t>=nyeFrom(N)){N.run='midnight';N.t=t;N.own=null;return N}
  }
- if(N.own!==null){const t=NYE.first+(at.mono-N.own)/1000;if(t<NYE.end){N.run='rehearsal';N.t=t}else N.own=null}
+ if(N.own!==null){const t=NYE.first+(at.mono-N.own)/1000;if(t<nyeTo(N)){N.run='rehearsal';N.t=t}else N.own=null}
  return N
 }
 /** What is written at a moment: 10 to 1, then the year. */
@@ -94,6 +96,20 @@ function nyePlace(g,lights){
  place.cover={};place.least=1;for(const text of ['1','2','3','4','5','6','7','8','9','10','2027']){const [c,least]=share(nyeDots(text),...(text==='2027'?place.year:place.digits));place.cover[text]=c;place.least=Math.min(place.least,least)}
  place.poor=Math.min(...Object.values(place.cover))<.8||place.least<.45||place.digits[2]<120||place.year[2]<80;return place
 }
+/** Twelve ribs that show, for the last minute: from every crown the longest ones, and in the order they go out, from the edges of the picture to its middle. With fewer than twelve each is cut into pieces, of which the outer go first. [rib, piece] */
+function nyeRibs(g,bound,row){
+ const seen=new Uint32Array(255),sum=new Float64Array(255);
+ for(let i=0;i<1920*1080;i+=3){if(g.permit[i]<128)continue;const w=(g.look[4*i]&255)-1,part=(g.look[4*i]>>8)-1;if(w<0||part<0||(bound.light[part]??-1)<0||Math.abs(g.look[4*i+2]-32768)>320)continue;seen[w]++;sum[w]+=i%1920}
+ const ways=new Map(row.map(i=>[i,[]]));for(let w=0;w<255;w++)if(seen[w]>60&&g.info[8*w]>0&&g.info[8*w+2]>0)ways.get(g.info[8*w+1])?.push(w);
+ for(const l of ways.values())l.sort((a,b)=>seen[b]-seen[a]);const l=[];for(let k=0;l.length<12&&[...ways.values()].some(q=>q[k]!==undefined);k++)for(const q of ways.values())if(q[k]!==undefined&&l.length<12)l.push(q[k]);
+ l.sort((a,b)=>Math.abs(sum[b]/seen[b]-960)-Math.abs(sum[a]/seen[a]-960));const pieces=l.length?Math.ceil(12/l.length):1;
+ return {strips:l.length?Array.from({length:12},(_,k)=>[l[k%l.length],pieces-1-Math.floor(k/l.length)]):[],pieces}
+}
+/** Who wakes after midnight, and when, in seconds: first a spirit, the one nearest to the crown the vein leads to, then the others by how far they are from it. [object, second] */
+function nyeWake(bound,row,lead,at){
+ const o=i=>bound.objects[i],from=row.includes(lead)?at(lead):960,near=row.filter(i=>o(i)?.anchor?.rig==='spirit').sort((a,b)=>!!o(a).small-!!o(b).small||Math.abs(at(a)-from)-Math.abs(at(b)-from)),one=near[0]??(row.includes(lead)?lead:row[0]);if(one===undefined)return [];
+ return [one,...row.filter(i=>i!==one).sort((a,b)=>Math.abs(at(a)-at(one))-Math.abs(at(b)-at(one)))].map((i,k,l)=>[i,NYE.wake+k*Math.min(1.7,10/Math.max(1,l.length-1))])
+}
 /** Who takes part, from the map: the crowns from left to right, and up to three main trunks with the time each needs. A map without trunks burns down the lowest leaf of a crown instead. */
 function nyeStage(g,bound){
  const leaf=new Set,far=new Map;
@@ -106,7 +122,7 @@ function nyeStage(g,bound){
  const hubs=crowns.filter(i=>g.palms[i].hub),row=hubs.length?hubs:crowns,near=(l,m)=>[...l].sort((a,b)=>Math.abs(l.indexOf(a)-m)-Math.abs(l.indexOf(b)-m));
  // The vein that leads back into the show: up a trunk near the middle that carries a crown, and on in that crown. Without one it runs in the middle crown alone, which is no small one if there is another.
  const stem=near(main,(main.length-1)/2+.1).find(i=>row.includes(bound.leader[i]))??-1,big=row.filter(i=>!bound.objects[i]?.small),l=big.length?big:row,lead=stem<0?l[Math.floor(l.length/2)]??-1:bound.leader[stem];
- return {crowns,hubs:hubs.length?hubs:crowns,trunks:main,fuses:(main.length?main:row.slice(0,3)).map((palm,i)=>({palm,leaf:!main.length,from:-3+i})),lead,stem}
+ return {crowns,hubs:hubs.length?hubs:crowns,wake:nyeWake(bound,row,lead,at),trunks:main,fuses:(main.length?main:row.slice(0,3)).map((palm,i)=>({palm,leaf:!main.length,from:-3+i})),lead,stem}
 }
 /**
  * The fireworks of a moment, a list of {crown, age, power, core, side, seed, willow}. core: 0 gold, 1 pink, 2 turquoise. side: 0 the whole crown, -1 or 1 the leaves on one side of it.
@@ -126,14 +142,29 @@ function nyeShells(stage,t,volleys=[]){
 // The numbers of a frame, from PALM_NYE on. head: how much of the show it covers, its light, its clock, the vignette. tone: the red of the leaves, the light of the numbers, how dense the tails are, half a bar in pixels. vein: the crown and the trunk that lead back into the show, how far, how bright.
 // Then the boxes of the digits, their bars, two shells for each object, one fuse for each palm (how far, its light, 1 for a leaf, the glow of the bark). still, at the very end: how much of the frozen time, how far its drops have run, their glints.
 const NYE_HEAD=PALM_NYE,NYE_TONE=NYE_HEAD+4,NYE_VEIN=NYE_HEAD+8,NYE_CELL=NYE_HEAD+12,NYE_STROKE=NYE_CELL+4*NYE_CELLS,NYE_SHELL=NYE_STROKE+4*NYE_STROKES,NYE_FUSE=NYE_SHELL+96,NYE_STILL=1036;
-/** Puts a moment into the numbers a. N: after nyeStep. place, stage: of the map. light: of the output. more: {mono, dense 0 to 1, rim}. False when there is nothing to show. */
-function nyeNumbers(a,N,place,stage,light,{mono,dense=.5,rim=0}){
+// Of the two parts more, all 0 without them. The ribs of the last minute: how much, how many are out, pieces of a rib; how far the spectrum is; each rib + 1 + 256 × piece. For each object how much of the show is back; how bright the spectrum is, the veins, the seconds of the spark that opens the first eye, and where.
+const NYE_LATE=1040;
+/** How far the colours of the show have gathered in copper. */
+const nyeCopper=N=>!N.intro||N.t===null||N.t>=NYE.in+1?0:(N.soft??1)*Math.max(0,Math.min(1,(N.t-NYE.night)/(NYE.copper-NYE.night)));
+/** The last minute: the ribs that are left. */
+function nyeLast(a,t,stage,soft=1){
+ const from=NYE.copper,on=soft*nyeEase(from-3,from-.5,t)*(1-nyeEase(NYE.red,NYE.first,t));if(on<=0)return;
+ a.set([on,Math.max(0,(t-from)/NYE.strip),stage.pieces],NYE_LATE);stage.strips.forEach(([w,piece],k)=>{a[NYE_LATE+4+k]=w+1+256*piece})
+}
+/** The second birth: the spectrum, the spark, and the show that comes back crown by crown, from where its eye opened. Without creatures the veins are alone, and it comes back in all of them at once. */
+function nyeBirth(a,t,stage,cast){
+ if(t<=NYE.show)return;const end=NYE.long,first=stage.wake[0]?.[0]??-1;a[NYE_LATE+3]=Math.max(0,Math.min(1,(t-NYE.end)/(NYE.wake-NYE.end)));
+ a.set([nyeEase(NYE.end-.6,NYE.end+.6,t)*(1-nyeEase(38.5,43,t)),nyeEase(35,NYE.wake,t)*(1-nyeEase(54,end-.2,t))*(cast?.6:1),cast?t-NYE.wake:-99,first],NYE_LATE+28);
+ for(let i=0;i<12;i++){const w=stage.wake.find(([o])=>o===i)?.[1]??NYE.wake+8;a[NYE_LATE+16+i]=cast?.26*nyeEase(w,w+.9,t)+.74*nyeEase(w+.9,Math.min(end-.3,w+10),t):nyeEase(50,end-.3,t)}
+}
+/** Puts a moment into the numbers a. N: after nyeStep. place, stage: of the map. light: of the output. more: {mono, dense 0 to 1, rim, cast: whether creatures sit on the crowns}. False when there is nothing to show. */
+function nyeNumbers(a,N,place,stage,light,{mono,dense=.5,rim=0,cast=true}){
  const t=N.t,volleys=N.volleys.map(v=>({n:v.n,age:(mono-v.at)/1000}));if(t===null&&!volleys.length||light<=0)return false;
  const by=volleys.reduce((m,v)=>Math.max(m,.82*nyeEase(0,.12,v.age)*(1-nyeEase(4,NYE.volley,v.age))),0);
- const cover=Math.max(by,t===null?0:nyeEase(NYE.in,NYE.in+.8,t)*(1-nyeEase(20,NYE.end,t))),text=place&&!N.plain?nyeText(t):'';
+ const cover=Math.max(by,t===null?0:nyeEase(NYE.in,NYE.in+.8,t)*(1-(N.finale?nyeEase(54,NYE.long,t):nyeEase(20,NYE.end,t)))),text=place&&!N.plain?nyeText(t):'';
  a.set([cover,light,t===null?(mono/1000)%512:t+16,rim],NYE_HEAD);
  // The way of the drops is that of something that brakes evenly for three seconds.
- if(t!==null&&t<NYE.first){const x=Math.min(NYE.rest-NYE.in,t-NYE.in);a.set([1-nyeEase(NYE.red+.1,NYE.first,t),x-x*x/(2*(NYE.rest-NYE.in)),nyeEase(NYE.rest-.7,NYE.rest,t)*(1-nyeEase(NYE.red,NYE.first,t))],NYE_STILL)}
+ if(t!==null&&t>=NYE.in&&t<NYE.first){const x=Math.min(NYE.rest-NYE.in,t-NYE.in);a.set([nyeEase(NYE.in,NYE.in+.8,t)*(1-nyeEase(NYE.red+.1,NYE.first,t)),x-x*x/(2*(NYE.rest-NYE.in)),nyeEase(NYE.rest-.7,NYE.rest,t)*(1-nyeEase(NYE.red,NYE.first,t))],NYE_STILL)}
  let ink=0;
  if(text){
   const [x,y,h]=text==='2027'?place.year:place.digits,I=nyeInk(text,x,y,h),into=t<0?t+Math.ceil(-t):t;
@@ -152,9 +183,15 @@ function nyeNumbers(a,N,place,stage,light,{mono,dense=.5,rim=0}){
   for(const p of stage.trunks)a.set([-1,0,0,glow],NYE_FUSE+4*p);
   // All fuses arrive at midnight, whatever time they had.
   for(const f of stage.fuses){const u=(t-f.from)/-f.from;if(u>=0&&t<.6)a.set([Math.min(1,u),1-nyeEase(0,.6,t),+f.leaf,f.leaf?0:glow],NYE_FUSE+4*f.palm)}
-  if(t>=17&&stage.lead>=0)a.set([stage.lead,stage.stem,(t-17)/3.2,nyeEase(17,18.5,t)*(1-nyeEase(22,NYE.end,t))],NYE_VEIN)
+  if(t>=17&&stage.lead>=0)a.set([stage.lead,stage.stem,N.finale&&t>21?1.25+(t-21)*.05:(t-17)/3.2,nyeEase(17,18.5,t)*(1-(N.finale?nyeEase(26,31,t):nyeEase(22,NYE.end,t)))],NYE_VEIN);
+  if(N.intro)nyeLast(a,t,stage,N.soft);if(N.finale)nyeBirth(a,t,stage,cast);a[PALM_EAR+6]=nyeCopper(N)
  }
  return true
+}
+/** What the creature of an object does with it: shut, how far its lids are closed; look, how far it has turned to the audience; wake, how far it is seen although its crown may be out. */
+function nyeEye(N,stage,i){
+ const {t}=N,late=N.finale&&t!==null&&t>=NYE.show,at=stage.wake.find(([o])=>o===i)?.[1]??NYE.wake+8,k=stage.hubs.indexOf(i),step=Math.min(2,10/Math.max(1,stage.hubs.length));
+ return {shut:late?1-nyeEase(at,at+1.3,t):nyeLids(t),look:!N.intro||t===null||k<0?0:nyeEase(NYE.gaze+k*step,NYE.gaze+k*step+1.6,t)*+(t<NYE.year),wake:late?nyeEase(at-.4,at+.2,t)*(1-nyeEase(54,NYE.long,t)):0}
 }
 /** How far the lids of the creatures are closed: they go to sleep as time stands still and wake when the show comes back. */
 const nyeLids=t=>t===null||t<NYE.in?0:nyeEase(NYE.in,NYE.in+.5,t)*(1-nyeEase(21,23.5,t));

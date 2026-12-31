@@ -222,7 +222,7 @@ vec3 roots(int mode,Surf S){
 }
 // 16 on: the looks that are played by voices, see voice.js. An object that has no part in it is black.
 uniform vec4 voice[48]; // two for each object and block: act and more
-uniform vec4 ear[2];    // how far a kick squeezes, how thick the bass makes things, the beats, how sparse; the last three as they are needed
+uniform vec4 ear[2];    // how far a kick squeezes, how thick the bass makes things, the beats, how sparse; how many accents, tension, how far all colours have gathered in copper
 float comet2(float x,float len){return x<0.?0.:exp(-x/len);}
 /** The leaflets of a blade, fine lines that leave the rib at a slant. */
 float comb(Surf S){return S.stem?.55+.45*cos(TAU*(S.u*S.len+7.*S.side*S.side/max(60.,S.wide*S.wide))/12.):.5+.5*cos(TAU*(S.u*S.len-.62*abs(S.side))/9.);}

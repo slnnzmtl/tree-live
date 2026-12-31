@@ -105,7 +105,7 @@ test("one crown or many: every launch has a place, two shells a crown at most, a
 test("time freezes before the 10: the drops only slow down, stand still for two seconds, and are gone with the first number", () => {
   const still = (t) => numbers(t).slice(S.NYE_STILL, S.NYE_STILL + 3), way = range(-15, -10.7, .1).map((t) => still(t)[1]), steps = way.slice(1).map((v, i) => v - way[i]);
   assert.ok(steps.every((v, i) => v >= -1e-6 && (i === 0 || v <= steps[i - 1] + 1e-6))); assert.ok(steps[0] > .09 && steps.at(-1) < 1e-6);
-  assert.deepEqual([...still(-10)].map(Math.abs), [0, 0, 0]); assert.equal(still(-11)[0], 1); assert.equal(S.nyeText(-12), "");
+  assert.deepEqual([...still(-10)].map(Math.abs), [0, 0, 0]); assert.equal(still(-11)[0], 1); assert.ok(still(-14.95)[0] < .05, "it comes up"); assert.equal(S.nyeText(-12), "");
   assert.ok(S.nyeLids(-15) === 0 && S.nyeLids(-14) === 1 && S.nyeLids(5) === 1 && S.nyeLids(24) === 0);
   const N = S.newNye(); S.nyeRehearse(N, at(-100), S.NYE.in); S.nyeStep(N, at(-99)); assert.equal(N.t, -14);
 });

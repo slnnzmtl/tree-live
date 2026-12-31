@@ -14,6 +14,7 @@ uniform vec4 nyeBar[20];    // five bars for each digit
 uniform vec4 nyeShell[24];  // two for each object: age in seconds, power, core and kind, seed and side
 uniform vec4 nyeFuse[12];   // for each palm: how far it has burnt, its light, 1 when it is a leaf, the glow of the bark
 uniform vec4 nyeStill;      // the seconds before the countdown: how much, how far the drops have run, their glints
+uniform vec4 nyeLate[8];    // the ribs of the last minute: how much, how many are out, pieces of a rib, and how far the spectrum is; three for the twelve ribs, each + 1 + 256 x piece; three for how much of the show is back on each object; how bright the spectrum, the veins, the seconds of the spark and its object
 out vec4 color;
 const float TAU=6.2831853;
 float bell(float x,float w){return exp(-x*x/(w*w));}
@@ -62,6 +63,22 @@ vec3 still(bool stem,int way,float along,float side,float x,float comb,float spi
  float slim=bell(fract(side/pitch)-.5,.10+.10*smoothstep(.45,.92,f)),body=smoothstep(.30,.86,f)*(1.-smoothstep(.93,.97,f)),head=bell(f-.915,.035);
  return c+on*slim*(vec3(1.,.66,.26)*body*.9+vec3(1.,.93,.78)*head*(1.3+1.8*nyeStill.z*(.4+.6*dice(int(cell),int(lane),way))))*(stem?.8:1.15)*(1.-.7*smoothstep(.8,1.2,abs(x)));
 }
+/** The second birth: a spectrum that goes from the edges of the stage and the tips of the leaves to the middle, the spark that opens the first eye, and the veins that are left. */
+vec3 birth(bool stem,int way,int o,float u,float side,float x,float far,float edge,float comb,float wide,float spine,float bark){
+ vec4 v=nyeLate[7];float place=.55*(1.-min(1.,edge*1.35))+.45*(1.-(stem?.35*u:min(far,1.15)/1.15)),b=nyeLate[0].w*1.0+.11-place;vec3 c=vec3(0);
+ if(v.x>0.&&b>-.06){
+  vec3 dye=.5+.5*cos(TAU*(place*.9+vec3(0.,.667,.333)));dye*=dye;
+  float body=b<0.?0.:exp(-b*3.4),line=bell(b,.022);c=v.x*(stem?bark*.7:.10+.72*comb*(.35+.65*wide)+.8*spine)*(dye*(1.6*body+.12*step(0.,b))+(dye+.35)*line*1.2);
+ }
+ float run=fract(u*.8-nyeMain[0].z/5.+dice(way,3,5)),vein=stem?bell(x-.3*sin(u*7.),.13)*.8:spine*(1.-smoothstep(.9,1.15,u));
+ c+=v.y*vein*mix(vec3(1.,.56,.10),vec3(.12,.95,.55),.5+.5*sin(TAU*(u*.4+dice(way,7,2))))*(.35+.65*run*run);
+ // The last spark runs in along the leaves of one crown.
+ if(!stem&&v.z>-4.&&v.z<2.5&&o==int(v.w+.5)){
+  if(v.z<0.){float r=1.25*pow(-v.z/4.,.6),d=far-r;c+=step(.45,dice(way,5,9))*(PALE*bell(d,.035)*bell(side,7.)*2.6+GOLD*spine*(d>0.?exp(-d*7.):0.)*.9)*smoothstep(-4.,-3.3,v.z);}
+  else c+=PALE*bell(far,.16+.12*v.z)*exp(-2.6*v.z)*(.4+.6*comb)*1.8;
+ }
+ return c;
+}
 void main(){
  ivec2 size=textureSize(look,0),p=ivec2(gl_FragCoord.x/resolution.x*float(size.x),(1.-gl_FragCoord.y/resolution.y)*float(size.y));
  vec2 at=vec2(gl_FragCoord.x/resolution.x*float(size.x),(1.-gl_FragCoord.y/resolution.y)*float(size.y));
@@ -97,10 +114,24 @@ void main(){
   c+=vein*v.w*(b<0.?bell(b,.02):exp(-b*2.2))*(stem?bell(x-.34*sin(u*7.+t*.4),.22):bell(side,5.+2.*comb)*(1.-smoothstep(.95,1.15,u)))*1.1;
  }
  if(nyeStill.x>0.)c=mix(c,still(stem,way,along,side,x,comb,spine,bark),nyeStill.x);
+ // Twelve ribs burn like embers and go out one after the other, from the tip in.
+ float cover=nyeMain[0].x,mine=0.,whole=0.;
+ if(nyeLate[0].x>0.&&!stem)for(int k=0;k<12;k++){
+  float q=nyeLate[1+k/4][k%4];int code=int(q+.5);if(code%256-1!=way)continue;whole=nyeLate[0].x;
+  float v=clamp(u,0.,1.)*nyeLate[0].z-float(code/256);if(v<0.||v>1.)continue;
+  float gone=clamp((nyeLate[0].y-float(k+1))*6.,0.,1.),there=(1.-smoothstep(1.02-1.14*gone,1.16-1.14*gone,v))*(1.-gone);mine=max(mine,there*nyeLate[0].x*smoothstep(.17,.30,far)); // an eye may sit in the middle
+ }
+ if(whole>0.){float ember=.82+.18*sin(TAU*(t/3.+u*1.5+dice(way,3,5)));c=c*(1.-.6*mine)+mine*ember*(vec3(1.,.30,.05)*bell(side,9.)*1.5+vec3(1.,.66,.28)*bell(side,3.6)*1.7+vec3(.8,.16,.02)*comb*comb*bell(x,.6)*.28);cover=max(cover,.72*mine);}
+ // After the spectrum the show comes back crown by crown, from the middle of each.
+ if(nyeLate[0].w>0.||nyeLate[7].y>0.){
+  float edge=clamp(abs(hub.x-960.)/900.*.7+abs(at.x-960.)/960.*.3,0.,1.);c+=birth(stem,way,o,u,side,x,far,edge,comb,wide,spine,bark);
+  float back=nyeLate[4+o/4][o%4],r=min(length(at-hub.xy)/max(120.,hub.z),1.7),k=1.-smoothstep(0.,.45,back*2.2-r);
+  c*=mix(1.,k,.8)*(1.-smoothstep(.9,1.,back));cover*=k;
+ }
  // The leaf stays to be seen in the numbers, but its bars are whole: their gaps are never dark.
  float grain=.62+.38*comb,warm=.5+.5*wide;
  c=mix(c*(1.-on),mix(vec3(1.,.50,.10),vec3(1.,.84,.44),smoothstep(.55,1.,grain)*(.45+.55*warm))*grain*1.7*nyeMain[1].y,on*step(.001,nyeMain[1].y));
  c=1.-exp(-c*1.5);
  vec2 uv=gl_FragCoord.xy/resolution,rim=min(uv,1.-uv)*vec2(16./9.,1.);float w=nyeMain[0].w;
- color=vec4(c*nyeMain[0].y*(w>.001?smoothstep(0.,w,rim.x)*smoothstep(0.,w,rim.y):1.),nyeMain[0].x);
+ color=vec4(c*nyeMain[0].y*(w>.001?smoothstep(0.,w,rim.x)*smoothstep(0.,w,rim.y):1.),cover);
 }

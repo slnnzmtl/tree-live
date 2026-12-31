@@ -20,11 +20,11 @@ function castStep(K,C,show,dt,heard){
  const b=C.beat,crew=C.crew;
  for(const a of K.actors){
   const n=C.nodes[a.i],{x,y}=n.anchor,c=a.c,z=n.zone,on=show.cast==='all'||show.cast==='trio'&&!n.small;
-  a.opacity=canopyGo(a.opacity,on*eyeLight(C,n),dt*5);if(!on&&a.opacity<.001){a.opacity=n.size=0;continue}
+  a.wake=on*(C.night?.(n.i).wake??0);a.opacity=canopyGo(a.opacity,Math.max(a.wake,on*eyeLight(C,n)),dt*5);if(!on&&a.opacity<.001){a.opacity=n.size=0;continue}
   const t=b-n.delay-z*.29,eye=voiceEye(C,n),bar=Math.floor((t+128)/4),phrase=(bar%16+16)%16;let tx=1920*castPlaces[((bar+a.i*3)%16+16)%16],ty=1000+120*Math.cos(a.i+t*.44);
   if(phrase===6||phrase===7||phrase===13){const to=crew.find(q=>q.zone===(z===1?phrase===7?2:0:1)&&!q.small);if(to){tx=to.anchor.x;ty=to.anchor.y}}
   if(phrase>=14){tx=960+720*Math.sin((t%64-56)*.47);ty=1060}
-  if(eye.gaze)[tx,ty]=eye.gaze;a.green=eye.green;
+  if(eye.gaze)[tx,ty]=eye.gaze;a.green=eye.green;const night=C.night?.(n.i);if(night?.look){tx=canopyMix(tx,960,night.look);ty=canopyMix(ty,1100,night.look)}
   // The small ones and those further right are a moment late.
   const lag=.08*z+.18*n.small,together=C.lock*ease(lag,lag+.34,C.focus?b-C.focusAt:b-C.drop),[fx,fy]=C.focus||[960,1100];tx=canopyMix(tx,fx,together);ty=canopyMix(ty,fy,together);
   const dx=tx-x,dy=ty-y,r=Math.max(120,Math.hypot(dx,dy));
@@ -36,7 +36,7 @@ function castStep(K,C,show,dt,heard){
   const {blinkAt}=c;stepCreature(c,dt,{kind:a.kind,mode:'manual',surface:'stage',size:size*(1+.045*breath+.105*a.attention),speed:100,holds:a.holds,dir:[0,0],goal:null,gaze:[0,0]});
   // A blink that was just set for later comes sooner or later, by the character of the palm.
   if(c.blinkAt!==blinkAt)c.blinkAt=c.clock+(c.blinkAt-c.clock)*100/(n.anchor.blink??100);
-  c.effort=.61*a.attention+.1*pulse;c.hit=.29*a.attention+.09*pulse;c.lid*=(.75+.25*ease(.05,.88,n.level))*eye.lid*(1-(C.shut??0));n.size=a.opacity*c.scale
+  c.effort=.61*a.attention+.1*pulse;c.hit=.29*a.attention+.09*pulse;c.lid*=canopyMix((.75+.25*ease(.05,.88,n.level))*eye.lid,1,a.wake)*(1-(night?.shut??0));n.size=a.opacity*c.scale
  }
 }
 // A frame of the cast for both renderers, one list of numbers: how many, then for each its place and how far it reaches (x, y, radius in pixels of the output), the length of its list of plates, the numbers of its frame, and that list.
@@ -45,9 +45,9 @@ const CAST_HEAD=4;
 function castPack(K,C,up,light,rim){
  const parts=[];let count=0;
  for(const a of K.actors){
-  const n=C.nodes[a.i],level=1+(n.level-1)*up;if(a.opacity*up<.001||level*light<=0||count>=12)continue;
+  const n=C.nodes[a.i],level=Math.max(a.wake??0,1+(n.level-1)*up);if(a.opacity*up<.001||level*light<=0||count>=12)continue;
   const pose=creaturePose(a.c,{kind:a.kind,level:a.opacity*up*.98,gain:1.18*Math.min(1,.38+.76*C.fx.energy),wood:false,routes:[],sound:[C.fx.kick*.4,0]});if(!pose.creA[0])continue;
-  const v=new Float32Array(FRAME_SIZE),list=creThings;pose.show=[0,0,0,light*level];pose.backC=[...CAST_COLOURS[n.zone].map((v,k)=>canopyMix(v,CAST_GREEN[k],a.green??0)),rim];pose.creD[2]=a.i+1;if(a.kind==='watcher')pose.creP8=[.43*a.attention,...pose.creP8.slice(1)];
+  const v=new Float32Array(FRAME_SIZE),list=creThings;pose.show=[0,0,0,light*level];pose.backC=[...CAST_COLOURS[n.zone].map((v,k)=>canopyMix(canopyMix(v,CAST_GREEN[k],a.green??0),[1,.46,.12][k],C.copper??0)),rim];pose.creD[2]=a.i+1;if(a.kind==='watcher')pose.creP8=[.43*a.attention,...pose.creP8.slice(1)];
   FRAME_NAMES.forEach((name,i)=>{if(pose[name])v.set(pose[name],i*4)});
   // The list is a part of a buffer that the next creature writes into, so it is copied here.
   parts.push([n.anchor.x,n.anchor.y,Math.ceil((a.kind==='watcher'?675:410)*a.c.scale+24),list.length],v,list.slice());count++

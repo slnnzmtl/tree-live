@@ -67,6 +67,8 @@ void main(){
  if((from==0||to==0)&&A.w>.001)old=(S.stem?trunk(u,side,A,B,I.z,I.w):leaf(u,side,I.z,I.w,J.x,J.y,J.z,seed,A,B))*A.w;
  vec3 c=play(from,2*o,o,old,S);if(from!=to)c=mix(c,play(to,2*o+24,o,old,S),fxMix.z);
  c=leafLight(c,I,J,u,side,seed2,L);
+ // The last minute of the year: the colours gather in copper, and keep what is light and what is dark.
+ if(ear[1].z>0.){float g=dot(c,vec3(.42,.40,.34));c=mix(c,vec3(1.35,.44,.09)*g+vec3(.45,.28,.12)*g*g,ear[1].z);}
  // Bright places keep their colour: each colour runs into its own top and not into white.
  c=1.-exp(-c*mix(.55,1.25,clockP.z)*2.4);
  color=vec4(layer(c+(hash2(gl_FragCoord.xy)-.5)/255.),1);
