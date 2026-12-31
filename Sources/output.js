@@ -49,6 +49,7 @@ $('black').onclick=()=>{
 function keyDown(e){
  // While Cmd is down macOS tells of no other key that is let go.
  if(e.key==='Meta')creDrop();
+ if(nyeStopKey(e))return;
  if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
 }
 function keyUp(e){if(e.code==='KeyF')strobeHold=false;if(e.code==='Space')space=false;creKeyUp(e)}

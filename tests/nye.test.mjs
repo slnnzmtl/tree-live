@@ -32,7 +32,7 @@ test("frames that were lost, a sleep and a clock that was set never play it twic
   // The last frame is two seconds before midnight, the next one six after it.
   assert.deepEqual(seen(arm(), [-3, -2, 6, 6.1]), ["3", "2", "fire", "fire"]);
   // Asleep from before the countdown until well after: it does not begin then.
-  let N = arm(); assert.deepEqual(seen(N, [-300, 9, 12]), ["", "", ""]); assert.ok(N.missed && !N.played);
+  let N = arm(); assert.deepEqual(seen(N, [-300, 9, 12]), ["", "", ""]); assert.ok(N.missed && !N.played && !N.armed); assert.ok(S.nyeVolley(N, at(13)), "fireworks by hand are free then");
   N = arm(); assert.deepEqual(seen(N, [-300, 1]), ["", "2027"]);
   // Asleep during the fireworks, with the running clock asleep as well: it is over.
   N = arm(); assert.deepEqual(seen(N, [-1, 1, [900, 1.1]]), ["1", "2027", ""]); assert.ok(!N.armed);
@@ -52,6 +52,7 @@ test("a rehearsal and the volleys have clocks of their own, are locked while mid
   S.nyeRehearse(N, at(-300)); seen(N, [-298]); S.nyeCancel(N); assert.ok(seen(N, range(-297, -260, .5)).every((v) => v === ""));
   S.nyeRehearse(N, at(-200)); S.nyeVolley(N, at(-200)); S.nyeArm(N, at(-199)); assert.ok(N.own === null && !N.volleys.length, "arming clears the stage");
   assert.ok(!S.nyeRehearse(N, at(-190)) && !S.nyeVolley(N, at(-190))); assert.ok(seen(N, range(-189, -11, 1)).every((v) => v === ""));
+  S.nyeCancel(N); assert.ok(!N.armed, "also while it only waits"); S.nyeRehearse(N, at(-190)); assert.ok(!S.nyeVolley(N, at(-190)), "nor to the audience in a rehearsal"); S.nyeArm(N, at(-189));
   seen(N, [-9]); assert.equal(N.run, "midnight"); S.nyeCancel(N); assert.ok(!N.armed); assert.ok(seen(N, range(-8, 5, .5)).every((v) => v === ""));
   assert.equal(S.nyeWord(846), "00:14:06"); assert.equal(S.nyeWord(8, false), "00:08");
 });
@@ -144,6 +145,15 @@ test("the page: the bar, a pause, Blackout, Master, a rehearsal for the console 
   assert.deepEqual(await page.eval("nyeAs='',nyeShow(),[$('nyeName').textContent,$('nyeTime').textContent,$('nyeMain').textContent,$('nyeTry').textContent,$('nyeVol').textContent,autoWaits()]"), ["NYE / REHEARSAL", "TEST 00:07", "Cancel test", "Preview only", "No output", false]);
   await page.click("#nyeMain", 5, 5); assert.deepEqual([await covers(false), await covers(true)], [0, 0]);
   await page.press("KeyP"); await page.eval("T+=1;0"); assert.ok(await covers(true) > .8, "a volley is for the audience"); await page.press("KeyP", { shift: true }); assert.equal(await covers(true), 0);
+  // A double-click on “Cancel” stops and does not begin anew; ⇧P stops from Map too, and there the bar goes on.
+  const two = () => page.eval("(()=>{const b=$('nyeMain');b.dispatchEvent(new MouseEvent('click',{detail:1}));b.dispatchEvent(new MouseEvent('click',{detail:2}));return [nye.armed,nye.run]})()");
+  await page.eval("nyeRest=-1e9;T=-5;nyeArm(nye,nyeAt());nyeStep(nye,nyeAt());0"); assert.deepEqual(await two(), [false, ""]);
+  await page.eval("nyeRest=-1e9;T=-60;nyeArm(nye,nyeAt());setEditing(true);T=-5;nyeStep(nye,nyeAt());nyeShow();0"); assert.equal(await page.eval("$('nyeName').textContent"), "NYE / LIVE");
+  await page.press("KeyP", { shift: true }); assert.deepEqual(await page.eval("[nye.armed,nye.run]"), [false, ""]); await page.eval("setEditing(false);0");
+  // A tree that is opened meanwhile knows nothing of it.
+  await page.eval("nyeRest=-1e9;T=-5;nyeArm(nye,nyeAt());showProject(sampleProject(),'sample',false);0").catch(() => page.eval("showProject(newProject('A tree'),null,false);0")); await page.until("!air.table");
+  await page.eval("nyeFrame(.02);0"); assert.deepEqual(await page.eval("[nye.armed,autoWaits()]"), [false, false]);
+  await page.eval(`showProject(upgradeProject(${GROVE}),null,false);0`); await page.until("mapData?.grove&&!mapNext");
   // Armed, the project says nothing of it, and a page that was loaded again is disarmed.
   await page.eval("T=-600;nyeArm(nye,nyeAt());0"); assert.ok(!/nye|newYear/i.test(await page.eval("JSON.stringify(snapshot())")));
   await page.reload(); assert.equal(await page.eval("nye.armed"), false);

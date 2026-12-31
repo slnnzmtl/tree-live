@@ -10,13 +10,13 @@ const newNye=()=>({armed:false,played:false,missed:false,zero:null,own:null,plai
 const nyeLeft=at=>(at.wall-NYE_TARGET)/1000;
 /** Arms midnight; false when it has passed. */
 function nyeArm(N,at){if(nyeLeft(at)>=0)return false;Object.assign(N,{armed:true,played:false,missed:false,zero:null,last:null,own:null,volleys:[]});return true}
-function nyeDisarm(N){N.armed=false;N.missed=false;N.zero=null;if(N.run==='midnight'){N.run='';N.t=null}}
+const nyeDisarm=N=>nyeCancel(N);
 /** The countdown from 10 and what follows, now, with a clock of its own. Not while midnight is armed: nothing may stand in its way. */
 function nyeRehearse(N,at){if(N.armed)return false;N.own=at.mono;return true}
-/** One volley of fireworks by hand, without a date; not while midnight is armed. The sides take turns. */
-function nyeVolley(N,at){if(N.armed)return false;N.volleys=[...N.volleys.slice(-1),{at:at.mono,n:N.shots++}];return true}
-/** Stops at once whatever runs. A midnight that only waits stays armed: “Disarm” is for that. */
-function nyeCancel(N){N.own=null;N.volleys=[];if(N.run==='midnight'){N.armed=false;N.zero=null}N.run='';N.t=null}
+/** One volley of fireworks by hand, without a date; not while midnight is armed or a rehearsal runs, which nobody but the console may see. The sides take turns. */
+function nyeVolley(N,at){if(N.armed||N.own!==null)return false;N.volleys=[...N.volleys.slice(-1),{at:at.mono,n:N.shots++}];return true}
+/** Stops at once whatever runs, and disarms. */
+function nyeCancel(N){Object.assign(N,{armed:false,missed:false,zero:null,last:null,own:null,volleys:[],run:'',t:null})}
 /** Once a frame, also in a pause. */
 function nyeStep(N,at){
  N.volleys=N.volleys.filter(v=>at.mono-v.at<NYE.volley*1000);N.run='';N.t=null;
@@ -24,13 +24,15 @@ function nyeStep(N,at){
   let t=nyeLeft(at);
   if(N.zero===null&&t>=0){
    // Midnight itself. It counts when the countdown was seen, or when this is at most a moment late.
-   if(N.last!==null||t<=NYE.late){N.zero=at.mono-t*1000;N.played=true}else N.missed=true
-  }else if(t<0)N.missed=false;
+   if(N.last!==null||t<=NYE.late){N.zero=at.mono-t*1000;N.played=true}
+   // It is over and nothing waits any more, so fireworks by hand are free.
+   else{N.missed=true;N.armed=false;return N}
+  }
   if(N.zero!==null){
    // From here time only goes on: neither a clock that was set back nor a sleep plays anything again.
    t=N.last=Math.max(t,(at.mono-N.zero)/1000,N.last??0);if(t>=NYE.end){N.armed=false;N.zero=null;return N}
   }else N.last=t>=NYE.in&&t<0?t:null;
-  if(!N.missed&&t>=NYE.in){N.run='midnight';N.t=t;N.own=null;return N}
+  if(t>=NYE.in){N.run='midnight';N.t=t;N.own=null;return N}
  }
  if(N.own!==null){const t=NYE.first+(at.mono-N.own)/1000;if(t<NYE.end){N.run='rehearsal';N.t=t}else N.own=null}
  return N
@@ -98,6 +100,8 @@ function nyeStage(g,bound){
  for(let w=0;w<255;w++){const [kind,palm,len]=g.info.subarray(8*w,8*w+3);if(len<=0)break;if(kind===0)far.set(palm,Math.max(len,far.get(palm)??0));else leaf.add(palm)}
  // An object is there when some of its leaves take its light.
  const lit=new Set;bound.light.forEach((o,i)=>{if(o>=0&&g.lit[i]>0)lit.add(o)});
+ // A crown whose leaves take their light from another palm shows it there: a palm that only gives light counts as well.
+ bound.light.forEach((o,i)=>{if(o>=0&&g.lit[i]>0&&bound.surfaces?.[i]==='leaf')leaf.add(o)});
  const at=i=>g.palms[i].hub?g.palms[i].x:g.palms[i].mid,crowns=[...leaf].filter(i=>lit.has(i)&&g.palms[i]).sort((a,b)=>at(a)-at(b)),main=[...far].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i])=>i).sort((a,b)=>at(a)-at(b));
  const hubs=crowns.filter(i=>g.palms[i].hub);
  return {crowns,hubs:hubs.length?hubs:crowns,trunks:main,fuses:(main.length?main:(hubs.length?hubs:crowns).slice(0,3)).map((palm,i)=>({palm,leaf:!main.length,from:-3+i})),lead:(hubs.length?hubs:crowns)[Math.floor((hubs.length||crowns.length)/2)]??-1}
