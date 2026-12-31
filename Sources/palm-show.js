@@ -34,10 +34,10 @@ function palmFrame(db,dt){
  // A map that comes in a pause gets its crowns at once: they keep the light they had.
  castSet();if(paused)return;
  // A cued look comes in with the next 16 beats.
- if(palmCue&&!holding()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
+ if(palmCue&&!autoWaits()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
- direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||holding());
- canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:holding()});
+ direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||autoWaits());
+ canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:autoWaits()});
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
  if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }

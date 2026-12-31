@@ -33,7 +33,7 @@ int main(int argc,char**argv){@autoreleasepool{
  Class serverClass=NSClassFromString(@"SyphonOpenGLServer"),clientClass=NSClassFromString(@"SyphonOpenGLClient");if(!serverClass||!clientClass){fprintf(stderr,"Syphon.framework was not found\n");return 3;}
  CGLPixelFormatAttribute att[]={kCGLPFAOpenGLProfile,(CGLPixelFormatAttribute)kCGLOGLPVersion_3_2_Core,kCGLPFAAccelerated,(CGLPixelFormatAttribute)0};
  CGLPixelFormatObj pix=nullptr;GLint num;CGLContextObj ours=nullptr,theirs=nullptr;CGLChoosePixelFormat(att,&pix,&num);if(!pix||CGLCreateContext(pix,NULL,&ours)||CGLCreateContext(pix,NULL,&theirs))return 2;
- CGLSetCurrentContext(ours);Engine engine;engine.start(W,H,bytes("tree.glsl"),bytes("optical.glsl"),bytes("creature.glsl"),bytes("creature-parts.glsl"),bytes("palm.glsl"),bytes("gate.glsl"));glBindFramebuffer(GL_FRAMEBUFFER,0);
+ CGLSetCurrentContext(ours);Engine engine;engine.start(W,H,bytes("tree.glsl"),bytes("optical.glsl"),bytes("creature.glsl"),bytes("creature-parts.glsl"),bytes("palm.glsl"),bytes("gate.glsl"),bytes("nye.glsl"));glBindFramebuffer(GL_FRAMEBUFFER,0);
  id<Server> server=[(id<Server>)[serverClass alloc] initWithName:@"Tree Live test" context:ours options:nil];
  id<Client> client=[(id<Client>)[clientClass alloc] initWithServerDescription:[server serverDescription] context:theirs options:nil newFrameHandler:^(id c){}];
  for(int i=0;i<100&&![server hasClients];i++)wait(.05);

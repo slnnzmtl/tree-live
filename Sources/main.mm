@@ -172,7 +172,7 @@ static Class sourceClass(){
  if(pix){CGLCreateContext(pix,NULL,&context);CGLReleasePixelFormat(pix);}
  if(!context||CGLSetCurrentContext(context)!=kCGLNoError){[self shutdown];[self state:NO text:@"No hardware OpenGL context."];return;}
  auto shader=[](NSString*name){std::ifstream file([NSBundle.mainBundle pathForResource:name ofType:@"glsl"].fileSystemRepresentation);return std::string((std::istreambuf_iterator<char>(file)),{});};
- try{engine.start(1920,1080,shader(@"tree"),shader(@"optical"),shader(@"creature"),shader(@"creature-parts"),shader(@"palm")+shader(@"effects")+shader(@"kits"),shader(@"gate"));}catch(const std::exception&e){
+ try{engine.start(1920,1080,shader(@"tree"),shader(@"optical"),shader(@"creature"),shader(@"creature-parts"),shader(@"palm")+shader(@"effects")+shader(@"kits"),shader(@"gate"),shader(@"nye"));}catch(const std::exception&e){
  [self shutdown];[self state:NO text:[NSString stringWithUTF8String:e.what()]];return;}
  glBindFramebuffer(GL_FRAMEBUFFER,0);
  // A test build has a name of its own (package.sh), so that Arena never takes it for the show.

@@ -1,7 +1,7 @@
 // The choreography of the canopy show: which effect, which crown has light, and when. Plain functions of what they are given, so that a test can play them any music. Objects come from resolveObjects in table.js.
 // Who wins, from the top: Blackout and the test pictures (they never come here), a solo by hand, the focus, a drop, the score that runs by itself.
-// The numbers of a frame: from 0 the palms and the looks of palm.glsl, from PALM_FX the effect, the sound and the movement, then PALM_DIM (1: crowns are dimmed), and by object and by surface what kits.glsl and gate.glsl want.
-const PALM_LEVEL=103,PALM_AIM=108,PALM_FX=120,PALM_DIM=132,PALM_HUB=136,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,PALM_NUMBERS=536;
+// The numbers of a frame: from 0 the palms and the looks of palm.glsl, from PALM_FX the effect, the sound and the movement, then PALM_DIM (1: crowns are dimmed), and by object and by surface what kits.glsl and gate.glsl want; from PALM_NYE the New Year, see nye.js.
+const PALM_LEVEL=103,PALM_AIM=108,PALM_FX=120,PALM_DIM=132,PALM_HUB=136,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,PALM_NYE=536,PALM_NUMBERS=788;
 /** What the show remembers from frame to frame. beat: beats it has run. score, colour: the clocks of the light and of the colours, which can be held. drop: the beat of the last drop that was confirmed. hint: 0 to 1, a drop may be coming. */
 const newCanopy=()=>({fx:{from:0,to:0,target:0,fade:1,takes:2,age:0,time:0,kick:0,high:0,energy:.72},beat:0,score:0,colour:0,drop:-100,lifted:0,hint:0,solo:-1,soloAt:-99,focus:null,focusAt:-99,hold:{light:false,colour:false,cast:false},bound:null,nodes:[],crew:[]});
 const canopyGo=(a,b,d)=>a+(b-a)*(1-Math.exp(-d)),canopyMix=(a,b,u)=>a+(b-a)*u;

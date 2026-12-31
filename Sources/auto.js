@@ -217,7 +217,7 @@ const treeReact=()=>tSnd?num('pulse')/100:0;
 const leanTree=([r,g,h],d)=>[1+(r-1)*d,1+(g-1)*d,h*d];
 let progShown='';
 function advance(db,dt,dbc=db){
- const live=!holding();
+ const live=!autoWaits();
  let before=phase;if(live)phase+=db;
  const span=treeSpan();
  if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}

@@ -3,12 +3,15 @@
 let rig=null,rigFault='';
 // The uniforms of the palms: a name, where its numbers begin, how many vec4. render.hpp has the same.
 const RIG_PARTS=[['palmA',0,12],['palmB',48,12],['looks',96,1],['clockP',100,1],['music',104,1],['fxMix',120,1],['fxSound',124,1],['motion',128,1],['fxHub',136,12],['life',184,12],['light',232,38]];
+// The New Year, a program of its own, see objects/nye.glsl. render.hpp has the same.
+const NYE_PARTS=[['light',232,38],['fxHub',136,12],['nyeMain',536,3],['nyeCell',548,4],['nyeBar',564,20],['nyeShell',644,24],['nyeFuse',740,12]];
 const rigReset=()=>{rig=null;rigFault=''};
 function rigSetup(){
- const palm=buildProgram('#define SCALED\n'+palmFragment+effectFragment+kitFragment),gate=buildProgram('#define IN_PLACE\n'+gateFragment),of=(p,l)=>Object.fromEntries(l.map(n=>[n,gl.getUniformLocation(p,n)]));
+ const palm=buildProgram('#define SCALED\n'+palmFragment+effectFragment+kitFragment),gate=buildProgram('#define IN_PLACE\n'+gateFragment),nye=buildProgram(nyeFragment),of=(p,l)=>Object.fromEntries(l.map(n=>[n,gl.getUniformLocation(p,n)]));
  gl.useProgram(palm);gl.uniform1i(gl.getUniformLocation(palm,'look'),6);gl.uniform1i(gl.getUniformLocation(palm,'info'),7);
+ gl.useProgram(nye);gl.uniform1i(gl.getUniformLocation(nye,'look'),6);gl.uniform1i(gl.getUniformLocation(nye,'info'),7);
  gl.useProgram(gate);gl.uniform1i(gl.getUniformLocation(gate,'permit'),5);gl.uniform1i(gl.getUniformLocation(gate,'look'),6);
- return {palm,gate,P:of(palm,[...RIG_PARTS.map(([n])=>n),'resolution']),G:of(gate,['aim','resolution','light','life']),air:null,draft:null}
+ return {palm,gate,nye,E:of(nye,[...NYE_PARTS.map(([n])=>n),'resolution']),P:of(palm,[...RIG_PARTS.map(([n])=>n),'resolution']),G:of(gate,['aim','resolution','light','life']),air:null,draft:null}
 }
 /** The maps of the light of one map, as the textures of a slot: air for the output, draft for the picture of a draft. New ones first, then the old ones go. */
 function rigLoad(map,slot='air'){
@@ -39,6 +42,11 @@ function drawAll(map,numbers,slot='air',creature=true,v=vf,w=gpu.width,h=gpu.hei
   gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)
  }
  if(creature){gl.useProgram(program);drawCreature();drawCast(castNow,numbers,w,h)}
+ // The New Year covers all of it. Like everything it goes through the gate.
+ if(numbers[PALM_NYE]>0&&!aim){
+  const {E}=rig;gl.useProgram(rig.nye);for(const [n,from,many] of NYE_PARTS)gl.uniform4fv(E[n],numbers.subarray(from,from+4*many));gl.uniform2f(E.resolution,w,h);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)
+ }
  gl.useProgram(rig.gate);gl.uniform4fv(G.aim,numbers.subarray(PALM_AIM,PALM_AIM+12));gl.uniform2f(G.resolution,w,h);
  if(!aim){gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR)}gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.useProgram(program)
 }

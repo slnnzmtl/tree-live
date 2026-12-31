@@ -199,7 +199,7 @@ function shortcut(e){
   if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
   return
  }
- if(traceKey(e)||creKey(e)||canopyKey(e))return;
+ if(traceKey(e)||creKey(e)||canopyKey(e)||nyeKey(e))return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -327,6 +327,7 @@ function fft(dt){
 /*include:palm-draw.js*/
 /*include:palm-show.js*/
 /*include:objects/canopy.js*/
+/*include:objects/nye-live.js*/
 /*include:creature-sim.js*/
 /*include:creature-mesh.js*/
 /*include:creature-art.js*/
@@ -387,7 +388,7 @@ function frame(now){
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
  // The music goes on while the show is paused.
- soundFrame(real,now);palmFrame(paused?0:Math.min(2,real)*num('tempo')/60,dt);
+ soundFrame(real,now);palmFrame(paused?0:Math.min(2,real)*num('tempo')/60,dt);nyeFrame(dt);
  treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
  creatureFrame(dt,!paused);if(!paused)stageFrame(dt);
@@ -425,9 +426,12 @@ function frame(now){
  });
  // The preview is skipped while the panel is hidden. In the Mac app it is drawn on every other frame: the picture that matters is the Syphon output, rendered separately at full rate.
  if(uniforms&&!gl.isContextLost()&&(!document.hidden||(projection&&!projection.closed))&&!(bridge&&frameTotal&1)){
-  vf.set(v);drawAll(mapData,palmNumbers(mapData,mapData.table,white,ST));
+  vf.set(v);const P=palmNumbers(mapData,mapData.table,white,ST),apart=projecting()&&nyeApart();
+  // A rehearsal is for the console only: the projector gets its own picture first.
+  if(apart){drawAll(mapData,nyeInto(P&&P.slice(),true));screenCtx.drawImage(gpu,0,0)}
+  drawAll(mapData,nyeInto(P));
   if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
-  if(projection&&!projection.closed)screenCtx.drawImage(gpu,0,0);
+  if(!apart&&projecting())screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
   if(orbEdit&&!onDraft()&&draftMap){
    gl.bindTexture(gl.TEXTURE_2D,draftTexture);if(draftShown!==draftMap){draftShown=draftMap;fillTexture(draftMap);rigLoad(draftMap,'draft')}

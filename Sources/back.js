@@ -96,7 +96,7 @@ const backFlight=()=>[backFlown[back.mode],backFlown[backPrev],+(back.sets[back.
 // A motion shape only leans on the background's pace: half as far as on the tree's and never backwards.
 const leanBack=([r,g,h],d)=>[Math.max(.3,Math.min(2,1+(r-1)*d*.5)),1+(g-1)*d,h*d];
 function backAdvance(db,dt){
- const a=back.auto,live=!holding();
+ const a=back.auto,live=!autoWaits();
  backFade=Math.max(0,backFade-db);
  if(live){backPhase+=db;backPhrase+=db}
  if(live&&a.seq&&back.on&&a.link==='queue'&&!onHold.back&&backPhrase>=backSpan()){const rem=backPhrase%backSpan();seqBoundary('back');if(cue.back>=0)playBackCue();else if(a.seq&&a.link==='queue')backGoOn(backNext(true));else backFollowScene();backPhrase=rem}
