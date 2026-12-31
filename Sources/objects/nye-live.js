@@ -51,7 +51,7 @@ function nyeShow(){
 function nyeShoot(){if(!air.table||!mapData?.grove)return;if(!nyeVolley(nye,nyeAt()))say(nye.armed?'Midnight is armed: fireworks by hand are locked until it is disarmed.':'A rehearsal runs: fireworks by hand are locked until it ends.');nyeShow()}
 // The second half of a double-click on “Cancel” must not start anything: for a second after a stop the same button only rests.
 let nyeRest=-1e9;const nyeAgain=e=>e?.detail>1||performance.now()-nyeRest<1000;
-const nyeEnd=()=>{nyeRest=performance.now();nyeCancel(nye);nyeShow()};
+const nyeEnd=()=>{nyeRest=performance.now();nyeCancel(nye);nyeShow();kitShow()};
 $('nyeMain').onclick=e=>{
  $('nyeMain').blur();if(nye.run||nye.armed||nye.missed)nyeEnd();else if(nyeAgain(e))return;
  else if(!nyeArm(nye,nyeAt()))say('Midnight has passed on this computer’s clock.');

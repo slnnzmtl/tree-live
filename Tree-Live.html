@@ -1798,7 +1798,7 @@ function nyeWord(s,hours=true){s=Math.max(0,s);const two=v=>String(Math.floor(v)
 
 // The digits, made of heavy bars with flat ends: [x, y, x, y] of their middles, across 0 to 1 and down 0 to 1 of the digit. The renderers get these bars and no font, and the search for a place measures the very same ones.
 const NYE_BARS=(()=>{const T=[0,0,1,0],M=[0,.5,1,.5],B=[0,1,1,1],L=[0,0,0,1],R=[1,0,1,1],lt=[0,0,0,.5],lb=[0,.5,0,1],rt=[1,0,1,.5],rb=[1,.5,1,1];
- return [[T,B,L,R],[[.62,0,.62,1],[.62,.02,0,.2]],[T,rt,[1,.42,0,1],B],[T,[.3,.5,1,.5],B,R],[[0,0,0,.64],[0,.64,1,.64],[.8,0,.8,1]],[T,lt,M,rb,B],[T,L,M,rb,B],[T,[1,0,.28,1]],[T,M,B,L,R],[T,lt,M,R,B]]})();
+ return [[T,B,L,R],[[.62,0,.62,1],[.45,.069,0,.2]],[T,rt,[1,.42,0,1],B],[T,[.3,.5,1,.5],B,R],[[0,0,0,.64],[0,.64,1,.64],[.8,0,.8,1]],[T,lt,M,rb,B],[T,L,M,rb,B],[T,[1,0,.28,1]],[T,M,B,L,R],[T,lt,M,R,B]]})();
 const NYE_CELLS=4,NYE_STROKES=20,NYE_THICK=.215,NYE_WIDE=.7,NYE_GAP=.1;
 const nyeAcross=text=>[...text].reduce((s,d)=>s+(d==='1'?.52:NYE_WIDE),0)+NYE_GAP*(text.length-1);
 /** The bars of a text around a middle, h pixels tall. cells: the box of each digit, which cuts its bars off; strokes: five for each digit, [x, y, x, y], with none left out as four zeros. */
@@ -1823,7 +1823,7 @@ function nyeAway(ink,x,y){
  return d
 }
 // Points of the bars of a text one pixel tall, on a grid, around its middle: x, y and the bar they are on.
-const nyeDots=text=>{const ink=nyeInk(text,0,0,1),w=nyeAcross(text)/2,o=[],one=ink.strokes.map((s,i)=>({cells:[ink.cells[Math.floor(i/5)]],strokes:Array(5).fill([0,0,0,0]).with(0,s),half:ink.half}));for(let y=-.5+.03;y<.5;y+=.0588)for(let x=-w+.03;x<w;x+=.0588){const bar=one.findIndex(k=>nyeAway(k,x,y)<=0);if(bar>=0)o.push([x,y,bar])}return o};
+const nyeDotsKept=new Map,nyeDots=(text,d=.0588)=>{const kept=nyeDotsKept.get(text+d);if(kept)return kept;const ink=nyeInk(text,0,0,1),w=nyeAcross(text)/2,o=[],one=ink.strokes.map((s,i)=>({cells:[ink.cells[Math.floor(i/5)]],strokes:Array(5).fill([0,0,0,0]).with(0,s),half:ink.half}));for(let y=-.5+d/2;y<.5;y+=d)for(let x=-w+d/2;x<w;x+=d){const bar=one.findIndex(k=>nyeAway(k,x,y)<=0);if(bar>=0)o.push([x,y,bar])}nyeDotsKept.set(text+d,o);return o};
 /**
  * Where the numbers go: the largest place in the canopy whose light covers the bars of 10, 8 and 2027 themselves, not only the box around them.
  * Returns {digits: [x, y, h], year: [x, y, h], cover: for 1 to 10 and 2027 the share of its bars that is on lit leaves, least: the worst single bar, poor: whether they can hardly be read}, or null when no light is there. lights: for each surface whether it has light.
@@ -1843,8 +1843,17 @@ function nyePlace(g,lights){
  // The digits, one after the other, take the cleanest place. The year is one word, known by its shape, so one of its bars may have a larger gap; it takes the best place that still lies over that of the digits.
  const wide=nyeAcross('2027')/2,d=top([ten,eight],600,140,.55,(x,y,h)=>x-h*.7>12&&x+h*.7<1908);if(!d)return null;
  const q=top([year],440,80,.35,(x,y,h)=>x-h*wide>12&&x+h*wide<1908&&Math.abs(x-d[0])<h*wide+d[2]*.3&&Math.abs(y-d[1])<(h+d[2])*.4);
- const place={digits:d.slice(0,3),year:(q??[d[0],d[1],d[2]*.4]).slice(0,3)};
- place.cover={};place.least=1;for(const text of ['1','2','3','4','5','6','7','8','9','10','2027']){const [c,least]=share(nyeDots(text),...(text==='2027'?place.year:place.digits));place.cover[text]=c;place.least=Math.min(place.least,least)}
+ // That search is coarse, and a large place may cut a corner off. Around it, by single pixels and with every digit there is, a place that is whole wins over one that is a little larger. A trunk behind the leaves carries the numbers too.
+ const at=(x,y)=>{x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=1920||y>=1080)return 0;const i=1920*y+x,part=g.look[4*i]>>8;return g.permit[i]>127&&part&&(!lights||lights[part-1])?1:0};
+ const measure=(dots,x,y,h,most=1e9)=>{const all=new Float32Array(20),off=new Float32Array(20);let n=0;for(const [u,v,bar] of dots){all[bar]++;if(!at(x+u*h,y+v*h)){off[bar]++;if(++n>most)return [0,0]}}let least=1;all.forEach((v,i)=>{if(v>2)least=Math.min(least,1-off[i]/v)});return [1-n/dots.length,least]};
+ const near=(texts,p,ok)=>{
+  const sets=texts.map(t=>nyeDots(t,.02)),of=(x,y,h,least=0)=>{let v=h;for(const s of sets){const [c,least_]=measure(s,x,y,h,s.length*(1-(least/h)**(1/12)));v=Math.min(v,h*c**12*least_**4);if(v<=least)break}return v};let top=[...p.slice(0,3),of(...p)];
+  for(let k=0;k<=9;k++){const h=p[2]*(1-k*.02);if(h<=top[3])break;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=p[0]+i*6,y=p[1]+j*6;if(ok(x,y,h)){const v=of(x,y,h,top[3]);if(v>top[3])top=[x,y,h,v]}}}
+  return top.slice(0,3).map(Math.round)
+ };
+ const digits=near(['1','2','3','4','5','6','7','8','9','10'],d,(x,y,h)=>x-h*.7>12&&x+h*.7<1908&&y-h/2>6&&y+h/2<1074),word=q?near(['2027'],q,(x,y,h)=>x-h*wide>12&&x+h*wide<1908&&y-h/2>6&&y+h/2<1074):[d[0],d[1],d[2]*.4];
+ const place={digits,year:word};
+ place.cover={};place.least=1;for(const text of ['1','2','3','4','5','6','7','8','9','10','2027']){const [c,least]=measure(nyeDots(text,.02),...(text==='2027'?place.year:place.digits));place.cover[text]=c;place.least=Math.min(place.least,least)}
  place.poor=Math.min(...Object.values(place.cover))<.8||place.least<.45||place.digits[2]<120||place.year[2]<80;return place
 }
 /** Twelve ribs that show, for the last minute: from every crown the longest ones, and in the order they go out, from the edges of the picture to its middle. With fewer than twelve each is cut into pieces, of which the outer go first. [rib, piece] */
@@ -6015,7 +6024,7 @@ function nyeShow(){
 function nyeShoot(){if(!air.table||!mapData?.grove)return;if(!nyeVolley(nye,nyeAt()))say(nye.armed?'Midnight is armed: fireworks by hand are locked until it is disarmed.':'A rehearsal runs: fireworks by hand are locked until it ends.');nyeShow()}
 // The second half of a double-click on “Cancel” must not start anything: for a second after a stop the same button only rests.
 let nyeRest=-1e9;const nyeAgain=e=>e?.detail>1||performance.now()-nyeRest<1000;
-const nyeEnd=()=>{nyeRest=performance.now();nyeCancel(nye);nyeShow()};
+const nyeEnd=()=>{nyeRest=performance.now();nyeCancel(nye);nyeShow();kitShow()};
 $('nyeMain').onclick=e=>{
  $('nyeMain').blur();if(nye.run||nye.armed||nye.missed)nyeEnd();else if(nyeAgain(e))return;
  else if(!nyeArm(nye,nyeAt()))say('Midnight has passed on this computer’s clock.');
@@ -6109,9 +6118,14 @@ function kitLevels(){
  const N=canopyNow,F=N.fx,b=voiced(F.to)&&N.stage?voiceBlock(F.to,N,N.stage):null,l=[0,0,0];
  for(const n of N.nodes){const v=n.level*(b&&N.stage[n.i]?Math.max(0,Math.min(1,b[8*n.i])):1);l[n.zone]=Math.max(l[n.zone],v)}return l
 }
+/** What the picture on the console is, and apart from it what the audience gets: a rehearsal is only seen here, and Blackout comes before it. Every frame, so that it is never wrong for a moment. */
+function kitLabel(s=outputState()){
+ const test=nyeApart()&&s.what==='Program',name=test?'REHEARSAL · PREVIEW ONLY':s.what.toUpperCase(),to=s.what==='Blackout'?'OUTPUT IS BLACK':!test?s.to.toUpperCase()+' · 1920 × 1080':s.to==='Preview only'?'NO OUTPUT RUNS':lost?'OUTPUT IS LOST':'OUTPUT GOES ON · '+kitNames[kitLive()].toUpperCase();
+ if($('kitProg').textContent!==name){$('kitProg').textContent=name;$('kitProg').classList.toggle('hold',name!=='PROGRAM')}if($('kitTo').textContent!==to)$('kitTo').textContent=to
+}
 /** Draws what has changed; now: the time of the frame, for what changes with every beat. */
 function kitShow(now){
- const on=kitOn();if(on!==(kitWas??false))showLayout();if(on&&sequencing)kitSeqShow();if(!on||editing||sequencing)return;if(now){if(now-kitUiAt<90)return;kitUiAt=now}
+ const on=kitOn();if(on!==(kitWas??false))showLayout();if(on&&sequencing)kitSeqShow();if(!on||editing||sequencing)return;kitLabel();if(now){if(now-kitUiAt<90)return;kitUiAt=now}
  const N=canopyNow,F=N.fx,live=kitLive(),wait=kitWaits(),next=kitNext(),left=kitLeft(),stop=holding(),cued=kitCue>=0,bare=canopy.auto&&canopy.set==='queue'&&!kitSteps().length&&!cued,count=stop?'WAITS FOR PROGRAM':bare?'NO STEPS YET':cued&&!canopy.auto?'CUED · GO':!canopy.auto?'GO OR A CLICK':wait?'WITH THE MUSIC':(paused?'PAUSED · ':'IN ')+left+(left===1?' BEAT':' BEATS');
  const key=[live,next,wait,cued,count,canopy.auto,canopy.bars,canopy.set,kitAt].join();
  if(key!==kitAs){
@@ -6126,8 +6140,8 @@ function kitShow(now){
   kitZoneAs=zone;kitZones.forEach((o,z)=>{const v=Math.round(l[z]*100),a=solo===z;o.b.classList.toggle('up',v>50);o.b.classList.toggle('active',a);o.b.setAttribute('aria-pressed',a);o.b.disabled=stop;o.lv.textContent=v;o.bar.style.width=v+'%';o.own.style.opacity=.3+.7*l[z];o.note.textContent=a?'SOLO · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT'):solo>=0?'WAITS':'TAP · SOLO 8 BEATS';if(a)o.time.style.width=rest/8*100+'%'});
   $('kitSoloTag').hidden=solo<0;$('kitSoloTag').textContent=solo<0?'':'SOLO '+CANOPY_ZONES[solo].toUpperCase()+' · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT')
  }
- const s=outputState(),pad=[s.to,s.what,back.on,back.mode,cre.on,cre.kind].join();
- if(pad!==kitPadAs){kitPadAs=pad;$('kitProg').textContent=s.what.toUpperCase();$('kitProg').classList.toggle('hold',s.what!=='Program');$('kitTo').textContent=s.to.toUpperCase()+' · 1920 × 1080';$('kitBackSay').textContent=backNames.length+' · '+(back.on?'on':'off')}
+ const pad=[back.on,back.mode,cre.on,cre.kind].join();
+ if(pad!==kitPadAs){kitPadAs=pad;$('kitBackSay').textContent=backNames.length+' · '+(back.on?'on':'off')}
 }
 // A small picture that has come: the cue strip shows the same one.
 function kitStillDone(n){kitAs='';for(const c of document.querySelectorAll('#kitSeq canvas[data-n="'+n+'"]'))kitCopy(c);if(n===kitNext())kitShow()}

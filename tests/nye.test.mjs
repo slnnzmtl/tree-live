@@ -71,6 +71,16 @@ test("the numbers lie on leaves: their bars, and not only the box around them", 
   assert.equal(S.nyePlace({ ...g, permit: new Uint8Array(g.permit.length) }), null);
 });
 
+test("a place that is a little smaller and whole wins over a larger one with nicks, for every digit and every single bar of it", () => {
+  // One wide crown whose edge is cut into leaves: a digit as tall as it goes would lose its corners between them.
+  const permit = new Uint8Array(1920 * 1080), look = new Uint16Array(4 * 1920 * 1080), info = g.info.slice(); info[0] = 1;
+  for (let y = 0; y < 1080; y++) for (let x = 0; x < 1920; x++) { const dx = x - 700, dy = (y - 420) * 1.1, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (r < 300 + 70 * Math.cos(18 * a)) { const i = 1920 * y + x; permit[i] = 255; look[4 * i] = 1 + 256; } }
+  const o = S.nyePlace({ permit, look, info }), ink = (text, [x, y, h], per) => { const k = S.nyeInk(text, x, y, h), one = per === undefined ? k : { ...k, strokes: k.strokes.map((s, i) => (i === per ? s : [0, 0, 0, 0])) }; let n = 0, on = 0; for (let Y = Math.floor(y - h / 2); Y < y + h / 2; Y += 2) for (let X = Math.floor(x - h); X < x + h; X += 2) if (S.nyeAway(one, X + .5, Y + .5) <= 0) { n++; on += permit[1920 * Y + X] > 0; } return n ? on / n : 1; };
+  for (let d = 1; d <= 10; d++) { assert.ok(ink(String(d), o.digits) > .995, `${d}: ${ink(String(d), o.digits)}`); for (let b = 0; b < 5 * String(d).length; b++) assert.ok(ink(String(d), o.digits, b) > .985, `${d}, bar ${b}: ${ink(String(d), o.digits, b)}`); }
+  assert.ok(ink("2027", o.year) > .99, String(ink("2027", o.year)));
+  assert.ok(o.digits[2] > 300 && !o.poor, "and it is still large: " + o.digits);
+});
+
 /** Its numbers, as the page makes them. */
 function numbers(t, { volleys = [], st = stage, b = bound, light = 1, pl = place } = {}) {
   const a = new Float32Array(S.PALM_NUMBERS); S.nyeNumbers(a, { ...S.newNye(), t, volleys }, pl, st, light, { mono: 0 });
@@ -114,6 +124,17 @@ const frame = (a) => Object.assign(new Float32Array(140), { palms: a });
 // At a third of the size each pixel is read at the middle of one of the map, so no rounding decides it.
 const W = 640, H = 360, lookAt = (i) => (3 * (H - 1 - Math.floor(i / W)) + 1) * 1920 + 3 * (i % W) + 1;
 const light = (p, i) => p[4 * i] + p[4 * i + 1] + p[4 * i + 2];
+
+test("at the full size of the output each number is whole, and not one pixel beside the map is lit", () => {
+  const list = [["10", -9.5], ["8", -7.5], ["7", -6.5], ["1", -.5], ["2027", .5]], { pictures } = draw(map, list.map(([, t]) => frame(numbers(t))), 1920);
+  pictures.forEach((p, k) => {
+    const [text] = list[k], [x, y, h] = text === "2027" ? place.year : place.digits, ink = S.nyeInk(text, x, y, h); let out = 0, n = 0, dark = 0;
+    for (let i = 0; i < 1920 * 1080; i++) { const X = i % 1920, Y = 1079 - Math.floor(i / 1920), on = g.permit[1920 * Y + X]; if (!on && light(p, i)) out++; if (Math.abs(X - x) < 2 * h && Math.abs(Y - y) < h && S.nyeAway(ink, X + .5, Y + .5) < -1.5) { n++; if (light(p, i) < 60) dark++; } }
+    assert.equal(out, 0, text); assert.ok(n > 5000 && Math.abs(1 - dark / n - place.cover[text]) < .02, `${text}: ${1 - dark / n}, said ${place.cover[text]}`);
+  });
+  // The strokes of the 1 end inside each other.
+  const one = S.nyeInk("1", 0, 0, 1), right = Math.max(one.strokes[0][0], one.strokes[0][2]) + one.half; for (let y = -.5; y < .5; y += .01) assert.ok(S.nyeAway(one, right + .004, y) > 0, "no spur at " + y);
+});
 
 test("in the renderer of the app nothing is lit past the gate, the numbers are the brightest thing, and no spark crosses them", () => {
   const times = [-13.5, -11, -9.5, -7.5, -.4, .5, 3, 6, 10, 13, 18, 22], list = [...times.map((t) => numbers(t)), numbers(null, { volleys: [{ at: -900, n: 0 }] }), numbers(-5, { light: 0 }), numbers(.5, { light: .5 })];
@@ -165,6 +186,26 @@ test("the page: the bar, a pause, Blackout, Master, a rehearsal for the console 
   // Armed, the project says nothing of it, and a page that was loaded again is disarmed.
   await page.eval("T=-600;nyeArm(nye,nyeAt());0"); assert.ok(!/nye|newYear/i.test(await page.eval("JSON.stringify(snapshot())")));
   await page.reload(); assert.equal(await page.eval("nye.armed"), false);
+  assert.deepEqual(page.errors, []);
+});
+
+test("in a rehearsal the picture says that only the console shows it, the header what the audience gets, and both are right again at once", async () => {
+  await page.eval("delete window.T0;0").catch(() => 0); await page.reload(); await page.eval(`showProject(upgradeProject(${GROVE}),null,false);0`); await page.until("mapData?.grove&&!mapNext&&palmLevel===1");
+  await page.eval("syphon||$('syphon').click();0"); await page.until("syphon"); await page.until("(mapReady((sent.findLast((m)=>m.kind==='atlas')?.no)??mapData.no),!mapNext)");
+  const said = () => page.eval("showOutput(),kitShow(performance.now()),[$('kitProg').textContent,$('kitTo').textContent,$('airTo').textContent+' '+$('airWhat').textContent]");
+  // What the output is given while it goes on: the last frame that was sent.
+  const sent = () => page.eval("(()=>{const m=sent.findLast((m)=>m.kind==='frame'),b=atob(m.palms),u=Uint8Array.from(b,(c)=>c.charCodeAt(0)),a=new Float32Array(u.buffer);return [a[PALM_NYE],a[PALM_NYE+1],a[PALM_LEVEL]>0]})()");
+  const frames = () => page.until(`(window.n0??=sent.length,sent.length>n0+3)`).then(() => page.eval("delete window.n0"));
+  const normal = ["PROGRAM", "SYPHON · 1920 × 1080", "Syphon Program"], test = ["REHEARSAL · PREVIEW ONLY", "OUTPUT GOES ON · ORIGINAL", "Syphon Program"];
+  await frames(); assert.deepEqual(await said(), normal);
+  await page.click("#nyeTry", 5, 5); await page.until("nyeApart()"); await frames(); assert.deepEqual(await said(), test); assert.deepEqual(await sent(), [0, 0, true], "the output goes on with the show");
+  assert.equal(await page.eval("nyeInto(palmNumbers(mapData,mapData.table,0,[0,0,0,1]),false)[PALM_NYE]"), 1, "and the console shows the numbers");
+  await page.press("KeyB"); assert.deepEqual(await said(), ["BLACKOUT", "OUTPUT IS BLACK", "Syphon Blackout"]); await page.press("KeyB"); assert.deepEqual(await said(), test);
+  // Cancel, twice: no frame later than the click.
+  assert.deepEqual(await page.eval("(()=>{const b=$('nyeMain');b.dispatchEvent(new MouseEvent('click',{detail:1}));const one=$('kitProg').textContent;b.dispatchEvent(new MouseEvent('click',{detail:2}));return [one,$('kitProg').textContent,nye.run,nye.armed]})()"), ["PROGRAM", "PROGRAM", "", false]); assert.deepEqual(await said(), normal);
+  await page.eval("nyeRest=-1e9;$('nyeTry').onclick();0"); await page.until("nyeApart()"); assert.deepEqual(await said(), test); await page.press("KeyP", { shift: true }); assert.equal(await page.eval("$('kitProg').textContent"), "PROGRAM");
+  // It runs out by itself.
+  await page.eval("nyeRest=-1e9;$('nyeTry').onclick();0"); await page.until("nyeApart()"); await page.eval("nye.own-=3e5;0"); await page.until("!nyeApart()"); await page.until("$('kitProg').textContent==='PROGRAM'"); assert.deepEqual(await said(), normal);
   assert.deepEqual(page.errors, []);
 });
 

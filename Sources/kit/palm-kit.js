@@ -76,9 +76,14 @@ function kitLevels(){
  const N=canopyNow,F=N.fx,b=voiced(F.to)&&N.stage?voiceBlock(F.to,N,N.stage):null,l=[0,0,0];
  for(const n of N.nodes){const v=n.level*(b&&N.stage[n.i]?Math.max(0,Math.min(1,b[8*n.i])):1);l[n.zone]=Math.max(l[n.zone],v)}return l
 }
+/** What the picture on the console is, and apart from it what the audience gets: a rehearsal is only seen here, and Blackout comes before it. Every frame, so that it is never wrong for a moment. */
+function kitLabel(s=outputState()){
+ const test=nyeApart()&&s.what==='Program',name=test?'REHEARSAL · PREVIEW ONLY':s.what.toUpperCase(),to=s.what==='Blackout'?'OUTPUT IS BLACK':!test?s.to.toUpperCase()+' · 1920 × 1080':s.to==='Preview only'?'NO OUTPUT RUNS':lost?'OUTPUT IS LOST':'OUTPUT GOES ON · '+kitNames[kitLive()].toUpperCase();
+ if($('kitProg').textContent!==name){$('kitProg').textContent=name;$('kitProg').classList.toggle('hold',name!=='PROGRAM')}if($('kitTo').textContent!==to)$('kitTo').textContent=to
+}
 /** Draws what has changed; now: the time of the frame, for what changes with every beat. */
 function kitShow(now){
- const on=kitOn();if(on!==(kitWas??false))showLayout();if(on&&sequencing)kitSeqShow();if(!on||editing||sequencing)return;if(now){if(now-kitUiAt<90)return;kitUiAt=now}
+ const on=kitOn();if(on!==(kitWas??false))showLayout();if(on&&sequencing)kitSeqShow();if(!on||editing||sequencing)return;kitLabel();if(now){if(now-kitUiAt<90)return;kitUiAt=now}
  const N=canopyNow,F=N.fx,live=kitLive(),wait=kitWaits(),next=kitNext(),left=kitLeft(),stop=holding(),cued=kitCue>=0,bare=canopy.auto&&canopy.set==='queue'&&!kitSteps().length&&!cued,count=stop?'WAITS FOR PROGRAM':bare?'NO STEPS YET':cued&&!canopy.auto?'CUED · GO':!canopy.auto?'GO OR A CLICK':wait?'WITH THE MUSIC':(paused?'PAUSED · ':'IN ')+left+(left===1?' BEAT':' BEATS');
  const key=[live,next,wait,cued,count,canopy.auto,canopy.bars,canopy.set,kitAt].join();
  if(key!==kitAs){
@@ -93,8 +98,8 @@ function kitShow(now){
   kitZoneAs=zone;kitZones.forEach((o,z)=>{const v=Math.round(l[z]*100),a=solo===z;o.b.classList.toggle('up',v>50);o.b.classList.toggle('active',a);o.b.setAttribute('aria-pressed',a);o.b.disabled=stop;o.lv.textContent=v;o.bar.style.width=v+'%';o.own.style.opacity=.3+.7*l[z];o.note.textContent=a?'SOLO · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT'):solo>=0?'WAITS':'TAP · SOLO 8 BEATS';if(a)o.time.style.width=rest/8*100+'%'});
   $('kitSoloTag').hidden=solo<0;$('kitSoloTag').textContent=solo<0?'':'SOLO '+CANOPY_ZONES[solo].toUpperCase()+' · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT')
  }
- const s=outputState(),pad=[s.to,s.what,back.on,back.mode,cre.on,cre.kind].join();
- if(pad!==kitPadAs){kitPadAs=pad;$('kitProg').textContent=s.what.toUpperCase();$('kitProg').classList.toggle('hold',s.what!=='Program');$('kitTo').textContent=s.to.toUpperCase()+' · 1920 × 1080';$('kitBackSay').textContent=backNames.length+' · '+(back.on?'on':'off')}
+ const pad=[back.on,back.mode,cre.on,cre.kind].join();
+ if(pad!==kitPadAs){kitPadAs=pad;$('kitBackSay').textContent=backNames.length+' · '+(back.on?'on':'off')}
 }
 // A small picture that has come: the cue strip shows the same one.
 function kitStillDone(n){kitAs='';for(const c of document.querySelectorAll('#kitSeq canvas[data-n="'+n+'"]'))kitCopy(c);if(n===kitNext())kitShow()}

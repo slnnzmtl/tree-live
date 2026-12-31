@@ -47,7 +47,7 @@ function nyeWord(s,hours=true){s=Math.max(0,s);const two=v=>String(Math.floor(v)
 
 // The digits, made of heavy bars with flat ends: [x, y, x, y] of their middles, across 0 to 1 and down 0 to 1 of the digit. The renderers get these bars and no font, and the search for a place measures the very same ones.
 const NYE_BARS=(()=>{const T=[0,0,1,0],M=[0,.5,1,.5],B=[0,1,1,1],L=[0,0,0,1],R=[1,0,1,1],lt=[0,0,0,.5],lb=[0,.5,0,1],rt=[1,0,1,.5],rb=[1,.5,1,1];
- return [[T,B,L,R],[[.62,0,.62,1],[.62,.02,0,.2]],[T,rt,[1,.42,0,1],B],[T,[.3,.5,1,.5],B,R],[[0,0,0,.64],[0,.64,1,.64],[.8,0,.8,1]],[T,lt,M,rb,B],[T,L,M,rb,B],[T,[1,0,.28,1]],[T,M,B,L,R],[T,lt,M,R,B]]})();
+ return [[T,B,L,R],[[.62,0,.62,1],[.45,.069,0,.2]],[T,rt,[1,.42,0,1],B],[T,[.3,.5,1,.5],B,R],[[0,0,0,.64],[0,.64,1,.64],[.8,0,.8,1]],[T,lt,M,rb,B],[T,L,M,rb,B],[T,[1,0,.28,1]],[T,M,B,L,R],[T,lt,M,R,B]]})();
 const NYE_CELLS=4,NYE_STROKES=20,NYE_THICK=.215,NYE_WIDE=.7,NYE_GAP=.1;
 const nyeAcross=text=>[...text].reduce((s,d)=>s+(d==='1'?.52:NYE_WIDE),0)+NYE_GAP*(text.length-1);
 /** The bars of a text around a middle, h pixels tall. cells: the box of each digit, which cuts its bars off; strokes: five for each digit, [x, y, x, y], with none left out as four zeros. */
@@ -72,7 +72,7 @@ function nyeAway(ink,x,y){
  return d
 }
 // Points of the bars of a text one pixel tall, on a grid, around its middle: x, y and the bar they are on.
-const nyeDots=text=>{const ink=nyeInk(text,0,0,1),w=nyeAcross(text)/2,o=[],one=ink.strokes.map((s,i)=>({cells:[ink.cells[Math.floor(i/5)]],strokes:Array(5).fill([0,0,0,0]).with(0,s),half:ink.half}));for(let y=-.5+.03;y<.5;y+=.0588)for(let x=-w+.03;x<w;x+=.0588){const bar=one.findIndex(k=>nyeAway(k,x,y)<=0);if(bar>=0)o.push([x,y,bar])}return o};
+const nyeDotsKept=new Map,nyeDots=(text,d=.0588)=>{const kept=nyeDotsKept.get(text+d);if(kept)return kept;const ink=nyeInk(text,0,0,1),w=nyeAcross(text)/2,o=[],one=ink.strokes.map((s,i)=>({cells:[ink.cells[Math.floor(i/5)]],strokes:Array(5).fill([0,0,0,0]).with(0,s),half:ink.half}));for(let y=-.5+d/2;y<.5;y+=d)for(let x=-w+d/2;x<w;x+=d){const bar=one.findIndex(k=>nyeAway(k,x,y)<=0);if(bar>=0)o.push([x,y,bar])}nyeDotsKept.set(text+d,o);return o};
 /**
  * Where the numbers go: the largest place in the canopy whose light covers the bars of 10, 8 and 2027 themselves, not only the box around them.
  * Returns {digits: [x, y, h], year: [x, y, h], cover: for 1 to 10 and 2027 the share of its bars that is on lit leaves, least: the worst single bar, poor: whether they can hardly be read}, or null when no light is there. lights: for each surface whether it has light.
@@ -92,8 +92,17 @@ function nyePlace(g,lights){
  // The digits, one after the other, take the cleanest place. The year is one word, known by its shape, so one of its bars may have a larger gap; it takes the best place that still lies over that of the digits.
  const wide=nyeAcross('2027')/2,d=top([ten,eight],600,140,.55,(x,y,h)=>x-h*.7>12&&x+h*.7<1908);if(!d)return null;
  const q=top([year],440,80,.35,(x,y,h)=>x-h*wide>12&&x+h*wide<1908&&Math.abs(x-d[0])<h*wide+d[2]*.3&&Math.abs(y-d[1])<(h+d[2])*.4);
- const place={digits:d.slice(0,3),year:(q??[d[0],d[1],d[2]*.4]).slice(0,3)};
- place.cover={};place.least=1;for(const text of ['1','2','3','4','5','6','7','8','9','10','2027']){const [c,least]=share(nyeDots(text),...(text==='2027'?place.year:place.digits));place.cover[text]=c;place.least=Math.min(place.least,least)}
+ // That search is coarse, and a large place may cut a corner off. Around it, by single pixels and with every digit there is, a place that is whole wins over one that is a little larger. A trunk behind the leaves carries the numbers too.
+ const at=(x,y)=>{x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=1920||y>=1080)return 0;const i=1920*y+x,part=g.look[4*i]>>8;return g.permit[i]>127&&part&&(!lights||lights[part-1])?1:0};
+ const measure=(dots,x,y,h,most=1e9)=>{const all=new Float32Array(20),off=new Float32Array(20);let n=0;for(const [u,v,bar] of dots){all[bar]++;if(!at(x+u*h,y+v*h)){off[bar]++;if(++n>most)return [0,0]}}let least=1;all.forEach((v,i)=>{if(v>2)least=Math.min(least,1-off[i]/v)});return [1-n/dots.length,least]};
+ const near=(texts,p,ok)=>{
+  const sets=texts.map(t=>nyeDots(t,.02)),of=(x,y,h,least=0)=>{let v=h;for(const s of sets){const [c,least_]=measure(s,x,y,h,s.length*(1-(least/h)**(1/12)));v=Math.min(v,h*c**12*least_**4);if(v<=least)break}return v};let top=[...p.slice(0,3),of(...p)];
+  for(let k=0;k<=9;k++){const h=p[2]*(1-k*.02);if(h<=top[3])break;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=p[0]+i*6,y=p[1]+j*6;if(ok(x,y,h)){const v=of(x,y,h,top[3]);if(v>top[3])top=[x,y,h,v]}}}
+  return top.slice(0,3).map(Math.round)
+ };
+ const digits=near(['1','2','3','4','5','6','7','8','9','10'],d,(x,y,h)=>x-h*.7>12&&x+h*.7<1908&&y-h/2>6&&y+h/2<1074),word=q?near(['2027'],q,(x,y,h)=>x-h*wide>12&&x+h*wide<1908&&y-h/2>6&&y+h/2<1074):[d[0],d[1],d[2]*.4];
+ const place={digits,year:word};
+ place.cover={};place.least=1;for(const text of ['1','2','3','4','5','6','7','8','9','10','2027']){const [c,least]=measure(nyeDots(text,.02),...(text==='2027'?place.year:place.digits));place.cover[text]=c;place.least=Math.min(place.least,least)}
  place.poor=Math.min(...Object.values(place.cover))<.8||place.least<.45||place.digits[2]<120||place.year[2]<80;return place
 }
 /** Twelve ribs that show, for the last minute: from every crown the longest ones, and in the order they go out, from the edges of the picture to its middle. With fewer than twelve each is cut into pieces, of which the outer go first. [rib, piece] */
