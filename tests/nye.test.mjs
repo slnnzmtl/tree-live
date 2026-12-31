@@ -197,6 +197,8 @@ test("in a rehearsal the picture says that only the console shows it, the header
   const sent = () => page.eval("(()=>{const m=sent.findLast((m)=>m.kind==='frame'),b=atob(m.palms),u=Uint8Array.from(b,(c)=>c.charCodeAt(0)),a=new Float32Array(u.buffer);return [a[PALM_NYE],a[PALM_NYE+1],a[PALM_LEVEL]>0]})()");
   const frames = () => page.until(`(window.n0??=sent.length,sent.length>n0+3)`).then(() => page.eval("delete window.n0"));
   const normal = ["PROGRAM", "SYPHON · 1920 × 1080", "Syphon Program"], test = ["REHEARSAL · PREVIEW ONLY", "OUTPUT GOES ON · ORIGINAL", "Syphon Program"];
+  // The output takes the map in its own time; it says PREPARING until then.
+  await page.until("(mapReady((sent.findLast((m)=>m.kind==='atlas')?.no)??mapData.no),showOutput(),!/PREPARING/.test($('kitProg').textContent))");
   await frames(); assert.deepEqual(await said(), normal);
   await page.click("#nyeTry", 5, 5); await page.until("nyeApart()"); await frames(); assert.deepEqual(await said(), test); assert.deepEqual(await sent(), [0, 0, true], "the output goes on with the show");
   assert.equal(await page.eval("nyeInto(palmNumbers(mapData,mapData.table,0,[0,0,0,1]),false)[PALM_NYE]"), 1, "and the console shows the numbers");
