@@ -1489,8 +1489,8 @@ function canopyNumbers(a,C,bound,show,up,dim=1){
 const VOICE={siphon:16,wind:17,minds:18,temple:19,hole:20,dna:21,poly:22,own:23},VOICE_FROM=16;
 // The numbers of a frame: two blocks, for the effect that goes and the one that comes, with eight for each object, see voiceBlock; then what is heard, and for each object the middle of its own crown and its size: in these looks no crown borrows the middle of another.
 const PALM_VOICE=788,PALM_EAR=980,PALM_OWN=988;
-/** g: the clock of the gestures; at 172 BPM and above it runs at half speed (slow 2). accents: the two strongest of the high tones between the beats of the bar that calls, [place in the bar, strength]. since: beats since a break, since the build and since the last return that is certain. crack: how far the first kick has opened the one eye. */
-const newVoice=()=>({g:0,beat:0,slow:1,n:0,squeeze:0,pressed:9,bass:.5,floor:0,high:0,accents:[],was:[],kick:0,since:{break:99,build:99,sure:99},state:'',tension:0,crack:0,cracked:false,sparse:0,turn:0,way:1,spin:0,entered:{},story:0,storyAt:0,near:1});
+/** g: the clock of the gestures; at 172 BPM and above it runs at half speed (slow 2). accents: the two strongest of the high tones between the beats of the bar that calls, [place in the bar, strength]. calm: the beats, counted at half speed while slow is 2. since: beats since a break, since a build began, since it was over and since the last return that is certain; after: what follows that return has the stage until the next phrase. lit: how much each object does, by effect, which rises within a quarter of a beat: no change of roles flashes. crack: how far the first kick has opened the one eye. */
+const newVoice=()=>({g:null,beat:0,calm:0,slow:1,n:0,phrase:0,after:false,lit:{},squeeze:0,pressed:9,bass:.5,floor:0,high:0,accents:[],was:[],kick:0,since:{break:99,build:99,over:99,sure:99},state:'',tension:0,crack:0,cracked:false,sparse:0,turn:0,way:1,spin:0,entered:{},holeAt:0,story:0,storyAt:0,near:1});
 const voiced=id=>id>=VOICE_FROM;
 /** What the looks want to know of a map, once: for each object whether it has a crown and a trunk, and its ribs with their tips, in pixels. */
 const voiceStages=new WeakMap;
@@ -1516,7 +1516,7 @@ function voiceCrew(stage,solo=-1){
 }
 /** Who leads in a phrase of eight beats and who answers. The side that leads changes every two phrases, and in time every crown has led. A crown that is alone answers itself. */
 function voiceRoles(crew,n){
- const m=crew.length;if(m<2)return {lead:crew[0],reply:crew[0],side:0};const side=Math.floor(n/2)%2,k=(Math.floor(n/4)*2+n%2)%(m-1),at=j=>crew[side?m-1-j:j];return {lead:at(k),reply:at(k+1),side}
+ const m=crew.length;n=(n%8192+8192)%8192;if(m<2)return {lead:crew[0],reply:crew[0],side:0};const side=Math.floor(n/2)%2,k=(Math.floor(n/4)*2+n%2)%(m-1),at=j=>crew[side?m-1-j:j];return {lead:at(k),reply:at(k+1),side}
 }
 /** Where a wind comes from: the angle from the tip of a crown that is nearest to the other one, through its middle. */
 function voiceFacing(o,from){
@@ -1525,16 +1525,17 @@ function voiceFacing(o,from){
 }
 /** One step, inside canopyStep. f as there, and: at (the beat of the show), bass, heard, mood ('' while nobody listens), tension. */
 function voiceStep(C,show,f,db){
- const V=C.voice,bpm=f.dt>0?db/f.dt*60:120,slow=V.slow===2?bpm<168?1:2:bpm>=172?2:1;V.slow=slow;V.beat+=db;
+ const V=C.voice,bpm=f.bpm??(f.dt>0?db/f.dt*60:120),slow=V.slow===2?bpm<168?1:2:bpm>=172?2:1;V.slow=slow;V.beat+=db;V.calm+=db/slow;
  // The clock of the gestures leans towards the beat of the show, also when somebody taps the first beat anew: it is late for a while, and never jumps.
- V.g+=db/slow;if(f.at!==undefined){const off=((f.at/slow-V.g)%8+12)%8-4;V.g+=off*(1-Math.exp(-db*.6))}
- const n=Math.floor(V.g/8);if(!C.hold.light)V.n=n;const a=V.g-8*n;
+ const step=db/slow;if(V.g===null){V.g=(f.at??0)/slow;V.n=V.phrase=Math.floor(V.g/8)}else{const off=f.at===undefined?0:((f.at/slow-V.g)%8+12)%8-4;V.g+=Math.max(.4*step,Math.min(1.8*step,step+off*(1-Math.exp(-db*.6))))}
+ // Held light keeps its roles, and lets go of them where a phrase begins.
+ const n=Math.floor(V.g/8),fresh=n!==V.phrase;V.phrase=n;if(fresh&&!C.hold.light)V.n=n;const a=V.g-8*n;
  // A kick squeezes at once, in 35 ms, and lets go in half a beat. Only the edge of one does.
  if(f.kick>.5&&V.kick<=.5&&f.kick-V.kick>.2)V.pressed=0;else V.pressed+=db;V.kick=f.kick;
  const rise=.035*bpm/60;V.squeeze=V.pressed<rise?V.pressed/rise:1-ease(0,.55,V.pressed-rise);
  V.bass=canopyGo(V.bass,f.bass??.5,db*.5);V.sparse=canopyGo(V.sparse,+!!f.quiet,db*.5);
  // The room has a level of its own; what stands out of it between two beats of the bar that calls is remembered, as two numbers and no sound.
- const h=f.heard?f.high:0,in8=a%1;V.floor=canopyGo(V.floor,h,db*(h<V.floor?2:.12));const over=(h-V.floor)/(V.floor+.12),up=h-V.high>.06;V.high=canopyGo(V.high,h,db*9);
+ const h=f.heard?f.high:0,in8=a*slow%1;V.floor=canopyGo(V.floor,h,db*(h<V.floor?2:.12));const over=(h-V.floor)/(V.floor+.12),up=h-V.high>.06;V.high=canopyGo(V.high,h,db*9);
  if(a<V.near){V.was=V.accents;V.accents=[]}V.near=a;
  if(a<4&&up&&over>.6&&in8>.18&&in8<.86){
   const last=V.accents.find(q=>Math.abs(q[0]-a)<.2),s=Math.min(1,over/2);if(last){last[1]=Math.max(last[1],s)}
@@ -1542,17 +1543,20 @@ function voiceStep(C,show,f,db){
  }
  // A break drains the colour, a build closes the eye. The first kick opens one eye a little; it closes again unless the return is certain.
  const S=V.since,st=f.mood??'',low=st==='break'||st==='build';for(const k in S)S[k]=Math.min(9999,S[k]+db);
- if(low&&V.state!=='break'&&V.state!=='build'&&V.state!=='return'){S.break=0;V.cracked=false}if(st==='build'&&V.state!=='build')S.build=0;if(st!=='')V.state=st;else V.state='';
- V.tension=canopyGo(V.tension,f.tension??0,db*.8);if(f.confirmed)S.sure=0;
+ if(low&&V.state!=='break'&&V.state!=='build'&&V.state!=='return'){S.break=0;V.cracked=false}if(st==='build'&&V.state!=='build')S.build=0;if(st!=='build'&&V.state==='build')S.over=0;if(st!=='')V.state=st;else V.state='';
+ V.tension=canopyGo(V.tension,f.tension??0,db*.8);if(f.confirmed&&!C.hold.light){S.sure=0;V.after=true}else if(V.after&&fresh&&S.sure>=9&&C.fx.fade>=1){V.after=false;V.holeAt=V.calm}
+ // What is left of a build that nothing followed has melted: the hole by hand begins anew.
+ if(S.over>=3&&S.over-db<3)V.holeAt=V.calm;
  if(V.pressed===0&&f.heard&&(low||st==='return')&&S.break>2&&S.sure>8&&!V.cracked){V.cracked=true;V.crackAt=V.beat}
- const open=V.cracked&&S.sure>8?ease(0,.4,V.beat-V.crackAt)*(1-ease(1.5,4,V.beat-V.crackAt)):0;V.crack=open;if(V.cracked&&V.beat-V.crackAt>4)V.cracked=false;
+ const open=V.cracked?ease(0,.4,V.beat-V.crackAt)*(1-ease(1.5,4,V.beat-V.crackAt)):0;V.crack=open;if(V.cracked&&V.beat-V.crackAt>4)V.cracked=false;
  // Ribbons turn round after two bars, slowly and without a jump.
  V.way=canopyGo(V.way,Math.floor(n)%2?-1:1,db*1.4);V.turn+=db*V.way/slow;
- const F=C.fx;for(const id of [F.from,F.to])if(voiced(id)&&V.entered[id]===undefined)V.entered[id]=V.beat;for(const id in V.entered)if(+id!==F.from&&+id!==F.to)delete V.entered[id];
+ const F=C.fx;for(const id of [F.from,F.to])if(voiced(id)&&V.entered[id]===undefined){V.entered[id]=V.beat;if(id===VOICE.hole)V.holeAt=V.calm}for(const id in V.entered)if(+id!==F.from&&+id!==F.to)delete V.entered[id];
  V.spin+=db*(.05+.12*ease(0,6,voiceHole(V)));
+ const lit={};if(C.stage)for(const id of new Set([F.from,F.to]))if(voiced(id)){const raw=voiceBlock(id,C,C.stage),old=V.lit[id];lit[id]=old?old.map((v,i)=>i%2?canopyGo(v,raw[4*i],db*6):Math.min(raw[4*i],v+4*db)):raw.filter((_,i)=>i%4===0)}V.lit=lit;
 }
-/** How long the black hole has been closing. By hand it closes anew every sixteen beats; in a build it waits, for as long as the build does. */
-const voiceHole=V=>V.state==='build'?V.since.build:(V.beat-(V.entered[VOICE.hole]??V.beat))/V.slow%16;
+/** How long the black hole has been closing. By hand it closes anew every sixteen beats; in a build it waits, for as long as the build does, and melts when nothing follows. */
+const voiceShut=V=>V.state==='build'||V.since.over<3,voiceHole=V=>voiceShut(V)?V.since.build:(V.calm-V.holeAt)%16;
 /**
  * What each object does in an effect, eight numbers each: act (how much, how far in beats, two of the effect's own) and more.
  *  siphon, wind  act: how much, age, the angle of the wind or the rib a drop begins on, kind (0 drop, 1 wind) + 2 × fan (0 all, 1 and 2 the halves) + 8 × first rib. more: age and strength of two accents
@@ -1585,23 +1589,23 @@ function voiceBlock(id,C,stage){
   // One look leads for eight beats and hands on to the next. The others answer weakly, each at its own time.
   [...crew,...others].forEach((o,k)=>{const first=o===lead,late=.7+.45*k,open=first?.34*(1-.8*V.tension)+.5*V.crack:.10*(1-V.tension);put(o,[Math.max(first?1:crew.includes(o)?.34*ease(late,late+1.5,age):.2,.6*seen),age,V.tension,+first,open,sits(o),V.crack*first,0])})
  }else if(id===VOICE.temple){
-  if(sure<9){[...crew,...others].forEach(o=>{const k=Math.abs(crew.indexOf(crew.includes(o)?o:near(o))-crew.indexOf(lead)),late=k===0?0:k<m-1||m===2?.5:1,t=sure-late;put(o,[t<0?0:1,t,k%2?-1:1,ease(1.8-late,6-late,t),base(o),.4])})}
+  if(V.after){[...crew,...others].forEach(o=>{const k=Math.abs(crew.indexOf(crew.includes(o)?o:near(o))-crew.indexOf(lead)),late=k===0?0:k<m-1||m===2?.5:1,t=sure-late;put(o,[t<0?0:1,t,k%2?-1:1,ease(1.8-late,6-late,t),base(o),.4])})}
   // By hand one opens, the next answers half a beat later, and both close into a vein. Nothing here is a drop.
   else for(const o of [...crew,...others]){const k=o===lead?0:o===reply?.5:near(o)===reply&&!crew.includes(o)?1:-1;if(k<0){put(o,[.6*seen,3,1,0,base(o),.4]);continue}const t=a-k;put(o,[(k?.5:1)*soft*(1-ease(7,8,a)),t,k===.5?-1:1,ease(3.6,6.2,t),base(o),.4])}
  }else if(id===VOICE.hole){
-  const age=voiceHole(V),hand=V.state!=='build'?1-ease(14,16,age):1,back=sure<6?sure:-1,melt=V.state==='build'||V.state===''||V.state==='groove'||back>=0?1:1-ease(0,3,V.since.break-Math.max(0,V.since.break-3));
-  const at=crew[V.state==='build'?Math.floor(m/2):Math.floor((V.beat-(V.entered[id]??V.beat))/V.slow/16)%m];
-  for(const o of [...crew,...others]){const k=crew.indexOf(crew.includes(o)?o:near(o)),d=Math.abs(k-crew.indexOf(at));put(o,back>=0?[d===0?1:.7,age,V.spin,+(o===at),Math.max(0,back-(d?1.4+.5*(d-1):0)),d,0,0]:[(o===at?1:.35*(1-ease(1,5,age)))*hand*(back<0?melt:1),age,V.spin,+(o===at),-1,d,0,0])}
+  const age=voiceHole(V),shut=voiceShut(V),hand=shut?1-ease(0,3,V.state==='build'?0:V.since.over):1-ease(14,16,age),back=V.after?sure:-1;
+  const at=crew[shut||back>=0?Math.floor(m/2):Math.floor((V.calm-V.holeAt)/16)%m];
+  for(const o of [...crew,...others]){const k=crew.indexOf(crew.includes(o)?o:near(o)),d=Math.abs(k-crew.indexOf(at));put(o,back>=0?[d===0?1:.7,age,V.spin,+(o===at),Math.max(0,back-(d?1.4+.5*(d-1):0)),d,0,0]:[Math.max((o===at?1:.35*(1-ease(1,5,age)))*hand,.5*seen),age,V.spin,+(o===at),-1,d,0,0])}
  }else if(id===VOICE.dna){
   for(const o of [...crew,...others]){const k=o===lead?1:o===reply?.5:!crew.includes(o)&&near(o)===reply?.3:0;put(o,[Math.max(k*soft*(alone?1:ease(0,.8,a)*(1-ease(7.3,8,a))),all*.7),V.turn,V.way,a])}
  }else if(id===VOICE.poly){
   // Three, four and five beats. Only the clock of the whole show counts them, so nothing begins anew at a bar; after sixty beats they meet.
-  const t=V.beat/V.slow,p=k=>t/k%1,met=1-ease(.35,.75,t%60),many=crew.length;
+  const t=V.calm,p=k=>t/k%1,met=1-ease(.35,.75,t%60),many=crew.length;
   for(const o of [...crew,...others]){const c=crew.includes(o)?o:near(o),k=many===2?crew.indexOf(c)*2:many<2?1:Math.round(2*crew.indexOf(c)/(many-1));put(o,[(crew.includes(o)?1:.5)*soft,p(3+k),k,t<60&&t<1?0:met,p(3),p(4),p(5),+(many<2)])}
  }else if(id===VOICE.own){
   // One owner at a time. It looks at the next, whose leaf tip takes the colour, and half a beat later its eye.
   const step=6/Math.max(1,m-1),line=side?[...crew].reverse():crew,end=1-ease(7,8,a);
-  line.forEach((o,k)=>{const got=k?step*k-.6:-1,t=a-got,next=line[k+1]??line[k-1]??o,keep=k<m-1?1-.6*ease(step*(k+1),step*(k+1)+1,a):1,mine=ease(0,.9,t)*end*keep,sends=k<m-1&&a>=step*k-.1&&a<step*(k+1);put(o,[.5+.5*mine,mine,Math.min(t,9),Math.atan2(next.y-o.y,next.x-o.x+1e-6),+sends,.3,0,0])});
+  line.forEach((o,k)=>{const got=k?step*k-.6:0,t=a-got,next=line[k+1]??line[k-1]??o,keep=k<m-1?1-.6*ease(step*(k+1),step*(k+1)+1,a):1,mine=ease(0,.9,t)*end*keep,sends=k<m-1&&a>=step*k-.1&&a<step*(k+1);put(o,[.5+.5*mine,mine,Math.min(t,9),Math.atan2(next.y-o.y,next.x-o.x+1e-6),+sends,.3,0,0])});
   for(const o of others)put(o,[.35,0,0,0,0,0,0,0])
  }
  return out
@@ -1611,20 +1615,21 @@ function voiceEye(C,n){
  const F=C.fx,id=F.to,V=C.voice,g=voiced(id)?ease(0,1,F.fade):0,none={lid:1,light:1,gaze:null,green:0};if(!g||id!==VOICE.minds&&id!==VOICE.own||!C.stage)return none;
  const crew=voiceCrew(C.stage,C.solo);if(!crew.length)return none;const {lead,reply,side}=voiceRoles(crew,V.n),a=V.g-8*Math.floor(V.g/8),me=crew.find(o=>o.i===n.i),mix=(v)=>1+(v-1)*g;
  if(id===VOICE.minds){const first=me===lead;return {lid:mix(first?Math.max(.16,.62*(1-.8*V.tension)+.5*V.crack):.34*(1-.6*V.tension)),light:mix(first?1:.4),gaze:!first?null:a>5.5?[960,1100]:a>3.5&&reply!==lead?[reply.x,reply.y]:null,green:0}}
- const line=side?[...crew].reverse():crew,k=line.indexOf(me),m=line.length,step=6/Math.max(1,m-1),got=k>0?step*k-.6:-1,next=line[k+1]??line[k-1];
+ const line=side?[...crew].reverse():crew,k=line.indexOf(me),m=line.length,step=6/Math.max(1,m-1),got=k>0?step*k-.6:0,next=line[k+1]??line[k-1];
  return {lid:1,light:1,gaze:a>6.4||!next?[960,1100]:k>=0&&a>=step*k-.6?[next.x,next.y]:null,green:k<0?0:g*ease(.5,.9,a-got)*(1-ease(7,8,a))}
 }
 /** The numbers of the voices for a frame. A map the show has not seen yet gets the picture of a fourth beat. */
 function voiceNumbers(a,C,bound){
- let D=C,stage=C.stage;if(C.bound!==bound||!stage){D={...C,voice:{...newVoice(),g:2.6,beat:4.6},solo:-1,focus:null,nodes:[],stage:null};stage=voiceStage(bound,bound.g)}
- const V=D.voice,F=C.fx;if(voiced(F.from))a.set(voiceBlock(F.from,D,stage),PALM_VOICE);if(voiced(F.to))a.set(F.to===F.from?a.subarray(PALM_VOICE,PALM_VOICE+96):voiceBlock(F.to,D,stage),PALM_VOICE+96);
+ let D=C,stage=C.stage;if(C.bound!==bound||!stage){D={...C,voice:{...newVoice(),g:2.6,beat:4.6,calm:4.6},solo:-1,focus:null,nodes:[],stage:null};stage=voiceStage(bound,bound.g)}
+ const V=D.voice,F=C.fx,of=id=>{const b=voiceBlock(id,D,stage),lit=D===C&&V.lit[id];if(lit)for(let i=0;i<12;i++){b[8*i]=lit[2*i];if(id===VOICE.minds)b[8*i+4]=lit[2*i+1]}return b};
+ if(voiced(F.from))a.set(of(F.from),PALM_VOICE);if(voiced(F.to))a.set(F.to===F.from?a.subarray(PALM_VOICE,PALM_VOICE+96):of(F.to),PALM_VOICE+96);
  for(const o of stage)a.set([o.x,o.y,o.size,0],PALM_OWN+4*o.i);
  a.set([V.squeeze,.8+.45*Math.min(1,V.bass),V.beat%4096,V.sparse,V.accents.length,V.tension,0,0],PALM_EAR)
 }
 /** The effect that fits the music, for “With the music”: a groove has its looks in turn, a break and a build theirs, and only a return that is certain opens the temple. */
 const VOICE_GROOVE=[16,21,16,22,17,16,23];
 function voiceStory(C,show,f){
- const V=C.voice,F=C.fx,S=f.confirmed?{...V.since,sure:0}:V.since,to=(n,takes)=>{if(F.target!==n){F.target=n;F.story=takes}};
+ const V=C.voice,F=C.fx,S=f.confirmed&&!C.hold.light?{...V.since,sure:0}:V.since,to=(n,takes)=>{if(F.target!==n){F.target=n;F.story=takes}};
  if(S.sure<7){to(F.target===VOICE.hole&&S.sure<6?VOICE.hole:VOICE.temple,.25);return}
  if(f.mood==='break'||f.mood==='build'||f.mood==='return'&&(F.target===VOICE.minds||F.target===VOICE.hole)){
   // Every other build falls into the black hole. The first kick back changes nothing here.
@@ -5733,7 +5738,7 @@ function palmFrame(db,dt){
  if(palmCue&&!autoWaits()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||autoWaits());
- canopyStep(canopyNow,canopy,{db,dt,kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0});
+ canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0});
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
  canopyNow.shut=nye.run==='midnight'?nyeLids(nye.t):0;
  if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)

@@ -37,7 +37,7 @@ test("one crown leads, one answers at about half its light, the others are dark;
 
 test("the clock of the gestures follows the show at every tempo, never jumps, and takes two beats for one from 172 BPM on", () => {
   for (const bpm of [130, 150, 175, 200]) {
-    const [C, b] = start(3, V.siphon); let last = 0; const g = [];
+    const [C, b] = start(3, V.siphon); let last = -1e-9; const g = [];
     play(C, b, show(), 96, bpm, undefined, (C) => { const d = C.voice.g - last; assert.ok(d > 0 && d < 2 * bpm / 3600, `${bpm}: ${d}`); last = C.voice.g; g.push(last); });
     const slow = bpm > 170 ? 2 : 1; assert.ok(Math.abs((C.voice.g - C.at / slow + 804) % 8 - 4) < .06, `${bpm}: ${C.voice.g} at ${C.at}`);
     // Somebody taps the first beat anew: it leans there in a few beats, and no path is thrown back.
@@ -95,6 +95,43 @@ test("with the music: no input, a lost one or noise never shows a return, and a 
   let v = block(C, V.hole); assert.ok(v.every((q) => q[4] === -1) && v.filter((q) => q[0] > .5).length === 1);
   const spin = C.voice.spin; play(C, b, o, 20, 150, () => ({ mood: "build", kick: 0, tension: .7 })); assert.ok(C.voice.spin > spin + 1 && block(C, V.hole).some((q) => q[0] > .5), "a long build keeps it turning");
   const t = C.at; play(C, b, o, 2, 150, (k) => ({ mood: "return", confirmed: k === t })); assert.equal(C.fx.target, V.hole); assert.ok(block(C, V.hole).every((q) => q[4] >= 0));
+});
+
+/** The numbers of a frame, as the renderers get them: how much each object does, in both effects of a cross-fade, by how far each has come in. */
+const light = (C, b) => { const a = new Float32Array(S.PALM_NUMBERS); S.canopyNumbers(a, C, b, show(), 1); const w = [1 - a[122], a[122]]; return b.objects.map((o) => w[0] * (a[120] > 15 ? a[S.PALM_VOICE + 8 * o.i] : 0) + w[1] * (a[121] > 15 ? a[S.PALM_VOICE + 96 + 8 * o.i] : 0)); };
+test("a show that begins at any beat, and a first beat tapped anew at any moment, never runs backwards, never races and never fails", () => {
+  for (const n of [1, 2, 3, 4, 5, 7]) for (const bpm of [130, 174]) for (let from = 0; from < 16; from += .7) {
+    const [C, b] = start(n, V.siphon); C.at = 100.3 + from; let last = null; const look = (C) => { if (last !== null) { const d = (C.voice.g - last) / (bpm / 3600 / C.voice.slow); assert.ok(d > .39 && d < 1.81, `${bpm} from ${from}: ${d}`); } last = C.voice.g; block(C); };
+    play(C, b, show(), 6, bpm, undefined, look); const off = from; play(C, b, show(), 10, bpm, (k) => ({ at: k - C.at + off * .5 }), look);
+  }
+});
+test("after a drop nothing flashes up again: by hand and with the music the light of the temple and of the black hole goes on evenly, and neither stays dark", () => {
+  for (const id of [V.temple, V.hole, V.minds, V.own, V.siphon]) for (const auto of [false, true]) {
+    const [C, b] = start(3, id), o = show({ auto, set: "story", bars: 64 }); play(C, b, o, 20.3, 150); play(C, b, o, 9, 150, break_()); play(C, b, o, 10, 150, () => ({ mood: "build", kick: 0, tension: .6 }));
+    const t = C.at; let was = null, dark = 0, most = 0; const db = 150 / 3600;
+    play(C, b, o, 60, 150, (k) => ({ mood: k < t + 8 ? "return" : "groove", confirmed: k >= t + 2 && k < t + 2 + db * .99 }), (C, k) => {
+      const l = light(C, b); if (was) l.forEach((v, i) => assert.ok(v - was[i] < .3, `${S.canopyEffects[id]}${auto ? " in the story" : ""}, ${(k - t).toFixed(2)} beats after: ${was[i]} to ${v}`)); was = l;
+      dark = Math.max(...l) < .02 ? dark + db : 0; most = Math.max(most, dark);
+    });
+    assert.ok(most < 2.1, `${S.canopyEffects[id]} ${auto}: dark for ${most}`);
+  }
+  const [C, b] = start(3, V.temple); play(C, b, show(), 20, 150); const t = C.at; play(C, b, show(), 8.8, 150, (k) => ({ confirmed: k === t })); const vein = () => block(C, V.temple)[1][3]; assert.ok(vein() > .95);
+  S.canopyPick(C, 1); let low = 1; play(C, b, show(), 1.9, 150, undefined, () => { low = Math.min(low, vein()); }); assert.ok(low > .95, "it goes as the vein it was");
+});
+test("the black hole by hand has light whatever the music does; a build that ends without a return melts over three beats", () => {
+  for (const mood of ["ambient", "break", "return", "groove", ""]) { const [C, b] = start(3, V.hole); let dark = 0; play(C, b, show(), 6, 150, break_()); play(C, b, show(), 40, 150, () => ({ mood, heard: !!mood }), (C) => { dark = Math.max(...light(C, b)) < .02 ? dark + 1 : 0; assert.ok(dark < 50, `${mood}: dark`); }); }
+  const [C, b] = start(3, V.hole); play(C, b, show(), 12, 150, () => ({ mood: "build", kick: 0 })); const l = []; play(C, b, show(), 3, 150, () => ({ mood: "return" }), (C) => l.push(Math.max(...light(C, b)))); assert.ok(l[0] > .9 && l[35] < .7 && l[35] > .3 && l.every((v, i) => !i || v <= l[i - 1] + .01), String([l[0], l[35], l.at(-1)]));
+});
+test("light that is held stays where it is through a certain drop, and lets go at the next phrase", () => {
+  for (const id of [V.siphon, V.dna, V.temple]) {
+    const [C, b] = start(5, id), o = show({ auto: id === V.siphon, set: "story", bars: 128 }); play(C, b, o, 18, 150); C.hold.light = true; const t = C.at, n = C.voice.n;
+    play(C, b, o, 7, 150, (k) => ({ confirmed: k === t, mood: "groove" }), (C) => { assert.notEqual(C.fx.target === V.temple && id !== V.temple, true); if (id !== V.temple) assert.ok(powers(C, id).filter((p) => p > 0).length <= 2); });
+    assert.ok(C.voice.since.sure > 20); C.hold.light = false; play(C, b, o, .5, 150); assert.equal(C.voice.n, n); play(C, b, o, 8, 150); assert.notEqual(C.voice.n, n);
+  }
+});
+test("at a fast tempo a high tone on the beat is no accent between beats, and the tempo that crosses 172 moves no phase", () => {
+  const [C, b] = start(3, V.siphon); play(C, b, show(), 64, 180, (k) => ({ high: .1 + .8 * Math.exp(-14 * (k % 1)) }), (C) => assert.equal(C.voice.accents.length, 0));
+  const [D, d] = start(3, V.poly); play(D, d, show(), 203, 170); const was = block(D).map((q) => q[1]); play(D, d, show(), .06, 173); block(D).forEach((q, i) => { const e = Math.abs(q[1] - was[i]); assert.ok(Math.min(e, 1 - e) < .05, `${was[i]} to ${q[1]}`); });
 });
 
 test("three, four and five beats meet after sixty, and no bar line, drop or break begins them anew", () => {
