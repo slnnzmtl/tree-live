@@ -174,7 +174,8 @@ const heads=[...document.querySelectorAll('.dtabs [data-pane]')];
 const paneOpen=id=>!$(id).hidden;
 function showPane(id){
  for(const b of heads){const on=b.dataset.pane===id;b.setAttribute('aria-selected',on);$(b.dataset.pane).hidden=!on}
- try{localStorage.setItem('treelive2.panes',JSON.stringify([id]))}catch{}
+ // The palms have fewer tabs: which one is open there says nothing about a tree.
+ if(!air.table)try{localStorage.setItem('treelive2.panes',JSON.stringify([id]))}catch{}
 }
 // A pad of one layer brings up that layer's tab in place of the other layer's.
 function swapPane(from,to){if(paneOpen(from))showPane(to)}
@@ -349,7 +350,7 @@ function fft(dt){
 // The title and the dot of each tab, the “auto” marks on sliders a motion lane is driving, and the list of who listens to sound.
 function kinds(n){return n+(n===1?' circle':' circles')}
 const listenRows=[['Tree','treePane'],['Background','backPane'],['Impulse on bass','fxPane'],['Strobe on bass','fxPane'],['Creature','fxPane']].map(([name,pane])=>{
- const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);
+ const b=document.createElement('button'),n=document.createElement('span'),st=document.createElement('span');n.textContent=name;b.append(n,st);b.classList.toggle('treeOnly',name==='Tree');
  b.onclick=()=>{showPane(pane);b.blur()};$('listeners').append(b);return st
 });
 let sumKey='';
@@ -362,7 +363,7 @@ function summaries(){
  set('backPane',bAny&&back.on,!back.on?'layer off':backNames[back.mode]+' · auto '+(!bAny?'off':a.profile<0?'no program':backPrograms[a.profile][0]));
  set('fxPane',flash,flash?'strobe on':hit?'impulse every '+hit:bassHit?'impulse on bass':'impulse and strobe');
  set('soundPane',ok,src?'input listening':demo?'demo':'input off');
- set('outPane',false,kinds(orbs.count)+' · vignette '+num('vignette')+'%');
+ set('outPane',false,(kitOn()?'':kinds(orbs.count)+' · ')+'vignette '+num('vignette')+'%');
  active('strobeF',strobeHold);
  $('tNoSound').hidden=!tSnd||ok;$('bNoSound').hidden=!back.snd||ok;
  // The sound switch in the time strip gets a dashed line when something waits for bass and no input is on.

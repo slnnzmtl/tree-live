@@ -22,8 +22,8 @@ function canopyScore(zone,t,mode){
 }
 /** How much of it is dark: 0 leaves every crown lit, 70 is the score as it is written, 100 cuts deeper, and the crowns are out for longer. */
 function canopyDark(v,dark){const d=dark/100;if(d<=.7)return canopyMix(1,v,d/.7);const cut=(d-.7)/.3*.5;return Math.max(0,(v-cut)/(1-cut))}
-/** fx.hand: for so many beats the music takes nothing away that somebody chose. The effect somebody chose. It stays, and comes in within two beats, or four when another change had just begun. */
-function canopyPick(C,n){C.fx.target=n;C.fx.age=0;C.fx.takes=Math.min(2,C.fx.takes)}
+/** fx.hand: for so many beats the music takes nothing away that somebody chose. The effect somebody chose. It stays, and comes in within two beats, soon: with Auto too, or four when another change had just begun. */
+function canopyPick(C,n){C.fx.target=n;C.fx.soon=n!==C.fx.to;C.fx.age=0;C.fx.takes=Math.min(2,C.fx.takes)}
 /** A zone alone for eight beats; the same again ends it. */
 function canopySolo(C,zone){C.solo=C.solo===zone?-1:zone;C.soloAt=C.beat;C.focus=null}
 function canopyFocus(C,at=[960,1030]){C.focus=at;C.focusAt=C.beat;C.solo=-1}
@@ -33,7 +33,7 @@ function canopyStep(C,show,f){
  if(!C.hold.light)C.score+=db*(f.quiet?.5:1);
  if(show.auto)F.age+=db;const story=show.auto&&!f.held&&show.set==='story'&&!(F.hand>0);F.hand=show.auto?Math.max(0,(F.hand??0)-db):0;if(story)voiceStory(C,show,f);
  if(show.auto&&!f.held&&canopySets[show.set].length&&show.set!=='story'&&F.age>=show.bars){const l=canopySets[show.set];F.target=l[(l.indexOf(F.target)+1)%l.length];F.age=0}
- if(F.fade>=1&&F.to!==F.target){F.from=F.to;F.to=F.target;F.fade=0;F.takes=story?F.story??4:show.auto?8:2}
+ if(F.fade>=1&&F.to!==F.target){F.from=F.to;F.to=F.target;F.fade=0;F.takes=F.soon?2:story?F.story??4:show.auto?8:2;F.soon=false}
  F.fade=Math.min(1,F.fade+db/F.takes);if(F.fade===1)F.from=F.to;
  F.kick=canopyGo(F.kick,f.kick,db*(f.kick>F.kick?10:3));F.high=canopyGo(F.high,f.high,db*5);F.energy=canopyGo(F.energy,f.energy*(1-.55*f.rest),db*1.1);
  C.hint=canopyGo(C.hint,f.coming,db*2);

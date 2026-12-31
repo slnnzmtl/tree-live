@@ -151,7 +151,7 @@ Where it stands, where it looks and what a hand is doing with it are never saved
 
 ### `grove`
 
-Optional: the palm show of Tree Live. `on` is `true` or `false`; `look` is `auto`, `sap`, `helix`, `canopy` or `rest`. Left out while it is off and on `auto`, and a file without it opens with the palm show off: no project turns it on by being a project of palms. Palm Live does not use it and keeps it. An older version opens the file without it and drops it when it saves. The queues of `tree` and `background` hold no looks of the palms.
+Optional: the palm show of Tree Live. `on` is `true` or `false`; `look` is `auto`, `sap`, `helix`, `canopy` or `rest`. Palms light in every project with a `player`, whatever `on` says or when the field is missing; Tree Live writes `true` there, for older versions. A project without a `player` has no such field. Palm Live does not use it and keeps it. An older version opens the file without it and drops it when it saves. The queues of `tree` hold no looks of the palms and are not played in a project of palms; that of `background` is.
 
 ### `canopy`
 
@@ -160,10 +160,12 @@ Optional: the canopy show, left out while it is as the program starts it. The ve
 | Field | Value |
 |---|---|
 | `effect` | 0 to 23: Original, Acid Scales, Deep Tide, Cinders, Twin Snakes, Prism Fan, Eclipse, Spectrum, Shockwave, Voltage, Lotus, Crystal, Vortex, Op Spiral, Oil Slick, Third Eye, Acid Siphon, Ghost Wind, Five Minds, Folding Temple, Black Hole, DNA Revolution, Polyrhythm, Possession |
-| `auto`, `set`, `bars`, `rate` | whether the effects take turns, from `story` (with the music), `rave`, `roots` or `both`, every 32, 64 or 128 beats, at 0.5, 1 or 1.5 times the speed |
+| `auto`, `set`, `bars`, `rate` | whether the effects take turns, from `story` (with the music), `rave` (over the stage), `roots` (along the leaves) or `both`, every 32, 64 or 128 beats, at 0.5, 1 or 1.5 times the speed |
 | `mode` | how the crowns take turns: `chase`, `tide` or `steady` |
 | `cast` | the creatures of the crowns: `all`, `trio` (not on small crowns) or `off` |
 | `sway`, `drift`, `size`, `dark` | movement of the leaves 0 to 140, drift of the colours 0 to 100, size of the creatures 60 to 130, how much stays dark 0 to 100 |
+| `steps` | optional: the sequence, 1 to 64 of `effect` (0 to 23), `look` (as in `grove`, for `effect` 0), `bars` (2, 4, 8, 16 or 32), `solo` (0, 1 or 2 from left to right, or `null`), `focus` (`true` or `false`) and `cast` (as above, or `null`: as it is). Left out while there are none |
+| `queue` | optional: `true` when Auto plays the `steps`. `set` is `story` then, for a version that knows no steps: it opens the file without them |
 
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
 

@@ -22,10 +22,10 @@ const pick = (n) => page.eval(`pickWhole(m.groups.find(s=>s.n===${JSON.stringify
 
 test("a palm project opens applied, with its tools, and a tree keeps its own", async () => {
   await fresh();
-  assert.deepEqual(await page.eval("[!!worker,hasDraft(),outMode,palmOn,document.body.classList.contains('palms'),$('outAlign').hidden,getComputedStyle($('drawTrunk')).display==='none'||!$('drawTrunk').offsetParent,!!$('palmDrawLeaf').offsetParent]"), [true, false, "program", false, true, false, true, true]);
+  assert.deepEqual(await page.eval("[!!worker,hasDraft(),outMode,syphon,document.body.classList.contains('palms'),$('outAlign').hidden,getComputedStyle($('drawTrunk')).display==='none'||!$('drawTrunk').offsetParent,!!$('palmDrawLeaf').offsetParent]"), [true, false, "program", false, true, false, true, true]);
   await whole();
   await page.eval("showProject(newProject('Tree'),null,false);setEditing(true);setStep(3);0");
-  assert.deepEqual(await page.eval("[palms,$('outAlign').hidden,!!$('drawTrunk').offsetParent,!!$('palmDrawLeaf').offsetParent,$('palmBar').hidden]"), [null, true, true, false, true]);
+  assert.deepEqual(await page.eval("[palms,$('outAlign').hidden,!!$('drawTrunk').offsetParent,!!$('palmDrawLeaf').offsetParent,document.body.classList.contains('kit-palm')]"), [null, true, true, false, false]);
 });
 
 test("a leaf moves by hand in the draft only; Undo, Redo, Discard and Apply take the table along", async () => {
@@ -326,6 +326,7 @@ test("a palm gets its zone, light, creature and character in Map, in the draft o
   await choose("cvRig", "none"); await choose("cvZone", ""); await choose("cvCharacter", "");
   assert.equal(await canopy("wc"), null, "nothing is left to write");
   assert.equal(await both(), was);
+  await page.until("!$('dropDraft').disabled");
   await page.eval("$('dropDraft').click();0");
   assert.equal((await canopy("wc")).rig, "watcher");
 });

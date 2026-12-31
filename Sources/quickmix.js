@@ -1,5 +1,5 @@
 // Quick Mix as this computer wants it: any slider of Details can be pinned to it, in any order. A slider is moved, never copied, so there is one of each. The master brightness is always the first.
-const MIX=['gain','backGain','speed','hue','fade','pulse'],mixBars=new Map(sliderBars.filter(b=>!['master','creMenuSize'].includes(b.s.id)).map(b=>[b.s.id,b.s.closest('.sl')]));
+const MIX=['gain','backGain','speed','hue','fade','pulse'],mixBars=new Map(sliderBars.filter(b=>!['master','creMenuSize'].includes(b.s.id)&&!b.s.closest('#kitPanel')).map(b=>[b.s.id,b.s.closest('.sl')]));
 // Where a slider goes when it is not pinned: its own place in Details, or, for those that start in Quick Mix, a block at the top of the tab they belong to.
 const mixTab={gain:'treePane',speed:'treePane',hue:'treePane',fade:'treePane',backGain:'backPane',pulse:'soundPane'},mixHome={},mixBox=document.querySelector('.quick .look');
 for(const pane of new Set(Object.values(mixTab))){const b=document.createElement('div');b.className='blk';b.hidden=true;$(pane).prepend(b);mixHome[pane]=b}

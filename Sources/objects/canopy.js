@@ -3,7 +3,7 @@ const CANOPY_ZONES=['Left','Centre','Right'],canopyUp=()=>palmsUp()&&!holding();
 function canopyZone(z){if(canopyUp()){canopySolo(canopyNow,z);canopyShow()}}
 function canopyMeet(at){if(canopyUp()){if(canopyNow.focus&&!at)canopyNow.focus=null;else canopyFocus(canopyNow,at);canopyShow()}}
 /** The creatures of the crowns and the one that goes over all of them take turns. */
-function canopyCast(v){canopy.cast=v;if(v!=='off'&&cre.on)creSet({on:false});canopyShow()}
+function canopyCast(v){canopy.cast=v;if(kitFile)kitFile.cast=v;if(v!=='off'&&cre.on)creSet({on:false});canopyShow()}
 /** The keys of Live. True when it was one of them. */
 function canopyKey(e){
  if(e.shiftKey||!canopyUp()||bankEdit||document.body.classList.contains('mixing')||e.target?.isContentEditable||document.querySelector('dialog[open]'))return false;const z=['KeyZ','KeyX','KeyV'].indexOf(e.code);
@@ -11,7 +11,7 @@ function canopyKey(e){
  e.preventDefault();return true
 }
 function canopyShow(){
- const on=!!air.table&&palmOn,N=canopyNow,lost=on&&mapData?.grove?boundFaults(mapData,air.table.palms):[],key=JSON.stringify([on,canopy,palmPower,N.fx.target,N.solo,!!N.focus,N.hold,holding(),lost.length]);if(key===canopyAs)return;canopyAs=key;if(!on)return;
+ const on=palmsUp(),N=canopyNow,lost=on&&mapData?.grove?boundFaults(mapData,air.table.palms):[],key=JSON.stringify([on,canopy,palmPower,N.fx.target,N.solo,!!N.focus,N.hold,holding(),lost.length]);if(key===canopyAs)return;canopyAs=key;if(!on)return;
  $('kitFault').hidden=!lost.length;$('kitFault').textContent='⚠ '+lost.length;$('kitFault').title=lost.map(f=>f.text).join('\n');
  for(const m of canopyModes){active('cnM-'+m,canopy.mode===m);$('cnM-'+m).setAttribute('aria-pressed',canopy.mode===m)}
  for(const c of canopyCasts){active('cnC-'+c,canopy.cast===c);$('cnC-'+c).setAttribute('aria-pressed',canopy.cast===c)}

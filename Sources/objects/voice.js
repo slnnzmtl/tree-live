@@ -4,7 +4,7 @@ const VOICE={siphon:16,wind:17,minds:18,temple:19,hole:20,dna:21,poly:22,own:23}
 // The numbers of a frame: two blocks, for the effect that goes and the one that comes, with eight for each object, see voiceBlock; then what is heard, and for each object the middle of its own crown and its size: in these looks no crown borrows the middle of another.
 const PALM_VOICE=788,PALM_EAR=980,PALM_OWN=988;
 /** g: the clock of the gestures; at 172 BPM and above it runs at half speed (slow 2). accents: the two strongest of the high tones between the beats of the bar that calls, [place in the bar, strength]. calm: the beats, counted at half speed while slow is 2. since: beats since a break, since a build began, since it was over and since the last return that is certain; after: what follows that return has the stage until the next phrase. lit: how much each object does, by effect, which rises within a quarter of a beat: no change of roles flashes. crack: how far the first kick has opened the one eye. */
-const newVoice=()=>({g:null,beat:0,calm:0,slow:1,n:0,phrase:0,after:false,lit:{},squeeze:0,pressed:9,bass:.5,floor:0,high:0,accents:[],was:[],kick:0,since:{break:99,build:99,over:99,sure:99},state:'',tension:0,crack:0,cracked:false,sparse:0,turn:0,way:1,spin:0,entered:{},holeAt:0,story:0,storyAt:0,near:1});
+const newVoice=()=>({g:null,beat:0,calm:0,slow:1,n:0,phrase:0,after:false,lit:{},squeeze:0,pressed:9,bass:.5,floor:0,high:0,accents:[],was:[],kick:0,tick:0,since:{break:99,build:99,over:99,sure:99},state:'',tension:0,crack:0,cracked:false,sparse:0,turn:0,way:1,spin:0,entered:{},holeAt:0,story:0,storyAt:0,near:1});
 const voiced=id=>id>=VOICE_FROM;
 /** What the looks want to know of a map, once: for each object whether it has a crown and a trunk, and its ribs with their tips, in pixels. */
 const voiceStages=new WeakMap;
@@ -37,7 +37,7 @@ function voiceFacing(o,from){
  let tip=[from.x,from.y];if(o===from)tip=[o.x-1,o.y];else if(o.ribs.length){let best=1e9;for(const r of o.ribs){const d=Math.hypot(r.tip[0]-from.x,r.tip[1]-from.y);if(d<best){best=d;tip=r.tip}}}
  return Math.atan2(o.y-tip[1],o.x-tip[0]+1e-6)
 }
-/** One step, inside canopyStep. f as there, and: at (the beat of the show), bass, heard, mood ('' while nobody listens), tension. */
+/** One step, inside canopyStep. f as there, and: at (the beat of the show), bass, heard, mood ('' while nobody listens), tension, tick (a kick that nobody can be sure of yet: only what is local answers it). */
 function voiceStep(C,show,f,db){
  const V=C.voice,bpm=f.bpm??(f.dt>0?db/f.dt*60:120),slow=V.slow===2?bpm<168?1:2:bpm>=172?2:1;V.slow=slow;V.beat+=db;V.calm+=db/slow;
  // The clock of the gestures leans towards the beat of the show, also when somebody taps the first beat anew: it is late for a while, and never jumps.
@@ -45,7 +45,7 @@ function voiceStep(C,show,f,db){
  // Held light keeps its roles, and lets go of them where a phrase begins.
  const n=Math.floor(V.g/8),fresh=n!==V.phrase;V.phrase=n;if(fresh&&!C.hold.light)V.n=n;const a=V.g-8*n;
  // A kick squeezes at once, in 35 ms, and lets go in half a beat. Only the edge of one does.
- if(f.kick>.5&&V.kick<=.5&&f.kick-V.kick>.2)V.pressed=0;else V.pressed+=db;V.kick=f.kick;
+ if(f.kick>.5&&V.kick<=.5&&f.kick-V.kick>.2)V.pressed=0;else V.pressed+=db;V.kick=f.kick;const tried=(f.tick??0)>.5&&V.tick<=.5;V.tick=f.tick??0;
  const rise=.035*bpm/60;V.squeeze=V.pressed<rise?V.pressed/rise:1-ease(0,.55,V.pressed-rise);
  V.bass=canopyGo(V.bass,f.bass??.5,db*.5);V.sparse=canopyGo(V.sparse,+!!f.quiet,db*.5);
  // The room has a level of its own; what stands out of it between two beats of the bar that calls is remembered, as two numbers and no sound.
@@ -61,7 +61,7 @@ function voiceStep(C,show,f,db){
  V.tension=canopyGo(V.tension,f.tension??0,db*.8);if(f.confirmed&&!C.hold.light){S.sure=0;V.after=true}else if(V.after&&fresh&&S.sure>=9&&C.fx.fade>=1){V.after=false;V.holeAt=V.calm}
  // What is left of a build that nothing followed has melted: the hole by hand begins anew.
  if(S.over>=3&&S.over-db<3)V.holeAt=V.calm;
- if(V.pressed===0&&f.heard&&(low||st==='return')&&S.break>2&&S.sure>8&&!V.cracked){V.cracked=true;V.crackAt=V.beat}
+ if((V.pressed===0||tried)&&f.heard&&(low||st==='return')&&S.break>2&&S.sure>8&&!V.cracked){V.cracked=true;V.crackAt=V.beat}
  const open=V.cracked?ease(0,.4,V.beat-V.crackAt)*(1-ease(1.5,4,V.beat-V.crackAt)):0;V.crack=open;if(V.cracked&&V.beat-V.crackAt>4)V.cracked=false;
  // Ribbons turn round after two bars, slowly and without a jump.
  V.way=canopyGo(V.way,Math.floor(n)%2?-1:1,db*1.4);V.turn+=db*V.way/slow;

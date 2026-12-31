@@ -739,7 +739,9 @@ const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!
 // The canopy show: settings of the show and not of the place, so an older version may drop them, as it does the palm show.
 // steps: the sequence of the palm kit, left out while there is none. Each step: an effect, or a look of the palms with effect 0, for so many bars, and what it does with the crowns.
 const kitStepBars=[2,4,8,16,32],kitStepShape=fields({effect:whole(0,canopyEffects.length-1),look:oneOf(['auto','sap','helix','canopy','rest']),bars:oneOf(kitStepBars),solo:orNull(whole(0,2)),focus:yesNo,cast:orNull(oneOf(canopyCasts))});
-const canopyShowShape=more(fields({effect:whole(0,canopyEffects.length-1),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),{steps:listOf(kitStepShape,1,64)}),putCanopy=(show,v)=>{if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
+const canopyShowShape=more(fields({effect:whole(0,canopyEffects.length-1),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),{steps:listOf(kitStepShape,1,64),queue:yesNo}),putCanopy=(show,v)=>{
+ // The set “queue” has a field of its own: a version that knows no steps takes the file for damaged otherwise.
+ if(v?.set==='queue')v={...v,set:'story',queue:true};if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={

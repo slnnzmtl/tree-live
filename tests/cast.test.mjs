@@ -72,7 +72,7 @@ test("in the page: the creatures come with W, go with the frame, make way for th
   await page.eval(`requestAnimationFrame=()=>0;window.bindings=${JSON.stringify(table)};showProject(upgradeProject({...${GROVE},player:bindings}),null,false);0`);
   await page.until("air.map&&mapData===air.map&&!working");
   const steps = (beats, out = "0") => page.eval(`(()=>{let t=last||1000;$('tempo').value=120;for(let i=0;i<${beats}*30;i++){t+=1000/60;frame(t)}return ${out}})()`);
-  await page.eval("palmOn=true;$('syphon').click();0"); await page.until("syphon"); await steps(2);
+  await page.eval("$('syphon').click();0"); await page.until("syphon"); await steps(2);
   assert.equal(await page.eval("snapshot().version"), 4);
   await page.press("KeyW"); assert.deepEqual(await steps(4, "[castNow&&castNow[0],canopy.cast]"), [2, "all"]);
   assert.ok(await page.eval("(()=>{sending=false;sent.length=0;frame(last+16);return !!sent.find(m=>m.kind==='frame'&&m.cast)})()"));

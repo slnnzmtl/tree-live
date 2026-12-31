@@ -16,66 +16,41 @@ async function fresh(more = "{}") {
 /** Steps the page by so many beats at 120 BPM, 60 frames a second, and lets a test look at every frame. */
 const run = (beats, look = "0") => page.eval(`(()=>{const out=[];let t=last||1000;$('tempo').value=120;for(let i=0;i<${beats}*30;i++){t+=1000/60;frame(t);out.push(${look})}return out})()`);
 
-test("a palm project opens with its show at hand and nothing turned on", async () => {
+test("a palm project opens with its console and its light, and nothing goes out of the window", async () => {
   await fresh();
-  assert.deepEqual(await page.eval("[$('palmBar').hidden,palmOn,palmLevel,syphon,hasDraft(),outMode]"), [false, false, 0, false, false, "program"]);
-  assert.equal(await page.eval("'grove' in snapshot().show"), false, "nothing new in the file");
+  assert.deepEqual(await page.eval("[$('kitPanel').hidden,$('kitBank').hidden,palmsUp(),syphon,hasDraft(),outMode,canopy.auto]"), [false, false, true, false, false, "program", false]);
   assert.match(await page.eval("setEditing(true);setStep(3);draw();$('stepHint').textContent"), /^Drag a part/, "Map speaks of palms, not of branches");
-  await page.eval("setEditing(false);0");
-  await page.eval("$('palmOnBtn').click();0");
-  await run(3);
-  assert.deepEqual(await page.eval("[palmLevel,snapshot().show.grove,hasDraft()]"), [1, { on: true, look: "auto" }, false]);
+  await page.eval("setEditing(false);0"); await run(3);
+  assert.deepEqual(await page.eval("[palmLevel,snapshot().show.grove,snapshot().version,hasDraft()]"), [1, { on: true, look: "auto" }, 3, false]);
   await page.eval("$('palmPow').value=20;$('palmPow').oninput();0");
   assert.deepEqual(await page.eval("[palmPower,snapshot().player.intensity,hasDraft()]"), [20, 20, false], "the intensity is of the show, not of the map");
 });
 
-test("looks by hand hold, a cue waits for its 16 beats, and Auto goes on through all of them", async () => {
+test("a look by hand holds, Original goes on through all of them, and what is held still moves", async () => {
   await fresh();
-  await page.eval("palmOn=true;$('palmL-canopy').click();0");
+  const pad = (name) => page.eval(`kitPads[kitNames.indexOf(${JSON.stringify(name)})].click();0`);
+  await pad("Canopy");
   assert.deepEqual([...new Set(await run(140, "palmLookNow()"))], ["Canopy"]);
-  const beat = await page.eval("beat");
-  await page.eval("$('palmL-helix').dispatchEvent(new MouseEvent('click',{altKey:true}));0");
-  assert.equal(await page.eval("palmLook+palmCue"), "canopyhelix");
-  const at = await run(17, "[beat,palmLook]"), first = at.find(([, l]) => l === "helix")[0];
-  assert.ok(first > beat && first % 16 < .1, `${first}`);
-  await page.eval("$('palmL-auto').click();0");
-  assert.deepEqual(new Set(await run(150, "palmLookNow()")), new Set(["Sap", "Double helix", "Canopy", "Rest"]));
-  await page.eval("$('palmHoldBtn').click();0");
-  const held = await run(140, "palmLookNow()");
-  assert.equal(new Set(held).size, 1);
-  // Held, the light still moves.
   const fronts = await run(4, "[...palmNumbers(mapData,mapData.table,0,[0,0,0,1]).slice(48,52)][1]");
-  assert.ok(new Set(fronts.map((v) => v.toFixed(3))).size > 50);
+  assert.ok(new Set(fronts.map((v) => v.toFixed(3))).size > 50, "held, the light still moves");
+  await pad("Original");
+  assert.deepEqual(new Set(await run(150, "palmLookNow()")), new Set(["Sap", "Double helix", "Canopy", "Rest"]));
+  await pad("Rest"); assert.equal((await run(140, "palmLookNow()")).at(-1), "Rest");
 });
 
-test("Manual, Motion and Auto of the console speak for the palms too, and Palms alone brings back what it took", async () => {
-  await fresh();
-  await page.eval("palmOn=true;$('run-auto').click();0");
-  assert.deepEqual(await page.eval("[palmsRun(),runShown]"), [true, "auto"]);
-  await page.eval("$('run-motion').click();0");
-  assert.deepEqual(await page.eval("[palmsRun(),palmOn,runShown]"), [false, true, "motion"]);
-  await page.eval("$('palmL-auto').click();showRun();0");
-  assert.equal(await page.eval("runShown"), "custom");
-  await page.eval("back.on=false;parts.tree=true;parts.orbs=true;$('palmAlone').click();0");
-  assert.deepEqual(await page.eval("[parts.tree,parts.orbs,back.on]"), [false, false, false]);
-  // Blackout says what comes back, and that is the palm show and not nothing.
-  const dark = () => page.eval("(()=>{showLook();return $('darkName').textContent+' '+$('darkBack').textContent})()");
+test("Blackout says what comes back: the palm show by the name of its pad, in the small picture only", async () => {
+  await fresh(); await page.eval("kitPads[14].click();0"); await run(3);
   await page.eval("$('black').click();0");
-  assert.equal((await dark()).trim(), "the palm show");
-  assert.ok(await page.eval("(()=>{lookAt=0;const d=lookDue(1e9),n=palmNumbers(mapData,mapData.table,0,[0,0,0,1],1);return d.palm&&palmsUp()&&!outLevel(0)&&!palmNumbers(mapData,mapData.table,0,[0,0,0,1])[PALM_LEVEL]})()"), "it is in the small picture, and the output stays black");
-  await page.eval("$('palmAlone').click();0");
-  assert.match(await dark(), /^the palm show over /);
-  await page.eval("palmOn=false;0");
-  assert.doesNotMatch(await dark(), /palm/);
-  await page.eval("palmOn=true;$('black').click();0");
-  assert.deepEqual(await page.eval("[parts.tree,parts.orbs,back.on]"), [true, true, false]);
+  assert.equal(await page.eval("(()=>{showLook();return $('darkName').textContent.trim()})()"), await page.eval("kitNames[14]"));
+  assert.ok(await page.eval("(()=>{lookAt=0;const d=lookDue(1e9);return d.palm&&kitDark()[PALM_LEVEL]>0&&palmsUp()&&!outLevel(0)&&!palmNumbers(mapData,mapData.table,0,[0,0,0,1])[PALM_LEVEL]})()"), "it is in the small picture, and the output stays black");
+  await page.eval("$('black').click();0");
 });
 
 test("the show follows the music the console hears: ambient, groove, break, build and one return, and moves on evenly through every kick", async () => {
   await fresh();
   const M = engine(), m = M.newMusic(), piece = music([{ beats: 8, pad: .3 }, { beats: 64, kick: .9, hats: .3, bass: "rolling" }, { beats: 16, pad: .4 }, { beats: 16, pad: .3, build: .5 }, { beats: 48, kick: .9, hats: .3, bass: "rolling" }], { bpm: 120 });
   const heard = measure(piece).map((s) => { M.musicHear(m, s, 120); const f = M.musicTake(m, s.at); return { ...f, stateBeats: Math.min(1e6, f.stateBeats), gap: Math.min(1e6, f.gap) }; });
-  const all = await page.eval(`(()=>{palmOn=true;palmLevel=1;const list=${JSON.stringify(heard)},out=[];demo=true;beat=0;for(const h of list){beat+=1/30;music=h;levels=[.4,.3,.4];palmFrame(1/30,1/60);
+  const all = await page.eval(`(()=>{palmLevel=1;const list=${JSON.stringify(heard)},out=[];demo=true;beat=0;for(const h of list){beat+=1/30;music=h;levels=[.4,.3,.4];palmFrame(1/30,1/60);
     const n=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);out.push({at:beat,state:palmEar.state,release:palmEar.release,front:n[49],kick:n[101],sum:[0,1,2,3,4,5].reduce((s,i)=>s+n[i*4+3],0),wave:n[48],layers:director.layers.length,wind:n[1]})}demo=false;return out})()`);
   const order = all.map((a) => a.state).filter((s, i, l) => s !== l[i - 1]);
   assert.equal(order.join(" ").match(/return/g)?.length, 1, order.join(" "));
@@ -92,9 +67,9 @@ test("the show follows the music the console hears: ambient, groove, break, buil
   assert.ok(all.filter((a, i) => i && a.kick > all[i - 1].kick + .3).length > 60, "each kick is seen");
   assert.ok(all.filter((a) => a.at > 76 && a.at < 100).every((a) => a.kick < .3), "and none is made up in a break");
   // The input goes: the clock leads again, and nothing starts over.
-  const lost = await page.eval("(()=>{const a=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);demo=false;const out=[];for(let i=0;i<120;i++){beat+=1/30;palmFrame(1/30,1/60);const n=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);out.push([n[101],n[49]-a[49]])}return [palmMood,palmWords(),Math.max(...out.map(o=>o[0])),Math.abs(out[0][1])]})()");
-  assert.deepEqual(lost.slice(0, 2), [null, "BPM"]);
-  assert.ok(lost[2] > .8 && lost[3] < .05, `${lost}`);
+  const lost = await page.eval("(()=>{const a=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);demo=false;const out=[];for(let i=0;i<120;i++){beat+=1/30;palmFrame(1/30,1/60);const n=palmNumbers(mapData,mapData.table,0,[0,0,0,1]);out.push([n[101],n[49]-a[49]])}return [palmMood,Math.max(...out.map(o=>o[0])),Math.abs(out[0][1])]})()");
+  assert.equal(lost[0], null);
+  assert.ok(lost[1] > .8 && lost[2] < .05, `${lost}`);
 });
 
 /** What the page sends the Mac app for one frame, after some setting up. */
@@ -114,7 +89,7 @@ test("no layer lights a pixel the map does not allow, in the picture and through
   await page.eval(`mapReady(${atlas[0]});0`);
   const full = "$('master').value=100;$('vignette').value=0;$('gain').value=175;parts.tree=parts.orbs=true;treeLevel=orbLevel=1;fxs.strobe=false;", names = [], list = [];
   const add = async (name, setup) => { names.push(name); list.push(await sent(setup)); };
-  await add("palms alone", full + "parts.tree=parts.orbs=back.on=false;treeLevel=orbLevel=backLevel=0;palmOn=true;palmLevel=1;palmPick('helix');director.layers=director.layers.slice(-1);director.layers[0].g=1;beat=133.2");
+  await add("palms alone", full + "parts.tree=parts.orbs=back.on=false;treeLevel=orbLevel=backLevel=0;palmLevel=1;palmPick('helix');director.layers=director.layers.slice(-1);director.layers[0].g=1;beat=133.2");
   for (const [n, look] of [["sap", "sap"], ["canopy", "canopy"], ["rest", "rest"]]) await add(n, `palmPick('${look}');director.layers=director.layers.slice(-1);director.layers[0].g=1`);
   await add("scene, circles, bright background", full + "back.on=true;backLevel=1;back.mode=4;select(5)");
   await add("change of scene and background", "select(11);back.mode=9");

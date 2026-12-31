@@ -115,24 +115,23 @@ let page;
 after(() => page?.close());
 async function fresh() {
   page ??= await openPage({ still: true, native: true });
-  await page.eval(`requestAnimationFrame=()=>0;showProject(upgradeProject(${GROVE}),null,false);palmOn=true;$('palmOnBtn').blur();0`);
+  await page.eval(`requestAnimationFrame=()=>0;showProject(upgradeProject(${GROVE}),null,false);0`);
   await page.until("air.map&&mapData===air.map&&!working&&!jobs.draft");
 }
-const steps = (beats, out = "0") => page.eval(`(()=>{let t=last||1000;$('tempo').value=120;for(let i=0;i<${beats}*30;i++){t+=1000/60;frame(t)}palmShow();return ${out}})()`);
+const steps = (beats, out = "0") => page.eval(`(()=>{let t=last||1000;$('tempo').value=120;for(let i=0;i<${beats}*30;i++){t+=1000/60;frame(t)}canopyShow();return ${out}})()`);
 
 test("the bar and the keys: effect, solo and focus by hand, and nothing of it while a draft is on the output or a trace records", async () => {
   await fresh();
-  assert.equal(await steps(3, "$('canopyBar').hidden"), false);
+  assert.equal(await steps(3, "$('kitPanel').hidden"), false);
   assert.equal(await page.eval("snapshot().show.canopy===undefined"), true, "as it starts nothing is written");
-  await page.eval("$('cnEffect').value='9';$('cnEffect').onchange({target:$('cnEffect')});$('cnM-chase').click();0");
+  await page.eval("kitPads[4+9].click();$('cnM-chase').click();0");
   assert.deepEqual(await steps(3, "[canopyNow.fx.to,snapshot().show.canopy.effect,snapshot().show.canopy.mode,snapshot().version]"), [9, 9, "chase", 3]);
   await page.press("KeyX"); assert.equal(await page.eval("canopyNow.solo"), 1);
   await page.press("KeyO"); assert.deepEqual(await page.eval("[canopyNow.solo,!!canopyNow.focus]"), [-1, true]);
   await page.press("KeyW"); assert.equal(await page.eval("canopy.cast"), "all");
   await page.press("KeyW"); assert.equal(await page.eval("canopy.cast"), "off");
   await page.eval("setEditing(true);0"); await page.press("KeyZ"); assert.equal(await page.eval("canopyNow.solo"), -1);
-  await page.eval("setEditing(false);palmOn=false;0"); await page.press("KeyZ"); assert.equal(await page.eval("canopyNow.solo"), -1);
-  await page.eval("palmOn=true;proj.keep=1;showProject(upgradeProject(snapshot()),null,false);0");
+  await page.eval("setEditing(false);proj.keep=1;showProject(upgradeProject(snapshot()),null,false);0");
   assert.deepEqual(await page.eval("[canopy.effect,canopy.mode,canopyNow.fx.to]"), [9, "chase", 9], "it comes back with the project");
 });
 
@@ -161,7 +160,7 @@ test("the keys do nothing behind a dialog, a map that comes in a pause keeps the
   await page.until("!working&&!jobs.air&&!jobs.draft&&draftText===jobText(m,palms)");
   assert.match(await page.eval("palmPanel(true),$('palmFixList').textContent"), /follows a palm that is not there/);
   await page.eval("showDraft();$('applyMap').click();0"); await page.until("mapData===air.map&&mapData.table.fit.leaf===9");
-  await page.eval("setEditing(false);frame(last+16);palmShow();0"); assert.deepEqual(await page.eval(levels), was);
-  assert.match(await page.eval("$('cnFault').hidden?'':$('cnFault').title"), /“(?!undefined)[^”]+” follows a palm that is not there/);
+  await page.eval("setEditing(false);frame(last+16);canopyShow();0"); assert.deepEqual(await page.eval(levels), was);
+  assert.match(await page.eval("$('kitFault').hidden?'':$('kitFault').title"), /“(?!undefined)[^”]+” follows a palm that is not there/);
   await page.eval("if(paused)$('pause').click();0"); assert.deepEqual(page.errors, []);
 });
