@@ -108,5 +108,6 @@ function taleEye(C,n,id,g){
   return {...none,lid:mix(1-taleBlink(b)),gaze:[canopyMix(x+600*Math.cos(way),960,j),canopyMix(y-150+300*Math.sin(way),1100,j)]}
  }
  if(id===TALE.gods){const w=taleWaker(C,crew),me=w.o?.i===n.i;return {...none,lid:mix(me?Math.max(.02,w.open):.02),light:mix(.75),gaze:me?[w.to.x,w.to.y]:[x,y+400]}}
- return none
+ // The other seven are told on the leaves alone: the creatures go, and leave them the crowns.
+ return b<0?none:{...none,light:mix(0)}
 }

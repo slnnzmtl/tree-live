@@ -45,7 +45,10 @@ vec3 taleSign(Surf S){
   if(S.more.x<.5&&b<8.&&(k==0||k==4)){float f=mix(1.55,.66,smoothstep(0.,1.9,up));vec2 p=vec2(r*sin(l),f-r*cos(l))/.27;if(k==4)p.x=-p.x;c+=gold*(1.-smoothstep(.13,.22,sign_(p,set,n)))*.5*(1.-smoothstep(1.6,2.,up))*(.4+.6*fine);}
   if(land>=0.){
    vec2 p=vec2(r*sin(l),out_-r*cos(l))/vec2(.26,.31);if(k>3)p.x=-p.x;float d=sign_(p,set,i),hot=exp(-2.6*land)+1.1*exp(-2.2*max(0.,b-8.))*step(8.,b);
-   vec3 dye=i%2==0?gold:red;c+=(dye*(1.-smoothstep(.085,.15,d))*(.6+.4*fine)*1.5+dye*bell(d,.30)*.20*fine+vec3(1.,.93,.7)*(1.-smoothstep(.04,.10,d))*hot*.9)*(1.-smoothstep(.45,.95,go));
+   vec3 dye=i%2==0?gold:red;
+   // With every sign that lands, two points of a star are drawn around the middle, from its hollows to its ends: eight when the seal is closed.
+   float X=r*cos(l),H=abs(r*sin(abs(l))+.34*X-.13),drawn=step(X,mix(.17,.40,smoothstep(0.,1.4,land)));c+=(dye*(bell(H,.013)*1.5+bell(H,.05)*.30*fine)+vec3(1.,.93,.7)*bell(H,.006)*(.45+hot))*drawn*(1.-smoothstep(.45,.95,go));
+   c+=(dye*(1.-smoothstep(.085,.15,d))*(.6+.4*fine)*1.5+dye*bell(d,.30)*.20*fine+vec3(1.,.93,.7)*(1.-smoothstep(.04,.10,d))*hot*.9)*(1.-smoothstep(.45,.95,go));
   }
   // The seal is closed: a line around it, once.
   if(b>=8.)c+=gold*bell(r-.30-.05*(b-8.),.02)*exp(-1.3*(b-8.))*1.4;
@@ -64,6 +67,9 @@ vec3 taleNerve(Surf S){
   c+=lit*a*(V*(bell(x,9.)*1.0+bell(x,26.)*.28*fine)+W*bell(x,2.8)*(.7+.9*exp(-2.*t)));
   c+=W*bell(S.u-front,.03)*bell(x,10.)*1.9*a*step(t,1.9);
   float knot=smoothstep(.65,.85,t)*a;c+=(V*bell(length(vec2((S.u-node)*S.len,S.side)),34.)*.9+W*bell(length(vec2((S.u-node)*S.len,S.side)),12.)*1.4)*knot*(t<1.05?1.:.5);
+  // Twigs: where the light has passed, it jumps out along a leaflet, three times on its way, and each is gone before the rib is.
+  for(int j=0;j<3;j++){float uj=.16+.24*float(j)+.14*dice(int(rib),j,k+11),sd=dice(int(rib),j,k+17)<.5?-1.:1.,s=x*sd,far=(front-uj)*S.len*1.6;if(far<=0.||s<=0.)continue;
+   float d=abs(along-uj*S.len-.62*s-5.*(dice(int(s/14.),int(tw),j)-.5)),tip=bell(s-min(far,S.wide),7.);c+=(V*bell(d,6.5)+W*(bell(d,2.)*.8+tip*bell(d,5.)*1.2))*step(s,far)*a*(1.-smoothstep(1.2,2.6,t))*(1.-smoothstep(.7,1.,s/max(12.,S.wide)));}
   // The fork: two ways out along the leaflets.
   float q=along-node*S.len,run_=(t-1.05)*S.len*.55;if(q>0.&&t>1.05){float br=abs(abs(S.side)-.55*q-4.*(j0+.5));c+=(V*bell(br,7.)+W*bell(br,2.2)*.7)*step(q,run_)*a*(1.-smoothstep(.75,1.,abs(S.side)/max(12.,S.wide)));}
  }
@@ -101,6 +107,8 @@ vec3 taleSilver(Surf S){
   float metal=.16+.95*bell(n+.46,.20)+.42*bell(n-.50,.26)-.14*bell(n-.02,.16),run_=0.;
   for(int j=0;j<2;j++){float J=float(j),at=fract((b*(j==0?.105:.068)+J*.5+nth*.21)/1.3)*1.3-.15,d=S.u-at;run_+=exp(-pow(abs(d)/(d<0.?.24:.07),2.));}
   c+=(vec3(.42,.55,.70)*max(0.,metal)*(.30+1.25*run_)+vec3(1.)*bell(n+.46,.13)*run_*1.2)*in_*(.72+.28*fine);
+  // And a glint that crosses it from the root to the end, once in a bar, each strand in its turn.
+  float g=fract(b*.25+nth*.37)*1.5-.25,gd=S.u-g,glint=exp(-pow(gd/(gd<0.?.17:.04),2.));c+=(vec3(.70,.85,1.)*bell(n+.15,.60)*1.1+vec3(1.)*bell(n+.46,.17)*1.7)*glint*in_;
  }
  // The drop: it stretches towards the tip, tears off, and is gone.
  float t=S.more.x;if(t>0.&&t<5.&&S.more.y>.5&&abs(S.id-S.more.y+1.)<.5){
