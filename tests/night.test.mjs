@@ -6,7 +6,7 @@ import test, { after } from "node:test";
 import { GROVE, groveMask, groveTable } from "./grove.mjs";
 import { SOURCES, draw, groveAtlas, openPage } from "./tools.mjs";
 
-const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/nye.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
+const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/tales.js", "objects/wow.js", "objects/nye.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
   ";return {newNye,nyeArm,nyeRehearse,nyeCancel,nyeStep,nyeText,nyePlace,nyeStage,nyeRibs,nyeNumbers,nyeEye,nyeCopper,resolveObjects,suggestObjects,NYE,NYE_TARGET,NYE_LATE,PALM_NYE,PALM_EAR,PALM_NUMBERS,PALM_HUB,PALM_LIGHT}")();
 const at = (t, mono = t) => ({ wall: S.NYE_TARGET + t * 1000, mono: 5e6 + mono * 1000 });
 const range = (a, b, d) => Array.from({ length: Math.round((b - a) / d) }, (_, i) => a + i * d);

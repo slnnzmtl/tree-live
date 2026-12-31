@@ -49,7 +49,7 @@ function palmFrame(db,dt){
  castSet();if(paused)return;
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmLed(palmMood),{kick:music.kick>0,dull:palmEar.dull>.8},db,palmLook!=='auto'||autoWaits());kitFrame(db);
- canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.led==='ambient'||palmMood.led==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,tick:palmEar.tick,push:drop,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0});
+ canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.led==='ambient'||palmMood.led==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,tick:palmEar.tick,push:drop,struck,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0,...kitWowSay()});
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
  if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }
@@ -75,7 +75,7 @@ function palmNumbers(map,table,white,strobe,still){
  canopyNumbers(a,still?.canopy??canopyNow,boundOf(map),still?.show??canopy,up,1-.55*c);return a
 }
 /** The palm show of a project that comes in, as it was saved. A project of palms has it always on: its console has nothing else that lights. */
-function palmOpen(o,c){canopy={...canopyShow0(),...c};if(canopy.queue)canopy.set='queue';delete canopy.queue;kitFile=null;if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;kitCue=-1;kitAt=kitPick=0;kitSeqAs='';palmLook='auto';palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+function palmOpen(o,c){canopy={...canopyShow0(),...canopyOpen(c??{})};kitFile=null;if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;kitCue=-1;kitBefore=kitAt=kitPick=0;kitSeqAs='';palmLook='auto';palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
 // A project of palms has its show always on, also when a tree became one in Map.
 const palmsUp=()=>!!air.table;
 /** The creatures of the crowns for this frame, before anything else asks for plates. */

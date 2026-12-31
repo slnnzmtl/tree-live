@@ -7,10 +7,13 @@ import { GROVE, groveMask, groveTable } from "./grove.mjs";
 import { SOURCES, draw, groveAtlas, openPage } from "./tools.mjs";
 
 const read = (f) => fs.readFileSync(path.join(SOURCES, f), "utf8");
-const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js"].map(read).join("\n") +
+const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/tales.js", "objects/wow.js"].map(read).join("\n") +
   ";return {newCanopy,canopySeat,canopyStep,canopyScore,canopyDark,canopyPick,canopySolo,canopyFocus,canopyNumbers,canopyShow0,canopyEffects,canopySets,resolveObjects,suggestObjects,PALM_NUMBERS,PALM_LEVEL,PALM_LIFE,PALM_DIM,PALM_LIGHT}")();
 const mask = groveMask(), plain = groveTable(mask), base = groveAtlas(mask, plain), table = S.suggestObjects(mask, plain, base.grove);
 const map = { ...base, table }, bound = S.resolveObjects(mask, table, base.grove);
+// What the page hands on with it: the stories follow the ribs of the map, and are mostly dark.
+Object.defineProperty(bound, "g", { value: base.grove });
+const least = (e, n) => (S.canopyEffects.indexOf("Neural Network") <= e ? n / 5 : n);
 const quiet = { kick: 0, high: 0, energy: 1, rest: 0, heard: false, quiet: false, confirmed: false, coming: 0, held: false };
 const show = (over) => ({ ...S.canopyShow0(), mode: "chase", ...over });
 /** The show for so many beats; look sees every frame. */
@@ -78,7 +81,7 @@ const lookAt = (i) => { const x = i % W, y = H - 1 - (i / W | 0); return Math.fl
 test("every effect draws, no two alike, moving leaves or not, and none past the gate", () => {
   const o = show({ sway: 140, drift: 100 }), list = S.canopyEffects.map((_, i) => frame(numbers(o, at(i)))), { pictures } = draw(map, list, W);
   pictures.forEach((p, e) => {
-    assert.ok(lit(p) > 1500, `${S.canopyEffects[e]}: ${lit(p)}`);
+    assert.ok(lit(p) > least(e, 1500), `${S.canopyEffects[e]}: ${lit(p)}`);
     for (let i = 0; i < W * H; i++) if (!map.grove.permit[lookAt(i)] && p[4 * i] + p[4 * i + 1] + p[4 * i + 2]) assert.fail(`${S.canopyEffects[e]} is outside`);
     for (let k = 0; k < e; k++) { let d = 0; for (let i = 0; i < p.length; i += 40) d += Math.abs(p[i] - pictures[k][i]); assert.ok(d / (p.length / 40) > .4, `${S.canopyEffects[e]} is ${S.canopyEffects[k]}`); }
   });
@@ -99,8 +102,9 @@ test("the effects know no kit: they draw on a mandala that has no palm in it, an
   for (let y = 0; y < 1080; y++) for (let x = 0; x < 1920; x++) { const dx = x - 960, dy = y - 540, r = Math.hypot(dx, dy), t = (Math.atan2(dy, dx) / Math.PI / 2 + 1) % 1 * 12, w = Math.floor(t); if (r < 60 || r > 480 || Math.abs(t - w - .5) > .4) continue; const i = y * 1920 + x; permit[i] = 255; look.set([(w + 1) | 256, Math.round(((r - 60) / 420 + .25) / 1.5 * 65535), Math.round((t - w - .5) * r * .52 * 32) + 32768, 640], 4 * i); }
   for (let w = 0; w < 12; w++) info.set([2, 0, 420, 90, w / 11, 12, 60, w / 12 * 6.28], 8 * w);
   const one = { objects: [{ id: "m", i: 0, zone: 1, phase: 0, delay: 0, gain: 1, small: false, centre: [960, 540, 400], anchor: null }], light: [0], creature: [0], faults: [] };
-  const mandala = { ...map, grove: { ...map.grove, permit, look, info } }, list = S.canopyEffects.map((_, i) => frame(numbers(show(), at(i), one)));
-  draw(mandala, list, W).pictures.forEach((p, e) => assert.ok(lit(p) > 2000, `${S.canopyEffects[e]}: ${lit(p)}`));
+  const mandala = { ...map, grove: { ...map.grove, permit, look, info } }; Object.defineProperty(one, "g", { value: { ...mandala.grove, palms: [{ x: 960, y: 540, r: 480, hub: true }] } });
+  const list = S.canopyEffects.map((_, i) => frame(numbers(show(), at(i), one)));
+  draw(mandala, list, W).pictures.forEach((p, e) => assert.ok(lit(p) > least(e, 2000), `${S.canopyEffects[e]}: ${lit(p)}`));
   const code = read("objects/effects.glsl").replace(/\/\/.*/g, "");
   assert.doesNotMatch(code, /palm|frond|crown|tree|info|look|life/i);
 });

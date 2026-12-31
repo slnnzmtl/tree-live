@@ -1,35 +1,54 @@
 // The console of the palm kit. The kit of a project decides what Live is: a project of palms has palm effects and nothing of the tree, on no pad, in no cue, on no key and in no picture. A project of a tree never comes here.
 const kitOn=()=>!!air.table;
 // The pads, in the order of the bank: the looks of the palms with no effect over them, then the effects. New ones only at the end.
-const KIT_LOOKS=['Original',...PALM_LOOKS.map(([,n])=>n)],kitNames=[...KIT_LOOKS,...canopyEffects.slice(1)],KIT_KEYS='1234567890−=',KIT_LIME=[.741,1,.341];
-const kitFamily=n=>n<5?'#8ef04a':n<11?'#2fd0ff':n<20?'#c77dff':'#ffb454',kitPad=(effect,look=palmLook)=>effect?effect+4:look==='auto'?0:1+PALM_LOOKS.findIndex(([k])=>k===look);
+const KIT_LOOKS=['Original',...PALM_LOOKS.map(([,n])=>n)],kitNames=[...KIT_LOOKS,...canopyEffects.slice(1)],KIT_KEYS='1234567890−=',KIT_TALES=28,KIT_GODS=TALE.gods+4,KIT_LIME=[.741,1,.341];
+const kitFamily=n=>n<5?'#8ef04a':n<11?'#2fd0ff':n<20?'#c77dff':n<KIT_TALES||n>33?'#ffb454':'#2fd0ff',kitPad=(effect,look=palmLook)=>effect?effect+4:look==='auto'?0:1+PALM_LOOKS.findIndex(([k])=>k===look);
 const kitLive=()=>kitPad(canopyNow.fx.target);
+// The pad beside one, in its own bank. From one story to the next, but never into the one without an end: that is chosen by hand.
+const kitBeside=(n,d)=>{const [from,many]=n<KIT_TALES?[0,KIT_TALES]:[KIT_TALES,kitNames.length-KIT_TALES],at=from+(n-from+d+many)%many;return at===KIT_GODS?kitBeside(at,d):at};
 // The one that was chosen to be the next, -1 for none; nothing of it is saved.
-let kitCue=-1,kitAt=0,kitTab='palm',kitWas=null,kitAs='',kitPadAs='',kitUiAt=0,kitZoneAs='',kitZoneMap=null;
+// kitBefore: what Exit of Sleeping Gods goes back to.
+let kitBarAs='',kitCue=-1,kitBefore=0,kitAt=0,kitTab='palm',kitWas=null,kitAs='',kitPadAs='',kitUiAt=0,kitZoneAs='',kitZoneMap=null;
 // What the file holds while a sequence runs: the effect, look and cast that somebody chose last, not those of its steps. null: what is there.
 let kitFile=null;
 /** Plays a pad: it comes in within two beats. Auto goes on, and its count begins anew. own: somebody chose it, not a step. */
 function kitPlay(n,own=true){
  if(own)kitFile=null;
- const F=canopyNow.fx;if(n<5){const k=n?PALM_LOOKS[n-1][0]:'auto';if(k!==palmLook)palmPick(k)}
+ const F=canopyNow.fx;if(n===KIT_GODS&&kitLive()!==n)kitBefore=kitLive();if(n<5){const k=n?PALM_LOOKS[n-1][0]:'auto';if(k!==palmLook)palmPick(k)}
  const e=n<5?0:n-4;canopyPick(canopyNow,e);canopy.effect=e;F.hand=canopy.auto?canopy.bars:0;if(kitCue===n)kitCue=-1;kitShow()
 }
 /** What the next change plays: the cue, or what Auto takes next, or the pad after this one. */
 function kitNext(){
- if(kitCue>=0)return kitCue;const at=canopyNow.fx.target;if(!canopy.auto)return (kitLive()+1)%kitNames.length;
- const q=kitSteps();if(q.length)return stepPad(q[(kitAt+1)%q.length]);if(canopy.set==='queue')return (kitLive()+1)%kitNames.length;
+ if(kitCue>=0)return kitCue;const at=canopyNow.fx.target;if(!canopy.auto)return kitBeside(kitLive(),1);
+ const q=kitSteps();if(q.length)return stepPad(q[(kitAt+1)%q.length]);if(canopy.set==='queue')return kitBeside(kitLive(),1);
  if(canopy.set==='story')return VOICE_GROOVE[(canopyNow.voice.story+1)%VOICE_GROOVE.length]+4;const l=canopySets[canopy.set];return kitPad(l[(l.indexOf(at)+1)%l.length])
 }
 // Led by the music, a break or a return changes the look before its bars are over.
 const kitSteps=()=>canopy.set==='queue'?canopy.steps??[]:[],kitBeats=()=>kitSteps()[kitAt]?kitSteps()[kitAt].bars*4:canopy.bars;
-const kitWaits=()=>canopy.auto&&canopy.set==='story'&&!(canopyNow.fx.hand>0)&&['break','build','return','ambient'].includes(palmMood?.state)&&kitCue<0;
-const kitLeft=()=>canopy.auto?Math.max(1,Math.ceil(kitBeats()-canopyNow.fx.age)):0;
+const kitWaits=()=>canopy.auto&&canopy.set==='story'&&!(canopyNow.fx.hand>0)&&!kitTold()&&['break','build','return','ambient'].includes(palmMood?.state)&&kitCue<0;
+// A story that Auto or a step plays is let to its end: how many beats the look that was chosen has, and how many are gone. kitTold: it is a story with an end.
+const kitTold=()=>taleBeats(canopyNow.fx.target)>0;
+function kitSpan(){
+ const F=canopyNow.fx,V=canopyNow.voice,l=taleBeats(F.target),n=kitBeats();return l?[Math.max(1,Math.ceil(n/V.slow/l-1e-6))*l*V.slow,Math.max(0,V.told[F.target]??0)*V.slow]:[n,F.age]
+}
+const kitOver=db=>kitTold()?fxOver(canopyNow,kitBeats()):canopyNow.fx.age+db>=kitBeats();
+const kitLeft=()=>{const [all,gone]=kitSpan();return canopy.auto?Math.max(1,Math.ceil(all-gone)):0};
+/** The story that is seen: its number, the bar of it that plays and how many it has; null for any other look, and for the one that has no end. */
+function kitTale(){
+ const N=canopyNow,id=N.wow.id>=0?N.wow.id:N.fx.target,l=taleBeats(id);if(!l||N.fx.to!==id)return null;
+ const all=l/4*(N.wow.id>=0?N.wow.passes:1);return {id,all,bar:1+Math.min(all-1,Math.floor(Math.max(0,N.voice.told[id]??0)/4)%all)}
+}
+/** What WOW wants to know of the page: see wowStep. */
+function kitWowSay(){
+ const fire=!!nye.run||nye.volleys.length>0,bare=canopy.set==='queue'&&!kitSteps().length,[all,gone]=kitSpan();
+ return {fire,stop:fire?'New Year':holding()?'draft':nye.armed&&nyeLeft(nyeAt())>nyeFrom(nye)-10?'New Year':'',until:nye.armed?nyeFrom(nye)-nyeLeft(nyeAt()):1e9,left:kitWaits()||bare?1e9:all-gone}
+}
 function kitGo(){if(holding())return;if(kitCue<0&&canopy.auto&&kitSteps().length){kitTake(kitAt+1);return}const n=kitNext(),story=canopy.set==='story'&&kitCue<0&&canopy.auto;kitCue=-1;if(story)canopyNow.voice.story++;kitPlay(n)}
-const kitStep=d=>{if(!holding())kitPlay((kitLive()+d+kitNames.length)%kitNames.length)},kitAsk=n=>{kitCue=kitCue===n||n===kitLive()?-1:n;kitShow()};
+const kitStep=d=>{if(!holding())kitPlay(kitBeside(kitLive(),d))},kitAsk=n=>{kitCue=kitCue===n||n===kitLive()?-1:n;kitShow()};
 /** Before the show takes its step: a cue comes in where Auto would have changed. */
 function kitFrame(db){
- if(canopy.auto&&kitSteps().length&&kitCue<0&&!autoWaits()&&canopyNow.fx.age+db>=kitBeats()){kitTake(kitAt+1);return}
- if(kitCue>=0&&canopy.auto&&!autoWaits()&&canopyNow.fx.age+db>=kitBeats()){const n=kitCue;kitCue=-1;kitPlay(n)}}
+ if(canopy.auto&&kitSteps().length&&kitCue<0&&!autoWaits()&&kitOver(db)){kitTake(kitAt+1);return}
+ if(kitCue>=0&&canopy.auto&&!autoWaits()&&kitOver(db)){const n=kitCue;kitCue=-1;kitPlay(n)}}
 function kitAuto(){
  canopy.auto=!canopy.auto;const F=canopyNow.fx,l=canopySets[canopy.set];F.hand=0;F.age=0;if(canopy.auto&&kitSteps().length)kitTake(kitAt);else if(canopy.auto&&l.length&&!l.includes(F.target))canopyPick(canopyNow,l[0]);if(!canopy.auto){canopy.effect=F.target;kitFile=null}kitShow()
 }
@@ -42,16 +61,22 @@ function kitKey(e){
  if(e.code==='ArrowLeft'||e.code==='ArrowRight')kitStep(e.code==='ArrowLeft'?-1:1);else if(e.code==='KeyA')kitAuto();else if(i>=0){if(!holding())kitPlay(i)}
  else return false;e.preventDefault();return true
 }
-// The pads.
+/** ⌥1 to ⌥0 play the ten stories in Live, whichever bank is open. True when it was one of them. By the place of the key, for ⌥ types another letter with it. */
+function kitTaleKey(e){
+ const i=/^Digit(\d)$/.exec(e.code);if(!i||!e.altKey||e.shiftKey||e.ctrlKey||e.metaKey||!kitOn()||editing||sequencing||bankEdit||document.querySelector('dialog[open]')||e.target?.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName)&&e.target.type!=='range')return false;
+ e.preventDefault();if(!e.repeat&&!holding())kitPlay(KIT_TALES+(+i[1]+9)%10);return true
+}
+// The pads. A story says how long it is, and an eye that it plays with the creatures.
+const KIT_EYE='<svg class="kitEye" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6Q9-3 17 6Q9 15 1 6Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="6" r="2.4" fill="currentColor"/></svg>',kitTalePad=(name,i)=>{const id=i-4,l=taleBeats(id);return {key:'⌥'+'1234567890'[i-KIT_TALES],long:l?l/4+' BARS':'BY HAND',eye:[TALE.hunt,TALE.mind,TALE.gods].includes(id)}};
 const kitPads=kitNames.map((name,i)=>{
- const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));b.title=name+(KIT_KEYS[i]?' · '+KIT_KEYS[i]:'')+'. ⌥ click: the next one';b.innerHTML='<canvas width="192" height="108" aria-hidden="true"></canvas><b></b><span class="cue"></span>'+(KIT_KEYS[i]?'<kbd>'+KIT_KEYS[i]+'</kbd>':'');b.querySelector('b').textContent=name;
- b.onclick=e=>{b.blur();if(e.altKey)kitAsk(i);else if(!holding())kitPlay(i)};$(i<20?'kitPadsA':'kitPadsB').append(b);return b
+ const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));const T=i<KIT_TALES?null:kitTalePad(name,i);b.title=name+(T?' · '+T.key:KIT_KEYS[i]?' · '+KIT_KEYS[i]:'')+'. '+(T?.eye?'Plays with the creatures of the crowns; with Cast off, slits of light. ':'')+'⌥ click: the next one';b.innerHTML='<canvas width="192" height="108" aria-hidden="true"></canvas>'+(T?'<span class="taleSay"><b></b><span class="mono">'+T.long+(T.eye?KIT_EYE:'')+'</span><kbd>'+T.key+'</kbd></span>':'<b></b>')+'<span class="cue"></span>'+(KIT_KEYS[i]?'<kbd>'+KIT_KEYS[i]+'</kbd>':'');b.querySelector('b').textContent=name;
+ b.onclick=e=>{b.blur();if(e.altKey)kitAsk(i);else if(!holding())kitPlay(i)};$(i<20?'kitPadsA':i<KIT_TALES?'kitPadsB':'kitTales').append(b);return b
 });
 // The moment of each effect that its small picture shows, in beats, and what the music does then.
 const KIT_MOMENT={0:3,16:2.6,17:3,18:6,19:3,20:5,21:3.4,22:7,23:4.4};
 /** The numbers of a small picture of one pad: the look as it is with every crown lit, whatever the show does now. */
 function kitStill(n){
- const bound=boundOf(mapData),C=newCanopy(),e=n<5?0:n-4,show={...canopyShow0(),mode:'steady',effect:e},db=1/12,until=KIT_MOMENT[e]??8.4;canopySeat(C,bound);C.fx.from=C.fx.to=C.fx.target=e;
+ const bound=boundOf(mapData),C=newCanopy(),e=n<5?0:n-4,show={...canopyShow0(),mode:'steady',effect:e},db=1/12,until=told(e)?TALE_STILL[e-TALE_FROM]:KIT_MOMENT[e]??8.4;canopySeat(C,bound);C.fx.from=C.fx.to=C.fx.target=e;
  for(let b=0;b<until;b+=db)canopyStep(C,show,{db,dt:1/30,kick:Math.exp(-5*(b%1)),high:.2,energy:1,rest:0,quiet:false,confirmed:e===19&&b<db,coming:0,held:false,at:b,bass:.5,heard:e>17&&e<20,mood:e===18?'break':e===19?'return':'',tension:0});
  const at=n>0&&n<5?PALM_LOOKS[n-1][2]:40,D={...newDirector(),layers:[{at,end:at+16,g:1,takes:4}]};return palmNumbers(mapData,mapData.table,0,[0,0,0,1],{director:D,canopy:C,show,beat:until})
 }
@@ -79,20 +104,27 @@ function kitLevels(){
 /** What the picture on the console is, and apart from it what the audience gets: a rehearsal is only seen here, and Blackout comes before it. Every frame, so that it is never wrong for a moment. */
 function kitLabel(s=outputState()){
  const test=nyeApart()&&s.what==='Program',name=test?'REHEARSAL · PREVIEW ONLY':s.what.toUpperCase(),to=s.what==='Blackout'?'OUTPUT IS BLACK':!test?s.to.toUpperCase()+' · 1920 × 1080':s.to==='Preview only'?'NO OUTPUT RUNS':lost?'OUTPUT IS LOST':'OUTPUT GOES ON · '+kitNames[kitLive()].toUpperCase();
- if($('kitProg').textContent!==name){$('kitProg').textContent=name;$('kitProg').classList.toggle('hold',name!=='PROGRAM')}if($('kitTo').textContent!==to)$('kitTo').textContent=to
+ if($('kitProg').textContent!==name){$('kitProg').textContent=name;$('kitProg').classList.toggle('hold',name!=='PROGRAM')}if($('kitTo').textContent!==to)$('kitTo').textContent=to;
+ // Which bar of a story plays; not over a rehearsal or Blackout, which hide it.
+ const t=name==='PROGRAM'&&canopyNow.solo<0?kitTale():null,bar=t?t.bar+'/'+t.all:'';if(kitBarAs!==bar){kitBarAs=bar;$('kitBar').hidden=!t;if(t){$('kitBar').querySelector('b').textContent='BAR '+t.bar+' / '+t.all;kitSegs($('kitBar').querySelector('span'),t)}}
 }
+const kitSegs=(box,t)=>box.replaceChildren(...Array.from({length:t.all},(_,i)=>{const s=document.createElement('i');s.classList.toggle('on',i<t.bar);return s}));
+/** The button of WOW: off, on, listening, the bar it plays, or why it waits. It keeps its width. */
+function kitWowText(){const W=canopyNow.wow,t=W.id>=0?kitTale():null;return W.id>=0?t?'bar '+t.bar+' / '+t.all:'comes':!W.on?'off':W.why?'waits: '+W.why:W.rest>0?'on':'listens'}
 /** Draws what has changed; now: the time of the frame, for what changes with every beat. */
 function kitShow(now){
  const on=kitOn();if(on!==(kitWas??false))showLayout();if(on&&sequencing)kitSeqShow();if(!on||editing||sequencing)return;kitLabel();if(now){if(now-kitUiAt<90)return;kitUiAt=now}
  const N=canopyNow,F=N.fx,live=kitLive(),wait=kitWaits(),next=kitNext(),left=kitLeft(),stop=holding(),cued=kitCue>=0,bare=canopy.auto&&canopy.set==='queue'&&!kitSteps().length&&!cued,count=stop?'WAITS FOR PROGRAM':bare?'NO STEPS YET':cued&&!canopy.auto?'CUED · GO':!canopy.auto?'GO OR A CLICK':wait?'WITH THE MUSIC':(paused?'PAUSED · ':'IN ')+left+(left===1?' BEAT':' BEATS');
- const key=[live,next,wait,cued,count,canopy.auto,canopy.bars,canopy.set,kitAt].join();
+ const wow=N.wow.id>=0,tale=wow?kitTale():null,seen=wow?N.wow.id+4:live,say=kitWowText(),key=[live,next,wait,cued,count,canopy.auto,canopy.bars,canopy.set,kitAt,seen,say,canopy.cast==='off',kitTab].join();
  if(key!==kitAs){
-  kitAs=key;$('kitLiveName').textContent=kitNames[live];$('kitNextName').textContent=wait?'The music decides':kitNames[next];$('kitNextTag').textContent=cued?'CUED':'NEXT';$('kitWhen').textContent=count;$('kitUncue').hidden=!cued;$('kitGo').disabled=stop;$('kitInspect').textContent='INSPECTOR · '+kitNames[live].toUpperCase();
+  kitAs=key;$('kitLiveName').textContent=kitNames[seen];$('kitLiveTag').textContent=wow?'WOW':'LIVE';$('kitCue').classList.toggle('wow',wow);$('kitBackName').textContent=wow?kitNames[live]:'';$('kitExit').hidden=wow||live!==KIT_GODS;$('kitExit').title='Back to '+kitNames[kitBefore];if(tale){$('kitWowBar').querySelector('.mono').textContent='BAR '+tale.bar+' / '+tale.all;kitSegs($('kitWowBar').querySelector('.segs'),tale)}
+  $('kitWow').querySelector('.mono').textContent=say;$('kitWow').classList.toggle('on',N.wow.on||wow);$('kitWow').setAttribute('aria-pressed',N.wow.on);
+  $('kitTabTales').classList.toggle('lit',seen>=KIT_TALES&&kitTab!=='tales');$('kitTabPalm').classList.toggle('lit',seen<KIT_TALES&&kitTab==='tales');$('kitCastSay').textContent=canopy.cast==='off'?'CAST OFF · SLITS OF LIGHT':'WITH CAST';$('kitNextName').textContent=wait?'The music decides':kitNames[next];$('kitNextTag').textContent=cued?'CUED':'NEXT';$('kitWhen').textContent=count;$('kitUncue').hidden=!cued;$('kitGo').disabled=stop;$('kitInspect').textContent='INSPECTOR · '+kitNames[seen].toUpperCase();
   const c=$('kitNextStill').getContext('2d');c.clearRect(0,0,192,108);if(!wait)c.drawImage(kitPads[next].querySelector('canvas'),0,0);
-  kitPads.forEach((b,i)=>{const a=i===live,x=i===next&&!wait&&!a;b.classList.toggle('active',a);b.classList.toggle('next',x);b.setAttribute('aria-pressed',a);b.querySelector('.cue').textContent=a?'LIVE':x?cued?'CUED':'NEXT':''});
+  kitPads.forEach((b,i)=>{const a=i===seen,x=i===next&&!wait&&!a,under=wow&&i===live&&!a;b.classList.toggle('active',a);b.classList.toggle('next',x);b.classList.toggle('under',under);b.setAttribute('aria-pressed',a);b.querySelector('.cue').textContent=a?wow?'WOW':'LIVE':under?'BACK TO':x?cued?'CUED':'NEXT':''});
   active('cnAuto',canopy.auto);$('cnAuto').setAttribute('aria-pressed',canopy.auto);for(const n of canopyBars){active('cnB-'+n,canopy.bars===n);$('cnB-'+n).setAttribute('aria-pressed',canopy.bars===n)}$('cnSet').value=canopy.set;for(const n of canopyBars)$('cnB-'+n).disabled=kitSteps().length>0;
  }
- $('kitWhenBar').style.width=(canopy.auto&&!wait&&!stop&&!bare?Math.min(100,100*F.age/kitBeats()):0).toFixed(1)+'%';
+ $('kitWhenBar').style.width=(canopy.auto&&!wait&&!stop&&!bare?(([all,gone])=>Math.min(100,100*gone/all))(kitSpan()):0).toFixed(1)+'%';
  kitZonePics();const l=kitLevels(),solo=N.solo,rest=Math.max(1,Math.ceil(8-(N.beat-N.soloAt))),zone=JSON.stringify([l.map(v=>Math.round(v*100)),solo,rest,stop]);
  if(zone!==kitZoneAs){
   kitZoneAs=zone;kitZones.forEach((o,z)=>{const v=Math.round(l[z]*100),a=solo===z;o.b.classList.toggle('up',v>50);o.b.classList.toggle('active',a);o.b.setAttribute('aria-pressed',a);o.b.disabled=stop;o.lv.textContent=v;o.bar.style.width=v+'%';o.own.style.opacity=.3+.7*l[z];o.note.textContent=a?'SOLO · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT'):solo>=0?'WAITS':'TAP · SOLO 8 BEATS';if(a)o.time.style.width=rest/8*100+'%'});
@@ -103,8 +135,9 @@ function kitShow(now){
 }
 // A small picture that has come: the cue strip shows the same one.
 function kitStillDone(n){kitAs='';for(const c of document.querySelectorAll('#kitSeq canvas[data-n="'+n+'"]'))kitCopy(c);if(n===kitNext())kitShow()}
-function kitTabs(k){kitTab=k;const b=k==='back';$('kitPads').hidden=b;$('kitBack').hidden=!b;$('kitLegend').hidden=b;$('kitBackTools').hidden=!b;$('kitSetBox').hidden=b;for(const [id,on] of [['kitTabPalm',!b],['kitTabBack',b]]){active(id,on);$(id).setAttribute('aria-selected',on)}}
-$('kitTabPalm').onclick=()=>{$('kitTabPalm').blur();kitTabs('palm')};$('kitTabBack').onclick=()=>{$('kitTabBack').blur();kitTabs('back')};kitTabs('palm');$('kitCount').textContent=kitNames.length;
+function kitTabs(k){kitTab=k;kitAs='';const b=k==='back',t=k==='tales';$('kitPads').hidden=k!=='palm';$('kitTales').hidden=!t;$('kitBack').hidden=!b;$('kitLegend').hidden=b;$('kitLegend').classList.toggle('tales',t);$('kitBackTools').hidden=!b;$('kitSetBox').hidden=b;for(const [id,on] of [['kitTabPalm',!b&&!t],['kitTabTales',t],['kitTabBack',b]]){active(id,on);$(id).setAttribute('aria-selected',on)}}
+$('kitTabPalm').onclick=()=>{$('kitTabPalm').blur();kitTabs('palm');kitShow()};$('kitTabTales').onclick=()=>{$('kitTabTales').blur();kitTabs('tales');kitShow()};$('kitTabBack').onclick=()=>{$('kitTabBack').blur();kitTabs('back')};kitTabs('palm');$('kitCount').textContent=KIT_TALES;$('kitTaleCount').textContent=kitNames.length-KIT_TALES;
+$('kitWow').onclick=()=>{$('kitWow').blur();wowTurn(canopyNow);kitShow()};$('kitExit').onclick=()=>{$('kitExit').blur();if(!holding())kitPlay(kitBefore)};
 $('kitGo').onclick=()=>{$('kitGo').blur();kitGo()};$('kitUncue').onclick=()=>{kitCue=-1;kitShow()};
 $('cnAuto').onclick=()=>{$('cnAuto').blur();kitAuto()};for(const n of canopyBars)$('cnB-'+n).onclick=()=>{$('cnB-'+n).blur();canopy.bars=n;kitShow()};
 $('cnSet').onchange=e=>{canopy.set=e.target.value;if(kitFile)canopy.cast=kitFile.cast;kitFile=null;const l=canopySets[canopy.set];canopyNow.fx.hand=0;canopyNow.fx.age=0;if(canopy.auto&&kitSteps().length)kitTake(0);else if(canopy.auto&&l.length&&!l.includes(canopyNow.fx.target))canopyPick(canopyNow,l[0]);e.target.blur();kitShow()};
@@ -162,7 +195,7 @@ function kitTake(i){
 function kitEdit(f){const l=canopy.steps??[];f(l);if(l.length)canopy.steps=l;else delete canopy.steps;kitPick=Math.max(0,Math.min(kitPick,l.length-1));kitAt=Math.max(0,Math.min(kitAt,l.length-1));kitSeqAs='';kitSeqShow()}
 const kitChoice=(box,list,set)=>{for(const [name,v] of list){const b=document.createElement('button');b.textContent=name;b.dataset.v=String(v);b.onclick=()=>{b.blur();kitEdit(l=>{if(l[kitPick]){l[kitPick][set]=v;if(set==='solo'&&v!==null)l[kitPick].focus=false}})};$(box).append(b)}};
 kitChoice('kitStepBars',kitStepBars.map(n=>[n,n]),'bars');kitChoice('kitStepSolo',[['None',null],...CANOPY_ZONES.map((n,z)=>[n,z])],'solo');kitChoice('kitStepCast',[['As it is',null],['All','all'],['Main trio','trio'],['Off','off']],'cast');
-kitNames.forEach((name,i)=>{const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));b.innerHTML='<canvas width="192" height="108" data-n="'+i+'" aria-hidden="true"></canvas><span></span>';b.querySelector('span').textContent=name;b.onclick=e=>{b.blur();if(!e.altKey&&(canopy.steps?.length??0)>=64)return say('A sequence has 64 steps at most.');kitEdit(l=>{if(e.altKey){if(l[kitPick])Object.assign(l[kitPick],padStep(i))}else{const at=l.length?kitPick+1:0;l.splice(at,0,{...padStep(i),bars:8,solo:null,focus:false,cast:null});if(kitAt>=at&&l.length>1)kitAt++;kitPick=at}})};$('kitSeqPads').append(b)});
+kitNames.forEach((name,i)=>{if(i===KIT_GODS)return;const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));b.innerHTML='<canvas width="192" height="108" data-n="'+i+'" aria-hidden="true"></canvas><span></span>';b.querySelector('span').textContent=name;b.onclick=e=>{b.blur();if(!e.altKey&&(canopy.steps?.length??0)>=64)return say('A sequence has 64 steps at most.');kitEdit(l=>{if(e.altKey){if(l[kitPick])Object.assign(l[kitPick],padStep(i))}else{const at=l.length?kitPick+1:0;l.splice(at,0,{...padStep(i),bars:8,solo:null,focus:false,cast:null});if(kitAt>=at&&l.length>1)kitAt++;kitPick=at}})};$('kitSeqPads').append(b)});
 function kitSwap(d){kitEdit(l=>{const j=kitPick+d;if(!l[j]||!l[kitPick])return;[l[j],l[kitPick]]=[l[kitPick],l[j]];if(kitAt===j)kitAt=kitPick;else if(kitAt===kitPick)kitAt=j;kitPick=j})}
 /** Takes the chosen step out. When it is the one that plays, the next begins. */
 function kitDrop(){const i=kitPick,ran=canopy.auto&&i===kitAt&&kitSteps().length>0;kitEdit(l=>{if(!l.length)return;l.splice(i,1);if(kitAt>i)kitAt--});if(ran&&kitSteps().length)kitTake(i)}
@@ -183,5 +216,5 @@ function kitSeqShow(){
   $('kitStepName').textContent=q?kitPick+1+'. '+kitNames[stepPad(q)]:'No step';for(const c of $('kitStepEdit').children)if(c.id!=='kitStepName')c.classList.toggle('gone',!q);$('kitSeqPlay').disabled=!q||holding();
   if(q){for(const [box,v] of [['kitStepBars',q.bars],['kitStepSolo',q.solo],['kitStepCast',q.cast]])for(const b of $(box).children){b.classList.toggle('active',b.dataset.v===String(v));b.setAttribute('aria-pressed',b.dataset.v===String(v))}active('kitStepFocus',q.focus);$('kitStepFocus').setAttribute('aria-pressed',q.focus)}
  }
- const run=runs&&$('kitSteps').children[kitAt]?.querySelector('.run');if(run)run.style.width=Math.min(100,100*canopyNow.fx.age/kitBeats()).toFixed(1)+'%'
+ const run=runs&&$('kitSteps').children[kitAt]?.querySelector('.run');if(run)run.style.width=(([all,gone])=>Math.min(100,100*gone/all))(kitSpan()).toFixed(1)+'%'
 }

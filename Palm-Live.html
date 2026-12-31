@@ -313,10 +313,12 @@ const ORBMAX=6;
 // Palm Live: how far the tips of a crown swing in each wind, in pixels of the output, and what a palm does in the show.
 const PALMS_MAX=12,windSway={calm:0,breeze:8,wind:18},palmRoles=['left','right','reveal','echo','far'];
 // The canopy show: what may sit on a crown, how the light is handed on, and the effects of objects/effects.glsl by number. New effects only at the end.
-const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={queue:[],story:[16,17,18,19,20,21,22,23],rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
+const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={queue:[],story:[16,17,18,19,20,21,22,23],rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12],tales:[24,25,26,27,28,29,30,31,33]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
 const canopyEffects=['Original','Acid Scales','Deep Tide','Cinders','Twin Snakes','Prism Fan','Eclipse','Spectrum','Shockwave','Voltage','Lotus','Crystal','Vortex','Op Spiral','Oil Slick','Third Eye',
  // Played by voices, see objects/voice.js.
- 'Acid Siphon','Ghost Wind','Five Minds','Folding Temple','Black Hole','DNA Revolution','Polyrhythm','Possession'];
+ 'Acid Siphon','Ghost Wind','Five Minds','Folding Temple','Black Hole','DNA Revolution','Polyrhythm','Possession',
+ // The stories, see objects/tales.js.
+ 'Neural Network','Bioluminescence','Electric Tentacles','Liquid Mercury','Dimensional Shift','Chromatic Rain','The Hunt','Collective Consciousness','Sleeping Gods','Alien Language'];
 /** As a project without the block has it: the four looks of before, nothing moves or dims by itself, and no creature sits on a crown. */
 const canopyShow0=()=>({effect:0,auto:false,set:'rave',bars:64,rate:1,mode:'steady',cast:'off',sway:0,drift:0,size:100,dark:70});
 // The characters a palm can have: how late it answers, where in its effect it begins, how large its creature is and how often it blinks, in percent of the usual.
@@ -738,10 +740,12 @@ const groveShape=fields({on:yesNo,look:oneOf(['auto','sap','helix','canopy','res
 const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
 // The canopy show: settings of the show and not of the place, so an older version may drop them, as it does the palm show.
 // steps: the sequence of the palm kit, left out while there is none. Each step: an effect, or a look of the palms with effect 0, for so many bars, and what it does with the crowns.
-const kitStepBars=[2,4,8,16,32],kitStepShape=fields({effect:whole(0,canopyEffects.length-1),look:oneOf(['auto','sap','helix','canopy','rest']),bars:oneOf(kitStepBars),solo:orNull(whole(0,2)),focus:yesNo,cast:orNull(oneOf(canopyCasts))});
-const canopyShowShape=more(fields({effect:whole(0,canopyEffects.length-1),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),{steps:listOf(kitStepShape,1,64),queue:yesNo}),putCanopy=(show,v)=>{
- // The set “queue” has a field of its own: a version that knows no steps takes the file for damaged otherwise.
- if(v?.set==='queue')v={...v,set:'story',queue:true};if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
+const kitStepBars=[2,4,8,16,32],taleShape=whole(24,canopyEffects.length-1),kitStepShape=more(fields({effect:whole(0,23),look:oneOf(['auto','sap','helix','canopy','rest']),bars:oneOf(kitStepBars),solo:orNull(whole(0,2)),focus:yesNo,cast:orNull(oneOf(canopyCasts))}),{tale:(v,at)=>{const n=taleShape(v,at);is('a story with an end',n=>canopySets.tales.includes(n))(n,at);return n}});
+const canopyShowShape=more(fields({effect:whole(0,23),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),{steps:listOf(kitStepShape,1,64),queue:yesNo,tale:taleShape,tales:yesNo}),
+ // What an older version does not know has a field of its own beside one that it does, or it would take the file for damaged: a story is “Original” for it, and the sets “queue” and “tales” are “story”.
+ taleOut=o=>o.effect>23?{...o,effect:0,tale:o.effect}:o,taleIn=({tale,...o})=>tale?{...o,effect:tale}:o,
+ canopyOpen=({queue,tales,...v})=>({...taleIn(v),...(v.steps&&{steps:v.steps.map(taleIn)}),...(queue?{set:'queue'}:tales?{set:'tales'}:{})}),putCanopy=(show,v)=>{
+ if(v){v=taleOut(v);if(v.steps)v={...v,steps:v.steps.map(taleOut)}}if(v?.set==='queue')v={...v,set:'story',queue:true};if(v?.set==='tales')v={...v,set:'story',tales:true};if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={

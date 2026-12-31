@@ -210,7 +210,7 @@ const acting = (code) => { const [n, text] = ACTING[code] ?? []; return { ...(n 
     },
     /** Press a key by its event.code, e.g. press("KeyG") or press("Digit3", { shift: true }). down() holds it, up() lets go. */
     async press(code, options) { await page.down(code, options); await page.up(code, options); },
-    down: (code, { shift = false, meta = false, repeat = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", autoRepeat: repeat, code, key: keyOf(code), modifiers: (shift ? 8 : 0) + (meta ? 4 : 0), ...acting(code) }),
+    down: (code, { shift = false, meta = false, alt = false, repeat = false } = {}) => send("Input.dispatchKeyEvent", { type: "rawKeyDown", autoRepeat: repeat, code, key: keyOf(code), modifiers: (shift ? 8 : 0) + (meta ? 4 : 0) + (alt ? 1 : 0), ...acting(code) }),
     up: (code, { shift = false } = {}) => send("Input.dispatchKeyEvent", { type: "keyUp", code, key: keyOf(code), windowsVirtualKeyCode: ACTING[code]?.[0], modifiers: shift ? 8 : 0 }),
     /** Click at x, y of an element (CSS pixels from its corner, after its own scale: canvas pixels for a canvas). count 2 is a double-click. */
     async click(selector, x, y, count = 1, to) {
@@ -289,8 +289,8 @@ function rendererFiles(mask, frames) {
     for (const f of ["tree.glsl", "optical.glsl", "creature.glsl", "creature-parts.glsl"]) fs.copyFileSync(path.join(SOURCES, f), path.join(renderer, f));
     fs.copyFileSync(path.join(SOURCES, "palm/gate.glsl"), path.join(renderer, "gate.glsl"));
     fs.copyFileSync(path.join(SOURCES, "objects/nye.glsl"), path.join(renderer, "nye.glsl"));
-    // main.mm puts the three together in the same way.
-    fs.writeFileSync(path.join(renderer, "palm.glsl"), ["palm/palm.glsl", "objects/effects.glsl", "objects/kits.glsl"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join(""));
+    // main.mm puts the four together in the same way.
+    fs.writeFileSync(path.join(renderer, "palm.glsl"), ["palm/palm.glsl", "objects/effects.glsl", "objects/tales.glsl", "objects/kits.glsl"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join(""));
     fs.writeFileSync(path.join(renderer, "parts.bin"), creatureShapes().mesh.data);
   }
   const map = mask.buf ? mask : atlas(mask), g = map.grove;

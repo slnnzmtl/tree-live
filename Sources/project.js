@@ -99,10 +99,12 @@ const groveShape=fields({on:yesNo,look:oneOf(['auto','sap','helix','canopy','res
 const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
 // The canopy show: settings of the show and not of the place, so an older version may drop them, as it does the palm show.
 // steps: the sequence of the palm kit, left out while there is none. Each step: an effect, or a look of the palms with effect 0, for so many bars, and what it does with the crowns.
-const kitStepBars=[2,4,8,16,32],kitStepShape=fields({effect:whole(0,canopyEffects.length-1),look:oneOf(['auto','sap','helix','canopy','rest']),bars:oneOf(kitStepBars),solo:orNull(whole(0,2)),focus:yesNo,cast:orNull(oneOf(canopyCasts))});
-const canopyShowShape=more(fields({effect:whole(0,canopyEffects.length-1),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),{steps:listOf(kitStepShape,1,64),queue:yesNo}),putCanopy=(show,v)=>{
- // The set “queue” has a field of its own: a version that knows no steps takes the file for damaged otherwise.
- if(v?.set==='queue')v={...v,set:'story',queue:true};if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
+const kitStepBars=[2,4,8,16,32],taleShape=whole(24,canopyEffects.length-1),kitStepShape=more(fields({effect:whole(0,23),look:oneOf(['auto','sap','helix','canopy','rest']),bars:oneOf(kitStepBars),solo:orNull(whole(0,2)),focus:yesNo,cast:orNull(oneOf(canopyCasts))}),{tale:(v,at)=>{const n=taleShape(v,at);is('a story with an end',n=>canopySets.tales.includes(n))(n,at);return n}});
+const canopyShowShape=more(fields({effect:whole(0,23),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),{steps:listOf(kitStepShape,1,64),queue:yesNo,tale:taleShape,tales:yesNo}),
+ // What an older version does not know has a field of its own beside one that it does, or it would take the file for damaged: a story is “Original” for it, and the sets “queue” and “tales” are “story”.
+ taleOut=o=>o.effect>23?{...o,effect:0,tale:o.effect}:o,taleIn=({tale,...o})=>tale?{...o,effect:tale}:o,
+ canopyOpen=({queue,tales,...v})=>({...taleIn(v),...(v.steps&&{steps:v.steps.map(taleIn)}),...(queue?{set:'queue'}:tales?{set:'tales'}:{})}),putCanopy=(show,v)=>{
+ if(v){v=taleOut(v);if(v.steps)v={...v,steps:v.steps.map(taleOut)}}if(v?.set==='queue')v={...v,set:'story',queue:true};if(v?.set==='tales')v={...v,set:'story',tales:true};if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={

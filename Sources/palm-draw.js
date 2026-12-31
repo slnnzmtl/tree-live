@@ -7,7 +7,7 @@ const RIG_PARTS=[['palmA',0,12],['palmB',48,12],['looks',96,1],['clockP',100,1],
 const NYE_PARTS=[['light',232,38],['fxHub',136,12],['nyeMain',536,3],['nyeCell',548,4],['nyeBar',564,20],['nyeShell',644,24],['nyeFuse',740,12],['nyeStill',1036,1],['nyeLate',1040,8]];
 const rigReset=()=>{rig=null;rigFault=''};
 function rigSetup(){
- const palm=buildProgram('#define SCALED\n'+palmFragment+effectFragment+kitFragment),gate=buildProgram('#define IN_PLACE\n'+gateFragment),nye=buildProgram(nyeFragment),of=(p,l)=>Object.fromEntries(l.map(n=>[n,gl.getUniformLocation(p,n)]));
+ const palm=buildProgram('#define SCALED\n'+palmFragment+effectFragment+taleFragment+kitFragment),gate=buildProgram('#define IN_PLACE\n'+gateFragment),nye=buildProgram(nyeFragment),of=(p,l)=>Object.fromEntries(l.map(n=>[n,gl.getUniformLocation(p,n)]));
  gl.useProgram(palm);gl.uniform1i(gl.getUniformLocation(palm,'look'),6);gl.uniform1i(gl.getUniformLocation(palm,'info'),7);
  gl.useProgram(nye);gl.uniform1i(gl.getUniformLocation(nye,'look'),6);gl.uniform1i(gl.getUniformLocation(nye,'info'),7);
  gl.useProgram(gate);gl.uniform1i(gl.getUniformLocation(gate,'permit'),5);gl.uniform1i(gl.getUniformLocation(gate,'look'),6);

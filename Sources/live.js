@@ -1,7 +1,7 @@
 const bridge=window.webkit?.messageHandlers?.tree||null,gpu=$('gpu'),warn=$('warn');
 let editing=false,gl,program,uniforms,sizeAt,optical,texture,mapData,draftTexture,draftShown=null,sending=false,syphon=false,screenCtx;
 const palette='9fc5ed ff411e b079ff 51ffc1 987aff ff7932 d0ff1f c0cbd8 74a99f f33a2d ff268e f79e22 6fe02a 35d6c4 f59a23 2f8dff 8cffcc bfeaff d8ff4d ff5ccf ff2fa0 b56cff ff7a1a 9ec5ff'.split(' ');
-let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,drop=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
+let scene=0,previous=0,fade=0,duration=0,paused=false,black=false,drop=0,struck=0,beat=0,tm=0,drift=0,phrase=0,taps=[],tmBase=0,tmOldOff=0;
 /*include:state.js*/
 const active=(id,on)=>$(id).classList.toggle('active',on),two=n=>String(n).padStart(2,'0'),sw=(id,on)=>$(id).setAttribute('aria-checked',!!on);
 $('vignette').oninput=()=>$('vignetteO').textContent=$('vignette').value+'%';
@@ -155,7 +155,7 @@ function select(i,id){
 $('prev').onclick=()=>cueTree(scene-1);$('next').onclick=()=>cueTree(scene+1);
 $('pause').onclick=()=>{paused=!paused;creDrop();active('pause',paused);$('pause').firstChild.data=paused?'Resume ':'Pause '};
 let hitLit=0;
-$('hit').onclick=()=>{drop=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
+$('hit').onclick=()=>{drop=struck=1;$('hit').classList.add('fired');clearTimeout(hitLit);hitLit=setTimeout(()=>$('hit').classList.remove('fired'),350)};
 $('resetBeat').onclick=()=>beat=phase=phrase=0;
 for(const [id,d] of [['bpmDown',-1],['bpmUp',1]])$(id).onclick=()=>{setControl('tempo',Math.max(40,Math.min(260,Math.round((num('tempo')+d)*10)/10)))};
 // A field left empty or out of range goes back to the tempo that plays.
@@ -191,6 +191,7 @@ for(const id of ['speed','gain','hue','pulse','depth','fade','vignette','sense']
 }
 const tint=i=>[0,2,4].map(k=>parseInt(palette[i].slice(k,k+2),16)/255);
 function shortcut(e){
+ if(kitTaleKey(e))return;
  if(e.ctrlKey||e.metaKey||e.altKey||e.target?.type==='text')return;
  // Blackout works from everywhere, a focused number or list included; the letter never gets into it. Only a field for a name takes it as text.
  if(e.code==='KeyB'){e.preventDefault();if(!e.repeat)$('black').click();return}
@@ -386,7 +387,7 @@ function frame(now){
  const real=last?Math.max(0,(now-last)*.001):0,dt=Math.min(.25,real);last=now;uiNow=(uiTick++&1)===0;
  if(!paused){
  // The beat follows real time across a stall of up to two seconds, so the grid stays on the music; the pictures move by at most a quarter of a second a frame (dbc), so they do not jump.
- const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);fade=Math.max(0,fade-db);
+ const bpm=num('tempo'),db=Math.min(2,real)*bpm/60,dbc=dt*bpm/60;beat+=db;if(!holding())phrase+=db;drop=Math.max(0,drop-dbc*.45);struck=Math.max(0,struck-dbc*.45);fade=Math.max(0,fade-db);
  fft(dt);advance(db,dt,dbc);backAdvance(db,dt)
  }
  // The music goes on while the show is paused.

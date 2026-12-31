@@ -44,7 +44,7 @@ test("the real ear on made sound: a kick that is alone in a break, and then a gr
   const sure = out.filter((q) => q.sure); assert.ok(out.filter((q) => q.cand && q.b > 60).length >= 2, "both first kicks are heard"); assert.equal(sure.length, 1); assert.ok(sure[0].wave.power.every((p) => p > .98)); assert.ok(sure[0].b > 82 && sure[0].b < 86, `${sure[0].b}`);
 });
 test("a first kick opens one eye and nothing else moves: no crown gets brighter, nothing is squeezed, and the look stays in its break", () => {
-  const V = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js"].map(read).join("\n") + "\n;return {newCanopy,canopyStep,canopyShow0}")();
+  const V = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/tales.js", "objects/wow.js"].map(read).join("\n") + "\n;return {newCanopy,canopyStep,canopyShow0}")();
   const go = (tries) => { const E = S.newPalmEar(), f = score(tries), C = V.newCanopy(), out = []; C.fx.from = C.fx.to = C.fx.target = 16;
     for (let i = 0; i < 38 / DB; i++) { const b = i * DB, M = S.palmHear(E, f(b), .3, DB); V.canopyStep(C, { ...V.canopyShow0(), effect: 16 }, { db: DB, dt: 1 / 60, bpm: 120, kick: 0, high: .2, energy: 1, rest: 0, quiet: M.led === "ambient" || M.led === "break", confirmed: E.confirmed, coming: 0, tick: E.tick, held: false, at: b, bass: .5, heard: true, mood: M.state, tension: M.build }); out.push([C.voice.sparse, C.voice.squeeze, C.score, C.voice.crack]); } return out; };
   const still = go([]), tried = go([[32, 0]]);

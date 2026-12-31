@@ -19,8 +19,8 @@ const live = () => page.eval("kitNames[kitLive()]"), changes = (l) => l.filter((
 test("the bank: twenty effects in 5 by 4, eight that give the crowns roles beside them, and no scene of the tree", async () => {
   await fresh();
   const names = await page.eval("kitPads.map(b=>b.querySelector('b').textContent)");
-  assert.deepEqual(names, ["Original", "Sap", "Double helix", "Canopy", "Rest", "Acid Scales", "Deep Tide", "Cinders", "Twin Snakes", "Prism Fan", "Eclipse", "Spectrum", "Shockwave", "Voltage", "Lotus", "Crystal", "Vortex", "Op Spiral", "Oil Slick", "Third Eye", "Acid Siphon", "Ghost Wind", "Five Minds", "Folding Temple", "Black Hole", "DNA Revolution", "Polyrhythm", "Possession"]);
-  assert.deepEqual(await page.eval("[$('kitPadsA').children.length,$('kitPadsB').children.length]"), [20, 8]);
+  assert.deepEqual(names, ["Original", "Sap", "Double helix", "Canopy", "Rest", "Acid Scales", "Deep Tide", "Cinders", "Twin Snakes", "Prism Fan", "Eclipse", "Spectrum", "Shockwave", "Voltage", "Lotus", "Crystal", "Vortex", "Op Spiral", "Oil Slick", "Third Eye", "Acid Siphon", "Ghost Wind", "Five Minds", "Folding Temple", "Black Hole", "DNA Revolution", "Polyrhythm", "Possession", "Neural Network", "Bioluminescence", "Electric Tentacles", "Liquid Mercury", "Dimensional Shift", "Chromatic Rain", "The Hunt", "Collective Consciousness", "Sleeping Gods", "Alien Language"]);
+  assert.deepEqual(await page.eval("[$('kitPadsA').children.length,$('kitPadsB').children.length,$('kitTales').children.length]"), [20, 8, 10]);
   const seen = await page.eval("[...document.querySelectorAll('button,span,b,small,label')].filter(e=>e.getClientRects().length&&!e.children.length).map(e=>e.textContent.trim())"), scenes = await page.eval("names");
   // Vortex is an effect of the palms too.
   assert.deepEqual(scenes.filter((n) => seen.includes(n) && !names.includes(n)), []); assert.ok(!seen.some((t) => /\btree\b(?! live)|circles/i.test(t)), seen.filter((t) => /tree|circles/i.test(t)).join());
@@ -131,7 +131,7 @@ for (const [w, h, mon] of [[1440, 900, 830], [1280, 800, 695]]) test(`everything
   assert.deepEqual(cut, []); assert.deepEqual(await page.eval("[document.documentElement.scrollHeight<=innerHeight,document.documentElement.scrollWidth<=innerWidth]"), [true, true]);
   const box = (s) => page.eval(`(()=>{const r=document.querySelector(${JSON.stringify(s)}).getBoundingClientRect();return [r.width,r.height,r.top,r.left].map(Math.round)})()`);
   const [mw, mh] = await box(".monitor"); assert.ok(Math.abs(mw - mon) < 14 && Math.abs(mw / mh - 16 / 9) < .02, `the picture is ${mw} by ${mh}`); assert.ok(Math.abs((await box("#kitHeader"))[1] - 52) <= 1);
-  const pads = await page.eval("kitPads.map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)]})"); assert.equal(new Set(pads.slice(0, 20).map((q) => q[0])).size, 5); assert.equal(new Set(pads.map((q) => q[1])).size, 4); assert.equal(new Set(pads.slice(20).map((q) => q[0])).size, 2);
+  const pads = await page.eval("kitPads.map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)]})"); assert.equal(new Set(pads.slice(0, 20).map((q) => q[0])).size, 5); assert.equal(new Set(pads.slice(0, 28).map((q) => q[1])).size, 4); assert.equal(new Set(pads.slice(20, 28).map((q) => q[0])).size, 2);
   for (const id of ["black", "cnFocus", "nyeMain", "nyeTry", "nyeVol", "kitGo", "cnAuto", "strobe", "strobeF", "hit", "cnZ-0", "cnZ-2", "cn-dark"]) assert.ok(await page.eval(`(()=>{const e=$('${id}'),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return e.contains(t)||t.contains(e)&&e.disabled})()`), `${id} can be clicked`);
 });
 

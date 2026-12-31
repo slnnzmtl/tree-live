@@ -166,6 +166,8 @@ Optional: the canopy show, left out while it is as the program starts it. The ve
 | `sway`, `drift`, `size`, `dark` | movement of the leaves 0 to 140, drift of the colours 0 to 100, size of the creatures 60 to 130, how much stays dark 0 to 100 |
 | `steps` | optional: the sequence, 1 to 64 of `effect` (0 to 23), `look` (as in `grove`, for `effect` 0), `bars` (2, 4, 8, 16 or 32), `solo` (0, 1 or 2 from left to right, or `null`), `focus` (`true` or `false`) and `cast` (as above, or `null`: as it is). Left out while there are none |
 | `queue` | optional: `true` when Auto plays the `steps`. `set` is `story` then, for a version that knows no steps: it opens the file without them |
+| `tale` | optional, here and in a step: 24 to 33, a story that plays in place of `effect`, which is 0 then: Neural Network, Bioluminescence, Electric Tentacles, Liquid Mercury, Dimensional Shift, Chromatic Rain, The Hunt, Collective Consciousness, Sleeping Gods (not in a step), Alien Language. A version that knows no stories plays Original |
+| `tales` | optional: `true` when Auto plays the stories. `set` is `story` then, for a version that knows none |
 
 Not in the file, because they belong to the computer: the master brightness, the sound input, open panel sections, Syphon and the projector window.
 

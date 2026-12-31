@@ -6,7 +6,7 @@ import test, { after } from "node:test";
 import { GROVE, groveMask, groveTable } from "./grove.mjs";
 import { SOURCES, draw, groveAtlas, openPage } from "./tools.mjs";
 
-const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/nye.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
+const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/tales.js", "objects/wow.js", "objects/nye.js"].map((f) => fs.readFileSync(path.join(SOURCES, f), "utf8")).join("\n") +
   ";return {nyeLids,NYE_STILL,newNye,nyeArm,nyeDisarm,nyeRehearse,nyeVolley,nyeCancel,nyeStep,nyeText,nyeWord,nyePlace,nyeStage,nyeShells,nyeNumbers,nyeInk,nyeAway,resolveObjects,NYE,NYE_TARGET,NYE_FUSE,NYE_SHELL,NYE_TONE,PALM_NYE,PALM_NUMBERS,PALM_HUB,PALM_LIGHT}")();
 const at = (t, mono = t) => ({ wall: S.NYE_TARGET + t * 1000, mono: 5e6 + mono * 1000 });
 /** Steps through the seconds and gives what each showed. */

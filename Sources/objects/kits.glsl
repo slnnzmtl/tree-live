@@ -1,4 +1,4 @@
-// The kit of a palm: what the parts of a palm are, how they move, and the Surf the effects are given. The only place that knows palms; look and info come from palm/grove.js. It comes after effects.glsl.
+// The kit of a palm: what the parts of a palm are, how they move, and the Surf the effects are given. The only place that knows palms; look and info come from palm/grove.js. It comes after effects.glsl and tales.glsl.
 uniform vec4 fxHub[12];  // for each object the middle of its effect in pixels, the size, and how bright effects over the whole stage are on it
 uniform vec4 life[12];   // for each object the phase of its movement, the size of the creature that sits on it, its answer to a drop, its light
 uniform vec4 motion;     // how far leaves move, how much colour runs over them, the beat of the movement, the beat of the colour
@@ -28,7 +28,8 @@ vec3 leafLight(vec3 base,vec4 I,vec4 J,float u,float side,float seed,vec4 L){
  float chase=bell(front,.119);
  float tint=motion.w/32.+L.x+.27*travel+.14*seed+.076*sin(TAU*(b/8.-u+seed));
  vec3 dye=.5+.5*cos(TAU*(tint+vec3(0.,.667,.333)));dye*=dye;
- float strength=fxSound.w*fxSound.z;
+ // A story keeps its dark: nothing else runs over the leaves.
+ float strength=fxSound.w*fxSound.z*(1.-mix(step(23.5,fxMix.x),step(23.5,fxMix.y),fxMix.z));
  float crest=bell(cycleDist(travel*.79-b/8.+.18*J.x),.15);
  float turn=TAU*(b/8.-u*.5+seed);
  float fold=u*I.z-d*(.46+.22*sin(turn))+.9*sin(side*.12+turn);
@@ -48,7 +49,7 @@ vec3 leafLight(vec3 base,vec4 I,vec4 J,float u,float side,float seed,vec4 L){
 /** An effect on an object: the ones that are played by voices get what it does, and its own middle. */
 vec3 play(int id,int at,int o,vec3 old,Surf S){
  if(id>15){S.act=voice[at];S.more=voice[at+1];S.rel=(S.at-own[o].xy)/max(own[o].z,1.);}
- return effect(id,old,S);
+ return id>23?tale(id,S):effect(id,old,S);
 }
 void main(){
  ivec2 size=textureSize(look,0),p=here(size);uvec4 l=texelFetch(look,p,0);color=vec4(0,0,0,1);

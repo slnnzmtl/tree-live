@@ -7,7 +7,7 @@ import { groveMask, groveTable } from "./grove.mjs";
 import { SOURCES, draw, groveAtlas } from "./tools.mjs";
 
 const read = (f) => fs.readFileSync(path.join(SOURCES, f), "utf8");
-const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js"].map(read).join("\n") +
+const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "objects/score.js", "objects/voice.js", "objects/tales.js", "objects/wow.js"].map(read).join("\n") +
   ";return {newCanopy,canopySeat,canopyStep,canopyNumbers,canopyPick,canopySolo,canopyShow0,canopyEffects,resolveObjects,suggestObjects,voiceBlock,voiceStage,voiceRoles,voiceCrew,voiceEye,VOICE,VOICE_FROM,PALM_NUMBERS,PALM_VOICE,PALM_EAR,PALM_OWN}")();
 const V = S.VOICE;
 /** So many crowns beside each other, each with a trunk, as bindings without a map. */
