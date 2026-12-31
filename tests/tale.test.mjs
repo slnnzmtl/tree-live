@@ -108,3 +108,28 @@ test("a story keeps its colours, whatever the drift says: together all crowns ar
   const W = 480, H = 270, C = start(T.mind); play(C, show(), 9.8); const { pictures: [a, b] } = draw(map, [frame(C, show({ drift: 0 })), frame(C, show({ drift: 100 }))], W), at = (i) => (4 * (H - 1 - Math.floor(i / W)) + 1) * 1920 + 4 * (i % W) + 1;
   for (const p of [a, b]) for (const o of C.stage.filter((o) => o.crown)) { let r = 0, g_ = 0, l = 0; for (let i = 0; i < W * H; i++) { const s = (g.look[4 * at(i)] >> 8) - 1; if (s >= 0 && real.light[s] === o.i) { r += p[4 * i]; g_ += p[4 * i + 1]; l += p[4 * i + 2]; } } assert.ok(r > g_ && g_ > 1.25 * l, `${o.i}: ${[r, g_, l]}`); }
 });
+
+test("a change comes only where a pass ends, counted from when the story was chosen: Auto turned on late, fewer bars, another tempo, a wait, the same story again", () => {
+  const leaves = (o, before, then, bpm = 150) => { const C = start(T.hunt); C.fx.age = 0; before(C, o); const from = C.at; then(C, o); let at = null, c = 0; play(C, o, 60, bpm, undefined, (C, b) => { if (at === null && C.fx.target !== T.hunt) { at = b - from; c = C.voice.told[T.hunt]; } }); assert.ok(at !== null, "it leaves"); assert.ok(Math.abs(c / 16 - Math.round(c / 16)) * 16 < .1, `cut at ${c}`); return at; };
+  const auto = (over) => show({ auto: true, set: "tales", bars: 32, effect: T.hunt, ...over });
+  assert.ok(leaves(show({ set: "tales", bars: 32 }), (C, o) => play(C, o, 40), (C, o) => { o.auto = true; C.fx.age = 0; }) > 31, "Auto on");
+  leaves(auto({ bars: 64 }), (C, o) => play(C, o, 36), (C, o) => { o.bars = 32; });
+  leaves(auto(), (C, o) => play(C, o, 22, 168), () => {}, 174);
+  leaves(auto(), (C, o) => play(C, o, 69, 150, () => ({ held: true })), () => {});
+  const again = leaves(auto(), (C, o) => play(C, o, 24), (C) => S.canopyPick(C, T.hunt)); assert.ok(again > 31 && again < 49, `anew: ${again}`);
+});
+
+test("a story ends dark, also the ones that would go on: rain, breathing, and the eyes of The Hunt", () => {
+  const W = 480, H = 270, sum = (p) => { let n = 0; for (let i = 0; i < W * H; i++) if (light(p, i) > 24) n++; return n; }, all = ids.filter((id) => id !== T.gods);
+  const at = (id, b) => { const C = start(id); play(C, show(), b); return frame(C); }, list = all.flatMap((id) => { const l = S.taleBeats(id); return [at(id, l - .04), ...[.2, .4, .6].map((u) => at(id, u * l))]; }), { pictures } = draw(map, list, W);
+  all.forEach((id, k) => { const [end, ...mid] = pictures.slice(4 * k, 4 * k + 4).map(sum); assert.ok(end < .06 * Math.max(...mid), `${S.canopyEffects[id]}: ${end} of ${mid}`); });
+});
+
+test("held light keeps who leads in a story, as in the looks that are played by voices", () => {
+  const C = start(T.hunt), o = show(), who = () => S.taleHunt(C, C.stage.filter((o) => o.crown)).catcher.i; play(C, o, 5); C.hold.light = true; const was = who(); play(C, o, 64, 150, undefined, () => assert.equal(who(), was)); C.hold.light = false; const seen = new Set(); play(C, o, 64, 150, undefined, () => seen.add(who())); assert.ok(seen.size > 1);
+});
+
+test("rain that goes keeps its clock when another story comes", () => {
+  const C = start(T.rain), o = show(); play(C, o, 30, 150, (b) => ({ mood: b > 20 ? "break" : "groove" })); assert.equal(C.voice.rain.lost, 4); const crown = C.stage.findIndex((o) => o.crown); let last = block(C, T.rain)[crown][1]; S.canopyPick(C, T.hunt);
+  play(C, o, 3, 150, () => ({ mood: "break" }), (C) => { if (C.voice.told[T.rain] === undefined) return; const v = block(C, T.rain)[crown][1]; assert.ok(Math.abs(v - last) < .2, `from ${last} to ${v}`); last = v; });
+});

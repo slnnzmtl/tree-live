@@ -12,7 +12,7 @@ async function fresh(more = "{}") {
   await page.until("air.map&&mapData?.grove&&!working&&!jobs.draft");
 }
 /** At least so many beats at 120 BPM, 60 frames a second; look is asked after every frame. */
-const run = (beats, look = "0") => page.eval(`(()=>{const out=[];let t=last||1000;$('tempo').value=120;for(const end=beat+${beats};beat<end;){if(out.length>${beats}*60+60)throw Error('the beat stands still at '+beat);t+=1000/60;frame(t);out.push(${look})}return out})()`);
+const run = (beats, look = "0") => page.eval(`(()=>{const out=[];let t=last||1000;$('tempo').value=vals.tempo=120;for(const end=beat+${beats};beat<end;){if(out.length>${beats}*60+60)throw Error('the beat stands still at '+beat);t+=1000/60;frame(t);out.push(${look})}return out})()`);
 const live = () => page.eval("kitNames[kitLive()]"), text = (id) => page.eval(`$('${id}').textContent.replace(/\\s+/g,' ').trim()`), shown = (id) => page.eval(`$('${id}').getClientRects().length>0`);
 const alt = (n) => page.press("Digit" + n, { alt: true });
 /** A story by surprise plays, as if the music had called it. */
@@ -50,6 +50,19 @@ test("a step with a story is played to its end, however short the step is, and t
   assert.equal(await page.eval("JSON.stringify(snapshot().show.canopy.steps.map(s=>[s.effect,s.tale]))"), "[[0,30],[2,null]]");
 });
 
+test("the same story in two steps, or in the only one, plays each to its end, and its side or Focus ends in time", async () => {
+  const step = (effect, bars, more = {}) => ({ effect, look: "auto", bars, solo: null, focus: false, cast: null, ...more }), take = async (steps, beats, look) => { await fresh(); await run(1); await page.eval(`canopy.steps=${JSON.stringify(steps)};canopy.set='queue';canopy.auto=true;kitTake(0);0`); return run(beats, `[beat,${look}]`); };
+  const lengths = (l) => { const at = l.filter((q, i) => !i || JSON.stringify(q.slice(1)) !== JSON.stringify(l[i - 1].slice(1))).map((q) => q[0]); return at.slice(1).map((v, i) => v - at[i]); };
+  const a = lengths(await take([step(30, 4), step(30, 4, { solo: 0 }), step(3, 4)], 60, "kitAt")); assert.equal(a.length, 3); assert.ok(a.every((n) => n > 14.9 && n < 17.2), a.join());
+  const b = lengths(await take([step(30, 4, { cast: "all" }), step(30, 4, { cast: "off" })], 40, "canopy.cast")); assert.equal(b.length, 2, `${b.length} changes`);
+  for (const [more, look] of [[{ focus: true }, "!!canopyNow.focus"], [{ solo: 0 }, "canopyNow.solo===0"]]) { const l = (await take([step(30, 4, more)], 40, look)).slice(2), on = l.filter((q) => q[1]).length / l.length; assert.ok(on > .3 && on < .7, `${look}: ${on}`); }
+});
+
+test("a cue that is given while a surprise plays waits for it, also when the music leads; and Blackout begins none", async () => {
+  await fresh(); await page.eval("canopy.set='story';canopy.bars=32;canopy.auto=true;canopyNow.fx.age=50;0"); await run(1); await page.eval("canopyNow.fx.age=200;0"); await surprise(31); await run(3); await page.eval("kitAsk(12);0"); await run(1); assert.deepEqual(await page.eval("[canopyNow.wow.id,kitCue]"), [31, 12]); await run(16); assert.deepEqual(await page.eval("[canopyNow.wow.id,kitCue]"), [-1, 12]); await page.press("Enter"); await run(1); assert.deepEqual([await live(), await page.eval("kitCue")], ["Shockwave", -1]);
+  await page.eval("canopyNow.wow.on=true;$('black').click();0"); await run(1); assert.match(await page.eval("kitWowSay().stop"), /Blackout/); await page.eval("$('black').click();0");
+});
+
 test("the corner of the picture counts the bars of a story, and is empty for an effect", async () => {
   await fresh(); await page.eval("kitPlay(4);0"); await run(3); assert.equal(await shown("kitBar"), false); await alt(7); await run(1); await run(2.5); const got = []; for (let i = 0; i < 4; i++) { got.push(await page.eval("$('kitBar').querySelector('b').textContent")); await run(4); } assert.equal(new Set(got).size, 4, got.join()); assert.ok(got.every((t) => /^BAR [1-4] \/ 4$/.test(t)), got.join());
 });
@@ -76,8 +89,8 @@ test("WOW is off in every project that is opened and is in no file, and says wha
   await surprise(31); await run(2); await page.eval("if(!black)$('black').click();0"); await run(1); assert.equal(await page.eval("black"), true); await page.eval("$('black').click();0"); await fresh(); await run(1); assert.equal(await text("kitWow"), "WOW off");
 });
 
-test("a story that is saved comes back, and the version before this one reads the file too", async () => {
-  await fresh(); await alt(8); await page.eval("canopy.set='tales';canopyChoose?.();0").catch(() => page.eval("canopy.set='tales';0")); await run(2); const show = JSON.parse(await page.eval("JSON.stringify(snapshot().show.canopy)")); assert.deepEqual([show.effect, show.tale, show.set, show.tales], [0, 31, "story", true]);
+test("a story that is saved comes back, every field an older version knows holds what it knows, and a wrong one is refused", async () => {
+  await fresh(); await alt(8); await page.eval("canopy.set='tales';0"); await run(2); const show = JSON.parse(await page.eval("JSON.stringify(snapshot().show.canopy)")); assert.deepEqual([show.effect, show.tale, show.set, show.tales], [0, 31, "story", true]);
   const file = await page.eval("JSON.stringify(snapshot())"); await fresh(); await page.eval(`showProject(upgradeProject(${file}),null,false);0`); await page.until("air.map&&mapData?.grove&&!working&&!jobs.draft"); await run(1); assert.deepEqual([await live(), await page.eval("canopy.set")], ["Collective Consciousness", "tales"]);
   for (const bad of ["{tale:23}", "{tale:34}", "{tales:1}", "{steps:[{effect:0,look:'auto',bars:2,solo:null,focus:false,cast:null,tale:32}]}"]) assert.equal(await page.eval(`(()=>{const p=JSON.parse(${JSON.stringify(file)});Object.assign(p.show.canopy,${bad});try{upgradeProject(p);return 'taken'}catch{return 'refused'}})()`), "refused", bad);
 });

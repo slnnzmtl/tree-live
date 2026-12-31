@@ -434,7 +434,7 @@ function frame(now){
   // A rehearsal is for the console only: the projector gets its own picture first.
   if(apart){drawAll(mapData,nyeInto(P&&P.slice(),true));screenCtx.drawImage(gpu,0,0)}
   drawAll(mapData,nyeInto(P));
-  if(editing)$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);
+  if(editing){$('livePreview').getContext('2d').drawImage(gpu,0,0,480,270);const t=nyeApart()?'Rehearsal · preview only':'Output now';if($('outNow').textContent!==t)$('outNow').textContent=t}
   if(!apart&&projecting())screenCtx.drawImage(gpu,0,0);
   // Circles are placed over the draft. The output has its picture already; this one is only for the console.
   if(orbEdit&&!onDraft()&&draftMap){

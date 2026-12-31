@@ -27,10 +27,7 @@ function kitNext(){
 const kitSteps=()=>canopy.set==='queue'?canopy.steps??[]:[],kitBeats=()=>kitSteps()[kitAt]?kitSteps()[kitAt].bars*4:canopy.bars;
 const kitWaits=()=>canopy.auto&&canopy.set==='story'&&!(canopyNow.fx.hand>0)&&!kitTold()&&['break','build','return','ambient'].includes(palmMood?.state)&&kitCue<0;
 // A story that Auto or a step plays is let to its end: how many beats the look that was chosen has, and how many are gone. kitTold: it is a story with an end.
-const kitTold=()=>taleBeats(canopyNow.fx.target)>0;
-function kitSpan(){
- const F=canopyNow.fx,V=canopyNow.voice,l=taleBeats(F.target),n=kitBeats();return l?[Math.max(1,Math.ceil(n/V.slow/l-1e-6))*l*V.slow,Math.max(0,V.told[F.target]??0)*V.slow]:[n,F.age]
-}
+const kitTold=()=>taleBeats(canopyNow.fx.target)>0,kitSpan=()=>[canopyNow.fx.age+fxLeft(canopyNow,kitBeats()),canopyNow.fx.age];
 const kitOver=db=>kitTold()?fxOver(canopyNow,kitBeats()):canopyNow.fx.age+db>=kitBeats();
 const kitLeft=()=>{const [all,gone]=kitSpan();return canopy.auto?Math.max(1,Math.ceil(all-gone)):0};
 /** The story that is seen: its number, the bar of it that plays and how many it has; null for any other look, and for the one that has no end. */
@@ -41,12 +38,14 @@ function kitTale(){
 /** What WOW wants to know of the page: see wowStep. */
 function kitWowSay(){
  const fire=!!nye.run||nye.volleys.length>0,bare=canopy.set==='queue'&&!kitSteps().length,[all,gone]=kitSpan();
- return {fire,stop:fire?'New Year':holding()?'draft':nye.armed&&nyeLeft(nyeAt())>nyeFrom(nye)-10?'New Year':'',until:nye.armed?nyeFrom(nye)-nyeLeft(nyeAt()):1e9,left:kitWaits()||bare?1e9:all-gone}
+ return {fire,stop:fire?'New Year':holding()?'draft':black?'Blackout':nye.armed&&nyeLeft(nyeAt())>nyeFrom(nye)-10?'New Year':'',until:nye.armed?nyeFrom(nye)-nyeLeft(nyeAt()):1e9,left:kitWaits()||bare?1e9:all-gone}
 }
 function kitGo(){if(holding())return;if(kitCue<0&&canopy.auto&&kitSteps().length){kitTake(kitAt+1);return}const n=kitNext(),story=canopy.set==='story'&&kitCue<0&&canopy.auto;kitCue=-1;if(story)canopyNow.voice.story++;kitPlay(n)}
 const kitStep=d=>{if(!holding())kitPlay(kitBeside(kitLive(),d))},kitAsk=n=>{kitCue=kitCue===n||n===kitLive()?-1:n;kitShow()};
 /** Before the show takes its step: a cue comes in where Auto would have changed. */
 function kitFrame(db){
+ // What lies over the look for a moment is let to its end; a cue comes in then.
+ if(canopyNow.wow.id>=0)return;
  if(canopy.auto&&kitSteps().length&&kitCue<0&&!autoWaits()&&kitOver(db)){kitTake(kitAt+1);return}
  if(kitCue>=0&&canopy.auto&&!autoWaits()&&kitOver(db)){const n=kitCue;kitCue=-1;kitPlay(n)}}
 function kitAuto(){

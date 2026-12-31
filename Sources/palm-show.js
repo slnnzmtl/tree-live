@@ -49,7 +49,7 @@ function palmFrame(db,dt){
  castSet();if(paused)return;
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
  direct(director,palmLed(palmMood),{kick:music.kick>0,dull:palmEar.dull>.8},db,palmLook!=='auto'||autoWaits());kitFrame(db);
- canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.led==='ambient'||palmMood.led==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,tick:palmEar.tick,push:drop,struck,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0,...kitWowSay()});
+ canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),treble:palmMood?levels[2]:0,energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.led==='ambient'||palmMood.led==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,tick:palmEar.tick,push:drop,struck,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0,...kitWowSay()});
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
  if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }

@@ -7,24 +7,28 @@ const TALE_STILL=[2.75,6,1.75,10.9,1.9,5,9.6,9.7,9.2,8.7];
 const taleWave=(a,b,c,d,t)=>ease(a,b,t)*(1-ease(c,d,t)),taleDice=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+7.3)*43758.5453;return v-Math.floor(v)};
 /** Runs the clocks of the stories that are seen, inside voiceStep. One begins on the next beat of the show, or on the one that was just now, and leans towards the beat like the other gestures; it never jumps. */
 function taleStep(C,f,db){
- const V=C.voice,F=C.fx,at=(f.at??V.beat)/V.slow,m=1/V.slow,step=db/V.slow;
+ const V=C.voice,F=C.fx,hold=C.hold.light;V.passed=-1;
  for(const id of new Set([F.from,F.to]))if(told(id)){
-  if(V.told[id]===undefined){V.told[id]=at-Math.ceil(at/m-.25)*m;V.tales++;Object.assign(V.rain,{back:-1,lost:0});continue}
+  // It keeps its speed for as long as a pass lasts, whatever the tempo does.
+  const slow=V.pace[id]??=V.slow,at=(f.at??V.beat)/slow,m=1/slow,step=db/slow,l=taleBeats(id);
+  if(V.told[id]===undefined){V.told[id]=at-Math.ceil(at/m-.25)*m;if(!hold)V.tales++;V.nth[id]=V.tales;if(id===TALE.rain)Object.assign(V.rain,{back:-1,lost:0});continue}
   if(V.ended===id){if(id!==F.to)continue;V.ended=-1}
+  const was=V.told[id];
   const off=((at-V.told[id]-step)%m+2.5*m)%m-.5*m;V.told[id]+=Math.max(.4*step,Math.min(1.8*step,step+off*(1-Math.exp(-db*.6))))
+  if(l&&V.told[id]>=l&&Math.floor(V.told[id]/l)>Math.floor(was/l)){V.passed=id;V.pace[id]=V.slow;if(!hold)V.nth[id]++}
  }
- for(const id in V.told)if(+id!==F.from&&+id!==F.to){delete V.told[id];if(V.ended===+id)V.ended=-1}
+ for(const id in V.told)if(+id!==F.from&&+id!==F.to){delete V.told[id];delete V.pace[id];delete V.nth[id];if(V.ended===+id)V.ended=-1}
  // Once in a break the rain runs back into the ribs, for two beats, and goes on from there.
  const c=V.told[TALE.rain],R=V.rain;if(c>=0){const b=c%16,pass=Math.floor(c/16);
   if(b>=9.8&&b<10&&(V.state==='break'||V.state==='build')&&V.beat-R.at>V.since.break){R.back=pass;R.at=V.beat}if(R.back===pass&&b>=12){R.back=-1;R.lost+=4}}
 }
 /** A story that is left at the end of a pass stays at its end while it goes, and does not begin anew. */
 function taleEnd(V,id){const l=taleBeats(id),c=V.told[id];if(l&&c>=l&&c%l<.5){V.told[id]=Math.floor(c/l)*l-.001;V.ended=id}}
-/** Where a story is: b, beats of this pass, below 0 while it waits for its beat; pass, how many came before. */
-function taleNow(V,id){const c=V.told[id]??TALE_STILL[id-TALE_FROM],l=taleBeats(id);return l&&c>=0?{b:c%l,pass:Math.floor(c/l),c}:{b:c,pass:0,c}}
-/** Who plays in a pass: one leads, one answers, a third is there when the crew has one. */
-function taleRoles(crew,V,pass){
- const {lead,reply}=voiceRoles(crew,V.tales+pass),rest=crew.filter(o=>o!==lead&&o!==reply),third=rest.reduce((a,o)=>!a||voiceGap(o,reply)<voiceGap(a,reply)?o:a,null)??lead;return {lead,reply,third}
+/** Where a story is: b, beats of this pass, below 0 while it waits for its beat; pass, how many came before; turn: whose turn it is, a number that goes up with every pass unless the light is held. */
+function taleNow(V,id){const c=V.told[id]??TALE_STILL[id-TALE_FROM],l=taleBeats(id);return {b:l&&c>=0?c%l:c,pass:l&&c>=0?Math.floor(c/l):0,turn:V.nth[id]??0,c}}
+/** Who plays in a turn: one leads, one answers, a third is there when the crew has one. */
+function taleRoles(crew,turn){
+ const {lead,reply}=voiceRoles(crew,turn),rest=crew.filter(o=>o!==lead&&o!==reply),third=rest.reduce((a,o)=>!a||voiceGap(o,reply)<voiceGap(a,reply)?o:a,null)??lead;return {lead,reply,third}
 }
 /** The ribs of an object that are long enough to be followed. */
 const taleRibs=o=>{const most=Math.max(0,...o.ribs.map(r=>r.n));return o.ribs.filter(r=>r.n>=.3*most&&r.path)};
@@ -39,10 +43,10 @@ function talePoint(o,rib,u){
 }
 /** The Hunt: where the dot is, on which rib, how bright, and who has caught it. Four ways of it: out on the crown that leads, in and out on the next, and in to the eye that catches it. Each begins with a hit. */
 function taleHunt(C,crew){
- const V=C.voice,{b,pass}=taleNow(V,TALE.hunt),{lead,reply,third}=taleRoles(crew,V,pass),one=lead===reply;
- const a=taleRib(lead,reply,pass),c=taleRib(reply,lead,pass+1,one?a:null),d=taleRib(reply,third,pass+2,c),end=d?d.tip:[reply.x,reply.y],
+ const V=C.voice,{b,turn}=taleNow(V,TALE.hunt),{lead,reply,third}=taleRoles(crew,turn),one=lead===reply;
+ const a=taleRib(lead,reply,turn),c=taleRib(reply,lead,turn+1,one?a:null),d=taleRib(reply,third,turn+2,c),end=d?d.tip:[reply.x,reply.y],
   // Where a creature sits, the dot keeps to the outer half of the leaves, or it would run behind it.
-  near=o=>C.nodes.some(n=>n.i===o.i&&n.size>.2)?.52:.12,e=taleRib(third,{x:end[0],y:end[1]},pass+3,one?d:null);
+  near=o=>C.nodes.some(n=>n.i===o.i&&n.size>.2)?.52:.12,e=taleRib(third,{x:end[0],y:end[1]},turn+3,one?d:null);
  const [o,rib,from,to,at,takes]=b<4?[lead,a,near(lead),1,0,3.8]:b<8?[reply,c,1,near(reply),4,3.8]:b<12?[reply,d,near(reply),1,8,3.4]:[third,e,1,.02,12,1],t=b-at,u=from+(to-from)*(b<12?ease(0,takes,t):Math.min(1,Math.max(0,t))**2);
  const [x,y]=talePoint(o,rib,u),on=b<0?0:b<12?ease(0,.1,t)*(1-ease(3.86,3.98,t)):ease(0,.1,t)*(1-ease(.94,1.02,t));
  return {b,o,rib,u,way:to>from?1:-1,x,y,on,land:Math.exp(-5*Math.max(0,t)),catcher:third,ring:b>=13?b-13:-1}
@@ -65,31 +69,31 @@ function taleWaker(C,crew){
  */
 function taleBlock(id,C,stage){
  const out=new Float32Array(96),V=C.voice,put=(o,l)=>{if(o)out.set(l,8*o.i)},crew=voiceCrew(stage,C.solo);if(!crew.length)return out;
- const {b,pass,c}=taleNow(V,id),{lead,reply,third}=taleRoles(crew,V,pass),on=b<0?0:1,rest=stage.filter(o=>!crew.includes(o)&&(o.ribs.length||o.stem)&&(C.solo<0||o.zone===C.solo)),all=[...crew,...rest],sits=o=>C.nodes.some(n=>n.i===o.i&&n.size>.2)?1:0,code=r=>r?r.w+1:0;
+ const {b,pass,turn,c}=taleNow(V,id),{lead,reply,third}=taleRoles(crew,turn),on=b<0?0:1,rest=stage.filter(o=>!crew.includes(o)&&(o.ribs.length||o.stem)&&(C.solo<0||o.zone===C.solo)),all=[...crew,...rest],sits=o=>C.nodes.some(n=>n.i===o.i&&n.size>.2)?1:0,code=r=>r?r.w+1:0;
  const bass=ease(.45,.95,V.bass);
  if(id===TALE.hunt){
-  const h=taleHunt(C,crew);for(const o of all){const mine=o===h.o&&h.rib,open=h.catcher===o?1-taleWave(12.95,13.08,15,15.7,b):1;put(o,[1,b,h.x,h.y,h.ring>=0&&o===h.catcher?h.ring+.001:-h.on*(1+.8*h.land),mine?code(h.rib)+.499*Math.max(0,Math.min(1,h.u))+(h.way<0?.5:0):0,.16*open,sits(o)])}
+  const h=taleHunt(C,crew),eyes=ease(0,.8,b)*(1-ease(15,15.8,b));for(const o of all){const mine=o===h.o&&h.rib,open=h.catcher===o?1-taleWave(12.95,13.08,15,15.7,b):1;put(o,[1,b,h.x,h.y,h.ring>=0&&o===h.catcher?h.ring+.001:-h.on*(1+.8*h.land),mine?code(h.rib)+.499*Math.max(0,Math.min(1,h.u))+(h.way<0?.5:0):0,.16*Math.max(.09,open)*eyes,sits(o)])}
  }else if(id===TALE.mind){
-  const blink=taleBlink(b),one=taleWave(6.6,8,12.6,13.4,b),breath=.5-.5*Math.cos(2*Math.PI*(b-6)/4);all.forEach((o,k)=>{const lone=.5+.5*Math.sin(2*Math.PI*c/(5+o.i%4)+1.9*o.i);put(o,[on,b,canopyMix(.28*lone,.25+.75*breath,one)*(1-.92*blink),blink,one,0,.16*(1-blink),sits(o)])})
+  const blink=taleBlink(b),one=taleWave(6.6,8,12.6,13.4,b),dim=ease(0,1.4,b)*(1-ease(14.4,15.8,b)),breath=.5-.5*Math.cos(2*Math.PI*(b-6)/4);all.forEach((o,k)=>{const lone=.5+.5*Math.sin(2*Math.PI*c/(5+o.i%4)+1.9*o.i);put(o,[on*dim,b,canopyMix(.28*lone,.25+.75*breath,one)*(1-.92*blink),blink,one,0,.16*(1-blink),sits(o)])})
  }else if(id===TALE.sign){
-  for(const o of all)put(o,o===lead?[on,b,V.tales+pass,0,+o.stem]:o===reply?[.45*on,b-.5,V.tales+pass,1,+o.stem]:[.8*ease(8,8.1,b)*on,b,V.tales+pass,2,0])
+  for(const o of all)put(o,o===lead?[on,b,turn,0,+o.stem]:o===reply?[.45*on,b-.5,turn,1,+o.stem]:[.8*ease(8,8.1,b)*on,b,turn,2,0])
  }else if(id===TALE.nerve){
   // Where the two strongest of the high tones were in the bar, the light forks.
   const forks=[...V.accents.length?V.accents:V.was].sort((p,q)=>p[0]-q[0]).map(([p])=>.28+.5*Math.min(1,p/4)),f=[forks[0]??.42,forks[1]??.68],pack=Math.floor(f[0]*64)+Math.min(.99,f[1]);
-  const shot=(o,to,t,k)=>{const x=taleRib(o,to,k),y=taleRib(o,null,k+1,x);return [1,code(x),t,code(y),t-.5]},echo=(o,from,t)=>{const r=taleRib(o,from,pass+2);return [code(r),t]};
-  const mine=new Map(all.map(o=>[o,{s:[0,0,99,0,99],e:[0,99]}]));if(b<4||reply!==lead)mine.get(lead).s=shot(lead,reply,b,pass);if(b>=4)mine.get(reply).s=shot(reply,third,b-4,pass+1);
+  const shot=(o,to,t,k)=>{const x=taleRib(o,to,k),y=taleRib(o,null,k+1,x);return [1,code(x),t,code(y),t-.5]},echo=(o,from,t)=>{const r=taleRib(o,from,turn+2);return [code(r),t]};
+  const mine=new Map(all.map(o=>[o,{s:[0,0,99,0,99],e:[0,99]}]));if(b<4||reply!==lead)mine.get(lead).s=shot(lead,reply,b,turn);if(b>=4)mine.get(reply).s=shot(reply,third,b-4,turn+1);
   if(reply!==lead&&b<4)mine.get(reply).e=echo(reply,lead,b-2.1);if(third!==reply)if(b>=4&&third!==lead)mine.get(third).e=echo(third,reply,b-6.1);
   for(const [o,{s,e}] of mine)put(o,[s[0]||e[0]?on:0,s[1],s[2],s[3],s[4],e[0],e[1],pack])
  }else if(id===TALE.sea){
-  [lead,reply,third].forEach((o,n)=>{const u=((b-n*32/3)%32+32)%32,a=taleWave(0,2.2,8.6,10.9,u);if(a>0)put(o,[a*on,c,bass*(1-V.sparse),taleDice(pass*3+n,V.tales)])})
+  [lead,reply,third].forEach((o,n)=>{const u=((b-n*32/3)%32+32)%32,a=taleWave(0,2.2,8.6,10.9,u);if(a>0)put(o,[a*on,c,bass*(1-V.sparse),taleDice(turn*3+n,5)])})
  }else if(id===TALE.arms){
-  const k=Math.floor(Math.max(0,b)/4),o=[lead,reply,third,reply][k];put(o,[on,b%4,Math.floor(taleDice(pass*4+k,V.tales)*20),.7+.5*bass])
+  const k=Math.floor(Math.max(0,b)/4),o=[lead,reply,third,reply][k];put(o,[on,b%4,Math.floor(taleDice(turn*4+k,7)*20),.7+.5*bass])
  }else if(id===TALE.silver){
-  const mid=third,edge=ease(0,.6,b)*(1-ease(15.4,16,b));for(const o of new Set([lead,reply,mid]))put(o,[(o===mid&&o!==lead&&o!==reply?ease(7.6,8.4,b):1)*edge*on,c,.5+.9*bass,(pass+o.i)%3,o===mid?b-8.5:-1,code(taleRib(mid,null,pass+1)),0,0])
+  const mid=third,edge=ease(0,.6,b)*(1-ease(15,15.8,b));for(const o of new Set([lead,reply,mid]))put(o,[(o===mid&&o!==lead&&o!==reply?ease(7.6,8.4,b):1)*edge*on,c,.5+.9*bass,(turn+o.i)%3,o===mid?b-8.5:-1,code(taleRib(mid,null,turn+1)),0,0])
  }else if(id===TALE.shift){for(const o of all){const late=o===lead?0:o===reply?2:o===third?2.5:9,t=b-late;put(o,[t<0||t>5.2?0:(o===lead?1:.8)*on,t])}}
  else if(id===TALE.rain){
   const R=V.rain,back=R.back===pass&&b>=10?taleWave(10,10.1,11.9,12,b):0,m=c-R.lost-(R.back===pass&&b>=10?2*(b-10):0);
-  for(const o of all)put(o,[(crew.includes(o)?1:.6)*on,m,.35+.65*Math.min(1,C.fx.high*1.6),back])
+  for(const o of all)put(o,[(crew.includes(o)?1:.6)*on*ease(0,1,b)*(1-ease(14.8,15.8,b)),m,.35+.65*Math.min(1,C.fx.high*1.6),back])
  }else if(id===TALE.gods){
   const w=taleWaker(C,crew);for(const o of all)put(o,[(crew.includes(o)?1:.6)*on,c,.5+.5*Math.sin(2*Math.PI*c/[6.4,8,10.7,9.1,7.1][o.i%5]+o.i),0,0,0,o===w.o?.3*w.open:.004,sits(o)])
  }

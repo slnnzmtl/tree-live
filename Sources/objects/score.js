@@ -27,8 +27,13 @@ function canopyPick(C,n){if(C.wow.id>=0){C.wow.last=C.wow.id;C.wow.id=-1;if(C.wo
 /** A zone alone for eight beats; the same again ends it. */
 function canopySolo(C,zone){C.solo=C.solo===zone?-1:zone;C.soloAt=C.beat;C.focus=null}
 function canopyFocus(C,at=[960,1030]){C.focus=at;C.focusAt=C.beat;C.solo=-1}
-/** Whether the look that was chosen has had its beats. A story is let to its end first; one without an end is not waited for. */
-function fxOver(C,beats){const l=taleBeats(C.fx.target),V=C.voice;if(!l)return C.fx.age>=beats;return (V.told[C.fx.target]??-1)>=Math.max(1,Math.ceil(beats/V.slow/l-1e-6))*l}
+/** Whether the look that was chosen has had its beats. A story is let to its end first: true for the one frame in which a pass of it ends. One without an end is not waited for. */
+function fxOver(C,beats){const id=C.fx.target;return taleBeats(id)?C.voice.passed===id&&C.fx.age>=beats-1:C.fx.age>=beats}
+/** How many beats it still has, by the same rule. */
+function fxLeft(C,beats){
+ const F=C.fx,V=C.voice,l=taleBeats(F.target);if(!l)return beats-F.age;
+ const slow=V.pace[F.target]??V.slow,c=V.told[F.target]??-.5,next=(c<0?l-c:l-c%l)*slow;return next+Math.max(0,Math.ceil((beats-1-F.age-next)/(l*slow)))*l*slow
+}
 /** One step. show: the block canopy of the project. f: db beats, dt seconds, kick, high, energy, rest, heard, quiet (a break, or nothing steady), confirmed (a drop is certain, for one frame), coming (0 to 1), push (an impulse, 1 and going down; struck: one by hand), held (the show waits). */
 function canopyStep(C,show,f){
  const F=C.fx,db=Math.min(.5,Math.max(0,f.db));C.beat+=db;F.time+=db*show.rate;if(!C.hold.colour)C.colour+=db;

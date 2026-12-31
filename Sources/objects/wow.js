@@ -18,20 +18,22 @@ function wowLeave(C,now=false){
 function wowTurn(C){const W=C.wow;if(W.id>=0){wowLeave(C,true);return}W.on=!W.on;W.why='';if(W.on)wowRest(W);else W.rest=W.open=0}
 /** Why no window opens now, or ''. */
 function wowWhy(C,show,f){
- return !show.auto?'Auto off':f.stop?f.stop:!f.heard?'no audio':C.solo>=0?'Solo':C.focus?'Focus':Object.values(C.hold).some(v=>v)?'Hold':told(C.fx.target)?'a story':''
+ return !show.auto?'Auto off':f.stop?f.stop:!f.heard?'no audio':C.solo>=0?'Solo':C.focus?'Focus':Object.values(C.hold).some(v=>v)?'Hold':told(C.fx.target)?'a story':C.stage?.some(o=>o.crown)?'':'no crowns'
 }
 /** What the music calls for now: a key of WOW_CALLS, or ''. */
 function wowMoment(C,f){
  const V=C.voice,S=V.since,W=C.wow;if(f.mood==='break'&&S.break<8)return 'break';if(S.sure>=8&&S.sure<16&&f.mood!=='break'&&f.mood!=='build')return 'back';
  return f.mood==='groove'&&S.sure>=16&&W.fast>.05&&W.fast>1.35*W.slow?'groove':''
 }
-/** One step, before the show takes its own. f as in canopyStep, and: fire (the New Year, a rehearsal or fireworks), stop (why the page wants none), until (seconds to the New Year), left (beats to the next change). */
+/** One step, before the show takes its own. f as in canopyStep, and: treble (the high tones as they are), fire (the New Year, a rehearsal or fireworks), stop (why the page wants none), until (seconds to the New Year), left (beats to the next change). */
 function wowStep(C,show,f,db){
- const W=C.wow,F=C.fx,V=C.voice,dt=f.dt||0,bpm=f.bpm??(dt>0?db/dt*60:120);// Sound that begins, or comes back, is no percussion that comes up.
- if(f.heard){W.slow=W.heard?canopyGo(W.slow,f.high,db*.04):Math.max(W.slow,f.high);W.fast=W.heard?canopyGo(W.fast,f.high,db*.5):W.slow}W.heard=!!f.heard;
+ const W=C.wow,F=C.fx,V=C.voice,dt=f.dt||0,bpm=f.bpm??(dt>0?db/dt*60:120),h=f.treble??f.high;// Sound that begins, or comes back, is no percussion that comes up.
+ if(f.heard){W.slow=W.heard?canopyGo(W.slow,h,db*.04):Math.max(W.slow,h);W.fast=W.heard?canopyGo(W.fast,h,db*.5):W.slow}W.heard=!!f.heard;
  if(W.id>=0){
   const l=taleBeats(W.id),c=V.told[W.id]??-1;
   if(f.fire||f.confirmed)wowLeave(C,true);
+  // While the show waits for a draft it goes on, and ends with a pass after that.
+  else if(f.held)W.passes=Math.max(W.passes,Math.floor(c/l)+1);
   else{
    // Without sound the pass that plays is the last one.
    if(!f.heard)W.passes=Math.min(W.passes,Math.max(1,Math.ceil((c+.01)/l)));if(c>=W.passes*l)wowLeave(C)

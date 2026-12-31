@@ -85,3 +85,12 @@ test("what somebody plays takes over directly, from the story and not by way of 
 test("led by the music, the look under it still follows the music", () => {
   const C = ready({ set: "story" }), o = show({ set: "story" }); let seen = false; play(C, o, 50, (b) => (b > 24 && b < 48 ? calm : {}), (C) => { if (on(C) && b4(C)) seen = true; }); function b4(C) { return C.fx.target === S.VOICE.minds; } assert.ok(seen); assert.equal(C.wow.id, -1);
 });
+
+test("the treble of the music alone counts, not how the show weighs it; and a surprise that crosses 172 BPM keeps its length", () => {
+  const C = ready(); C.wow.fast = C.wow.slow = .3; play(C, show({ bars: 1e9 }), 150, (b) => ({ high: b < 100 ? .12 : .3, treble: .3, mood: b < 100 ? "ambient" : "groove" }), () => assert.ok(!on(C)));
+  const D = playing(); S.canopyPick(D, 2); play(D, show(), 5, undefined, undefined, 171); D.wow.id = T.sea; D.wow.passes = 1; let t = 0; play(D, show(), 20, undefined, undefined, 171); play(D, show(), 60, undefined, () => { if (on(D)) t++; }, 173); assert.ok(20 / 171 * 60 + t / 60 < 15, `${20 / 171 * 60 + t / 60} s`);
+});
+
+test("without a crown that has leaves nothing is begun, and it says so", () => {
+  const C = ready(), bare = { ...grove, objects: grove.objects.map((o) => ({ ...o })) }; S.canopySeat(C, bare); C.stage = C.stage.map((o) => ({ ...o, crown: false, stem: true })); C.bound = grove; play(C, show(), 30, () => calm, () => assert.ok(!on(C))); assert.equal(C.wow.why, "no crowns");
+});

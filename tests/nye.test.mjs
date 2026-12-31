@@ -206,6 +206,8 @@ test("in a rehearsal the picture says that only the console shows it, the header
   // Cancel, twice: no frame later than the click.
   assert.deepEqual(await page.eval("(()=>{const b=$('nyeMain');b.dispatchEvent(new MouseEvent('click',{detail:1}));const one=$('kitProg').textContent;b.dispatchEvent(new MouseEvent('click',{detail:2}));return [one,$('kitProg').textContent,nye.run,nye.armed]})()"), ["PROGRAM", "PROGRAM", "", false]); assert.deepEqual(await said(), normal);
   await page.eval("nyeRest=-1e9;$('nyeTry').onclick();0"); await page.until("nyeApart()"); assert.deepEqual(await said(), test); await page.press("KeyP", { shift: true }); assert.equal(await page.eval("$('kitProg').textContent"), "PROGRAM");
+  // In Map the small picture is the console's too, and says so.
+  await page.eval("setEditing(true);nyeRest=-1e9;$('nyeTry').onclick();0"); await page.until("nyeApart()&&/Rehearsal/.test($('outNow').textContent)"); await page.press("KeyP", { shift: true }); await page.until("!nyeApart()&&$('outNow').textContent==='Output now'"); await page.eval("setEditing(false);0");
   // It runs out by itself.
   await page.eval("nyeRest=-1e9;$('nyeTry').onclick();0"); await page.until("nyeApart()"); await page.eval("nye.own-=3e5;0"); await page.until("!nyeApart()"); await page.until("$('kitProg').textContent==='PROGRAM'"); assert.deepEqual(await said(), normal);
   assert.deepEqual(page.errors, []);

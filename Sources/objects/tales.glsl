@@ -17,7 +17,7 @@ vec3 taleHunt(Surf S){
   // Caught: the eye shuts and lets go of a ring.
   float t=S.more.x,f=.10+.62*t,ring=bell(r-f,.045+.03*t),wake=comet2(f-r,.30);c+=(vec3(1.,.05,.50)*(ring*1.5+wake*.5*fine)+vec3(1.,.75,.95)*bell(r-f,.018)*1.1)*(.45+.55*fine)*(1.-smoothstep(1.7,2.9,t));
  }
- if(S.more.w<.5&&!S.stem)c+=slit(S,S.more.z,vec3(1.,.78,.22));
+ if(S.more.w<.5&&!S.stem)c+=slit(S,S.more.z,vec3(1.,.78,.22))*smoothstep(0.,.013,S.more.z);
  return c;
 }
 vec3 taleMind(Surf S){
@@ -58,8 +58,8 @@ vec3 taleNerve(Surf S){
  vec3 c=vec3(0),V=vec3(.52,.10,1.),W=vec3(.93,.84,1.);if(S.stem)return c;float along=S.u*S.len,fine=comb(S),pack=S.more.w,f1=floor(pack)/64.,f2=fract(pack);
  for(int k=0;k<2;k++){
   float rib=(k==0?S.act.y:S.act.w)-1.,t=k==0?S.act.z:S.more.x,node=k==0?f1:f2;if(rib<0.||abs(S.id-rib)>.5||t<0.||t>3.6)continue;
-  float a=1.-smoothstep(1.9,3.4,t),front=t<.8?node*smoothstep(0.,.8,t):t<1.05?node:node+(1.05-node)*smoothstep(1.05,1.75,t),tw=floor(ear[0].z*4.);
-  // It never runs straight: a bend every few pixels, and another one with every quarter of a beat.
+  float a=1.-smoothstep(1.9,3.4,t),front=t<.8?node*smoothstep(0.,.8,t):t<1.05?node:node+(1.05-node)*smoothstep(1.05,1.75,t),tw=floor(ear[0].z*2.);
+  // It never runs straight: a bend every few pixels, and another one with every half beat.
   float cell=along/26.,j0=dice(int(floor(cell)),int(tw),k)-.5,j1=dice(int(floor(cell))+1,int(tw),k)-.5,jag=mix(j0,j1,fract(cell))*min(20.,S.wide*.5)*smoothstep(0.,.1,S.u),x=S.side-jag,lit=step(S.u,front);
   c+=lit*a*(V*(bell(x,9.)*1.0+bell(x,26.)*.28*fine)+W*bell(x,2.8)*(.7+.9*exp(-2.*t)));
   c+=W*bell(S.u-front,.03)*bell(x,10.)*1.9*a*step(t,1.9);
@@ -75,7 +75,7 @@ vec3 taleSea(Surf S){
  // Plankton on the shadow side of a leaf: every dot has its cell, drifts through it, and glows when it likes. Bass draws them to one line.
  float along=S.u*S.len,shade=smoothstep(-.12,.14,S.side/max(12.,S.wide));
  for(int j=0;j<3;j++){
-  float J=float(j),size=26.+12.*J,q=(along-t*(2.2+1.1*J))/size,lane=(S.side-near*(S.wide*.38-S.side)*-.0)/size;vec2 cell=vec2(floor(q),floor(lane));int a=int(cell.x)+97*j,b=int(cell.y)+31*int(S.id+.5);
+  float J=float(j),size=26.+12.*J,q=(along-t*(2.2+1.1*J))/size,lane=S.side/size;vec2 cell=vec2(floor(q),floor(lane));int a=int(cell.x)+97*j,b=int(cell.y)+31*int(S.id+.5);
   if(dice(a,b,3)>.72)continue;vec2 at=vec2(.25+.5*dice(a,b,5),.25+.5*dice(a,b,7))+.14*vec2(sin(t*.7+6.*dice(a,b,9)),cos(t*.55+6.*dice(a,b,11)));at.y=mix(at.y,.5,near*.8);
   float d=length((vec2(fract(q),fract(lane))-at)*size),glow=pow(.5+.5*sin(t*.8+6.283*dice(a,b,13)),2.),white=step(.75,dice(a,b,15));
   c+=(mix(vec3(.02,.85,.72),vec3(.55,1.,.92),white)*bell(d,3.2+2.6*dice(a,b,17))*1.7+vec3(.01,.38,.42)*bell(d,13.)*.55)*(.18+.82*glow);
