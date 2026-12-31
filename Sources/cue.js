@@ -17,12 +17,12 @@ const goPeek=l=>sceneOf(goItem(l));
 // The same as an item of the queue. A cue stands for the item that is due anyway when that has its scene, or else for the next one with it, in the queue that waits when there is one.
 const cuedItem=()=>{const p=seq.tree.pend,q=p?p.route:route,due=peekNext();return sceneOf(due)===cue.tree?due: (p?p.order:vals.order)==='all'?cue.tree:itemFor(q,q.includes(item)?item:itemFor(q,-1,scene),cue.tree)};
 function goItem(l){
- if(holding())return -2;
+ if(holding()||l==='tree'&&kitOn())return -2;
  if(cue[l]>=0)return l==='tree'?cuedItem():cue[l];
  if(l==='tree')return seq.tree.pend||!usesQueue()||route.length?peekNext():-2;
  if(!back.on)return -2;
  const a=back.auto;
- if(a.seq&&a.link==='scene'){const t=goItem('tree');return t<0?t:backComes(t,true).back}
+ if(a.seq&&a.link==='scene'){if(kitOn())return -2;const t=goItem('tree');return t<0?t:backComes(t,true).back}
  if(seq.back.pend)return backComes().back;
  return a.order==='all'||a.route.length?backNext(false)??-1:-2
 }

@@ -477,12 +477,100 @@ body:not(.palms) .palmOnly,.palms .treeOnly{display:none!important}
 #palmFix summary{cursor:pointer;color:#ffb454;font-size:13px}#palmFixList{max-height:180px;overflow-y:auto;margin-top:6px}.palmWarn{color:#ffb454}.palmNote{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#ffd34d}.palmNote[hidden]{display:none}
 #palmSelBody{display:flex;flex-direction:column;gap:9px}#palmSelBody[hidden]{display:none}#palmSelBody .row{gap:6px}#palmSelBody button{min-height:30px;padding:3px 9px;font-size:13px}.palmField{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font-size:12.5px;color:#a9b5b9}.palmField input,.palmField select{width:100%;min-height:32px;font-size:13px}#palmBox{display:flex;flex-direction:column;gap:8px;border-top:1px solid #263034;padding-top:9px}#palmBox[hidden]{display:none}
 #palmOwnBox{display:flex;flex-direction:column;gap:8px}#palmOwnBox[hidden]{display:none}#palmOwnBox small{color:#a9b5b9;font-size:12.5px}#palmAsk{flex-direction:column;align-items:flex-start}#palmBox h4{margin:4px 0 0;font-size:13px}.palmDials{display:flex;flex-direction:column;gap:6px;padding-top:8px}.palmDials label:not(.palmField){display:flex;justify-content:space-between;font-size:12.5px;color:#a9b5b9}.palmDials input{width:100%}
-#palmEdge2 label{display:grid;grid-template-columns:1fr auto;gap:4px}#palmEdge2 input{grid-column:1/-1;width:100%}
-#nyeBar{--nye:#98a3ae;border-left:4px solid var(--nye);background:#171b23}#nyeBar[data-state=rehearsal]{--nye:#73dcec}#nyeBar[data-state=armed]{--nye:#ffbf57}#nyeBar[data-state=live]{--nye:#bdff57}#nyeBar[data-state=missed]{--nye:#ff7f85}
-.nyeId{display:grid;font:700 11.5px ui-monospace,Menlo,monospace;letter-spacing:.6px}.nyeId b{color:var(--nye)}.nyeId small{color:#cfd8d6;font-size:11px}#nyeTime{font:700 19px ui-monospace,Menlo,monospace;min-width:172px;white-space:pre}#nyeBar button{min-height:32px;min-width:104px;padding:3px 12px;font-weight:600}#nyeBar #nyeMain{background:var(--nye);border-color:var(--nye);color:#0b0e12}#nyeBar[data-state=live] #nyeMain{background:#ff7f85;border-color:#ff7f85}#nyeBar #nyeTry:disabled,#nyeBar #nyeVol:disabled{opacity:1;color:#cfd8d6;background:#27313b;border-color:#27313b;cursor:default}#nyePlain.poor,#nyeStop{color:#ffb454}#nyeStop{font-weight:700;cursor:help}
-#canopyBar .deckName{letter-spacing:1px;font-size:12px}#canopyBar button,#canopyBar select{min-height:30px;padding:3px 10px}#canopyBar summary{cursor:pointer;font-size:13px;min-height:30px;line-height:30px}#canopyBar .row{flex-wrap:wrap}
-#palmBar .deckName{letter-spacing:1px;font-size:12px}#palmBar button{min-height:30px;padding:3px 10px}.palmSl{display:flex;align-items:center;gap:8px;font-size:13px}.palmSl input{width:110px}.palmSl output{min-width:36px;font-variant-numeric:tabular-nums}#palmSay{color:#cfd8d6;font-size:12.5px;flex:1 1 150px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#palmBar button.cued{border-color:#ffb454;border-style:dashed}#palmBar.off :is(.chips,#palmHoldBtn,.palmSl){opacity:.55}.editing #palmBar,.sequencing #palmBar{display:none}
-</style><div id="top"><header><strong>TREE LIVE 2</strong>
+#palmEdge2 label{display:grid;grid-template-columns:1fr auto;gap:4px}#palmEdge2 input{grid-column:1/-1;width:100%}/* The console of the palm kit: Live of a project of palms. A project of a tree never has the class kit-palm. */
+#kitPanel,#kitCue,#kitBank,#kitOut,.kitOnly{display:none}
+.kit-palm .kitOnly{display:initial}
+.mono{font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#a9b5b9;white-space:nowrap}
+.kit-palm{overflow-x:hidden}
+.kit-palm :is(#treeLayer,.decks,#nextLook,#layoutPick,#outTag,#runMode,#strobeChip,.phraseHead #flag,.tempoKeys :is(#bpmDown,#bpmUp,#resetBeat),#pause,.status,#treePaneTab,.quick,#backFollow,[data-cre="color:match"],[data-cre="color:contrast"],#entryNote){display:none!important}
+.kit-palm .seg{display:flex;gap:2px;padding:2px;border:1px solid #2a3438;border-radius:8px}
+.kit-palm .seg button{flex:1;border:0;background:none;min-height:26px;padding:0 10px;font-size:13px}.kit-palm .seg button:hover{background:#222b2f}
+.kit-palm .seg button.active{background:#e9efec;color:#0b0e0f;font-weight:600}.kit-palm .seg button.active kbd{color:#0b0e0f;border-color:#5a676b}
+.kit-palm kbd{margin-left:4px}.mono kbd{border:1px solid #3a474b;border-radius:4px;padding:0 4px;letter-spacing:0}.grow{flex:1;min-width:0}
+/* One line of 52 pixels: who, which project, which tab, the beat, where it goes, how bright, and Blackout. */
+.kit-palm #top{position:sticky;height:auto}
+.kit-palm #kitHeader{position:relative;display:flex;align-items:center;gap:10px;height:52px;padding:0 12px;border-bottom:1px solid #263034;background:#0b0e0f;white-space:nowrap}
+.kit-palm :is(header,#timeBar){display:contents}
+#kitHeader{display:none}#kitHeader>*{flex:none}
+.kit-palm #kitHeader strong{font-size:13px!important;letter-spacing:2px!important}.kit-palm #kitHeader strong::before{width:9px;height:9px;margin-right:8px;font-size:0}
+.kit-palm #kitHeader :is(.proj){display:flex;align-items:center;gap:6px;border:0;padding:0;margin:0;position:static}
+.kit-palm #projName{width:auto;min-width:0;max-width:150px;field-sizing:content;border-color:transparent;background:none;font-weight:700;font-size:14px;padding:4px}.kit-palm #projState{font-size:11px;max-width:80px;overflow:hidden;text-overflow:ellipsis}.kit-palm #projState:empty{display:none}
+.kit-palm #kitHeader #projBtn{min-height:28px;padding:0 6px;font-size:0;border-color:transparent;background:none}.kit-palm #projBtn::after{content:'▾';font-size:13px}
+.kit-palm #kitBadge{display:inline-block;border:1px solid #3f5a1c;border-radius:4px;color:#bdff57;padding:2px 6px}
+.kit-palm .projPanel{top:52px}
+.kit-palm #kitHeader .tabs{display:flex;gap:2px;padding:2px;border:1px solid #2a3438;border-radius:8px;background:none;margin:0}.kit-palm #kitHeader .tabs button{min-height:30px;padding:0 13px;border:0;background:none;border-radius:6px}.kit-palm #kitHeader .tabs button.active{background:#e9efec;color:#0b0e0f;font-weight:600}
+#kitFault{display:none}.kit-palm #kitFault:not([hidden]){display:inline-block;margin-left:5px;padding:1px 5px;border-radius:3px;background:#ffb454;color:#0b0e0f;font:700 10px ui-monospace,Menlo,monospace}
+.kit-palm .bpm{display:flex;align-items:center;gap:5px;border:0;padding:0;background:none}.kit-palm #tempo{width:64px;padding:0;border:0;background:none;text-align:right;font:700 21px ui-monospace,Menlo,monospace;appearance:textfield;-moz-appearance:textfield}.kit-palm #tempo::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.kit-palm #kitHeader button{min-height:32px;padding:0 10px;font-size:13px}.kit-palm .tempoKeys{display:flex;border:0;padding:0}
+.kit-palm .phraseBox{position:static;border:0;padding:0;margin:0;flex:none;width:auto;min-width:0}.kit-palm .phraseHead{display:block}.kit-palm #beatNo{font:11px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#a9b5b9;cursor:pointer;min-width:13ch;display:inline-block}.kit-palm #beatNo:hover{color:#fff}
+.kit-palm #phraseBars{position:absolute;left:0;right:0;bottom:-1px;height:3px;gap:0;padding:0}.kit-palm #phraseBars i{height:3px;border-radius:0;background:linear-gradient(90deg,#bdff57 var(--f,0%),#263034 var(--f,0%))!important}.kit-palm #phraseBars::after{display:none}
+.kit-palm #soundChip{gap:6px;margin-left:auto}.kit-palm #soundChip .tgl{display:none}.kit-palm #soundState{font:11px ui-monospace,Menlo,monospace;color:#a9b5b9}
+.kit-palm #kitHeader .air{display:grid;gap:0;margin:0;padding:2px 9px;cursor:pointer;text-align:left;font-size:12px;line-height:1.3;background:none}.kit-palm .air small{min-width:0;letter-spacing:0}
+.kit-palm #kitHeader #masterBar{width:128px;margin:0;height:30px}.kit-palm #masterBar .long{display:none}
+.kit-palm #kitHeader #black{min-height:36px;padding:0 14px;background:#c8323c;border-color:#ff6b74;color:#fff;font-weight:700;letter-spacing:.5px}.kit-palm #kitHeader #black.active{background:#fff;color:#a3141f;border-color:#fff}
+.kit-palm #kitOut:not([hidden]){position:fixed;z-index:9;top:56px;right:200px;display:flex;flex-direction:column;gap:6px;width:250px;padding:10px;box-shadow:0 12px 40px #000a}#kitOut .note{margin:0;font-size:12px}
+.kit-palm #nativeStatus:not(:empty){display:block!important}
+/* What stays for the narrow part of the picture: messages lie on it. */
+.kit-palm #kitMsg #msg{position:static}
+.kit-palm.kit-live main{display:block;min-height:0;padding:12px;height:calc(100vh - var(--top,52px));--pad:clamp(32px,calc(6vh - 2px),66px);--bank:calc(4*var(--pad) + 75px);--tall:calc(100vh - var(--top,52px) - 34px - var(--bank));--mon:calc(var(--tall) - 64px)}
+.kit-palm.kit-live article{padding:0;gap:10px;height:100%}
+.kit-palm.kit-live .stageRow{display:grid;grid-template-columns:calc(var(--mon)*16/9) minmax(0,1fr);gap:12px;height:var(--tall);align-items:stretch}
+.kit-palm.kit-live .stageBox{gap:8px;flex:none}.kit-palm.kit-live .monitor{height:var(--mon);width:100%}
+.kit-palm.kit-live #monBar{height:0;overflow:visible;position:static}.kit-palm #monBar>*{display:none}
+.kit-palm.kit-live .monitor #msg{position:absolute;inset:auto 10px 10px;z-index:4;max-width:none;width:fit-content;margin:0 auto;padding:7px 12px;font-size:13px;color:#e9efec;background:#1c2427f0}
+.kitTag{display:none}.kit-palm .kitTag{display:block;position:absolute;z-index:2;padding:1px 5px;border-radius:3px;font:700 10px/16px ui-monospace,Menlo,monospace;letter-spacing:1px;pointer-events:none}.kit-palm .kitTag[hidden]{display:none}
+#kitProg{left:10px;top:10px;background:#bdff57;color:#0b0e0f}#kitProg.hold{background:#ffb454}#kitTo{right:10px;top:10px;background:#0b0e0fcc;color:#cfd8d6;font-weight:400!important}#kitSoloTag{left:10px;bottom:10px;background:#fff;color:#0b0e0f}
+.kit-palm.kit-live #kitCue{display:flex;flex-direction:row;align-items:center;gap:10px;height:56px;padding:6px 8px;flex:none}
+#kitCue canvas{height:100%;aspect-ratio:16/9;border-radius:5px;background:#000;flex:none}.kitName{min-width:0;flex:0 1 auto}.kitName b{display:block;font-size:16px;font-weight:600;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kitName.next b{color:#cfd8d6}
+.tagL,.tagN{font:700 10px/13px ui-monospace,Menlo,monospace;letter-spacing:1px;padding:1px 5px;border-radius:3px;color:#0b0e0f;background:#bdff57;white-space:nowrap}.tagN{background:#45dacc}
+.kitArrow{color:#a9b5b9;font-size:18px}.kitCount{flex:1;min-width:84px;overflow:hidden}.kitCount .mono{color:#45dacc}.kitBar{height:7px;margin-top:5px;border-radius:4px;background:#263034;overflow:hidden}.kitBar i{display:block;height:100%;width:0;background:#45dacc}
+#kitCue #kitGo{min-height:38px;padding:0 14px;font-weight:700}#kitUncue{min-height:26px;padding:0 8px}#kitUncue[hidden]{display:none}#kitAuto .mono{align-self:center;padding:0 6px 0 2px}.kitDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5a676b;margin-right:6px}#cnAuto.active .kitDot{background:#2f7d12}#kitAuto button{padding:0 9px}
+.kit-palm.kit-live #kitPanel{display:flex;gap:8px;padding:10px 12px;min-width:0;min-height:0;overflow:hidden}
+.kitRow{display:flex;align-items:center;gap:8px;min-width:0;flex:none}#kitModes{width:min(250px,58%)}
+#kitZones{flex:1;min-height:0;display:flex;gap:8px}
+#kitZones button{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:7px 10px;border:2px solid #2f3a3e;border-radius:10px;background:#161c1f;text-align:left;--ink:#7d918a}
+#kitZones button.up{--ink:#bdff57}#kitZones button.active{border-color:#bdff57;background:#1c2a10;color:#e9efec;font-weight:400}
+.zoneHead{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600}.zoneHead kbd{font-size:13px;padding:1px 7px}
+.zonePic{position:relative;flex:1;min-height:0;overflow:hidden}.zonePic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
+.zoneLv{display:flex;align-items:center;gap:8px}.zoneLv b{font:700 clamp(18px,3.2vh,28px)/1 ui-monospace,Menlo,monospace;color:var(--ink);min-width:3.1ch;text-align:right}.zoneLv .kitBar{flex:1;height:9px;margin:0}.zoneLv .kitBar i{background:var(--ink)}
+.zoneNote{display:block;overflow:hidden}.active .zoneNote{color:#fff}.zoneNote+.kitBar{height:4px;margin:0;visibility:hidden}.active .zoneNote+.kitBar{visibility:visible}.zoneNote+.kitBar i{background:#fff}
+#kitPanel #cnFocus{min-height:34px;padding:0 14px;font-size:15px;font-weight:600}#kitPanel #cnFocus.active{background:#bdff57;color:#101a06}
+.kit-palm #kitPanel #creBar{display:flex;gap:4px;margin:0;padding:0;border:0;background:none}#kitPanel #creBar>:not(#creName):not(#creOn){display:none!important}#kitPanel #creBar button{min-height:30px;padding:0 8px;font-size:12.5px}
+.kitSl .sl{flex:1;min-width:0}.kitSl .sl span{flex:1}#kitLook{display:flex;flex-direction:column;gap:6px;padding-top:7px;border-top:1px solid #263034}#kitLook .sl{height:28px;font-size:12px;padding:0 8px}#kitLook .seg button{min-height:22px;padding:0 8px;font-size:12px}
+.kit-palm.kit-live #kitHits{padding-top:7px;border-top:1px solid #263034}.kit-palm #kitHits .hits{display:contents}#kitHits .hits button{min-height:32px;padding:0 10px;font-size:13px}#kitHits .hits small{display:inline;font-size:0}#kitHits .hits small kbd{font-size:11px}#strobeF small::before{content:'hold ';font-size:13px}#kitHits :is(#strobe,#strobeF){border-color:#8a6a2f;color:#ffd9a0;font-size:13px}#kitHits #strobe.active,#kitHits #strobeF.active{background:#ffb454;color:#1e1a10}
+#kitMore{min-height:32px;padding:0 10px;font-size:13px}#kitMore.active{background:#e9efec;color:#0b0e0f;border-color:#e9efec}
+/* The New Year is one line of the panel. In Map and Sequence it hangs under the header. */
+#nyeBar{--nye:#98a3ae;display:flex;align-items:center;gap:6px;flex:none;min-width:0;padding:5px 7px;border:1px solid #2a3438;border-left:3px solid var(--nye);border-radius:7px;background:#171b23;white-space:nowrap}#nyeBar[hidden]{display:none}
+#nyeBar[data-state=rehearsal]{--nye:#73dcec}#nyeBar[data-state=armed]{--nye:#ffbf57}#nyeBar[data-state=live]{--nye:#bdff57}#nyeBar[data-state=missed]{--nye:#ff7f85}
+.nyeId{display:grid;justify-items:start;flex:1 1 84px;min-width:84px;font:700 10.5px/14px ui-monospace,Menlo,monospace;letter-spacing:.4px;overflow:hidden}.nyeId b{color:var(--nye)}#nyeTime{font:700 13px/17px ui-monospace,Menlo,monospace;white-space:pre}
+#nyeBar button{min-height:30px;padding:0 8px;font-size:12.5px;font-weight:600}#nyeBar #nyeMain:not(:disabled){border-color:var(--nye);color:var(--nye)}#nyeBar[data-state=off] #nyeMain:not(:disabled){color:#fff}#nyeBar[data-state=live] #nyeMain{background:#c8323c;border-color:#ff6b74;color:#fff}#nyePlain.poor,#nyeStop{color:#ffb454}#nyeStop{cursor:help;font:700 12px ui-monospace,Menlo,monospace}
+#top>#nyeBar{border-radius:0;border-width:0 0 1px 3px}
+/* The bank. */
+.kit-palm.kit-live #kitBank{display:flex;flex:1;min-height:0;gap:8px;padding:9px 10px 10px}
+.kitHead{display:flex;align-items:center;gap:10px;height:28px;flex:none;min-width:0}.kitHead .seg button{padding:0 14px}.kitHead .seg button span{opacity:.65;letter-spacing:0}#kitLegend{display:flex;gap:12px;overflow:hidden}#kitLegend .mono::before{content:'';display:inline-block;width:3px;height:11px;margin-right:5px;vertical-align:-2px;background:var(--c)}
+#kitSetBox select{min-height:26px;padding:0 6px;font:12.5px -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:0}#kitBackTools:not([hidden]){display:flex;gap:6px;align-items:center}#kitBackTools button{min-height:26px;padding:0 9px;font-size:12.5px}
+#kitPads{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr);gap:6px 12px}#kitPads[hidden],#kitBack[hidden]{display:none}#kitPads>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,var(--pad));gap:6px;min-width:0}#kitPads>#kitPadsB{grid-template-columns:repeat(2,minmax(0,1fr))}
+#kitPads button{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:0;padding:2px 6px 2px 5px;border:2px solid #263034;border-radius:8px;background:#161c1f;box-shadow:inset 3px 0 0 var(--c);text-align:left;overflow:hidden;color:#e9efec;font-weight:400}
+#kitPads canvas{flex:none;height:calc(var(--pad) - 9px);width:calc((var(--pad) - 9px)*16/9);border-radius:5px;background:#000}#kitPads b{flex:1;min-width:0;font-size:13px;line-height:1.12;font-weight:600;white-space:normal;overflow:hidden}#kitPads kbd{margin:0;font-size:10.5px}
+#kitPads .cue{position:absolute;left:8px;bottom:4px}#kitPads .cue:empty{display:none}#kitPads button.active{border-color:#bdff57;background:#161c1f}#kitPads button.next{border:2px dashed #45dacc}#kitPads .active .cue{background:#bdff57}#kitPads .next .cue{background:#45dacc}
+#kitBack{flex:1;min-height:0}.kit-palm #kitBack #backBank{height:100%;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.kit-palm #kitBack #backBank button{height:auto}
+.kit-palm.kit-live #backLayer{display:none}
+#kitPads button:nth-child(-n+5) canvas{filter:brightness(1.7)}#kitPadsB canvas{filter:none!important}
+/* Sequence: the steps in a row, as long as they play, the one that is chosen, and the pads to add. */
+#kitSeq{display:none}.kit-palm.sequencing #kitSeq{display:flex;gap:12px;padding:12px;height:calc(100vh - var(--top,52px) - 24px);min-height:560px;--pad:clamp(32px,calc(6vh - 2px),66px)}
+.kit-palm.sequencing :is(#seqBox,aside,.stageRow){display:none!important}.kit-palm.sequencing main{display:block}.kit-palm.sequencing article{padding:12px}
+#kitSteps{display:flex;gap:4px;height:150px;flex:none;overflow-x:auto;scrollbar-width:thin}#kitSteps:empty::after{content:'Nothing here yet. A click on an effect below puts it in.';margin:auto;color:#a9b5b9}
+#kitSteps button{position:relative;flex:var(--n) 1 0;min-width:92px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px;border:2px solid #263034;border-radius:8px;background:#161c1f;box-shadow:inset 0 3px 0 var(--c);text-align:left;overflow:hidden;color:#e9efec;font-weight:400}#kitSteps canvas{width:100%;height:70px;object-fit:cover;border-radius:5px;background:#000}#kitSteps b{font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}#kitSteps button[aria-pressed=true]{border-color:#e9efec}#kitSteps button.live{border-color:#bdff57}#kitSteps .run{position:absolute;left:0;bottom:0;height:3px;background:#bdff57}
+#kitStepEdit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:44px;padding:8px 10px;border:1px solid #263034;border-radius:8px;background:#0f1416}#kitStepEdit>div{display:flex;align-items:center;gap:8px}#kitStepEdit>.gone{visibility:hidden}
+#kitSeqBank{display:flex;flex-direction:column;gap:8px;margin-top:auto}#kitSeqPads{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#kitSeqPads button{display:flex;align-items:center;gap:8px;min-width:0;height:calc(var(--pad)*.86);min-height:0;padding:2px 6px 2px 5px;border:2px solid #263034;border-radius:8px;background:#161c1f;box-shadow:inset 3px 0 0 var(--c);text-align:left;overflow:hidden;font-size:12.5px;font-weight:600;white-space:normal;line-height:1.1}#kitSeqPads canvas{flex:none;height:calc(var(--pad)*.86 - 9px);width:calc((var(--pad)*.86 - 9px)*16/9);border-radius:5px;background:#000}
+/* Settings: what a set needs now and then slides in from the right. */
+.kit-palm.kit-live aside{display:none}.kit-palm.kit-live.kit-more aside{display:block;position:fixed;z-index:7;top:var(--top,52px);right:0;bottom:0;width:392px;padding:12px;overflow-y:auto;background:#0b0e0ff7;border-left:1px solid #3a474b;box-shadow:-18px 0 50px #000a}
+.kit-palm #details{border:0}
+@media(max-width:1439px){.kit-palm #kitHeader{gap:6px;padding:0 9px}.kit-palm #kitHeader strong{letter-spacing:.5px!important;font-size:12px!important}.kit-palm #kitHeader .tabs button{padding:0 9px}.kit-palm #kitHeader #masterBar{width:92px}.kit-palm #kitHeader #black{padding:0 9px}#kitAuto .wide,#kitHint{display:none}.kit-palm #projName{max-width:104px}.kit-palm #projState{display:none}.kitName b{font-size:14.5px}#kitPads b{font-size:12px}#kitPads button{gap:6px;padding-right:4px}.kitHead .seg button{padding:0 9px}#kitLegend{gap:8px}#kitPanel .kitRow{gap:6px}#kitPanel #creName kbd,#kitPads kbd{display:none}#nyeBar{gap:4px;padding:5px 5px}#nyeBar button{padding:0 5px;font-size:11.5px}#nyeStop{font-size:11px}#kitHits .hits button,#kitMore{padding:0 8px}}
+@media(max-height:739px){.kit-palm.kit-live #kitPanel{gap:5px;padding:7px 10px}.zonePic{display:none}}
+/* A narrow window is one column that scrolls. */
+@media(max-width:1180px){.kit-palm #kitHeader{flex-wrap:wrap;height:auto;padding:6px 9px}.kit-palm.kit-live main,.kit-palm.kit-live article{height:auto}.kit-palm.kit-live .stageRow{display:flex;flex-direction:column;height:auto}.kit-palm.kit-live .monitor{height:auto}.kit-palm.kit-live #kitCue{height:auto;min-height:56px;flex-wrap:wrap}#kitCue canvas{height:42px}#kitZones{min-height:150px}#nyeBar,.kitSl,#kitHits,#kitCrew{flex-wrap:wrap}.kitSl .sl{flex:1 0 140px}#kitPads,#kitPads>div{grid-template-rows:none}#kitPads{grid-template-columns:minmax(0,1fr)}#kitPads>div{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}#kitPads button{height:46px}.kitHead{height:auto;flex-wrap:wrap}.kit-palm #kitBack #backBank{grid-template-rows:none;grid-auto-rows:46px}}
+</style><div id="top"><div id="kitHeader"><span id="kitBadge" class="mono kitOnly" title="The kit decides the console: this project holds palm effects only">PALM KIT</span></div><header><strong>TREE LIVE 2</strong>
 <div class="proj" role="group" aria-label="Project"><input type="text" id="projName" maxlength="200" aria-label="Project name" spellcheck="false" autocomplete="off"><span id="projState"></span>
 <button id="projBtn" aria-expanded="false">Project ▾</button><button id="projSave" title="Save the whole project to a .treelive file">Save</button>
 <div class="projPanel card" id="projMenu" role="group" aria-label="Project" hidden><button id="projNew" aria-expanded="false"><b>New…</b><small>Blank, from a photo, palms, or the sample</small></button><button id="projOpen" aria-expanded="false"><b>Open…</b><small>A file, or a project kept on this Mac</small></button><button id="projSaveAs"><b>Save As…</b><small>Into another file</small></button><button id="projCompat"><b>Compatible copy…</b><small>For an older Tree Live, without the canopy bindings</small></button></div>
@@ -495,7 +583,7 @@ body:not(.palms) .palmOnly,.palms .treeOnly{display:none!important}
 <p class="note">The project open now stays on this Mac, under Open.</p><p class="note liveNote" hidden>The output is on. It shows the new project at once.</p></div>
 <div class="projPanel card" id="openPanel" role="dialog" aria-label="Open a project" hidden><h3>Open a project</h3>
 <label class="btn"><b>Open a file…</b><small>A .treelive project, or a mask or settings file (.json)</small><input type="file" id="openFile" accept=".treelive,.json" hidden></label>
-<span class="eyebrow">On this Mac</span><div id="projList"></div><p class="note liveNote" hidden>The output is on. It shows the project you open at once.</p></div></div><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="tabSeq">Sequence</button><button id="edit">Map</button></nav><button id="strobeChip" class="push" title="The strobe is on. Click to turn it off" hidden><i></i>Strobe on<kbd>S</kbd></button><div class="air push" id="air" role="group" aria-label="Output"><span><i></i><b id="airTo"></b> · <b id="airWhat"></b><b id="airLevel" hidden></b></span><small id="airPlay"></small></div><div class="status"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
+<span class="eyebrow">On this Mac</span><div id="projList"></div><p class="note liveNote" hidden>The output is on. It shows the project you open at once.</p></div></div><nav class="tabs" aria-label="Workspace"><button id="tabLive">Live</button><button id="tabSeq">Sequence</button><button id="edit">Map<span id="kitFault" hidden></span></button></nav><button id="strobeChip" class="push" title="The strobe is on. Click to turn it off" hidden><i></i>Strobe on<kbd>S</kbd></button><div class="air push" id="air" role="group" aria-label="Output"><span><i></i><b id="airTo"></b> · <b id="airWhat"></b><b id="airLevel" hidden></b></span><small id="airPlay"></small></div><div class="status"><span id="nativeStatus"></span><span id="fps">GPU …</span><span id="mapStatus"></span></div><button id="keysBtn" title="List of keys">Keys <kbd>?</kbd></button><button id="syphon" hidden>Syphon</button><button id="screen">Projector ↗</button><button class="alarm" id="black" title="B">Blackout · B</button></header>
 <div id="timeBar" role="group" aria-label="Time">
 <label class="bpm"><input type="number" min="40" max="260" value="150" step=".1" id="tempo" aria-label="BPM"><small>BPM</small></label>
 <div class="tempoKeys"><button id="bpmDown" aria-label="Slower">−</button><button id="bpmUp" aria-label="Faster">+</button><button id="tap" title="T">Tap <kbd>T</kbd></button><button id="resetBeat" title="Start the phrase and the cycle again">Beat 1</button></div>
@@ -505,14 +593,22 @@ body:not(.palms) .palmOnly,.palms .treeOnly{display:none!important}
 <button id="pause" title="Space">Pause <kbd>Space</kbd></button>
 </div>
 <div id="seqBar" class="topBar" hidden><span id="seqText" role="status"></span><span class="push row"><button id="seqGo">Open Sequence</button><button id="seqCancel">Cancel the change</button><button id="seqClose" hidden>Close</button><button id="seqDiscard">Discard draft</button><button id="seqNow">Apply now</button><button class="accent" id="seqNext">Apply at next change</button></span></div>
-<div id="palmBar" class="topBar" role="group" aria-label="Palm show" hidden><b class="deckName">PALM SHOW</b><button id="palmOnBtn" class="switch" role="switch" aria-checked="false" title="The show made for palms, over the scenes and backgrounds and under the creature">On<i class="tgl"></i></button><div class="chips" role="group" aria-label="Look of the palms"><button id="palmL-auto" title="The looks follow the music and the phrase of 128 beats">Auto</button><button id="palmL-sap" title="Light climbs one of the two leading trunks, then the other. ⌥ click: at the next phrase">Sap</button><button id="palmL-helix" title="Two bands wind up the trunks and out along the leaves. ⌥ click: at the next phrase">Double helix</button><button id="palmL-canopy" title="The crowns answer each other over dark trunks. ⌥ click: at the next phrase">Canopy</button><button id="palmL-rest" title="Hardly any light. ⌥ click: at the next phrase">Rest</button></div><button id="palmHoldBtn" class="switch" role="switch" aria-checked="false" title="The look stays, the movement goes on">Hold<i class="tgl"></i></button><label class="palmSl" title="How strong the movement and its accents are">Intensity<input id="palmPow" type="range" min="0" max="100" aria-label="Intensity of the palm show"><output id="palmPowO"></output></label><span id="palmSay" role="status"></span><button id="palmAlone" class="push" aria-pressed="false" title="Turns the tree scenes, the circles and the background off. Press again to bring back what was on">Palms alone</button></div>
-<div id="canopyBar" class="topBar" role="group" aria-label="Canopy show" hidden><b class="deckName">CANOPY</b><span id="cnFault" role="status" hidden></span><label class="palmSl">Effect<select id="cnEffect" aria-label="Effect"></select></label><button id="cnAuto" class="switch" role="switch" aria-checked="false" title="The effects take turns. Off, the one that is there stays">Auto<i class="tgl"></i></button><select id="cnSet" aria-label="Which effects take turns"><option value="story">With the music</option><option value="rave">Over the stage</option><option value="roots">Along the leaves</option><option value="both">Both</option></select><select id="cnBars" aria-label="How long each effect stays"><option value="32">8 bars</option><option value="64">16 bars</option><option value="128">32 bars</option></select><select id="cnRate" aria-label="Speed of the effects"><option value="0.5">½ speed</option><option value="1">1× speed</option><option value="1.5">1½ speed</option></select><div class="chips" role="group" aria-label="How the crowns take turns"><button id="cnM-chase" title="The light goes from crown to crown">Chase</button><button id="cnM-tide" title="The light swells across the stage">Tide</button><button id="cnM-steady" title="Every crown stays lit">Steady</button></div><div class="chips" role="group" aria-label="One side alone for 8 beats"><button id="cnZ-0" title="Left alone for 8 beats · Z">Left</button><button id="cnZ-1" title="Centre alone for 8 beats · X">Centre</button><button id="cnZ-2" title="Right alone for 8 beats · V">Right</button></div><button id="cnFocus" title="All crowns light up and look at the audience, for 8 beats · O. Or click the picture: they look there">Focus</button><label class="palmSl">Creatures<select id="cnCast" aria-label="Creatures of the crowns" title="One on each crown that has a place for it · W"><option value="all">All crowns</option><option value="trio">Large crowns</option><option value="off">Off</option></select></label><details id="cnMore"><summary>More</summary><div class="row"><button id="cnH-light" class="switch" role="switch" aria-checked="false" title="The light stays on the crowns that have it">Hold light<i class="tgl"></i></button><button id="cnH-colour" class="switch" role="switch" aria-checked="false" title="The colours that run over the leaves stand still">Hold colour<i class="tgl"></i></button><button id="cnH-cast" class="switch" role="switch" aria-checked="false" title="The creatures keep looking where they look">Hold creatures<i class="tgl"></i></button><label class="palmSl" title="How much of the stage stays dark, and how fully a crown goes out">Darkness<input id="cn-dark" type="range" min="0" max="100" data-def="70" aria-label="Darkness"><output id="cn-darkO"></output></label><label class="palmSl" title="How far the light of the leaves moves">Leaf sway<input id="cn-sway" type="range" min="0" max="140" data-def="100" aria-label="Leaf sway"><output id="cn-swayO"></output></label><label class="palmSl" title="How much colour runs over the leaves">Color drift<input id="cn-drift" type="range" min="0" max="100" data-def="75" aria-label="Color drift"><output id="cn-driftO"></output></label><label class="palmSl" title="Size of the creatures">Creature size<input id="cn-size" type="range" min="60" max="130" data-def="100" aria-label="Creature size"><output id="cn-sizeO"></output></label></div></details></div>
-<div id="nyeBar" class="topBar" role="group" aria-label="New Year" hidden><span class="nyeId"><b id="nyeName"></b><small title="Midnight in Goa, 18:30 UTC on 31 December, by the clock of this computer">01 JAN 2027 · 00:00 IST</small></span><output id="nyeTime"></output><button id="nyeMain"></button><button id="nyeTry" title="Counts down from 10 now and plays all of it, in this window only. ⌥ click begins 5 seconds earlier, with the Time Freeze"></button><button id="nyeVol" title="Fireworks now, on one side and then on the other, without a date · P. ⇧P stops them"></button><button id="nyePlain" aria-pressed="false"></button><span id="nyeStop" hidden></span><button id="nyeSnd" class="switch push" role="switch" aria-checked="false" title="With a sound input the tails of the fireworks are thicker when it is loud. Nothing starts by sound">Sound tails<i class="tgl"></i></button></div>
 <div id="draftBar" class="topBar" hidden><div class="steps" role="group" aria-label="Mapping steps"><button id="step1" title="Photo of the tree"><b>1</b>Capture</button><button id="step2" title="X, Y and scale"><b>2</b>Align</button><button id="step3" title="Draw, move, root"><b>3</b>Branches</button><button id="step4" title="Add, arrange, resize"><b>4</b>Circles</button><button id="step5" title="On the tree"><b>5</b>Verify</button></div><span id="modeBox" role="group" aria-label="What reaches the output"><small>OUTPUT</small><button id="outProgram">Program</button><button id="outDraft">Draft</button><button id="outOutline">Outline</button><button id="outWhite">White mask</button><button id="outAlign" title="The mask of the palms in a dim grey, for lining it up. The show waits" hidden>Dim mask</button></span><span id="draftText" role="status"></span><span class="push row"><button id="draftGo">Open Map</button><button id="takeBack" title="Brings back the map from before the last “Apply map”">Previous map</button><button id="dropDraft">Discard draft</button><button class="accent" id="applyMap">Apply map</button></span></div></div>
+
+<div id="kitOut" class="card" role="group" aria-label="Output" hidden><p class="note">Where the picture goes. Nothing leaves this window before one of these is on.</p></div>
 <main><article><div class="stageRow">
-<div class="stageBox"><div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><div id="creHud" aria-hidden="true"><i id="creDot" hidden></i><span id="creCharge" hidden><i></i></span></div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
+<div class="stageBox"><div class="monitor"><canvas width="1920" height="1080" id="gpu"></canvas><div id="warn">Preparing the tree map…</div><span id="kitProg" class="kitTag"></span><span id="kitTo" class="kitTag"></span><span id="kitSoloTag" class="kitTag" hidden></span><div id="creHud" aria-hidden="true"><i id="creDot" hidden></i><span id="creCharge" hidden><i></i></span></div><div id="orbRings" hidden></div><div id="orbBar" hidden><b id="orbBarName"></b><label>Width<input id="orbW" type="range" min="40" max="500" step="2" aria-label="Circle width"><output id="orbWO"></output></label><label>Height<input id="orbH" type="range" min="40" max="500" step="2" aria-label="Circle height"><output id="orbHO"></output></label><button id="orbRound" title="Make the circle round: width equals height">Round</button><button id="orbBarDel" title="Remove this circle">Remove</button></div><div id="nextLook" class="peek br" role="group" aria-label="The next look"><canvas id="nextStill" width="384" height="216" aria-hidden="true"></canvas><div class="lookText"><small id="lookWhen"></small><span class="lookNames"><b id="lookName"></b> <span id="lookBack"></span></span></div><span class="lookKeys"><button id="lookMove" title="Move to the next corner" aria-label="Move the next look to the next corner">↻</button><button id="lookFold" title="Fold or open · N" aria-label="Next look" aria-expanded="true">−</button></span></div>
 <div id="darkCard" hidden><b class="darkHead">BLACKOUT</b><span id="darkSay"></span><div class="darkPic"><canvas id="darkStill" width="384" height="216" aria-hidden="true"></canvas><small>ONLY ON THIS SCREEN</small></div><span class="darkBring"><kbd>B</kbd> brings back <b id="darkName"></b> <span id="darkBack"></span></span><small id="darkStrobe" hidden>Blackout turned the strobe off.</small></div></div>
-<div id="monBar"><div id="creBar" role="group" aria-label="Creature"><button id="creOn" aria-pressed="false">Off <kbd>C</kbd></button><button id="creName" aria-haspopup="dialog" aria-expanded="false" aria-controls="creMenu">Creatures ▾</button><button id="creMode" hidden>Manual <kbd>M</kbd></button><button id="creLock" aria-pressed="false" hidden>Lock <kbd>Y</kbd></button><button id="creActBar" class="creAct" hidden><span>Stare <kbd>I</kbd></span></button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span><div id="layoutPick" role="group" aria-label="Layout of Live"><button id="lay-standard" aria-pressed="false" title="Everything at hand, and the banks of scenes · L">Setup</button><button id="lay-performance" aria-pressed="false" title="Larger pads, the next look beside the picture · L">Performance</button><button id="lay-preview" aria-pressed="false" title="Little but the picture · L">Preview</button><button id="lay-simple" aria-pressed="false" title="The creature, its auto show and the backgrounds · L">Simple</button><kbd>L</kbd></div></div></div>
+<div id="monBar"><div id="creBar" role="group" aria-label="Creature"><button id="creOn" aria-pressed="false">Off <kbd>C</kbd></button><button id="creName" aria-haspopup="dialog" aria-expanded="false" aria-controls="creMenu">Creatures ▾</button><button id="creMode" hidden>Manual <kbd>M</kbd></button><button id="creLock" aria-pressed="false" hidden>Lock <kbd>Y</kbd></button><button id="creActBar" class="creAct" hidden><span>Stare <kbd>I</kbd></span></button></div><span class="tag" id="outTag">OUTPUT · 1920 × 1080</span><div id="layoutPick" role="group" aria-label="Layout of Live"><button id="lay-standard" aria-pressed="false" title="Everything at hand, and the banks of scenes · L">Setup</button><button id="lay-performance" aria-pressed="false" title="Larger pads, the next look beside the picture · L">Performance</button><button id="lay-preview" aria-pressed="false" title="Little but the picture · L">Preview</button><button id="lay-simple" aria-pressed="false" title="The creature, its auto show and the backgrounds · L">Simple</button><kbd>L</kbd></div></div><div id="kitCue" class="card" role="group" aria-label="Cue" hidden><div class="kitName"><i class="tagL">LIVE</i><b id="kitLiveName"></b></div><span class="kitArrow" aria-hidden="true">→</span><canvas id="kitNextStill" width="192" height="108" aria-hidden="true"></canvas><div class="kitName next"><i class="tagN" id="kitNextTag">NEXT</i><b id="kitNextName"></b></div><button id="kitUncue" title="Take the cue back" aria-label="Take the cue back" hidden>×</button><div class="kitCount"><span class="mono" id="kitWhen"></span><div class="kitBar"><i id="kitWhenBar"></i></div></div><button id="kitGo" title="The next one now · Return">Go <kbd>↵</kbd></button><div class="seg" id="kitAuto" role="group" aria-label="Auto: the effects take turns, each for so many bars"><button id="cnAuto" title="The effects take turns by themselves · A"><i class="kitDot"></i>Auto <kbd>A</kbd></button><button id="cnB-32" title="Each effect stays 8 bars">8</button><button id="cnB-64" title="Each effect stays 16 bars">16</button><button id="cnB-128" title="Each effect stays 32 bars">32</button><span class="mono wide">BARS</span></div></div></div><section id="kitPanel" class="card" aria-label="Perform" hidden>
+<div class="kitRow"><span class="mono grow">CROWNS TAKE TURNS</span><div class="seg" id="kitModes" role="group" aria-label="How the crowns take turns"><button id="cnM-chase" title="The light goes from crown to crown">Chase</button><button id="cnM-tide" title="The light swells across the stage">Tide</button><button id="cnM-steady" title="Every crown stays lit">Steady</button></div></div>
+<div id="kitZones" role="group" aria-label="Zones: one side alone for 8 beats"></div>
+<div class="kitRow" id="kitCrew"><button id="cnFocus" title="All crowns light up and look at the audience, for 8 beats · O. Or click the picture: they look there">Focus <kbd>O</kbd></button><span class="mono" title="Creatures of the crowns on or off · W">CAST <kbd>W</kbd></span><div class="seg grow" id="kitCasts" role="group" aria-label="Creatures of the crowns"><button id="cnC-all" title="One on every crown that has a place for it">All</button><button id="cnC-trio" title="On the large crowns only">Main trio</button><button id="cnC-off" title="No creatures on the crowns">Off</button></div></div>
+<div class="kitRow kitSl"><label class="sl" title="How strong the movement and its accents are"><span>Intensity</span><output id="palmPowO"></output><input id="palmPow" type="range" min="0" max="100" data-def="70" aria-label="Intensity"></label><label class="sl" title="How much of the stage stays dark, and how fully a crown goes out"><span>Darkness</span><output id="cn-darkO"></output><input id="cn-dark" type="range" min="0" max="100" data-def="70" aria-label="Darkness"></label></div>
+<div id="kitLook"><div class="kitRow"><span class="mono grow" id="kitInspect"></span><span class="mono">HOLD</span><div class="seg" role="group" aria-label="Hold"><button id="cnH-light" title="The light stays on the crowns that have it">Light</button><button id="cnH-colour" title="The colours that run over the leaves stand still">Colour</button><button id="cnH-cast" title="The creatures keep looking where they look">Cast</button></div></div>
+<div class="kitRow kitSl"><label class="sl" title="How far the light of the leaves moves"><span>Leaf sway</span><output id="cn-swayO"></output><input id="cn-sway" type="range" min="0" max="140" data-def="100" aria-label="Leaf sway"></label><label class="sl" title="How much colour runs over the leaves"><span>Colour drift</span><output id="cn-driftO"></output><input id="cn-drift" type="range" min="0" max="100" data-def="75" aria-label="Colour drift"></label><label class="sl" title="Speed of the effects"><span>Rate</span><output id="cnRateO"></output><input id="cnRate" type="range" min="0.5" max="1.5" step="0.5" data-def="1" aria-label="Rate"></label><label class="sl" title="Size of the creatures of the crowns"><span>Cast size</span><output id="cn-sizeO"></output><input id="cn-size" type="range" min="60" max="130" data-def="100" aria-label="Cast size"></label></div></div>
+<div id="nyeBar" role="group" aria-label="New Year" hidden><span class="nyeId" title="Midnight in Goa: 1 January 2027, 00:00 IST, which is 18:30 UTC on 31 December, by the clock of this computer"><b id="nyeName"></b><output id="nyeTime"></output></span><button id="nyeMain"></button><button id="nyeTry" title="Counts down from 10 now and plays all of it, in this window only. ⌥ click begins 5 seconds earlier, with the Time Freeze"></button><button id="nyeVol" title="Fireworks now, on one side and then on the other, without a date · P. ⇧P stops them"></button><button id="nyePlain" aria-pressed="false"></button><span id="nyeStop" hidden></span></div>
+<div class="kitRow" id="kitHits"><span class="mono grow">ACCENTS</span><button id="kitMore" aria-expanded="false" title="Creature, impulse, strobe, sound and backgrounds in detail">Settings</button></div>
+</section>
 <div class="decks">
 <section class="card deck" id="treeDeck" aria-label="Tree deck">
 <div class="deckHead"><i class="stripe" id="nowBar"></i><b class="deckName">TREE</b><button id="orbsOn" class="switch push" role="switch" aria-checked="true" title="Turn all circles on or off. The tree and background stay">Circles<i class="tgl"></i></button><button id="treeOn" class="switch" role="switch" aria-checked="true" title="Turn the trunk and branches on or off. The background and circles stay · Q" aria-label="Tree on">On <kbd>Q</kbd><i class="tgl"></i></button></div>
@@ -528,6 +624,17 @@ body:not(.palms) .palmOnly,.palms .treeOnly{display:none!important}
 </section>
 </div>
 </div>
+<section id="kitBank" class="card" aria-label="Effects of the palm kit" hidden>
+<div class="kitHead"><div class="seg" role="tablist" aria-label="Bank"><button id="kitTabPalm" role="tab" aria-selected="true" aria-controls="kitPads">Palm effects <span id="kitCount"></span></button><button id="kitTabBack" role="tab" aria-selected="false" aria-controls="kitBack">Backgrounds <span class="mono" id="kitBackSay"></span></button></div><span id="kitLegend"><span class="mono" style="--c:#8ef04a">LOOKS</span><span class="mono" style="--c:#2fd0ff">ALONG THE LEAVES</span><span class="mono" style="--c:#c77dff">OVER THE STAGE</span><span class="mono" style="--c:#ffb454">CROWNS TAKE ROLES</span></span><span id="kitBackTools" hidden></span><span class="grow"></span><label class="mono" id="kitSetBox" title="Which effects Auto goes through">AUTO PLAYS <select id="cnSet" aria-label="Which effects Auto goes through"><option value="story">With the music</option><option value="rave">Over the stage</option><option value="roots">Along the leaves</option><option value="both">Leaves and stage</option><option value="queue">My sequence</option></select></label><span class="mono" id="kitHint">CLICK PLAYS IN 2 BEATS · ⌥ CLICK CUES</span></div>
+<div id="kitPads" role="tabpanel" aria-label="Palm effects"><div id="kitPadsA"></div><div id="kitPadsB"></div></div>
+<div id="kitBack" role="tabpanel" aria-label="Backgrounds" hidden></div>
+</section>
+<section id="kitSeq" class="card" aria-label="Sequence of the palm kit">
+<div class="kitRow"><h3>Sequence</h3><span class="mono" id="kitSeqSay" role="status"></span><span class="grow"></span><button id="kitSeqPlay" class="accent">Play from here</button><button id="kitSeqAll" title="Takes every step out">Clear</button></div>
+<div id="kitSteps" role="group" aria-label="Steps, from left to right"></div>
+<div id="kitStepEdit" role="group" aria-label="The chosen step"><b id="kitStepName"></b><div><span class="mono">BARS</span><div class="seg" id="kitStepBars"></div></div><div title="One side alone for the first 8 beats of the step"><span class="mono">SOLO</span><div class="seg" id="kitStepSolo"></div></div><button id="kitStepFocus" aria-pressed="false" title="All crowns light up and look at the audience, for the first 8 beats of the step">Focus</button><div title="What the creatures of the crowns do from this step on"><span class="mono">CAST</span><div class="seg" id="kitStepCast"></div></div><div class="push"><button id="kitStepUp" title="Earlier" aria-label="Earlier">←</button><button id="kitStepDown" title="Later" aria-label="Later">→</button><button id="kitStepCopy">Copy</button><button id="kitStepDel" title="Take it out · Delete">Remove</button></div></div>
+<div id="kitSeqBank"><span class="mono">A CLICK ADDS A STEP AFTER THE CHOSEN ONE · ⌥ CLICK CHANGES ITS EFFECT</span><div id="kitSeqPads"></div></div>
+</section>
 <section class="card layer" id="treeLayer" aria-label="Scenes">
 <div class="layerHead"><h3>Scenes</h3><div id="bankPick" role="group" aria-label="Banks of scenes"></div><button id="bankNew" title="A new bank of scenes">+ Bank</button><div id="bankTools" hidden><input id="bankName" type="text" maxlength="40" aria-label="Name of the bank" autocomplete="off" spellcheck="false"><span>Clicks add or remove. Nothing goes live.</span><button id="bankDel" title="Remove this bank. Its scenes stay">Remove</button></div><button id="bankEdit" aria-pressed="false" title="Choose the scenes of this bank" hidden>Edit</button><button id="prev" class="sq" title="Left arrow" aria-label="Previous scene">←</button><button id="next" class="sq" title="Right arrow" aria-label="Next scene">→</button><div id="afterBox" role="group" aria-label="After a click" title="What the count to the next change does when you choose a scene or a background by hand"><span>After a click</span><div class="chips" data-for="afterClick"></div><select id="afterClick" hidden><option value="again">Start again</option><option value="keep">Keep the count</option><option value="hold">Hold</option></select></div><button id="queueView" class="switch push" role="switch" aria-checked="false" title="Show the places in the queues and dim what is not in them">Queue view<i class="tgl"></i></button><button id="tSetup" title="Edit the tree’s queue, order and program in Sequence">Queue ↗</button></div>
 <div id="bank" role="group" aria-label="Scenes"><p id="bankNone" hidden>No scenes in this bank yet. Press Edit to choose some.</p></div>
@@ -662,6 +769,7 @@ body:not(.palms) .palmOnly,.palms .treeOnly{display:none!important}
 <div id="traceMarks" class="chips" role="group" aria-label="Mark what you hear" hidden><button data-mark="break">Break <kbd>Z</kbd></button><button data-mark="build">Build <kbd>X</kbd></button><button data-mark="drop">Drop <kbd>V</kbd></button><button data-mark="false" title="What was just shown is wrong">Wrong <kbd>E</kbd></button></div>
 <p class="note">A trace holds levels and what was detected, no sound. It stops by itself after 10 minutes.</p></details>
 </div>
+<div class="blk kitOnly"><button id="nyeSnd" class="switch wide" role="switch" aria-checked="false" title="With a sound input the tails of the fireworks are thicker when it is loud. Nothing starts by sound">New Year: tails follow the sound<i class="tgl"></i></button></div>
 <div class="blk"><h3>What listens to sound</h3>
 <div id="listeners"></div>
 <p class="note">Click a row to go to its settings. Audio reaction works without auto.</p>
@@ -997,7 +1105,7 @@ const ORBMAX=6;
 // Palm Live: how far the tips of a crown swing in each wind, in pixels of the output, and what a palm does in the show.
 const PALMS_MAX=12,windSway={calm:0,breeze:8,wind:18},palmRoles=['left','right','reveal','echo','far'];
 // The canopy show: what may sit on a crown, how the light is handed on, and the effects of objects/effects.glsl by number. New effects only at the end.
-const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={story:[16,17,18,19,20,21,22,23],rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
+const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={queue:[],story:[16,17,18,19,20,21,22,23],rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
 const canopyEffects=['Original','Acid Scales','Deep Tide','Cinders','Twin Snakes','Prism Fan','Eclipse','Spectrum','Shockwave','Voltage','Lotus','Crystal','Vortex','Op Spiral','Oil Slick','Third Eye',
  // Played by voices, see objects/voice.js.
  'Acid Siphon','Ghost Wind','Five Minds','Folding Temple','Black Hole','DNA Revolution','Polyrhythm','Possession'];
@@ -1427,7 +1535,7 @@ const releaseOf=(M,role,firm)=>M&&M.release<8?Math.exp(-.35*M.release)*(role==='
 // The numbers of a frame: from 0 the palms and the looks of palm.glsl, from PALM_FX the effect, the sound and the movement, then PALM_DIM (1: crowns are dimmed), and by object and by surface what kits.glsl and gate.glsl want; from PALM_NYE the New Year, see nye.js; from PALM_VOICE the voices, see voice.js.
 const PALM_LEVEL=103,PALM_AIM=108,PALM_FX=120,PALM_DIM=132,PALM_HUB=136,PALM_LIFE=184,PALM_LIGHT=232,PALM_SEAT=384,PALM_NYE=536,PALM_NUMBERS=1040;
 /** What the show remembers from frame to frame. beat: beats it has run. score, colour: the clocks of the light and of the colours, which can be held. drop: the beat of the last drop that was confirmed. hint: 0 to 1, a drop may be coming. */
-const newCanopy=()=>({fx:{from:0,to:0,target:0,fade:1,takes:2,age:0,time:0,kick:0,high:0,energy:.72},beat:0,score:0,colour:0,drop:-100,lifted:0,hint:0,solo:-1,soloAt:-99,focus:null,focusAt:-99,hold:{light:false,colour:false,cast:false},bound:null,nodes:[],crew:[],voice:newVoice(),stage:null});
+const newCanopy=()=>({fx:{from:0,to:0,target:0,hand:0,fade:1,takes:2,age:0,time:0,kick:0,high:0,energy:.72},beat:0,score:0,colour:0,drop:-100,lifted:0,hint:0,solo:-1,soloAt:-99,focus:null,focusAt:-99,hold:{light:false,colour:false,cast:false},bound:null,nodes:[],crew:[],voice:newVoice(),stage:null});
 const canopyGo=(a,b,d)=>a+(b-a)*(1-Math.exp(-d)),canopyMix=(a,b,u)=>a+(b-a)*u;
 /** The objects of a map take the place of those before; one that was there keeps its light. */
 function canopySeat(C,bound){
@@ -1446,17 +1554,17 @@ function canopyScore(zone,t,mode){
 }
 /** How much of it is dark: 0 leaves every crown lit, 70 is the score as it is written, 100 cuts deeper, and the crowns are out for longer. */
 function canopyDark(v,dark){const d=dark/100;if(d<=.7)return canopyMix(1,v,d/.7);const cut=(d-.7)/.3*.5;return Math.max(0,(v-cut)/(1-cut))}
-/** The effect somebody chose. It stays, and comes in within two beats, or four when another change had just begun. */
+/** fx.hand: for so many beats the music takes nothing away that somebody chose. The effect somebody chose. It stays, and comes in within two beats, or four when another change had just begun. */
 function canopyPick(C,n){C.fx.target=n;C.fx.age=0;C.fx.takes=Math.min(2,C.fx.takes)}
 /** A zone alone for eight beats; the same again ends it. */
 function canopySolo(C,zone){C.solo=C.solo===zone?-1:zone;C.soloAt=C.beat;C.focus=null}
 function canopyFocus(C,at=[960,1030]){C.focus=at;C.focusAt=C.beat;C.solo=-1}
-/** One step. show: the block canopy of the project. f: db beats, dt seconds, kick, high, energy, rest, heard, quiet (a break, or nothing steady), confirmed (a drop is certain, for one frame), coming (0 to 1), held (the show waits). */
+/** One step. show: the block canopy of the project. f: db beats, dt seconds, kick, high, energy, rest, heard, quiet (a break, or nothing steady), confirmed (a drop is certain, for one frame), coming (0 to 1), push (an impulse by hand, 1 and going down), held (the show waits). */
 function canopyStep(C,show,f){
  const F=C.fx,db=Math.min(.5,Math.max(0,f.db));C.beat+=db;F.time+=db*show.rate;if(!C.hold.colour)C.colour+=db;
  if(!C.hold.light)C.score+=db*(f.quiet?.5:1);
- if(show.auto)F.age+=db;const story=show.auto&&!f.held&&show.set==='story';if(story)voiceStory(C,show,f);
- if(show.auto&&!f.held&&!story&&F.age>=show.bars){const l=canopySets[show.set];F.target=l[(l.indexOf(F.target)+1)%l.length];F.age=0}
+ if(show.auto)F.age+=db;const story=show.auto&&!f.held&&show.set==='story'&&!(F.hand>0);F.hand=show.auto?Math.max(0,(F.hand??0)-db):0;if(story)voiceStory(C,show,f);
+ if(show.auto&&!f.held&&canopySets[show.set].length&&show.set!=='story'&&F.age>=show.bars){const l=canopySets[show.set];F.target=l[(l.indexOf(F.target)+1)%l.length];F.age=0}
  if(F.fade>=1&&F.to!==F.target){F.from=F.to;F.to=F.target;F.fade=0;F.takes=story?F.story??4:show.auto?8:2}
  F.fade=Math.min(1,F.fade+db/F.takes);if(F.fade===1)F.from=F.to;
  F.kick=canopyGo(F.kick,f.kick,db*(f.kick>F.kick?10:3));F.high=canopyGo(F.high,f.high,db*5);F.energy=canopyGo(F.energy,f.energy*(1-.55*f.rest),db*1.1);
@@ -1475,7 +1583,7 @@ function canopyStep(C,show,f){
   // The looks that are played by voices have their own dark.
   v=canopyMix(canopyDark(v,show.dark),1,Math.max(lift,own));if(C.solo>=0)v=+(C.solo===n.zone);
   n.level=canopyGo(n.level,v,db*(C.solo>=0?5:7));if(Math.abs(n.level-v)<.003)n.level=v;
-  n.burst=1-ease(.25,3.5,Math.max(0,Math.min(drop,seen)-n.delay-n.zone*.18))
+  n.burst=Math.max(f.push??0,1-ease(.25,3.5,Math.max(0,Math.min(drop,seen)-n.delay-n.zone*.18)))
  }
 }
 /** Its numbers for a frame, from PALM_FX on in a: see palm-show.js for the places. up: how far the palm show has come up, 0 to 1; dim: how much a creature over all of them takes. */
@@ -1990,8 +2098,11 @@ const putCreatures=(show,c)=>{if(c&&JSON.stringify(c)!==JSON.stringify(creatures
 const stageShape=inRange(0,100),putStage=(show,v)=>{if(v)show.stage=v;else delete show.stage};
 // The palm show as a layer of Tree Live: is it on, and which look; auto goes from one to the next. Off and auto is not written.
 const groveShape=fields({on:yesNo,look:oneOf(['auto','sap','helix','canopy','rest'])}),putGrove=(show,v)=>{if(v&&(v.on||v.look!=='auto'))show.grove=v;else delete show.grove};
+const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
 // The canopy show: settings of the show and not of the place, so an older version may drop them, as it does the palm show.
-const canopyShowShape=fields({effect:whole(0,canopyEffects.length-1),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),putCanopy=(show,v)=>{if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
+// steps: the sequence of the palm kit, left out while there is none. Each step: an effect, or a look of the palms with effect 0, for so many bars, and what it does with the crowns.
+const kitStepBars=[2,4,8,16,32],kitStepShape=fields({effect:whole(0,canopyEffects.length-1),look:oneOf(['auto','sap','helix','canopy','rest']),bars:oneOf(kitStepBars),solo:orNull(whole(0,2)),focus:yesNo,cast:orNull(oneOf(canopyCasts))});
+const canopyShowShape=more(fields({effect:whole(0,canopyEffects.length-1),auto:yesNo,set:oneOf(Object.keys(canopySets)),bars:oneOf(canopyBars),rate:oneOf(canopyRates),mode:oneOf(canopyModes),cast:oneOf(canopyCasts),sway:inRange(0,140),drift:inRange(0,100),size:inRange(60,130),dark:inRange(0,100)}),{steps:listOf(kitStepShape,1,64)}),putCanopy=(show,v)=>{if(v&&JSON.stringify(v)!==JSON.stringify(canopyShow0()))show.canopy=v;else delete show.canopy;return show};
 // Where the background is drawn. Around the wood is how it always was, so only “on the wood” is written.
 const insideToo=check=>(v,at)=>{const b=check(v,at);if(v.inside!==undefined&&yesNo(v.inside,at+'.inside'))b.inside=true;return b};
 const showShape={
@@ -2008,7 +2119,6 @@ const slug=is('1 to 12 small letters and digits',v=>typeof v==='string'&&/^[a-z0
 const eachOnce=(l,at)=>{is('ids, each once',l=>new Set(l.map(x=>x.id)).size===l.length)(l,at);return l};
 // The bindings of a palm for the canopy show. A name in them that is not in the table is no damage: resolveObjects says so, and nothing takes its place.
 // A key that may be missing stays missing.
-const more=(check,own)=>(v,at)=>{const o=check(v,at);for(const k in own)if(v[k]!==undefined)o[k]=own[k](v[k],at+'.'+k);return o};
 const canopyShape=more(fields({zone:orNull(whole(0,2)),follow:orNull(slug),centre:orNull(slug),rig:oneOf(canopyRigs),offset:listOf(place,2),scale:inRange(25,200),small:yesNo,phase:inRange(0,1),delay:inRange(0,8),gain:inRange(0,200)}),{character:oneOf(Object.keys(canopyCharacters)),blink:inRange(25,300)});
 const playerShape=(v,at)=>{
  const o=fields({fit:fields({trunk:inRange(1,30),leaf:inRange(1,60),fade:inRange(1,20)}),wind:oneOf(Object.keys(windSway)),intensity:inRange(0,100),
@@ -3803,7 +3913,7 @@ function palmKey(e){
 }
 
 // The panel. It is built anew only when what it shows is another.
-const palmTell=()=>{palmPanel();palmShow()};
+const palmTell=()=>{palmPanel();canopyShow()};
 const palmEl=(tag,o={},...kids)=>{const {on,cls,css,...rest}=o,el=Object.assign(document.createElement(tag),rest);if(cls)el.className=cls;for(const n in css)el.style.setProperty(n,css[n]);if(on)el.onclick=e=>{e.stopPropagation();el.blur();on(e)};el.append(...kids);return el};
 const palmTick=(on,name,run,title)=>{const b=palmEl('button',{cls:'switch bare palmTick',on:run,title},palmEl('i',{cls:'tgl'}));b.setAttribute('role','switch');b.setAttribute('aria-checked',on);b.setAttribute('aria-label',name);b.classList.toggle('on',on);return b};
 function palmPanel(force){
@@ -4015,10 +4125,10 @@ function shortcut(e){
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){
   // On a button that was reached with Tab, Return presses that button.
-  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
+  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(kitOn()){if(!e.shiftKey)kitGo()}else if(e.shiftKey)goBack();else goTree()}
   return
  }
- if(traceKey(e)||creKey(e)||canopyKey(e)||nyeKey(e))return;
+ if(traceKey(e)||creKey(e)||canopyKey(e)||nyeKey(e)||kitKey(e))return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -4377,12 +4487,12 @@ const goPeek=l=>sceneOf(goItem(l));
 // The same as an item of the queue. A cue stands for the item that is due anyway when that has its scene, or else for the next one with it, in the queue that waits when there is one.
 const cuedItem=()=>{const p=seq.tree.pend,q=p?p.route:route,due=peekNext();return sceneOf(due)===cue.tree?due: (p?p.order:vals.order)==='all'?cue.tree:itemFor(q,q.includes(item)?item:itemFor(q,-1,scene),cue.tree)};
 function goItem(l){
- if(holding())return -2;
+ if(holding()||l==='tree'&&kitOn())return -2;
  if(cue[l]>=0)return l==='tree'?cuedItem():cue[l];
  if(l==='tree')return seq.tree.pend||!usesQueue()||route.length?peekNext():-2;
  if(!back.on)return -2;
  const a=back.auto;
- if(a.seq&&a.link==='scene'){const t=goItem('tree');return t<0?t:backComes(t,true).back}
+ if(a.seq&&a.link==='scene'){if(kitOn())return -2;const t=goItem('tree');return t<0?t:backComes(t,true).back}
  if(seq.back.pend)return backComes().back;
  return a.order==='all'||a.route.length?backNext(false)??-1:-2
 }
@@ -4476,7 +4586,7 @@ const usesQueue=()=>vals.order!=='all';
 // Which item a scene chosen by hand or cued is: the next one with it after the place the queue is at, or just the scene when it is in no queue.
 function itemFor(q,at,s){const from=q.indexOf(at),n=q.length;for(let k=1;k<=n;k++){const id=q[(from+k+n)%n];if(id%100===s)return id}return s}
 // What the item that plays has of its own, and how long it lasts.
-const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>itemOwn().len||num('auto')||64;
+const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>kitOn()?64:itemOwn().len||num('auto')||64;
 // The background of an item and the turn of its colour: its own, or those of its scene.
 const pairOf=(id,o,pairs,shifts)=>({back:o?.[id]?.back??pairs[id%100],shift:o?.[id]?.shift??shifts[id%100]});
 const pairNow=()=>pairOf(item,{[item]:itemOwn()},back.auto.pairs,back.auto.shifts);
@@ -4526,10 +4636,10 @@ function setRun(k){
  const [seq,mod]=runModes[k],a=back.auto;
  // “A” brings back what ran before.
  if(k==='manual'){if(tSeq||tMod)tMemo=[tSeq,tMod];if(a.seq||a.mod)a.memo=[a.seq,a.mod]}
- letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);palmRun(k==='auto');showRun()
+ letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);showRun()
 }
 function showRun(){
- const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)&&(!palmsUp()||(k==='auto')===palmsRun())})||'custom';
+ const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
  if(now===runShown)return;runShown=now;
  for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
  $('runSay').textContent=now==='custom'?'CUSTOM':'RUN';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
@@ -4592,7 +4702,7 @@ function peekNext(p=seq.tree.pend){
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
- return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
+ return kitOn()||!tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
 }
 let shown='';
 function showNext(){
@@ -4638,7 +4748,7 @@ function advance(db,dt,dbc=db){
  const live=!autoWaits();
  let before=phase;if(live)phase+=db;
  const span=treeSpan();
- if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
+ if(live&&tSeq&&!kitOn()&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
  // A program that has just come in brings its own impulse and cycle, from their start.
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;
@@ -5558,7 +5668,7 @@ function outputState(){
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before everything.
   what:black?'Blackout':venueDark?mapFault?'Black · no map':'Black · preparing':{program:'Program',draft:'Draft',outline:'Outline',white:'White mask',align:'Dim mask'}[outMode],
-  play:paused?'Paused':holding()?'Scenes wait':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
+  play:paused?'Paused':holding()?'Scenes wait':kitOn()?'Running · '+$('fps').textContent.replace(/[^\d]/g,'')+' fps':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
  }
 }
 function showOutput(){
@@ -5589,7 +5699,7 @@ function keyDown(e){
  // While Cmd is down macOS tells of no other key that is let go.
  if(e.key==='Meta')creDrop();
  if(nyeStopKey(e))return;
- if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
+ if(sequencing&&kitOn())kitSeqKey(e);else if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
 }
 function keyUp(e){if(e.code==='KeyF')strobeHold=false;if(e.code==='Space')space=false;creKeyUp(e)}
 // A key that is released while another window has the focus is never heard of. What is being dragged or traced in Map goes back: without its end it would stay moved, with no step to undo.
@@ -5707,7 +5817,7 @@ const PALM_LOOKS=[['sap','Sap',23],['helix','Double helix',62],['canopy','Canopy
 let canopy=canopyShow0(),canopyNow=newCanopy();
 // The creatures of the crowns, and what this frame draws of them.
 let cast=newCast(),castNow=null;
-let palmOn=false,palmLook='auto',palmHold=false,palmPower=70,palmLevel=0,director=newDirector(),palmEar=newPalmEar(),palmMood=null;
+let palmOn=false,palmLook='auto',palmPower=70,palmLevel=0,director=newDirector(),palmEar=newPalmEar(),palmMood=null;
 // What the frame of now shows, for the numbers the Mac app gets with it.
 let palmWhite=0,palmStrobe=[0,0,0,1];
 // Around palms there is no wall to light: there a background always goes on them.
@@ -5735,75 +5845,41 @@ function palmFrame(db,dt){
  if(!palmGrove())return;
  // A map that comes in a pause gets its crowns at once: they keep the light they had.
  castSet();if(paused)return;
- // A cued look comes in with the next 16 beats.
- if(palmCue&&!autoWaits()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
- direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||autoWaits());
- canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0});
+ direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmLook!=='auto'||autoWaits());kitFrame(db);
+ canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,push:drop,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0});
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
  canopyNow.shut=nye.run==='midnight'?nyeLids(nye.t):0;
  if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }
 /** A look by hand comes up over the one that is there, in four beats. “Auto” goes on from where it is. */
 function palmPick(look){
- const now=director.layers.at(-1),i=PALM_LOOKS.findIndex(([k])=>k===look);palmLook=look;palmHold=false;
+ const now=director.layers.at(-1),i=PALM_LOOKS.findIndex(([k])=>k===look);palmLook=look;
  if(i>=0){const at=PALM_LOOKS[i][2]+ROUND*(Math.floor(now.at/ROUND)%2);director.layers.push({at,end:at+16,g:0,takes:4});if(director.layers.length>3)director.layers.shift()}
- palmShow()
 }
-const palmLookNow=()=>cueName(director.layers.at(-1).at),palmWords=()=>palmMood?MOODS[palmMood.state]:'BPM';
-/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. level: how bright, when it is not for the output. */
-function palmNumbers(map,table,white,strobe,level){
+const palmLookNow=()=>cueName(director.layers.at(-1).at);
+/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. still: {director, canopy, show, beat} of a small picture, which is not for the output and has full light. */
+function palmNumbers(map,table,white,strobe,still){
  const g=map?.grove;if(!g)return null;
- const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&draftSeen(),light=level??outLevel(white||aim);
+ const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&draftSeen(),light=still?1:outLevel(white||aim);
  if(aim){a[PALM_AIM]=1;a[PALM_AIM+1]=light;const only=alignRows();if(only){a[PALM_AIM+2]=1;for(const n of only)if(n<192)a[PALM_AIM+4+Math.floor(n/24)]+=2**(n%24)}return a}
- if(white||!palmLevel||!light)return a;
- const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(director,beat,palms),kick=palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on?creLevel:0;
+ const D=still?.director??director,at=still?.beat??beat,up=still?1:palmLevel;if(white||!up||!light)return a;
+ const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(D,at,palms),kick=still?.4:palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on&&!still?creLevel:0;
  // Behind a creature the palms step back, or it would drown in them.
- palms.forEach((p,i)=>{const q=s.palms[i];a.set([q.phrase%4096,q.wind,p.r,q.level*(1-.55*c)],i*4);a.set([palmMood?releaseOf(palmMood,p.role,palmMood.firm):0,q.front,q.way,q.phase],48+i*4)});
+ palms.forEach((p,i)=>{const q=s.palms[i];a.set([q.phrase%4096,q.wind,p.r,q.level*(1-.55*c)],i*4);a.set([palmMood&&!still?releaseOf(palmMood,p.role,palmMood.firm):0,q.front,q.way,q.phase],48+i*4)});
  // The strobe takes the palms with the wood.
  const [bits,flash,,floor]=strobe,gate=bits&1?floor+(1-floor)*flash:1;
- a.set(s.looks,96);a.set([beat%4096,kick,palmPower/100,palmLevel*light*gate],100);
- a.set([palmHigh(),palmMood?palmMood.build:0,Math.min(99,palmMood?palmMood.release:99),num('vignette')/100*.45],104);
- // A small picture of a look shows the look, and not what the crowns do at the moment.
- const bound=boundOf(map),small=level!==undefined;canopyNumbers(a,small?newCanopy():canopyNow,bound,small?canopyShow0():canopy,palmLevel,1-.55*c);return a
+ a.set(s.looks,96);a.set([at%4096,kick,palmPower/100,up*light*gate],100);
+ a.set([still?.3:palmHigh(),palmMood&&!still?palmMood.build:0,Math.min(99,palmMood&&!still?palmMood.release:99),num('vignette')/100*.45],104);
+ canopyNumbers(a,still?.canopy??canopyNow,boundOf(map),still?.show??canopy,up,1-.55*c);return a
 }
-/** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o,c){canopy={...canopyShow0(),...c};if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
-// The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
-let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
-const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;
-// “Auto” of the time strip lets the looks go on by themselves, “Manual” and “Motion” hold the one that is there. It never turns the palm show on or off.
-function palmRun(auto){if(!air.table)return;palmCue='';palmHold=!auto;if(auto)palmLook='auto';palmShow()}
-function palmShow(now){
- if(now){if(now-palmBarAt<120)return;palmBarAt=now}
- const on=!!air.table,left=16-beat%16,l=director.layers.at(-1),words=!on?'':!palmOn?'Off':holding()?'Waits while the output shows the draft':venueDark?'Waits for the map':(palmCue?cueWord(palmCue)+' in '+Math.ceil(left)+' beats · ':'')+(director.layers.length>1?'→ ':'')+palmLookNow()+(palmsRun()?' · '+palmWords():palmHold?' · held':''),key=[on,palmOn,palmLook,palmHold,palmPower,palmCue,!!palmRest,words].join();
- canopyShow();
- if(key===palmBarAs)return;palmBarAs=key;$('palmBar').hidden=!on;if(!on)return;
- $('palmBar').classList.toggle('off',!palmOn);sw('palmOnBtn',palmOn);sw('palmHoldBtn',palmHold);for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)]){const b=$('palmL-'+k);active(b.id,palmLook===k);b.setAttribute('aria-pressed',palmLook===k);b.classList.toggle('cued',palmCue===k)}
- if(document.activeElement!==$('palmPow'))$('palmPow').value=palmPower;$('palmPowO').textContent=Math.round(palmPower)+'%';$('palmSay').textContent=words;active('palmAlone',!!palmRest);$('palmAlone').setAttribute('aria-pressed',!!palmRest)
-}
+/** The palm show of a project that comes in, as it was saved. A project of palms has it always on: its console has nothing else that lights. */
+function palmOpen(o,c,kit){canopy={...canopyShow0(),...c};if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmOn=kit;kitCue=-1;kitAt=kitPick=0;kitSeqAs='';palmLook='auto';palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+const palmsUp=()=>!!air.table&&palmOn;
 /** The creatures of the crowns for this frame, before anything else asks for plates. */
 function castFrame(){const light=outLevel(palmWhite);castNow=palmWhite||outMode==='align'||!palmLevel||!light||!mapData?.grove||cast.bound!==boundOf(mapData)?null:castPack(cast,canopyNow,palmLevel,light,num('vignette')/100*.45)}
-const cueWord=k=>PALM_LOOKS.find(([q])=>q===k)?.[1]??'Auto';
-$('palmOnBtn').onclick=()=>{$('palmOnBtn').blur();palmOn=!palmOn;palmShow()};
-$('palmHoldBtn').onclick=()=>{$('palmHoldBtn').blur();palmHold=!palmHold;palmShow()};
-for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)])$('palmL-'+k).onclick=e=>{$('palmL-'+k).blur();if(e.altKey)palmCue=palmCue===k?'':k;else{palmCue='';palmPick(k)}palmShow()};
-$('palmPow').oninput=()=>{palmPower=+$('palmPow').value;palmShow()};$('palmPow').onchange=()=>$('palmPow').blur();
-// Only this button turns the other layers off, and it brings back what was on.
-$('palmAlone').onclick=()=>{
- $('palmAlone').blur();const all=[['treeOn',()=>parts.tree],['orbsOn',()=>parts.orbs],['backOn',()=>back.on]];
- if(palmRest){for(const [id,is] of all)if(palmRest.includes(id)&&!is())$(id).click();palmRest=null}
- else{palmRest=all.filter(([,is])=>is()).map(([id])=>id);for(const id of palmRest)$(id).click();palmOn=true}
- palmShow()
-};
-// The bar of the canopy show, in Live, under that of the palm show, and its keys. The show itself is score.js; what is set here is saved with the project, but for a solo, the focus and what is held.
+// The performance panel of the palm kit: zones, focus, cast, hold and the sliders, with their keys. The console around it is kit/palm-kit.js. The show itself is score.js; what is set here is saved with the project, but for a solo, the focus and what is held.
 const CANOPY_ZONES=['Left','Centre','Right'],canopyUp=()=>palmsUp()&&!holding();let canopyAs='';
-/** By hand: the effect stays until Auto is pressed again. */
-function canopyEffect(n){canopy.effect=n;canopy.auto=false;canopyPick(canopyNow,n);canopyShow()}
-function canopyAuto(){
- canopy.auto=!canopy.auto;const l=canopySets[canopy.set];if(canopy.auto&&!l.includes(canopyNow.fx.target))canopyPick(canopyNow,l[0]);
- if(!canopy.auto)canopy.effect=canopyNow.fx.target;canopyNow.fx.age=0;canopyShow()
-}
 function canopyZone(z){if(canopyUp()){canopySolo(canopyNow,z);canopyShow()}}
 function canopyMeet(at){if(canopyUp()){if(canopyNow.focus&&!at)canopyNow.focus=null;else canopyFocus(canopyNow,at);canopyShow()}}
 /** The creatures of the crowns and the one that goes over all of them take turns. */
@@ -5815,27 +5891,20 @@ function canopyKey(e){
  e.preventDefault();return true
 }
 function canopyShow(){
- const on=!!air.table&&palmOn,N=canopyNow,key=JSON.stringify([on,canopy,N.fx.target,N.solo,!!N.focus,N.hold,holding(),on&&boundOf(mapData)?.faults.map(f=>f.id)]);if(key===canopyAs)return;canopyAs=key;$('canopyBar').hidden=!on;if(!on)return;
- const lost=boundFaults(mapData,air.table.palms);$('cnFault').hidden=!lost.length;$('cnFault').textContent='⚠ '+lost.length;$('cnFault').title=lost.map(f=>f.text).join('\n');
- $('cnEffect').value=N.fx.target;for(const [id,k] of [['cnSet','set'],['cnBars','bars'],['cnRate','rate'],['cnCast','cast']])$(id).value=canopy[k];
- sw('cnAuto',canopy.auto);$('cnBars').disabled=$('cnSet').disabled=!canopy.auto;$('cnRate').disabled=!N.fx.target;
+ const on=!!air.table&&palmOn,N=canopyNow,lost=on&&mapData?.grove?boundFaults(mapData,air.table.palms):[],key=JSON.stringify([on,canopy,palmPower,N.fx.target,N.solo,!!N.focus,N.hold,holding(),lost.length]);if(key===canopyAs)return;canopyAs=key;if(!on)return;
+ $('kitFault').hidden=!lost.length;$('kitFault').textContent='⚠ '+lost.length;$('kitFault').title=lost.map(f=>f.text).join('\n');
  for(const m of canopyModes){active('cnM-'+m,canopy.mode===m);$('cnM-'+m).setAttribute('aria-pressed',canopy.mode===m)}
- CANOPY_ZONES.forEach((_,z)=>{active('cnZ-'+z,N.solo===z);$('cnZ-'+z).setAttribute('aria-pressed',N.solo===z);$('cnZ-'+z).disabled=holding()});
+ for(const c of canopyCasts){active('cnC-'+c,canopy.cast===c);$('cnC-'+c).setAttribute('aria-pressed',canopy.cast===c)}
  active('cnFocus',!!N.focus);$('cnFocus').setAttribute('aria-pressed',!!N.focus);$('cnFocus').disabled=holding();
- for(const k of ['light','colour','cast'])sw('cnH-'+k,N.hold[k]);
- for(const k of ['sway','drift','size','dark']){if(document.activeElement!==$('cn-'+k))$('cn-'+k).value=canopy[k];$('cn-'+k+'O').textContent=canopy[k]+'%'}
+ for(const k of ['light','colour','cast']){active('cnH-'+k,N.hold[k]);$('cnH-'+k).setAttribute('aria-pressed',N.hold[k])}
+ for(const [k,v,word] of [['cn-sway',canopy.sway,canopy.sway+'%'],['cn-drift',canopy.drift,canopy.drift+'%'],['cn-size',canopy.size,canopy.size+'%'],['cn-dark',canopy.dark,canopy.dark+'%'],['cnRate',canopy.rate,{.5:'½×',1:'1×',1.5:'1½×'}[canopy.rate]],['palmPow',palmPower,Math.round(palmPower)+'%']]){if(document.activeElement!==$(k))$(k).value=v;$(k+'O').textContent=word}
+ $('cnRate').disabled=!N.fx.target;fillBars()
 }
-$('cnEffect').replaceChildren(...[['','0'],['Along the leaves','1 2 3 4 5 6'],['Over the stage','7 8 9 10 11 12 13 14 15'],['Crowns take roles','16 17 18 19 20 21 22 23']].flatMap(([name,l])=>{const o=l.split(' ').map(n=>new Option(canopyEffects[n],n));if(!name)return o;const g=document.createElement('optgroup');g.label=name;g.append(...o);return [g]}));
-$('cnEffect').onchange=e=>{canopyEffect(+e.target.value);e.target.blur()};
-$('cnAuto').onclick=()=>{$('cnAuto').blur();canopyAuto()};
-$('cnSet').onchange=e=>{canopy.set=e.target.value;const l=canopySets[canopy.set];if(canopy.auto&&!l.includes(canopyNow.fx.target))canopyPick(canopyNow,l[0]);e.target.blur();canopyShow()};
-for(const [id,k] of [['cnBars','bars'],['cnRate','rate']])$(id).onchange=e=>{canopy[k]=+e.target.value;e.target.blur();canopyShow()};
-$('cnCast').onchange=e=>{e.target.blur();canopyCast(e.target.value)};
+for(const c of canopyCasts)$('cnC-'+c).onclick=()=>{$('cnC-'+c).blur();canopyCast(c)};
 for(const m of canopyModes)$('cnM-'+m).onclick=()=>{$('cnM-'+m).blur();canopy.mode=m;canopyShow()};
-CANOPY_ZONES.forEach((_,z)=>{$('cnZ-'+z).onclick=()=>{$('cnZ-'+z).blur();canopyZone(z)}});
 $('cnFocus').onclick=()=>{$('cnFocus').blur();canopyMeet()};
 for(const k of ['light','colour','cast'])$('cnH-'+k).onclick=()=>{$('cnH-'+k).blur();canopyNow.hold[k]=!canopyNow.hold[k];canopyShow()};
-for(const k of ['sway','drift','size','dark']){const s=$('cn-'+k);s.oninput=()=>{canopy[k]=+s.value;canopyShow()};s.onchange=()=>s.blur();s.title+='. Double-click to reset';s.ondblclick=()=>{canopy[k]=+s.dataset.def;s.value=canopy[k];canopyShow()}}
+for(const [id,set] of [...['sway','drift','size','dark'].map(k=>['cn-'+k,v=>canopy[k]=v]),['cnRate',v=>canopy.rate=v],['palmPow',v=>palmPower=v]]){const s=$(id);s.oninput=()=>{set(+s.value);canopyShow()};s.onchange=()=>s.blur();s.title=s.closest('.sl').title+'. Double-click to reset';s.ondblclick=()=>{s.value=s.dataset.def;s.oninput()}}
 // The page's side of the New Year, see nye.js: the clocks, the bar in Live, the key, and who gets to see a rehearsal. For a project of palms only.
 // Nothing of it is saved: it is disarmed whenever the page is loaded.
 const nye=newNye(),nyeAt=()=>({wall:Date.now(),mono:performance.now()});let nyeAs='',nyeSound=false,nyeDense=.5;
@@ -5866,7 +5935,7 @@ function nyeInto(a,out=false){
 function nyeBlocks(){
  const o=[],N=canopyNow;if(black)o.push('Blackout is on');if(holding())o.push('the output shows '+outputState().what.toLowerCase());if(venueDark)o.push('the map is not on the output');if(!master)o.push('Master is at 0');
  if(outputState().to==='Preview only')o.push('no output is running');else if(lost)o.push('the output is lost');
- if(N.solo>=0)o.push('a side is on Solo: midnight covers it');if(N.focus)o.push('Focus is on: midnight covers it');if(palmHold||Object.values(N.hold).some(v=>v))o.push('Hold is on: it stays on after midnight');
+ if(N.solo>=0)o.push('a side is on Solo: midnight covers it');if(N.focus)o.push('Focus is on: midnight covers it');if(Object.values(N.hold).some(v=>v))o.push('Hold is on: it stays on after midnight');
  const p=nyeOf(mapData)?.place;if(!nyeOf(mapData)?.stage.crowns.length)o.push('no crown on this map has light: there is no place for fireworks');if(!nye.plain&&(!p||p.poor))o.push('the numbers can hardly be read on this map: choose “Fireworks only”');return o
 }
 const nyePhase=t=>t<NYE.first?'Time Freeze':t<0?'Countdown':t<NYE.willow?'Fireworks':t<NYE.show?'Gold Willow':'Back to the show';
@@ -5902,6 +5971,171 @@ $('nyeSnd').onclick=()=>{$('nyeSnd').blur();nyeSound=!nyeSound;nyeShow()};
 function nyeStopKey(e){if(e.code!=='KeyP'||!e.shiftKey||!air.table||e.ctrlKey||e.metaKey||e.altKey||e.target?.type==='text'||e.target?.isContentEditable||!(nye.armed||nye.run||nye.missed||nye.volleys.length))return false;e.preventDefault();const was=nye.armed;nyeEnd();if(was)say('Midnight is disarmed.');return true}
 /** The key of Live: P a volley. */
 function nyeKey(e){if(e.code!=='KeyP'||e.shiftKey||!air.table||editing||document.querySelector('dialog[open]')||e.target?.isContentEditable)return false;e.preventDefault();nyeShoot();return true}
+// The console of the palm kit. The kit of a project decides what Live is: a project of palms has palm effects and nothing of the tree, on no pad, in no cue, on no key and in no picture. A project of a tree never comes here.
+const kitOn=()=>!!air.table;
+// The pads, in the order of the bank: the looks of the palms with no effect over them, then the effects. New ones only at the end.
+const KIT_LOOKS=['Original',...PALM_LOOKS.map(([,n])=>n)],kitNames=[...KIT_LOOKS,...canopyEffects.slice(1)],KIT_KEYS='1234567890−=',KIT_LIME=[.741,1,.341];
+const kitFamily=n=>n<5?'#8ef04a':n<11?'#2fd0ff':n<20?'#c77dff':'#ffb454',kitPad=(effect,look=palmLook)=>effect?effect+4:look==='auto'?0:1+PALM_LOOKS.findIndex(([k])=>k===look);
+const kitLive=()=>kitPad(canopyNow.fx.target);
+// The one that was chosen to be the next, -1 for none; nothing of it is saved.
+let kitCue=-1,kitAt=0,kitTab='palm',kitWas=null,kitAs='',kitPadAs='',kitUiAt=0,kitZoneAs='',kitZoneMap=null;
+/** Plays a pad: it comes in within two beats. Auto goes on, and its count begins anew. */
+function kitPlay(n){
+ const F=canopyNow.fx;if(n<5){const k=n?PALM_LOOKS[n-1][0]:'auto';if(k!==palmLook)palmPick(k)}
+ const e=n<5?0:n-4;canopyPick(canopyNow,e);canopy.effect=e;F.hand=canopy.auto?canopy.bars:0;if(kitCue===n)kitCue=-1;kitShow()
+}
+/** What the next change plays: the cue, or what Auto takes next, or the pad after this one. */
+function kitNext(){
+ if(kitCue>=0)return kitCue;const at=canopyNow.fx.target;if(!canopy.auto)return (kitLive()+1)%kitNames.length;
+ const q=kitSteps();if(q.length)return stepPad(q[(kitAt+1)%q.length]);if(canopy.set==='queue')return (kitLive()+1)%kitNames.length;
+ if(canopy.set==='story')return VOICE_GROOVE[(canopyNow.voice.story+1)%VOICE_GROOVE.length]+4;const l=canopySets[canopy.set];return kitPad(l[(l.indexOf(at)+1)%l.length])
+}
+// Led by the music, a break or a return changes the look before its bars are over.
+const kitSteps=()=>canopy.set==='queue'?canopy.steps??[]:[],kitBeats=()=>kitSteps()[kitAt]?kitSteps()[kitAt].bars*4:canopy.bars;
+const kitWaits=()=>canopy.auto&&canopy.set==='story'&&!(canopyNow.fx.hand>0)&&['break','build','return','ambient'].includes(palmMood?.state)&&kitCue<0;
+const kitLeft=()=>canopy.auto?Math.max(1,Math.ceil(kitBeats()-canopyNow.fx.age)):0;
+function kitGo(){if(holding())return;if(kitCue<0&&canopy.auto&&kitSteps().length){kitTake(kitAt+1);return}const n=kitNext(),story=canopy.set==='story'&&kitCue<0&&canopy.auto;kitCue=-1;if(story)canopyNow.voice.story++;kitPlay(n)}
+const kitStep=d=>{if(!holding())kitPlay((kitLive()+d+kitNames.length)%kitNames.length)},kitAsk=n=>{kitCue=kitCue===n||n===kitLive()?-1:n;kitShow()};
+/** Before the show takes its step: a cue comes in where Auto would have changed. */
+function kitFrame(db){
+ if(canopy.auto&&kitSteps().length&&kitCue<0&&!autoWaits()&&canopyNow.fx.age+db>=kitBeats()){kitTake(kitAt+1);return}
+ if(kitCue>=0&&canopy.auto&&!autoWaits()&&canopyNow.fx.age+db>=kitBeats()){const n=kitCue;kitCue=-1;kitPlay(n);canopyNow.fx.hand=0}}
+function kitAuto(){
+ canopy.auto=!canopy.auto;const F=canopyNow.fx,l=canopySets[canopy.set];F.hand=0;F.age=0;if(canopy.auto&&kitSteps().length)kitTake(kitAt);else if(canopy.auto&&l.length&&!l.includes(F.target))canopyPick(canopyNow,l[0]);if(!canopy.auto)canopy.effect=F.target;kitShow()
+}
+/** The keys of Live. True when it was one of them, or one that means something in a project of a tree only. */
+function kitKey(e){
+ if(!kitOn())return false;const i='1234567890-='.indexOf(e.key);
+ if(e.shiftKey&&e.code!=='KeyA')return false;
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight')kitStep(e.code==='ArrowLeft'?-1:1);else if(e.code==='KeyA'){if(!e.shiftKey)kitAuto()}else if(i>=0){if(!holding())kitPlay(i)}
+ else if(!['KeyQ','KeyN','KeyL'].includes(e.code))return false;e.preventDefault();return true
+}
+// The pads.
+const kitPads=kitNames.map((name,i)=>{
+ const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));b.title=name+(KIT_KEYS[i]?' · '+KIT_KEYS[i]:'')+'. ⌥ click: the next one';b.innerHTML='<canvas width="192" height="108" aria-hidden="true"></canvas><b></b><span class="cue"></span>'+(KIT_KEYS[i]?'<kbd>'+KIT_KEYS[i]+'</kbd>':'');b.querySelector('b').textContent=name;
+ b.onclick=e=>{b.blur();if(e.altKey)kitAsk(i);else if(!holding())kitPlay(i)};$(i<20?'kitPadsA':'kitPadsB').append(b);return b
+});
+// The moment of each effect that its small picture shows, in beats, and what the music does then.
+const KIT_MOMENT={0:3,16:2.6,17:3,18:6,19:3,20:5,21:3.4,22:7,23:4.4};
+/** The numbers of a small picture of one pad: the look as it is with every crown lit, whatever the show does now. */
+function kitStill(n){
+ const bound=boundOf(mapData),C=newCanopy(),e=n<5?0:n-4,show={...canopyShow0(),mode:'steady',effect:e},db=1/12,until=KIT_MOMENT[e]??8.4;canopySeat(C,bound);C.fx.from=C.fx.to=C.fx.target=e;
+ for(let b=0;b<until;b+=db)canopyStep(C,show,{db,dt:1/30,kick:Math.exp(-5*(b%1)),high:.2,energy:1,rest:0,quiet:false,confirmed:e===19&&b<db,coming:0,held:false,at:b,bass:.5,heard:e>17&&e<20,mood:e===18?'break':e===19?'return':'',tension:0});
+ const at=n>0&&n<5?PALM_LOOKS[n-1][2]:40,D={...newDirector(),layers:[{at,end:at+16,g:1,takes:4}]};return palmNumbers(mapData,mapData.table,0,[0,0,0,1],{director:D,canopy:C,show,beat:until})
+}
+/** The numbers of the picture that Blackout hides. */
+const kitDark=()=>kitStill(kitLive());
+// The zones: a picture of the palms in each, how much light they have, and how long they stay alone.
+const kitZones=CANOPY_ZONES.map((name,z)=>{
+ const b=document.createElement('button');b.id='cnZ-'+z;b.title=name+' alone for 8 beats. The same again ends it';b.innerHTML=`<span class="zoneHead">${name}<kbd>${'ZXV'[z]}</kbd></span><span class="zonePic" aria-hidden="true"><canvas width="240" height="135"></canvas><canvas width="240" height="135"></canvas></span><span class="zoneLv"><b></b><span class="kitBar"><i></i></span></span><span class="mono zoneNote"></span><span class="kitBar"><i></i></span>`;
+ b.onclick=()=>{b.blur();canopyZone(z)};$('kitZones').append(b);const q=s=>b.querySelector(s);return {b,all:b.querySelectorAll('canvas')[0],own:b.querySelectorAll('canvas')[1],lv:q('.zoneLv b'),bar:q('.zoneLv i'),note:q('.zoneNote'),time:q('.zoneNote+.kitBar i')}
+});
+function kitZonePics(){
+ if(kitZoneMap===mapData)return;kitZoneMap=mapData;const g=mapData?.grove,bound=boundOf(mapData);if(!g||!bound)return;
+ kitZones.forEach(({all,own},z)=>{
+  for(const [c,mine,ink] of [[all,false,[58,72,77]],[own,true,[189,255,87]]]){
+   const img=new ImageData(240,135);for(let y=0;y<135;y++)for(let x=0;x<240;x++){const i=1920*(8*y+4)+8*x+4,s=(g.look[4*i]>>8)-1,o=g.permit[i]?bound.light[s]??-1:-1;if(o<0||mine&&bound.objects[o]?.zone!==z)continue;img.data.set([...ink,255],4*(240*y+x))}
+   c.getContext('2d').putImageData(img,0,0)
+  }
+ })
+}
+/** How much light the crowns of a zone have, 0 to 1. A look that is played by voices has its own dark. */
+function kitLevels(){
+ const N=canopyNow,F=N.fx,b=voiced(F.to)&&N.stage?voiceBlock(F.to,N,N.stage):null,l=[0,0,0];
+ for(const n of N.nodes){const v=n.level*(b&&N.stage[n.i]?Math.max(0,Math.min(1,b[8*n.i])):1);l[n.zone]=Math.max(l[n.zone],v)}return l
+}
+/** Draws what has changed; now: the time of the frame, for what changes with every beat. */
+function kitShow(now){
+ const on=kitOn();if(on!==(kitWas??false))kitLayout();if(on&&sequencing)kitSeqShow();if(!on||editing||sequencing)return;if(now){if(now-kitUiAt<90)return;kitUiAt=now}
+ const N=canopyNow,F=N.fx,live=kitLive(),wait=kitWaits(),next=kitNext(),left=kitLeft(),stop=holding(),cued=kitCue>=0,count=stop?'WAITS FOR PROGRAM':cued&&!canopy.auto?'CUED · GO':!canopy.auto?'GO OR A CLICK':wait?'WITH THE MUSIC':(paused?'PAUSED · ':'IN ')+left+(left===1?' BEAT':' BEATS');
+ const key=[live,next,wait,cued,count,canopy.auto,canopy.bars,canopy.set,kitAt].join();
+ if(key!==kitAs){
+  kitAs=key;$('kitLiveName').textContent=kitNames[live];$('kitNextName').textContent=wait?'The music decides':kitNames[next];$('kitNextTag').textContent=cued?'CUED':'NEXT';$('kitWhen').textContent=count;$('kitUncue').hidden=!cued;$('kitGo').disabled=stop;$('kitInspect').textContent='INSPECTOR · '+kitNames[live].toUpperCase();
+  const c=$('kitNextStill').getContext('2d');c.clearRect(0,0,192,108);if(!wait)c.drawImage(kitPads[next].querySelector('canvas'),0,0);
+  kitPads.forEach((b,i)=>{const a=i===live,x=i===next&&!wait&&!a;b.classList.toggle('active',a);b.classList.toggle('next',x);b.setAttribute('aria-pressed',a);b.querySelector('.cue').textContent=a?'LIVE':x?cued?'CUED':'NEXT':''});
+  active('cnAuto',canopy.auto);$('cnAuto').setAttribute('aria-pressed',canopy.auto);for(const n of canopyBars){active('cnB-'+n,canopy.bars===n);$('cnB-'+n).setAttribute('aria-pressed',canopy.bars===n)}$('cnSet').value=canopy.set;for(const n of canopyBars)$('cnB-'+n).disabled=kitSteps().length>0;
+ }
+ $('kitWhenBar').style.width=(canopy.auto&&!wait&&!stop?Math.min(100,100*F.age/kitBeats()):0).toFixed(1)+'%';
+ kitZonePics();const l=kitLevels(),solo=N.solo,rest=Math.max(1,Math.ceil(8-(N.beat-N.soloAt))),zone=JSON.stringify([l.map(v=>Math.round(v*100)),solo,rest,stop]);
+ if(zone!==kitZoneAs){
+  kitZoneAs=zone;kitZones.forEach((o,z)=>{const v=Math.round(l[z]*100),a=solo===z;o.b.classList.toggle('up',v>50);o.b.classList.toggle('active',a);o.b.setAttribute('aria-pressed',a);o.b.disabled=stop;o.lv.textContent=v;o.bar.style.width=v+'%';o.own.style.opacity=.3+.7*l[z];o.note.textContent=a?'SOLO · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT'):solo>=0?'WAITS':'TAP · SOLO 8 BEATS';if(a)o.time.style.width=rest/8*100+'%'});
+  $('kitSoloTag').hidden=solo<0;$('kitSoloTag').textContent=solo<0?'':'SOLO '+CANOPY_ZONES[solo].toUpperCase()+' · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT')
+ }
+ const s=outputState(),pad=[s.to,s.what,back.on,back.mode,cre.on,cre.kind].join();
+ if(pad!==kitPadAs){kitPadAs=pad;$('kitProg').textContent=s.what.toUpperCase();$('kitProg').classList.toggle('hold',s.what!=='Program');$('kitTo').textContent=s.to.toUpperCase()+' · 1920 × 1080';$('kitBackSay').textContent=backNames.length+' · '+(back.on?'on':'off')}
+}
+// A small picture that has come: the cue strip shows the same one.
+function kitStillDone(n){kitAs='';for(const c of document.querySelectorAll('#kitSeq canvas[data-n="'+n+'"]'))kitCopy(c);if(n===kitNext())kitShow()}
+function kitTabs(k){kitTab=k;const b=k==='back';$('kitPads').hidden=b;$('kitBack').hidden=!b;$('kitLegend').hidden=b;$('kitBackTools').hidden=!b;$('kitSetBox').hidden=b;for(const [id,on] of [['kitTabPalm',!b],['kitTabBack',b]]){active(id,on);$(id).setAttribute('aria-selected',on)}}
+$('kitTabPalm').onclick=()=>{$('kitTabPalm').blur();kitTabs('palm')};$('kitTabBack').onclick=()=>{$('kitTabBack').blur();kitTabs('back')};kitTabs('palm');$('kitCount').textContent=kitNames.length;
+$('kitGo').onclick=()=>{$('kitGo').blur();kitGo()};$('kitUncue').onclick=()=>{kitCue=-1;kitShow()};
+$('cnAuto').onclick=()=>{$('cnAuto').blur();kitAuto()};for(const n of canopyBars)$('cnB-'+n).onclick=()=>{$('cnB-'+n).blur();canopy.bars=n;kitShow()};
+$('cnSet').onchange=e=>{canopy.set=e.target.value;const l=canopySets[canopy.set];canopyNow.fx.hand=0;canopyNow.fx.age=0;if(canopy.auto&&kitSteps().length)kitTake(0);else if(canopy.auto&&l.length&&!l.includes(canopyNow.fx.target))canopyPick(canopyNow,l[0]);e.target.blur();kitShow()};
+const kitDrawer=on=>{document.body.classList.toggle('kit-more',on);active('kitMore',on);$('kitMore').setAttribute('aria-expanded',on);if(on){if(!$('treePane').hidden||!heads.some(b=>!$(b.dataset.pane).hidden))showPane('fxPane');fillBars()}};
+$('kitMore').onclick=()=>{$('kitMore').blur();kitDrawer(!document.body.classList.contains('kit-more'))};
+const kitOutOpen=on=>{$('kitOut').hidden=!on;$('air').setAttribute('aria-expanded',on)};
+addEventListener('pointerdown',e=>{if(!kitOn())return;if($('air').contains(e.target)&&!editing){kitOutOpen($('kitOut').hidden);return}if(!$('kitOut').hidden&&!$('kitOut').contains(e.target))kitOutOpen(false)},true);
+addEventListener('keydown',e=>{if(e.code==='Escape'&&kitOn()&&!document.querySelector('dialog[open]')){kitOutOpen(false);if(!editing&&!sequencing)kitDrawer(false)}});
+$('beatNo').addEventListener('click',()=>{if(kitOn())$('resetBeat').click()});
+/** Puts the parts of the page where this kit has them, and back. Only what is somewhere else is moved; the picture of the output never is. */
+const kitHomes=new Map;
+function kitMove(id,box,before=null){
+ const el=typeof id==='string'?$(id):id;if(!kitHomes.has(el)){const c=document.createComment('kit');el.before(c);kitHomes.set(el,c)}
+ if(el.parentNode!==box||before&&el.nextElementSibling!==before)box.insertBefore(el,before)
+}
+function kitBack(){for(const [el,c] of kitHomes)if(c.nextSibling!==el)c.after(el);kitHomes.forEach(c=>c.remove());kitHomes.clear()}
+function kitLayout(){
+ const on=kitOn(),live=on&&!editing&&!sequencing,body=document.body.classList,first=on&&!kitWas;kitWas=on;body.toggle('kit-palm',on);body.toggle('kit-live',live);
+ for(const id of ['kitPanel','kitCue','kitBank'])$(id).hidden=!live;
+ if(!on){if(kitHomes.size){kitBack();kitDrawer(false);kitOutOpen(false);$('beatNo').title='';const l=$('strobeTargets').children;l[0].textContent='Tree';l[1].hidden=false;$('hit').title='A wave from the trunk to the branches'}return}
+ const H=$('kitHeader'),flash=$('strobeTargets').children;
+ if(first){
+  kitTabs('palm');flash[0].textContent='Palms';flash[1].hidden=true;$('hit').title='A burst of light from the middle of every crown';
+  for(const el of [document.querySelector('header>strong'),document.querySelector('.proj'),$('kitBadge'),document.querySelector('.tabs'),document.querySelector('.bpm'),document.querySelector('.tempoKeys'),document.querySelector('.phraseBox'),$('soundChip'),$('air'),$('masterBar'),$('black')]){kitMove(el,H);H.append(el)}
+  for(const id of ['projSave','keysBtn'])kitMove(id,$('projMenu'));for(const id of ['syphon','screen','pause'])kitMove(id,$('kitOut'));
+  kitMove(document.querySelector('.hits'),$('kitHits'),$('kitMore'));kitMove('creBar',$('kitCrew'));kitMove('backBank',$('kitBack'));kitMove('backOn',$('kitBackTools'));kitMove($('backGain').closest('.sl'),document.querySelector('#backPane .look'),document.querySelector('#backPane .look').firstElementChild);
+  $('beatNo').title='Click on the first beat of the music: the phrase begins there';if(!$('treePane').hidden)showPane('fxPane')
+ }
+ if(live){if($('msg').parentNode!==$('gpu').parentNode)$('gpu').parentNode.append($('msg'))}else document.querySelector('article').append($('msg'));
+ // In the other tabs the New Year stays in sight.
+ if(live)kitMove('nyeBar',$('kitPanel'),$('kitHits'));else kitMove('nyeBar',$('top'),$('draftBar'));
+ if(!live){kitDrawer(false);kitOutOpen(false)}kitAs=kitZoneAs=kitPadAs='';canopyAs=''
+}
+
+// The sequence of the palm kit: steps one after the other, each an effect with its bars, and what it does with the crowns. It is saved with the project, and a change counts at once for what is still to come. kitPick: the step that is being edited.
+let kitPick=0,kitSeqAs='';
+const stepPad=q=>kitPad(q.effect,q.look),padStep=n=>n<5?{effect:0,look:n?PALM_LOOKS[n-1][0]:'auto'}:{effect:n-4,look:'auto'};
+const kitCopy=c=>{const x=c.getContext('2d');x.clearRect(0,0,192,108);x.drawImage(kitPads[+c.dataset.n].querySelector('canvas'),0,0)};
+/** Plays step i of the sequence; after the last comes the first. */
+function kitTake(i){
+ const l=kitSteps(),q=l[i%l.length];if(!q)return;kitAt=i%l.length;kitPlay(stepPad(q));canopyNow.fx.hand=0;
+ if(q.cast&&q.cast!==canopy.cast)canopyCast(q.cast);if(q.solo!==null&&canopyNow.solo!==q.solo)canopySolo(canopyNow,q.solo);if(q.focus)canopyFocus(canopyNow)
+}
+function kitEdit(f){const l=canopy.steps??[];f(l);if(l.length)canopy.steps=l;else delete canopy.steps;kitPick=Math.max(0,Math.min(kitPick,l.length-1));kitAt=Math.max(0,Math.min(kitAt,l.length-1));kitSeqAs='';kitSeqShow()}
+const kitChoice=(box,list,set)=>{for(const [name,v] of list){const b=document.createElement('button');b.textContent=name;b.dataset.v=String(v);b.onclick=()=>{b.blur();kitEdit(l=>{if(l[kitPick])l[kitPick][set]=v})};$(box).append(b)}};
+kitChoice('kitStepBars',kitStepBars.map(n=>[n,n]),'bars');kitChoice('kitStepSolo',[['None',null],...CANOPY_ZONES.map((n,z)=>[n,z])],'solo');kitChoice('kitStepCast',[['As it is',null],['All','all'],['Main trio','trio'],['Off','off']],'cast');
+kitNames.forEach((name,i)=>{const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));b.innerHTML='<canvas width="192" height="108" data-n="'+i+'" aria-hidden="true"></canvas><span></span>';b.querySelector('span').textContent=name;b.onclick=e=>{b.blur();if(!e.altKey&&(canopy.steps?.length??0)>=64)return say('A sequence has 64 steps at most.');kitEdit(l=>{if(e.altKey){if(l[kitPick])Object.assign(l[kitPick],padStep(i))}else{const at=l.length?kitPick+1:0;l.splice(at,0,{...padStep(i),bars:8,solo:null,focus:false,cast:null});if(kitAt>=at&&l.length>1)kitAt++;kitPick=at}})};$('kitSeqPads').append(b)});
+function kitSwap(d){kitEdit(l=>{const j=kitPick+d;if(!l[j]||!l[kitPick])return;[l[j],l[kitPick]]=[l[kitPick],l[j]];if(kitAt===j)kitAt=kitPick;else if(kitAt===kitPick)kitAt=j;kitPick=j})}
+const kitDrop=()=>kitEdit(l=>{if(!l.length)return;l.splice(kitPick,1);if(kitAt>kitPick)kitAt--});
+$('kitStepUp').onclick=()=>kitSwap(-1);$('kitStepDown').onclick=()=>kitSwap(1);$('kitStepDel').onclick=()=>{$('kitStepDel').blur();kitDrop()};$('kitStepCopy').onclick=()=>{if((canopy.steps?.length??0)<64)kitEdit(l=>{if(l[kitPick]){l.splice(kitPick+1,0,{...l[kitPick]});if(kitAt>kitPick)kitAt++;kitPick++}})};
+$('kitStepFocus').onclick=()=>{$('kitStepFocus').blur();kitEdit(l=>{if(l[kitPick])l[kitPick].focus=!l[kitPick].focus})};
+$('kitSeqAll').onclick=()=>{if(canopy.steps?.length&&confirm('Take all '+canopy.steps.length+' steps out?'))kitEdit(l=>l.splice(0))};
+$('kitSeqPlay').onclick=()=>{$('kitSeqPlay').blur();if(!canopy.steps?.length||holding())return;canopy.set='queue';canopy.auto=true;kitTake(kitPick);kitSeqShow()};
+function kitSeqKey(e){
+ if(e.code==='KeyB'||e.code==='Space'||e.code==='KeyT'){shortcut(e);return}if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT'].includes(e.target?.tagName))return;
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();kitPick=Math.max(0,Math.min((canopy.steps?.length??1)-1,kitPick+(e.code==='ArrowLeft'?-1:1)));kitSeqAs='';kitSeqShow()}else if((e.code==='Delete'||e.code==='Backspace')&&!e.repeat){e.preventDefault();kitDrop()}
+}
+function kitSeqShow(){
+ const l=canopy.steps??[],runs=canopy.auto&&canopy.set==='queue'&&l.length>0,q=l[kitPick],bars=l.reduce((n,s)=>n+s.bars,0),key=JSON.stringify([l,runs,kitAt,kitPick,holding()]);
+ if(key!==kitSeqAs){
+  kitSeqAs=key;$('kitSeqSay').textContent=!l.length?'EMPTY':l.length+(l.length===1?' STEP · ':' STEPS · ')+bars+' BARS · '+(runs?'RUNS':'WAITS');
+  $('kitSteps').replaceChildren(...l.map((s,i)=>{const b=document.createElement('button'),n=stepPad(s),more=[s.bars+' BARS',s.solo===null?'':CANOPY_ZONES[s.solo].toUpperCase(),s.focus?'FOCUS':'',s.cast?'CAST '+s.cast.toUpperCase():''].filter(Boolean).join(' · ');b.style.setProperty('--c',kitFamily(n));b.style.setProperty('--n',s.bars);b.innerHTML='<canvas width="192" height="108" data-n="'+n+'" aria-hidden="true"></canvas><b></b><span class="mono"></span><i class="run"></i>';b.querySelector('b').textContent=kitNames[n];b.querySelector('span').textContent=more;b.title=kitNames[n]+' · '+more;b.classList.toggle('live',runs&&i===kitAt);b.setAttribute('aria-pressed',i===kitPick);b.onclick=()=>{b.blur();kitPick=i;kitSeqAs='';kitSeqShow()};return b}));
+  for(const c of document.querySelectorAll('#kitSeq canvas'))kitCopy(c);
+  $('kitStepName').textContent=q?kitPick+1+'. '+kitNames[stepPad(q)]:'No step';for(const c of $('kitStepEdit').children)if(c.id!=='kitStepName')c.classList.toggle('gone',!q);$('kitSeqPlay').disabled=!q||holding();
+  if(q){for(const [box,v] of [['kitStepBars',q.bars],['kitStepSolo',q.solo],['kitStepCast',q.cast]])for(const b of $(box).children){b.classList.toggle('active',b.dataset.v===String(v));b.setAttribute('aria-pressed',b.dataset.v===String(v))}active('kitStepFocus',q.focus);$('kitStepFocus').setAttribute('aria-pressed',q.focus)}
+ }
+ const run=runs&&$('kitSteps').children[kitAt]?.querySelector('.run');if(run)run.style.width=Math.min(100,100*canopyNow.fx.age/kitBeats()).toFixed(1)+'%'
+}
 // The creature over the tree: where it is, where it looks and what it holds, in output pixels. Pure, like map-geometry.js: nothing here knows the page or the frame.
 // Everything runs in steps of 1/120 s on the show clock, so the same hand makes the same motion at 30 and at 60 frames a second.
 const CRE_STEP=1/120,CRE_TAU=Math.PI*2,CRE_HOME=[960,540],CRE_LINKS=80,CRE_LINK=16.2;
@@ -7988,7 +8222,9 @@ function setStage(v){$('stageResp').value=v;$('stageResp').oninput()}
 {const s=$('stageResp');s.title='Double-click to reset';s.oninput=()=>$('stageRespO').textContent=s.value+'%';s.onchange=()=>s.blur();s.ondblclick=()=>setStage(0);s.oninput()}
 
 // A still of each scene and each background on its pad, as it looks on this tree: made again when the map or the circles on the output change, one at a time, into a small picture of its own. The output's picture is drawn before and is not touched.
-const STILL_W=192,STILL_H=108,stillPads=[...buttons,...backPads].map(b=>b.querySelector('.still').getContext('2d'));
+const STILL_W=192,STILL_H=108,stillPads=[...buttons,...backPads].map(b=>b.querySelector('.still').getContext('2d')),kitStills=kitPads.map(b=>b.querySelector('canvas').getContext('2d'));
+// Which small picture is made as number n: in a project of palms first the pads of the kit, then the backgrounds, and no scene of the tree. From 100 on: the pads of the kit.
+const stillWhich=n=>!kitOn()?n:n<kitPads.length?100+n:names.length+n-kitPads.length,stillMany=()=>kitOn()?kitPads.length+backPads.length:stillPads.length;
 let stillGL=null,stillMap=null,stillKey='',stillNo=0,stillAt=0,stillWait=null;
 // A lost context takes everything with it.
 function stillReset(){stillGL=stillWait=null;stillMap=null}
@@ -8005,30 +8241,31 @@ function stillFrame(n){
  const k=n-names.length,i=k<0?n:0,B=backDefaults[k];
  const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
  return packFrame({zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),knobs:{gain:B?.35:1.4,hue:0,react:0,previous:i},audio:{},clockData:{time:21.3,beat:0,drift:.3,drop:0},show:{scene:i,mix:0,white:0,master:1},
-  backA:B?{id:k+1,gain:1,time:k===10?2.96:21.3,hue:B[2]/360}:{},backB:{scale:B?B[3]/100:1,gap:B?B[5]:0},backC:{},backD:B?{angle:B[6]/360}:{},fx:{},tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+!(B&&backInside()),circles:1,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+backInside()}})
+  backA:B?{id:k+1,gain:1,time:k===10?2.96:21.3,hue:B[2]/360}:{},backB:{scale:B?B[3]/100:1,gap:B?B[5]:0},backC:{},backD:B?{angle:B[6]/360}:{},fx:{},tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+!(kitOn()||B&&backInside()),circles:+!kitOn(),tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+backInside()}})
 }
 // Called once a frame, after the output has its picture.
 function stills(now){
  if(!uniforms||gl.isContextLost()||document.hidden||editing)return;
- const key=JSON.stringify([airCircles().list,backInside()]);
+ const key=JSON.stringify([airCircles().list,backInside(),kitOn(),mapData?.table?.palms]);
  if(mapData!==stillMap||key!==stillKey){stillMap=mapData;stillKey=key;stillNo=0;stillAt=now+300}
  if(stillWait){
   // Read only when the graphics card is done with it, so that no frame waits.
-  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);if(!stillWait.due)stillNo=Math.min(stillNo,stillWait.i);stillWait=null}return}
+  if(gl.clientWaitSync(stillWait.sync,0,0)===gl.TIMEOUT_EXPIRED){if(now-stillWait.at>2000){gl.deleteSync(stillWait.sync);if(!stillWait.due)stillNo=Math.min(stillNo,stillWait.no);stillWait=null}return}
   const {i,due,w,h,sync,map}=stillWait,raw=new Uint8Array(w*h*4),img=new ImageData(w,h);stillWait=null;gl.deleteSync(sync);
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,raw);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   if(map!==mapData)return;
   for(let y=0;y<h;y++)img.data.set(raw.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);
-  if(due)lookDone(due,img);else{stillPads[i].putImageData(img,0,0);seqStill(i)}
+  if(due)lookDone(due,img);else if(i>=100){kitStills[i-100].putImageData(img,0,0);kitStillDone(i-100)}else{stillPads[i].putImageData(img,0,0);seqStill(i)}
  }
  // The next look, or what Blackout hides, goes before the pads.
  const due=lookDue(now);
- if(!due&&(stillNo>=stillPads.length||now<stillAt))return;
+ if(!due&&(stillNo>=stillMany()||now<stillAt))return;
  if(!stillGL)stillSetup();
- const v=new Float32Array(due?due.v:stillFrame(stillNo)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
- gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);if(due?.palm)drawAll(mapData,palmNumbers(mapData,mapData.table,0,[0,0,0,1],1),'air',false,v,w,h);else drawShow(v,w,h);
+ const no=due?-1:stillWhich(stillNo),pad=no-100;if(pad>=0&&!boundOf(mapData))return;
+ const v=new Float32Array(due?due.v:stillFrame(pad>=0?0:no)),w=due?LOOK_W:STILL_W,h=due?LOOK_H:STILL_H;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,stillGL.f);gl.viewport(0,0,w,h);if(due?.palm)drawAll(mapData,kitDark(),'air',false,v,w,h);else if(pad>=0)drawAll(mapData,kitStill(pad),'air',false,v,w,h);else drawShow(v,w,h);
  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,stillGL.b);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
- stillWait={i:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
+ stillWait={i:no,no:due?-1:stillNo++,due,w,h,at:now,map:mapData,sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};gl.flush();
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gpu.width,gpu.height)
 }
 // The layer switches: when a layer is off, its switch says what comes back.
@@ -8051,13 +8288,13 @@ function nextPair(){
  if(!back.on)return {scene,back:-1,shift:0};
  const b=backComes(id);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
-const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift(),...(palmsUp()?{palm:palmLookNow()}:{})});
+const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift(),...(kitOn()?{palm:kitNames[kitLive()]}:{})});
 function lookFrame({scene:i,back:k,shift}){
  const B=back.sets[k],[r,g,b]=tint(i);
  const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
  return packFrame({zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),knobs:{gain:num('gain')/100,hue:num('hue')/360,react:0,previous:i},audio:{},clockData:{time:21.3,beat:0,drift:.3,drop:0},show:{scene:i,mix:0,white:0,master:1},
   backA:B?{id:k+1,gain:B[0]/100,time:k===10?2.96:21.3,hue:(B[2]+shift)/360}:{},backB:B?{scale:B[3]/100,react:0,gap:B[5],follow:+back.follow}:{scale:1},backC:{r,g,b,vignette:num('vignette')/100*.45},backD:{angle:B?B[6]/360:0,shade:orbs.shade/100},fx:{},
-  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+parts.tree,circles:+parts.orbs,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+backInside()}})
+  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+(parts.tree&&!kitOn()),circles:+(parts.orbs&&!kitOn()),tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+backInside()}})
 }
 // The picture that has to be drawn, looked for five times a second.
 function lookDue(now){
@@ -8080,10 +8317,9 @@ function showLook(){
  $('lookFold').setAttribute('aria-expanded',!folded());$('lookFold').textContent=folded()?'+':'−';
  $('darkCard').hidden=!black;document.body.classList.toggle('dark',black);
  if(!d)return;
- const what=parts.tree?names[scene]:parts.orbs?'the circles':'';
+ const what=d.palm?'':parts.tree?names[scene]:parts.orbs?'the circles':'';
  $('darkSay').textContent='The output is black. '+(paused?'The show is paused.':'The show runs on.');
- // The palm show lies over the rest.
- $('darkName').textContent=d.palm?'the palm show':what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=d.palm&&what?'over '+what:d.palm||what?over(d.back):'';
+ $('darkName').textContent=d.palm||what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=d.palm||what?over(d.back):'';
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}
@@ -8129,8 +8365,9 @@ $('bankDel').onclick=()=>{
 const LAYOUTS=['standard','performance','preview','simple'],layoutRoom=matchMedia('(min-width:1001px)');
 let layoutKept='standard';
 try{const k=localStorage.getItem('treelive2.layout');if(LAYOUTS.includes(k))layoutKept=k}catch{}
-const layoutNow=()=>layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
+const layoutNow=()=>!kitOn()&&layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
 function showLayout(){
+ kitLayout();if(kitOn())return;
  const now=layoutNow(),simple=now==='simple',plain=now==='standard'||simple,hits=document.querySelector('.hits'),row=document.querySelector('.stageRow'),decks=row.querySelector('.decks'),mix=document.querySelector('.quick .look');
  // Only what is somewhere else is moved, so that nothing loses the focus for no reason.
  const put=(el,box,before)=>{if(el.parentNode!==box||el.nextElementSibling!==before)box.insertBefore(el,before)};
@@ -8180,7 +8417,7 @@ function setPhoto(b64){proj.photo=b64;if(b64)photo.src='data:image/jpeg;base64,'
 function snapshot(){
  const mask=maskShape(projectMask(m),'mask'),powered=t=>t&&{...playerShape(t,'The table of the palms'),intensity:palmPower},draft=hasDraft()?{mask,circles:circlesOf(orbs),...(palms||air.table?{player:powered(palms)}:{})}:null,o=config();if(draft)Object.assign(o.orbs,copy(air.circles));
  const p=importLegacySettings(o,{...proj,photo:null,mask:draft?airLocked():mask,draft});
- if(air.table)p.player=powered(air.table);else delete p.player;putGrove(p.show,{on:palmOn,look:palmLook});putCanopy(p.show,canopy);
+ if(air.table)p.player=powered(air.table);else delete p.player;if(air.table)putGrove(p.show,{on:true,look:palmLook});else delete p.show.grove;putCanopy(p.show,canopy);
  p.show.tree.bassImpulse=bassHit;putCreatures(p.show,creSaved());p.version=versionOf(p);return p
 }
 // What counts as an edit. The scene and the background on screen do not: the automation changes them all the time.
@@ -8222,7 +8459,7 @@ function showProject(p,at,dirty,fresh=false,setup=false){
  drag=null;orbDrag=orbPick=-3;photoFailed=false;photoStored=Promise.resolve();untouched='';
  proj={...p,photo:null};photoAt=at;handle=null;
  historyStack=[];future=[];pickNone();zoom(.01);
- applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);palmOpen(p.show.grove,p.show.canopy);loadMaps(p,setup);palmClear();bassHit=p.show.tree.bassImpulse;showBassHit();
+ applyConfig({...projectSettings(p),orbs:null,creatures:null});applyCreatures(p.show.creatures);palmOpen(p.show.grove,p.show.canopy,!!p.player);loadMaps(p,setup);palmClear();bassHit=p.show.tree.bassImpulse;showBassHit();
  $('reset').textContent=at==='sample'?'Reset mask':'Clear mask';$('prior').hidden=at!=='sample'||!priorMask();
  setPhoto(at==='sample'?samplePhoto:p.photo);sync();pickBank(-1);
  if(at&&!proj.photo)photoReady=loadPhoto(p.id).then(b64=>{
@@ -8418,7 +8655,7 @@ window.saveForQuit=async()=>{let sent;try{sent=await saveProject(false)}catch(e)
 if(bridge)$('openFile').onclick=e=>{e.preventDefault();closePanels();bridge.postMessage({kind:'open'})};
 
 // The sliders of the right column are bars: the whole bar takes the pointer, with the name and the value inside, filled from zero to the value. Where Motion moves a value, dots mark how far it goes and a white dot where it is now.
-const sliderBars=[...document.querySelectorAll('#mixer .sl,.hits .sl,#creMenu .sl')].map(el=>{
+const sliderBars=[...document.querySelectorAll('#mixer .sl,.hits .sl,#creMenu .sl,#kitPanel .sl')].map(el=>{
  const s=el.querySelector('input'),fill=document.createElement('i');fill.className='fill';el.prepend(fill);
  // A small tick marks the value a double-click brings back, and a line the zero of a slider with two sides.
  const def=document.createElement('i');def.className='def';fill.after(def);if(s.min<0){const mid=document.createElement('i');mid.className='mid';mid.style.left=-s.min/(s.max-s.min)*100+'%';fill.after(mid)}
@@ -8612,7 +8849,8 @@ function frame(now){
  }
  // The music goes on while the show is paused.
  soundFrame(real,now);palmFrame(paused?0:Math.min(2,real)*num('tempo')/60,dt);nyeFrame(dt);
- treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
+ // In a project of palms there is no tree and no circle, not for one frame.
+ if(kitOn())treeLevel=orbLevel=0;else{treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs}
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
  creatureFrame(dt,!paused);if(!paused)stageFrame(dt);
  const span=treeSpan(),at=Math.floor(phrase)%span;
@@ -8622,12 +8860,12 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);palmShow(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
+ showNext();backShowNext();showOutput();showDraft(now);canopyShow();kitShow(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
- const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=kitOn()?KIT_LIME:to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
  const white=draftSeen()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;castFrame();
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
@@ -8636,7 +8874,7 @@ function frame(now){
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
   show:{scene,mix,white,master:outLevel(white)},
   backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
-  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
+  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+(back.follow&&!kitOn())},
   backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
   backD:{angle:B.angle,shade:orbs.shade/100,previous:B.prev,mix:B.w},
   fx:{entry:fxChoices.entry.indexOf(fxs.entry),flash:ST[1],color:ST[2],floor:ST[3]},

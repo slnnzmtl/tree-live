@@ -196,10 +196,10 @@ function shortcut(e){
  if(e.repeat||e.target?.type==='number'||e.target?.tagName==='SELECT')return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){
   // On a button that was reached with Tab, Return presses that button.
-  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey)goBack();else goTree()}
+  if(!e.target?.closest?.('button')&&!document.querySelector('dialog[open]')){e.preventDefault();if(kitOn()){if(!e.shiftKey)kitGo()}else if(e.shiftKey)goBack();else goTree()}
   return
  }
- if(traceKey(e)||creKey(e)||canopyKey(e)||nyeKey(e))return;
+ if(traceKey(e)||creKey(e)||canopyKey(e)||nyeKey(e)||kitKey(e))return;
  if(e.shiftKey){
   // Shift is the background's layer: digits pick a background, A arms its automation.
   const digit=/^Digit(\d)$/.exec(e.code);
@@ -328,6 +328,7 @@ function fft(dt){
 /*include:palm-show.js*/
 /*include:objects/canopy.js*/
 /*include:objects/nye-live.js*/
+/*include:kit/palm-kit.js*/
 /*include:creature-sim.js*/
 /*include:creature-mesh.js*/
 /*include:creature-art.js*/
@@ -389,7 +390,8 @@ function frame(now){
  }
  // The music goes on while the show is paused.
  soundFrame(real,now);palmFrame(paused?0:Math.min(2,real)*num('tempo')/60,dt);nyeFrame(dt);
- treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs;
+ // In a project of palms there is no tree and no circle, not for one frame.
+ if(kitOn())treeLevel=orbLevel=0;else{treeLevel+=(+parts.tree-treeLevel)*Math.min(1,dt*4);if(Math.abs(parts.tree-treeLevel)<.004)treeLevel=+parts.tree;orbLevel+=(+parts.orbs-orbLevel)*Math.min(1,dt*4);if(Math.abs(parts.orbs-orbLevel)<.004)orbLevel=+parts.orbs}
  backLevel+=((back.on?1:0)-backLevel)*Math.min(1,dt*4);if(Math.abs(back.on-backLevel)<.004)backLevel=+back.on;
  creatureFrame(dt,!paused);if(!paused)stageFrame(dt);
  const span=treeSpan(),at=Math.floor(phrase)%span;
@@ -399,12 +401,12 @@ function frame(now){
   // Each mark is a sixteenth of the phrase and fills up beat by beat.
   phraseBars.forEach((b,i)=>b.style.setProperty('--f',Math.max(0,Math.min(1,(1+at)*16/span-i))*100+'%'))
  }
- showNext();backShowNext();showOutput();showDraft(now);palmShow(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
+ showNext();backShowNext();showOutput();showDraft(now);canopyShow();kitShow(now);seqShow();if(uiNow){summaries();fillBars();showNowDots();layerWords();showFills();showLook()}
  // The Syphon output is drawn by the app and needs only the numbers below: it keeps running when the preview's WebGL is lost or never started.
  if(mapData){
  let t=duration?fade/duration:0;
  const mix=t*t*(3-2*t),B=backLive(),ST=strobeLive(dt),from=tint(previous),to=tint(scene);
- const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
+ const SW=orbSway(),OU=orbUniform(SW,airCircles()),rgb=kitOn()?KIT_LIME:to.map((c,i)=>c+(from[i]-c)*mix),orb=i=>OU.slice(i*4,i*4+4),hit=i=>strikes.slice(i*4,i*4+4);
  const white=draftSeen()?+(outMode==='white')+2*(outMode==='outline'):0;palmWhite=white;palmStrobe=ST;castFrame();
  const v=packFrame({
   zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),
@@ -413,7 +415,7 @@ function frame(now){
   clockData:{time:tm-tmBase,beat:beat%4096,drift:drift%1,drop},
   show:{scene,mix,white,master:outLevel(white)},
   backA:{id:backLevel>0?back.mode+1:0,gain:B.gain*backLevel,time:backTime-backBase,hue:B.hue},
-  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+back.follow},
+  backB:{scale:B.scale,react:B.react,gap:B.gap,follow:+(back.follow&&!kitOn())},
   backC:{r:rgb[0],g:rgb[1],b:rgb[2],vignette:num('vignette')/100*.45},
   backD:{angle:B.angle,shade:orbs.shade/100,previous:B.prev,mix:B.w},
   fx:{entry:fxChoices.entry.indexOf(fxs.entry),flash:ST[1],color:ST[2],floor:ST[3]},

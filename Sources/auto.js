@@ -58,7 +58,7 @@ const usesQueue=()=>vals.order!=='all';
 // Which item a scene chosen by hand or cued is: the next one with it after the place the queue is at, or just the scene when it is in no queue.
 function itemFor(q,at,s){const from=q.indexOf(at),n=q.length;for(let k=1;k<=n;k++){const id=q[(from+k+n)%n];if(id%100===s)return id}return s}
 // What the item that plays has of its own, and how long it lasts.
-const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>itemOwn().len||num('auto')||64;
+const itemOwn=()=>usesQueue()&&route.includes(item)&&treeOwn[item]||{},treeSpan=()=>kitOn()?64:itemOwn().len||num('auto')||64;
 // The background of an item and the turn of its colour: its own, or those of its scene.
 const pairOf=(id,o,pairs,shifts)=>({back:o?.[id]?.back??pairs[id%100],shift:o?.[id]?.shift??shifts[id%100]});
 const pairNow=()=>pairOf(item,{[item]:itemOwn()},back.auto.pairs,back.auto.shifts);
@@ -108,10 +108,10 @@ function setRun(k){
  const [seq,mod]=runModes[k],a=back.auto;
  // “A” brings back what ran before.
  if(k==='manual'){if(tSeq||tMod)tMemo=[tSeq,tMod];if(a.seq||a.mod)a.memo=[a.seq,a.mod]}
- letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);palmRun(k==='auto');showRun()
+ letGo('tree');letGo('back');setLanes(seq,mod);backLanes(seq,mod);showRun()
 }
 function showRun(){
- const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)&&(!palmsUp()||(k==='auto')===palmsRun())})||'custom';
+ const a=back.auto,now=Object.keys(runModes).find(k=>{const [seq,mod]=runModes[k];return seq===tSeq&&mod===tMod&&(!back.on||seq===a.seq&&mod===a.mod)})||'custom';
  if(now===runShown)return;runShown=now;
  for(const k in runModes){const b=$('run-'+k);active(b.id,k===now);b.setAttribute('aria-pressed',k===now)}
  $('runSay').textContent=now==='custom'?'CUSTOM':'RUN';$('runSay').classList.toggle('custom',now==='custom');$('runSay').title=now==='custom'?'The layers run differently: see “Change” and “Motion” on the decks':''
@@ -174,7 +174,7 @@ function peekNext(p=seq.tree.pend){
 // The scene the tree goes to next on its own, -1 for a random one, -2 when it does not change by itself.
 function treeNext(){
  const list=seq.tree.pend||!usesQueue()?allScenes:route;
- return !tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
+ return kitOn()||!tSeq||holding()||onHold.tree?-2:cue.tree>=0?cue.tree:list.length?sceneOf(peekNext()):-2
 }
 let shown='';
 function showNext(){
@@ -220,7 +220,7 @@ function advance(db,dt,dbc=db){
  const live=!autoWaits();
  let before=phase;if(live)phase+=db;
  const span=treeSpan();
- if(live&&tSeq&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
+ if(live&&tSeq&&!kitOn()&&!onHold.tree&&span&&phrase>=span){const rem=phrase%span;turnTree();phrase=rem}
  // A program that has just come in brings its own impulse and cycle, from their start.
  const hit=num('punch'),cycle=num('period')||32;if(phase<before)before=phase;
  if(live&&hit&&Math.floor(before/hit)!==Math.floor(phase/hit))drop=1;

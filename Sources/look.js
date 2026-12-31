@@ -12,13 +12,13 @@ function nextPair(){
  if(!back.on)return {scene,back:-1,shift:0};
  const b=backComes(id);return b.back<0?{scene,back:-2,shift:0}:{scene,...b}
 }
-const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift(),...(palmsUp()?{palm:palmLookNow()}:{})});
+const darkPair=()=>({scene,back:back.on?back.mode:-1,shift:backPairShift(),...(kitOn()?{palm:kitNames[kitLive()]}:{})});
 function lookFrame({scene:i,back:k,shift}){
  const B=back.sets[k],[r,g,b]=tint(i);
  const o=orbUniform([0,1,2,3,4,5].map(()=>[0,0]),airCircles()),orb=k=>o.slice(k*4,k*4+4),hit=k=>strikes.slice(k*4,k*4+4);
  return packFrame({zoneA:orb(0),zoneB:orb(1),zoneC:orb(2),zoneD:orb(3),zoneE:orb(4),zoneF:orb(5),knobs:{gain:num('gain')/100,hue:num('hue')/360,react:0,previous:i},audio:{},clockData:{time:21.3,beat:0,drift:.3,drop:0},show:{scene:i,mix:0,white:0,master:1},
   backA:B?{id:k+1,gain:B[0]/100,time:k===10?2.96:21.3,hue:(B[2]+shift)/360}:{},backB:B?{scale:B[3]/100,react:0,gap:B[5],follow:+back.follow}:{scale:1},backC:{r,g,b,vignette:num('vignette')/100*.45},backD:{angle:B?B[6]/360:0,shade:orbs.shade/100},fx:{},
-  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+parts.tree,circles:+parts.orbs,tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+backInside()}})
+  tgA:hit(0),tgB:hit(1),tgC:hit(2),tgD:hit(3),drift2:tipLen.slice(0,4),fly:[0,0,+(B?.[8]>0),0],parts:{tree:+(parts.tree&&!kitOn()),circles:+(parts.orbs&&!kitOn()),tip5:tipLen[4],tip6:tipLen[5]},clk:{reach:mapData.reach,inside:+backInside()}})
 }
 // The picture that has to be drawn, looked for five times a second.
 function lookDue(now){
@@ -41,10 +41,9 @@ function showLook(){
  $('lookFold').setAttribute('aria-expanded',!folded());$('lookFold').textContent=folded()?'+':'−';
  $('darkCard').hidden=!black;document.body.classList.toggle('dark',black);
  if(!d)return;
- const what=parts.tree?names[scene]:parts.orbs?'the circles':'';
+ const what=d.palm?'':parts.tree?names[scene]:parts.orbs?'the circles':'';
  $('darkSay').textContent='The output is black. '+(paused?'The show is paused.':'The show runs on.');
- // The palm show lies over the rest.
- $('darkName').textContent=d.palm?'the palm show':what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=d.palm&&what?'over '+what:d.palm||what?over(d.back):'';
+ $('darkName').textContent=d.palm||what||(d.back<0?'nothing: every layer is off':backNames[d.back]);$('darkBack').textContent=d.palm||what?over(d.back):'';
  $('darkStrobe').hidden=!darkStrobe;$('darkStill').classList.toggle('late',looks.dark.pair!==JSON.stringify(d))
 }
 function keepLook(o){Object.assign(lookKept,o);lookAt=0;try{localStorage.setItem('treelive2.look',JSON.stringify(lookKept))}catch{}showLook()}

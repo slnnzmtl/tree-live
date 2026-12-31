@@ -28,7 +28,7 @@ function nyeInto(a,out=false){
 function nyeBlocks(){
  const o=[],N=canopyNow;if(black)o.push('Blackout is on');if(holding())o.push('the output shows '+outputState().what.toLowerCase());if(venueDark)o.push('the map is not on the output');if(!master)o.push('Master is at 0');
  if(outputState().to==='Preview only')o.push('no output is running');else if(lost)o.push('the output is lost');
- if(N.solo>=0)o.push('a side is on Solo: midnight covers it');if(N.focus)o.push('Focus is on: midnight covers it');if(palmHold||Object.values(N.hold).some(v=>v))o.push('Hold is on: it stays on after midnight');
+ if(N.solo>=0)o.push('a side is on Solo: midnight covers it');if(N.focus)o.push('Focus is on: midnight covers it');if(Object.values(N.hold).some(v=>v))o.push('Hold is on: it stays on after midnight');
  const p=nyeOf(mapData)?.place;if(!nyeOf(mapData)?.stage.crowns.length)o.push('no crown on this map has light: there is no place for fireworks');if(!nye.plain&&(!p||p.poor))o.push('the numbers can hardly be read on this map: choose “Fireworks only”');return o
 }
 const nyePhase=t=>t<NYE.first?'Time Freeze':t<0?'Countdown':t<NYE.willow?'Fireworks':t<NYE.show?'Gold Willow':'Back to the show';

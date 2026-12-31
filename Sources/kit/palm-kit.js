@@ -1,0 +1,165 @@
+// The console of the palm kit. The kit of a project decides what Live is: a project of palms has palm effects and nothing of the tree, on no pad, in no cue, on no key and in no picture. A project of a tree never comes here.
+const kitOn=()=>!!air.table;
+// The pads, in the order of the bank: the looks of the palms with no effect over them, then the effects. New ones only at the end.
+const KIT_LOOKS=['Original',...PALM_LOOKS.map(([,n])=>n)],kitNames=[...KIT_LOOKS,...canopyEffects.slice(1)],KIT_KEYS='1234567890−=',KIT_LIME=[.741,1,.341];
+const kitFamily=n=>n<5?'#8ef04a':n<11?'#2fd0ff':n<20?'#c77dff':'#ffb454',kitPad=(effect,look=palmLook)=>effect?effect+4:look==='auto'?0:1+PALM_LOOKS.findIndex(([k])=>k===look);
+const kitLive=()=>kitPad(canopyNow.fx.target);
+// The one that was chosen to be the next, -1 for none; nothing of it is saved.
+let kitCue=-1,kitAt=0,kitTab='palm',kitWas=null,kitAs='',kitPadAs='',kitUiAt=0,kitZoneAs='',kitZoneMap=null;
+/** Plays a pad: it comes in within two beats. Auto goes on, and its count begins anew. */
+function kitPlay(n){
+ const F=canopyNow.fx;if(n<5){const k=n?PALM_LOOKS[n-1][0]:'auto';if(k!==palmLook)palmPick(k)}
+ const e=n<5?0:n-4;canopyPick(canopyNow,e);canopy.effect=e;F.hand=canopy.auto?canopy.bars:0;if(kitCue===n)kitCue=-1;kitShow()
+}
+/** What the next change plays: the cue, or what Auto takes next, or the pad after this one. */
+function kitNext(){
+ if(kitCue>=0)return kitCue;const at=canopyNow.fx.target;if(!canopy.auto)return (kitLive()+1)%kitNames.length;
+ const q=kitSteps();if(q.length)return stepPad(q[(kitAt+1)%q.length]);if(canopy.set==='queue')return (kitLive()+1)%kitNames.length;
+ if(canopy.set==='story')return VOICE_GROOVE[(canopyNow.voice.story+1)%VOICE_GROOVE.length]+4;const l=canopySets[canopy.set];return kitPad(l[(l.indexOf(at)+1)%l.length])
+}
+// Led by the music, a break or a return changes the look before its bars are over.
+const kitSteps=()=>canopy.set==='queue'?canopy.steps??[]:[],kitBeats=()=>kitSteps()[kitAt]?kitSteps()[kitAt].bars*4:canopy.bars;
+const kitWaits=()=>canopy.auto&&canopy.set==='story'&&!(canopyNow.fx.hand>0)&&['break','build','return','ambient'].includes(palmMood?.state)&&kitCue<0;
+const kitLeft=()=>canopy.auto?Math.max(1,Math.ceil(kitBeats()-canopyNow.fx.age)):0;
+function kitGo(){if(holding())return;if(kitCue<0&&canopy.auto&&kitSteps().length){kitTake(kitAt+1);return}const n=kitNext(),story=canopy.set==='story'&&kitCue<0&&canopy.auto;kitCue=-1;if(story)canopyNow.voice.story++;kitPlay(n)}
+const kitStep=d=>{if(!holding())kitPlay((kitLive()+d+kitNames.length)%kitNames.length)},kitAsk=n=>{kitCue=kitCue===n||n===kitLive()?-1:n;kitShow()};
+/** Before the show takes its step: a cue comes in where Auto would have changed. */
+function kitFrame(db){
+ if(canopy.auto&&kitSteps().length&&kitCue<0&&!autoWaits()&&canopyNow.fx.age+db>=kitBeats()){kitTake(kitAt+1);return}
+ if(kitCue>=0&&canopy.auto&&!autoWaits()&&canopyNow.fx.age+db>=kitBeats()){const n=kitCue;kitCue=-1;kitPlay(n);canopyNow.fx.hand=0}}
+function kitAuto(){
+ canopy.auto=!canopy.auto;const F=canopyNow.fx,l=canopySets[canopy.set];F.hand=0;F.age=0;if(canopy.auto&&kitSteps().length)kitTake(kitAt);else if(canopy.auto&&l.length&&!l.includes(F.target))canopyPick(canopyNow,l[0]);if(!canopy.auto)canopy.effect=F.target;kitShow()
+}
+/** The keys of Live. True when it was one of them, or one that means something in a project of a tree only. */
+function kitKey(e){
+ if(!kitOn())return false;const i='1234567890-='.indexOf(e.key);
+ if(e.shiftKey&&e.code!=='KeyA')return false;
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight')kitStep(e.code==='ArrowLeft'?-1:1);else if(e.code==='KeyA'){if(!e.shiftKey)kitAuto()}else if(i>=0){if(!holding())kitPlay(i)}
+ else if(!['KeyQ','KeyN','KeyL'].includes(e.code))return false;e.preventDefault();return true
+}
+// The pads.
+const kitPads=kitNames.map((name,i)=>{
+ const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));b.title=name+(KIT_KEYS[i]?' · '+KIT_KEYS[i]:'')+'. ⌥ click: the next one';b.innerHTML='<canvas width="192" height="108" aria-hidden="true"></canvas><b></b><span class="cue"></span>'+(KIT_KEYS[i]?'<kbd>'+KIT_KEYS[i]+'</kbd>':'');b.querySelector('b').textContent=name;
+ b.onclick=e=>{b.blur();if(e.altKey)kitAsk(i);else if(!holding())kitPlay(i)};$(i<20?'kitPadsA':'kitPadsB').append(b);return b
+});
+// The moment of each effect that its small picture shows, in beats, and what the music does then.
+const KIT_MOMENT={0:3,16:2.6,17:3,18:6,19:3,20:5,21:3.4,22:7,23:4.4};
+/** The numbers of a small picture of one pad: the look as it is with every crown lit, whatever the show does now. */
+function kitStill(n){
+ const bound=boundOf(mapData),C=newCanopy(),e=n<5?0:n-4,show={...canopyShow0(),mode:'steady',effect:e},db=1/12,until=KIT_MOMENT[e]??8.4;canopySeat(C,bound);C.fx.from=C.fx.to=C.fx.target=e;
+ for(let b=0;b<until;b+=db)canopyStep(C,show,{db,dt:1/30,kick:Math.exp(-5*(b%1)),high:.2,energy:1,rest:0,quiet:false,confirmed:e===19&&b<db,coming:0,held:false,at:b,bass:.5,heard:e>17&&e<20,mood:e===18?'break':e===19?'return':'',tension:0});
+ const at=n>0&&n<5?PALM_LOOKS[n-1][2]:40,D={...newDirector(),layers:[{at,end:at+16,g:1,takes:4}]};return palmNumbers(mapData,mapData.table,0,[0,0,0,1],{director:D,canopy:C,show,beat:until})
+}
+/** The numbers of the picture that Blackout hides. */
+const kitDark=()=>kitStill(kitLive());
+// The zones: a picture of the palms in each, how much light they have, and how long they stay alone.
+const kitZones=CANOPY_ZONES.map((name,z)=>{
+ const b=document.createElement('button');b.id='cnZ-'+z;b.title=name+' alone for 8 beats. The same again ends it';b.innerHTML=`<span class="zoneHead">${name}<kbd>${'ZXV'[z]}</kbd></span><span class="zonePic" aria-hidden="true"><canvas width="240" height="135"></canvas><canvas width="240" height="135"></canvas></span><span class="zoneLv"><b></b><span class="kitBar"><i></i></span></span><span class="mono zoneNote"></span><span class="kitBar"><i></i></span>`;
+ b.onclick=()=>{b.blur();canopyZone(z)};$('kitZones').append(b);const q=s=>b.querySelector(s);return {b,all:b.querySelectorAll('canvas')[0],own:b.querySelectorAll('canvas')[1],lv:q('.zoneLv b'),bar:q('.zoneLv i'),note:q('.zoneNote'),time:q('.zoneNote+.kitBar i')}
+});
+function kitZonePics(){
+ if(kitZoneMap===mapData)return;kitZoneMap=mapData;const g=mapData?.grove,bound=boundOf(mapData);if(!g||!bound)return;
+ kitZones.forEach(({all,own},z)=>{
+  for(const [c,mine,ink] of [[all,false,[58,72,77]],[own,true,[189,255,87]]]){
+   const img=new ImageData(240,135);for(let y=0;y<135;y++)for(let x=0;x<240;x++){const i=1920*(8*y+4)+8*x+4,s=(g.look[4*i]>>8)-1,o=g.permit[i]?bound.light[s]??-1:-1;if(o<0||mine&&bound.objects[o]?.zone!==z)continue;img.data.set([...ink,255],4*(240*y+x))}
+   c.getContext('2d').putImageData(img,0,0)
+  }
+ })
+}
+/** How much light the crowns of a zone have, 0 to 1. A look that is played by voices has its own dark. */
+function kitLevels(){
+ const N=canopyNow,F=N.fx,b=voiced(F.to)&&N.stage?voiceBlock(F.to,N,N.stage):null,l=[0,0,0];
+ for(const n of N.nodes){const v=n.level*(b&&N.stage[n.i]?Math.max(0,Math.min(1,b[8*n.i])):1);l[n.zone]=Math.max(l[n.zone],v)}return l
+}
+/** Draws what has changed; now: the time of the frame, for what changes with every beat. */
+function kitShow(now){
+ const on=kitOn();if(on!==(kitWas??false))kitLayout();if(on&&sequencing)kitSeqShow();if(!on||editing||sequencing)return;if(now){if(now-kitUiAt<90)return;kitUiAt=now}
+ const N=canopyNow,F=N.fx,live=kitLive(),wait=kitWaits(),next=kitNext(),left=kitLeft(),stop=holding(),cued=kitCue>=0,count=stop?'WAITS FOR PROGRAM':cued&&!canopy.auto?'CUED · GO':!canopy.auto?'GO OR A CLICK':wait?'WITH THE MUSIC':(paused?'PAUSED · ':'IN ')+left+(left===1?' BEAT':' BEATS');
+ const key=[live,next,wait,cued,count,canopy.auto,canopy.bars,canopy.set,kitAt].join();
+ if(key!==kitAs){
+  kitAs=key;$('kitLiveName').textContent=kitNames[live];$('kitNextName').textContent=wait?'The music decides':kitNames[next];$('kitNextTag').textContent=cued?'CUED':'NEXT';$('kitWhen').textContent=count;$('kitUncue').hidden=!cued;$('kitGo').disabled=stop;$('kitInspect').textContent='INSPECTOR · '+kitNames[live].toUpperCase();
+  const c=$('kitNextStill').getContext('2d');c.clearRect(0,0,192,108);if(!wait)c.drawImage(kitPads[next].querySelector('canvas'),0,0);
+  kitPads.forEach((b,i)=>{const a=i===live,x=i===next&&!wait&&!a;b.classList.toggle('active',a);b.classList.toggle('next',x);b.setAttribute('aria-pressed',a);b.querySelector('.cue').textContent=a?'LIVE':x?cued?'CUED':'NEXT':''});
+  active('cnAuto',canopy.auto);$('cnAuto').setAttribute('aria-pressed',canopy.auto);for(const n of canopyBars){active('cnB-'+n,canopy.bars===n);$('cnB-'+n).setAttribute('aria-pressed',canopy.bars===n)}$('cnSet').value=canopy.set;for(const n of canopyBars)$('cnB-'+n).disabled=kitSteps().length>0;
+ }
+ $('kitWhenBar').style.width=(canopy.auto&&!wait&&!stop?Math.min(100,100*F.age/kitBeats()):0).toFixed(1)+'%';
+ kitZonePics();const l=kitLevels(),solo=N.solo,rest=Math.max(1,Math.ceil(8-(N.beat-N.soloAt))),zone=JSON.stringify([l.map(v=>Math.round(v*100)),solo,rest,stop]);
+ if(zone!==kitZoneAs){
+  kitZoneAs=zone;kitZones.forEach((o,z)=>{const v=Math.round(l[z]*100),a=solo===z;o.b.classList.toggle('up',v>50);o.b.classList.toggle('active',a);o.b.setAttribute('aria-pressed',a);o.b.disabled=stop;o.lv.textContent=v;o.bar.style.width=v+'%';o.own.style.opacity=.3+.7*l[z];o.note.textContent=a?'SOLO · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT'):solo>=0?'WAITS':'TAP · SOLO 8 BEATS';if(a)o.time.style.width=rest/8*100+'%'});
+  $('kitSoloTag').hidden=solo<0;$('kitSoloTag').textContent=solo<0?'':'SOLO '+CANOPY_ZONES[solo].toUpperCase()+' · '+rest+(rest===1?' BEAT LEFT':' BEATS LEFT')
+ }
+ const s=outputState(),pad=[s.to,s.what,back.on,back.mode,cre.on,cre.kind].join();
+ if(pad!==kitPadAs){kitPadAs=pad;$('kitProg').textContent=s.what.toUpperCase();$('kitProg').classList.toggle('hold',s.what!=='Program');$('kitTo').textContent=s.to.toUpperCase()+' · 1920 × 1080';$('kitBackSay').textContent=backNames.length+' · '+(back.on?'on':'off')}
+}
+// A small picture that has come: the cue strip shows the same one.
+function kitStillDone(n){kitAs='';for(const c of document.querySelectorAll('#kitSeq canvas[data-n="'+n+'"]'))kitCopy(c);if(n===kitNext())kitShow()}
+function kitTabs(k){kitTab=k;const b=k==='back';$('kitPads').hidden=b;$('kitBack').hidden=!b;$('kitLegend').hidden=b;$('kitBackTools').hidden=!b;$('kitSetBox').hidden=b;for(const [id,on] of [['kitTabPalm',!b],['kitTabBack',b]]){active(id,on);$(id).setAttribute('aria-selected',on)}}
+$('kitTabPalm').onclick=()=>{$('kitTabPalm').blur();kitTabs('palm')};$('kitTabBack').onclick=()=>{$('kitTabBack').blur();kitTabs('back')};kitTabs('palm');$('kitCount').textContent=kitNames.length;
+$('kitGo').onclick=()=>{$('kitGo').blur();kitGo()};$('kitUncue').onclick=()=>{kitCue=-1;kitShow()};
+$('cnAuto').onclick=()=>{$('cnAuto').blur();kitAuto()};for(const n of canopyBars)$('cnB-'+n).onclick=()=>{$('cnB-'+n).blur();canopy.bars=n;kitShow()};
+$('cnSet').onchange=e=>{canopy.set=e.target.value;const l=canopySets[canopy.set];canopyNow.fx.hand=0;canopyNow.fx.age=0;if(canopy.auto&&kitSteps().length)kitTake(0);else if(canopy.auto&&l.length&&!l.includes(canopyNow.fx.target))canopyPick(canopyNow,l[0]);e.target.blur();kitShow()};
+const kitDrawer=on=>{document.body.classList.toggle('kit-more',on);active('kitMore',on);$('kitMore').setAttribute('aria-expanded',on);if(on){if(!$('treePane').hidden||!heads.some(b=>!$(b.dataset.pane).hidden))showPane('fxPane');fillBars()}};
+$('kitMore').onclick=()=>{$('kitMore').blur();kitDrawer(!document.body.classList.contains('kit-more'))};
+const kitOutOpen=on=>{$('kitOut').hidden=!on;$('air').setAttribute('aria-expanded',on)};
+addEventListener('pointerdown',e=>{if(!kitOn())return;if($('air').contains(e.target)&&!editing){kitOutOpen($('kitOut').hidden);return}if(!$('kitOut').hidden&&!$('kitOut').contains(e.target))kitOutOpen(false)},true);
+addEventListener('keydown',e=>{if(e.code==='Escape'&&kitOn()&&!document.querySelector('dialog[open]')){kitOutOpen(false);if(!editing&&!sequencing)kitDrawer(false)}});
+$('beatNo').addEventListener('click',()=>{if(kitOn())$('resetBeat').click()});
+/** Puts the parts of the page where this kit has them, and back. Only what is somewhere else is moved; the picture of the output never is. */
+const kitHomes=new Map;
+function kitMove(id,box,before=null){
+ const el=typeof id==='string'?$(id):id;if(!kitHomes.has(el)){const c=document.createComment('kit');el.before(c);kitHomes.set(el,c)}
+ if(el.parentNode!==box||before&&el.nextElementSibling!==before)box.insertBefore(el,before)
+}
+function kitBack(){for(const [el,c] of kitHomes)if(c.nextSibling!==el)c.after(el);kitHomes.forEach(c=>c.remove());kitHomes.clear()}
+function kitLayout(){
+ const on=kitOn(),live=on&&!editing&&!sequencing,body=document.body.classList,first=on&&!kitWas;kitWas=on;body.toggle('kit-palm',on);body.toggle('kit-live',live);
+ for(const id of ['kitPanel','kitCue','kitBank'])$(id).hidden=!live;
+ if(!on){if(kitHomes.size){kitBack();kitDrawer(false);kitOutOpen(false);$('beatNo').title='';const l=$('strobeTargets').children;l[0].textContent='Tree';l[1].hidden=false;$('hit').title='A wave from the trunk to the branches'}return}
+ const H=$('kitHeader'),flash=$('strobeTargets').children;
+ if(first){
+  kitTabs('palm');flash[0].textContent='Palms';flash[1].hidden=true;$('hit').title='A burst of light from the middle of every crown';
+  for(const el of [document.querySelector('header>strong'),document.querySelector('.proj'),$('kitBadge'),document.querySelector('.tabs'),document.querySelector('.bpm'),document.querySelector('.tempoKeys'),document.querySelector('.phraseBox'),$('soundChip'),$('air'),$('masterBar'),$('black')]){kitMove(el,H);H.append(el)}
+  for(const id of ['projSave','keysBtn'])kitMove(id,$('projMenu'));for(const id of ['syphon','screen','pause'])kitMove(id,$('kitOut'));
+  kitMove(document.querySelector('.hits'),$('kitHits'),$('kitMore'));kitMove('creBar',$('kitCrew'));kitMove('backBank',$('kitBack'));kitMove('backOn',$('kitBackTools'));kitMove($('backGain').closest('.sl'),document.querySelector('#backPane .look'),document.querySelector('#backPane .look').firstElementChild);
+  $('beatNo').title='Click on the first beat of the music: the phrase begins there';if(!$('treePane').hidden)showPane('fxPane')
+ }
+ if(live){if($('msg').parentNode!==$('gpu').parentNode)$('gpu').parentNode.append($('msg'))}else document.querySelector('article').append($('msg'));
+ // In the other tabs the New Year stays in sight.
+ if(live)kitMove('nyeBar',$('kitPanel'),$('kitHits'));else kitMove('nyeBar',$('top'),$('draftBar'));
+ if(!live){kitDrawer(false);kitOutOpen(false)}kitAs=kitZoneAs=kitPadAs='';canopyAs=''
+}
+
+// The sequence of the palm kit: steps one after the other, each an effect with its bars, and what it does with the crowns. It is saved with the project, and a change counts at once for what is still to come. kitPick: the step that is being edited.
+let kitPick=0,kitSeqAs='';
+const stepPad=q=>kitPad(q.effect,q.look),padStep=n=>n<5?{effect:0,look:n?PALM_LOOKS[n-1][0]:'auto'}:{effect:n-4,look:'auto'};
+const kitCopy=c=>{const x=c.getContext('2d');x.clearRect(0,0,192,108);x.drawImage(kitPads[+c.dataset.n].querySelector('canvas'),0,0)};
+/** Plays step i of the sequence; after the last comes the first. */
+function kitTake(i){
+ const l=kitSteps(),q=l[i%l.length];if(!q)return;kitAt=i%l.length;kitPlay(stepPad(q));canopyNow.fx.hand=0;
+ if(q.cast&&q.cast!==canopy.cast)canopyCast(q.cast);if(q.solo!==null&&canopyNow.solo!==q.solo)canopySolo(canopyNow,q.solo);if(q.focus)canopyFocus(canopyNow)
+}
+function kitEdit(f){const l=canopy.steps??[];f(l);if(l.length)canopy.steps=l;else delete canopy.steps;kitPick=Math.max(0,Math.min(kitPick,l.length-1));kitAt=Math.max(0,Math.min(kitAt,l.length-1));kitSeqAs='';kitSeqShow()}
+const kitChoice=(box,list,set)=>{for(const [name,v] of list){const b=document.createElement('button');b.textContent=name;b.dataset.v=String(v);b.onclick=()=>{b.blur();kitEdit(l=>{if(l[kitPick])l[kitPick][set]=v})};$(box).append(b)}};
+kitChoice('kitStepBars',kitStepBars.map(n=>[n,n]),'bars');kitChoice('kitStepSolo',[['None',null],...CANOPY_ZONES.map((n,z)=>[n,z])],'solo');kitChoice('kitStepCast',[['As it is',null],['All','all'],['Main trio','trio'],['Off','off']],'cast');
+kitNames.forEach((name,i)=>{const b=document.createElement('button');b.style.setProperty('--c',kitFamily(i));b.innerHTML='<canvas width="192" height="108" data-n="'+i+'" aria-hidden="true"></canvas><span></span>';b.querySelector('span').textContent=name;b.onclick=e=>{b.blur();if(!e.altKey&&(canopy.steps?.length??0)>=64)return say('A sequence has 64 steps at most.');kitEdit(l=>{if(e.altKey){if(l[kitPick])Object.assign(l[kitPick],padStep(i))}else{const at=l.length?kitPick+1:0;l.splice(at,0,{...padStep(i),bars:8,solo:null,focus:false,cast:null});if(kitAt>=at&&l.length>1)kitAt++;kitPick=at}})};$('kitSeqPads').append(b)});
+function kitSwap(d){kitEdit(l=>{const j=kitPick+d;if(!l[j]||!l[kitPick])return;[l[j],l[kitPick]]=[l[kitPick],l[j]];if(kitAt===j)kitAt=kitPick;else if(kitAt===kitPick)kitAt=j;kitPick=j})}
+const kitDrop=()=>kitEdit(l=>{if(!l.length)return;l.splice(kitPick,1);if(kitAt>kitPick)kitAt--});
+$('kitStepUp').onclick=()=>kitSwap(-1);$('kitStepDown').onclick=()=>kitSwap(1);$('kitStepDel').onclick=()=>{$('kitStepDel').blur();kitDrop()};$('kitStepCopy').onclick=()=>{if((canopy.steps?.length??0)<64)kitEdit(l=>{if(l[kitPick]){l.splice(kitPick+1,0,{...l[kitPick]});if(kitAt>kitPick)kitAt++;kitPick++}})};
+$('kitStepFocus').onclick=()=>{$('kitStepFocus').blur();kitEdit(l=>{if(l[kitPick])l[kitPick].focus=!l[kitPick].focus})};
+$('kitSeqAll').onclick=()=>{if(canopy.steps?.length&&confirm('Take all '+canopy.steps.length+' steps out?'))kitEdit(l=>l.splice(0))};
+$('kitSeqPlay').onclick=()=>{$('kitSeqPlay').blur();if(!canopy.steps?.length||holding())return;canopy.set='queue';canopy.auto=true;kitTake(kitPick);kitSeqShow()};
+function kitSeqKey(e){
+ if(e.code==='KeyB'||e.code==='Space'||e.code==='KeyT'){shortcut(e);return}if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT'].includes(e.target?.tagName))return;
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();kitPick=Math.max(0,Math.min((canopy.steps?.length??1)-1,kitPick+(e.code==='ArrowLeft'?-1:1)));kitSeqAs='';kitSeqShow()}else if((e.code==='Delete'||e.code==='Backspace')&&!e.repeat){e.preventDefault();kitDrop()}
+}
+function kitSeqShow(){
+ const l=canopy.steps??[],runs=canopy.auto&&canopy.set==='queue'&&l.length>0,q=l[kitPick],bars=l.reduce((n,s)=>n+s.bars,0),key=JSON.stringify([l,runs,kitAt,kitPick,holding()]);
+ if(key!==kitSeqAs){
+  kitSeqAs=key;$('kitSeqSay').textContent=!l.length?'EMPTY':l.length+(l.length===1?' STEP · ':' STEPS · ')+bars+' BARS · '+(runs?'RUNS':'WAITS');
+  $('kitSteps').replaceChildren(...l.map((s,i)=>{const b=document.createElement('button'),n=stepPad(s),more=[s.bars+' BARS',s.solo===null?'':CANOPY_ZONES[s.solo].toUpperCase(),s.focus?'FOCUS':'',s.cast?'CAST '+s.cast.toUpperCase():''].filter(Boolean).join(' · ');b.style.setProperty('--c',kitFamily(n));b.style.setProperty('--n',s.bars);b.innerHTML='<canvas width="192" height="108" data-n="'+n+'" aria-hidden="true"></canvas><b></b><span class="mono"></span><i class="run"></i>';b.querySelector('b').textContent=kitNames[n];b.querySelector('span').textContent=more;b.title=kitNames[n]+' · '+more;b.classList.toggle('live',runs&&i===kitAt);b.setAttribute('aria-pressed',i===kitPick);b.onclick=()=>{b.blur();kitPick=i;kitSeqAs='';kitSeqShow()};return b}));
+  for(const c of document.querySelectorAll('#kitSeq canvas'))kitCopy(c);
+  $('kitStepName').textContent=q?kitPick+1+'. '+kitNames[stepPad(q)]:'No step';for(const c of $('kitStepEdit').children)if(c.id!=='kitStepName')c.classList.toggle('gone',!q);$('kitSeqPlay').disabled=!q||holding();
+  if(q){for(const [box,v] of [['kitStepBars',q.bars],['kitStepSolo',q.solo],['kitStepCast',q.cast]])for(const b of $(box).children){b.classList.toggle('active',b.dataset.v===String(v));b.setAttribute('aria-pressed',b.dataset.v===String(v))}active('kitStepFocus',q.focus);$('kitStepFocus').setAttribute('aria-pressed',q.focus)}
+ }
+ const run=runs&&$('kitSteps').children[kitAt]?.querySelector('.run');if(run)run.style.width=Math.min(100,100*canopyNow.fx.age/kitBeats()).toFixed(1)+'%'
+}

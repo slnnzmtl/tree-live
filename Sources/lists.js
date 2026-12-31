@@ -90,7 +90,7 @@ const ORBMAX=6;
 // Palm Live: how far the tips of a crown swing in each wind, in pixels of the output, and what a palm does in the show.
 const PALMS_MAX=12,windSway={calm:0,breeze:8,wind:18},palmRoles=['left','right','reveal','echo','far'];
 // The canopy show: what may sit on a crown, how the light is handed on, and the effects of objects/effects.glsl by number. New effects only at the end.
-const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={story:[16,17,18,19,20,21,22,23],rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
+const canopyRigs=['none','watcher','spirit'],canopyModes=['chase','tide','steady'],canopyCasts=['all','trio','off'],canopySets={queue:[],story:[16,17,18,19,20,21,22,23],rave:[7,10,8,14,11,9,15,13,12],roots:[2,6,4,1,5,3],both:[7,2,10,6,8,3,14,4,11,9,15,1,13,5,12]},canopyBars=[32,64,128],canopyRates=[.5,1,1.5];
 const canopyEffects=['Original','Acid Scales','Deep Tide','Cinders','Twin Snakes','Prism Fan','Eclipse','Spectrum','Shockwave','Voltage','Lotus','Crystal','Vortex','Op Spiral','Oil Slick','Third Eye',
  // Played by voices, see objects/voice.js.
  'Acid Siphon','Ghost Wind','Five Minds','Folding Temple','Black Hole','DNA Revolution','Polyrhythm','Possession'];

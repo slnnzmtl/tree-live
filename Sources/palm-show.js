@@ -5,7 +5,7 @@ const PALM_LOOKS=[['sap','Sap',23],['helix','Double helix',62],['canopy','Canopy
 let canopy=canopyShow0(),canopyNow=newCanopy();
 // The creatures of the crowns, and what this frame draws of them.
 let cast=newCast(),castNow=null;
-let palmOn=false,palmLook='auto',palmHold=false,palmPower=70,palmLevel=0,director=newDirector(),palmEar=newPalmEar(),palmMood=null;
+let palmOn=false,palmLook='auto',palmPower=70,palmLevel=0,director=newDirector(),palmEar=newPalmEar(),palmMood=null;
 // What the frame of now shows, for the numbers the Mac app gets with it.
 let palmWhite=0,palmStrobe=[0,0,0,1];
 // Around palms there is no wall to light: there a background always goes on them.
@@ -33,64 +33,36 @@ function palmFrame(db,dt){
  if(!palmGrove())return;
  // A map that comes in a pause gets its crowns at once: they keep the light they had.
  castSet();if(paused)return;
- // A cued look comes in with the next 16 beats.
- if(palmCue&&!autoWaits()&&Math.floor(beat/16)!==Math.floor((beat-db)/16)){const k=palmCue;palmCue='';palmPick(k)}
  palmMood=palmHear(palmEar,sharp||native||demo?music:null,levels[2],db);
- direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmHold||palmLook!=='auto'||autoWaits());
- canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0});
+ direct(director,palmMood,{kick:music.kick>0,dull:palmEar.dull>.8},db,palmLook!=='auto'||autoWaits());kitFrame(db);
+ canopyStep(canopyNow,canopy,{db,dt,bpm:num('tempo'),kick:palmMood?director.kick:Math.exp(-5*(beat%1)),high:palmHigh(),energy:palmMood?director.energy:1,rest:director.layers.reduce((v,l)=>v+(cueLooks(l.at)[3]-v)*ease(0,1,l.g),0),quiet:!!palmMood&&(palmMood.state==='ambient'||palmMood.state==='break'),confirmed:palmEar.confirmed,coming:palmEar.coming,push:drop,held:autoWaits(),at:beat,bass:palmMood?levels[0]:.5,heard:!!palmMood,mood:palmMood?palmMood.state:'',tension:palmMood?palmMood.build:0});
  if(canopy.cast==='off'&&!cast.actors.some(a=>a.opacity))return;
  canopyNow.shut=nye.run==='midnight'?nyeLids(nye.t):0;
  if(cast.bound)castStep(cast,canopyNow,canopy,dt,!!palmMood)
 }
 /** A look by hand comes up over the one that is there, in four beats. “Auto” goes on from where it is. */
 function palmPick(look){
- const now=director.layers.at(-1),i=PALM_LOOKS.findIndex(([k])=>k===look);palmLook=look;palmHold=false;
+ const now=director.layers.at(-1),i=PALM_LOOKS.findIndex(([k])=>k===look);palmLook=look;
  if(i>=0){const at=PALM_LOOKS[i][2]+ROUND*(Math.floor(now.at/ROUND)%2);director.layers.push({at,end:at+16,g:0,takes:4});if(director.layers.length>3)director.layers.shift()}
- palmShow()
 }
-const palmLookNow=()=>cueName(director.layers.at(-1).at),palmWords=()=>palmMood?MOODS[palmMood.state]:'BPM';
-/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. level: how bright, when it is not for the output. */
-function palmNumbers(map,table,white,strobe,level){
+const palmLookNow=()=>cueName(director.layers.at(-1).at);
+/** What the gate and the palms of one map need for this frame, see palm.glsl and gate.glsl; null for a map without palms. table: whose roles count. white: the output is a test picture, which has no show. still: {director, canopy, show, beat} of a small picture, which is not for the output and has full light. */
+function palmNumbers(map,table,white,strobe,still){
  const g=map?.grove;if(!g)return null;
- const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&draftSeen(),light=level??outLevel(white||aim);
+ const a=new Float32Array(PALM_NUMBERS),aim=outMode==='align'&&draftSeen(),light=still?1:outLevel(white||aim);
  if(aim){a[PALM_AIM]=1;a[PALM_AIM+1]=light;const only=alignRows();if(only){a[PALM_AIM+2]=1;for(const n of only)if(n<192)a[PALM_AIM+4+Math.floor(n/24)]+=2**(n%24)}return a}
- if(white||!palmLevel||!light)return a;
- const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(director,beat,palms),kick=palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on?creLevel:0;
+ const D=still?.director??director,at=still?.beat??beat,up=still?1:palmLevel;if(white||!up||!light)return a;
+ const palms=g.palms.map((p,i)=>({...p,role:table?.palms.find(q=>q.id===g.ids[i])?.role??'far'})),s=directed(D,at,palms),kick=still?.4:palmMood?director.kick:Math.exp(-5*(beat%1)),c=cre.on&&!still?creLevel:0;
  // Behind a creature the palms step back, or it would drown in them.
- palms.forEach((p,i)=>{const q=s.palms[i];a.set([q.phrase%4096,q.wind,p.r,q.level*(1-.55*c)],i*4);a.set([palmMood?releaseOf(palmMood,p.role,palmMood.firm):0,q.front,q.way,q.phase],48+i*4)});
+ palms.forEach((p,i)=>{const q=s.palms[i];a.set([q.phrase%4096,q.wind,p.r,q.level*(1-.55*c)],i*4);a.set([palmMood&&!still?releaseOf(palmMood,p.role,palmMood.firm):0,q.front,q.way,q.phase],48+i*4)});
  // The strobe takes the palms with the wood.
  const [bits,flash,,floor]=strobe,gate=bits&1?floor+(1-floor)*flash:1;
- a.set(s.looks,96);a.set([beat%4096,kick,palmPower/100,palmLevel*light*gate],100);
- a.set([palmHigh(),palmMood?palmMood.build:0,Math.min(99,palmMood?palmMood.release:99),num('vignette')/100*.45],104);
- // A small picture of a look shows the look, and not what the crowns do at the moment.
- const bound=boundOf(map),small=level!==undefined;canopyNumbers(a,small?newCanopy():canopyNow,bound,small?canopyShow0():canopy,palmLevel,1-.55*c);return a
+ a.set(s.looks,96);a.set([at%4096,kick,palmPower/100,up*light*gate],100);
+ a.set([still?.3:palmHigh(),palmMood&&!still?palmMood.build:0,Math.min(99,palmMood&&!still?palmMood.release:99),num('vignette')/100*.45],104);
+ canopyNumbers(a,still?.canopy??canopyNow,boundOf(map),still?.show??canopy,up,1-.55*c);return a
 }
-/** The palm layer of a project that comes in: as it was saved, and off when nothing was. */
-function palmOpen(o,c){canopy={...canopyShow0(),...c};if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmCue='';palmRest=null;palmOn=!!o?.on;palmLook='auto';palmHold=false;palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
-// The bar of the palm show, in Live, for a project of palms. palmCue: a look that waits for the next 16 beats. palmRest: what “Palms alone” turned off.
-let palmCue='',palmRest=null,palmBarAs='',palmBarAt=0;
-const palmsUp=()=>!!air.table&&palmOn,palmsRun=()=>palmLook==='auto'&&!palmHold;
-// “Auto” of the time strip lets the looks go on by themselves, “Manual” and “Motion” hold the one that is there. It never turns the palm show on or off.
-function palmRun(auto){if(!air.table)return;palmCue='';palmHold=!auto;if(auto)palmLook='auto';palmShow()}
-function palmShow(now){
- if(now){if(now-palmBarAt<120)return;palmBarAt=now}
- const on=!!air.table,left=16-beat%16,l=director.layers.at(-1),words=!on?'':!palmOn?'Off':holding()?'Waits while the output shows the draft':venueDark?'Waits for the map':(palmCue?cueWord(palmCue)+' in '+Math.ceil(left)+' beats · ':'')+(director.layers.length>1?'→ ':'')+palmLookNow()+(palmsRun()?' · '+palmWords():palmHold?' · held':''),key=[on,palmOn,palmLook,palmHold,palmPower,palmCue,!!palmRest,words].join();
- canopyShow();
- if(key===palmBarAs)return;palmBarAs=key;$('palmBar').hidden=!on;if(!on)return;
- $('palmBar').classList.toggle('off',!palmOn);sw('palmOnBtn',palmOn);sw('palmHoldBtn',palmHold);for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)]){const b=$('palmL-'+k);active(b.id,palmLook===k);b.setAttribute('aria-pressed',palmLook===k);b.classList.toggle('cued',palmCue===k)}
- if(document.activeElement!==$('palmPow'))$('palmPow').value=palmPower;$('palmPowO').textContent=Math.round(palmPower)+'%';$('palmSay').textContent=words;active('palmAlone',!!palmRest);$('palmAlone').setAttribute('aria-pressed',!!palmRest)
-}
+/** The palm show of a project that comes in, as it was saved. A project of palms has it always on: its console has nothing else that lights. */
+function palmOpen(o,c,kit){canopy={...canopyShow0(),...c};if(cre.on)canopy.cast='off';canopyNow=newCanopy();cast=newCast();castNow=null;canopyPick(canopyNow,canopy.effect);canopyNow.fx.from=canopyNow.fx.to=canopy.effect;palmOn=kit;kitCue=-1;kitAt=kitPick=0;kitSeqAs='';palmLook='auto';palmLevel=0;director=newDirector();palmEar=newPalmEar();palmMood=null;if(o&&o.look!=='auto'){palmPick(o.look);director.layers=[{...director.layers.at(-1),g:1}]}}
+const palmsUp=()=>!!air.table&&palmOn;
 /** The creatures of the crowns for this frame, before anything else asks for plates. */
 function castFrame(){const light=outLevel(palmWhite);castNow=palmWhite||outMode==='align'||!palmLevel||!light||!mapData?.grove||cast.bound!==boundOf(mapData)?null:castPack(cast,canopyNow,palmLevel,light,num('vignette')/100*.45)}
-const cueWord=k=>PALM_LOOKS.find(([q])=>q===k)?.[1]??'Auto';
-$('palmOnBtn').onclick=()=>{$('palmOnBtn').blur();palmOn=!palmOn;palmShow()};
-$('palmHoldBtn').onclick=()=>{$('palmHoldBtn').blur();palmHold=!palmHold;palmShow()};
-for(const k of ['auto',...PALM_LOOKS.map(([k])=>k)])$('palmL-'+k).onclick=e=>{$('palmL-'+k).blur();if(e.altKey)palmCue=palmCue===k?'':k;else{palmCue='';palmPick(k)}palmShow()};
-$('palmPow').oninput=()=>{palmPower=+$('palmPow').value;palmShow()};$('palmPow').onchange=()=>$('palmPow').blur();
-// Only this button turns the other layers off, and it brings back what was on.
-$('palmAlone').onclick=()=>{
- $('palmAlone').blur();const all=[['treeOn',()=>parts.tree],['orbsOn',()=>parts.orbs],['backOn',()=>back.on]];
- if(palmRest){for(const [id,is] of all)if(palmRest.includes(id)&&!is())$(id).click();palmRest=null}
- else{palmRest=all.filter(([,is])=>is()).map(([id])=>id);for(const id of palmRest)$(id).click();palmOn=true}
- palmShow()
-};

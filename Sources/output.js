@@ -19,7 +19,7 @@ function outputState(){
   to:lost?'Disconnected':bridge?(syphon?'Syphon':'Preview only'):projecting()?'Projector':'Preview only',
   // Blackout comes before everything.
   what:black?'Blackout':venueDark?mapFault?'Black · no map':'Black · preparing':{program:'Program',draft:'Draft',outline:'Outline',white:'White mask',align:'Dim mask'}[outMode],
-  play:paused?'Paused':holding()?'Scenes wait':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
+  play:paused?'Paused':holding()?'Scenes wait':kitOn()?'Running · '+$('fps').textContent.replace(/[^\d]/g,'')+' fps':!tSeq?'Running':next>-2?'Next in '+dol(left):'Changes wait'
  }
 }
 function showOutput(){
@@ -50,7 +50,7 @@ function keyDown(e){
  // While Cmd is down macOS tells of no other key that is let go.
  if(e.key==='Meta')creDrop();
  if(nyeStopKey(e))return;
- if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
+ if(sequencing&&kitOn())kitSeqKey(e);else if(sequencing)seqKey(e);else if(editing&&e.code!=='KeyB')mapKey(e);else shortcut(e)
 }
 function keyUp(e){if(e.code==='KeyF')strobeHold=false;if(e.code==='Space')space=false;creKeyUp(e)}
 // A key that is released while another window has the focus is never heard of. What is being dragged or traced in Map goes back: without its end it would stay moved, with no step to undo.

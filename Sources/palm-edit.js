@@ -286,7 +286,7 @@ function palmKey(e){
 }
 
 // The panel. It is built anew only when what it shows is another.
-const palmTell=()=>{palmPanel();palmShow()};
+const palmTell=()=>{palmPanel();canopyShow()};
 const palmEl=(tag,o={},...kids)=>{const {on,cls,css,...rest}=o,el=Object.assign(document.createElement(tag),rest);if(cls)el.className=cls;for(const n in css)el.style.setProperty(n,css[n]);if(on)el.onclick=e=>{e.stopPropagation();el.blur();on(e)};el.append(...kids);return el};
 const palmTick=(on,name,run,title)=>{const b=palmEl('button',{cls:'switch bare palmTick',on:run,title},palmEl('i',{cls:'tgl'}));b.setAttribute('role','switch');b.setAttribute('aria-checked',on);b.setAttribute('aria-label',name);b.classList.toggle('on',on);return b};
 function palmPanel(force){

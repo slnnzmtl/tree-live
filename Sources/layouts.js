@@ -2,8 +2,9 @@
 const LAYOUTS=['standard','performance','preview','simple'],layoutRoom=matchMedia('(min-width:1001px)');
 let layoutKept='standard';
 try{const k=localStorage.getItem('treelive2.layout');if(LAYOUTS.includes(k))layoutKept=k}catch{}
-const layoutNow=()=>layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
+const layoutNow=()=>!kitOn()&&layoutRoom.matches&&!editing&&!sequencing?layoutKept:'standard';
 function showLayout(){
+ kitLayout();if(kitOn())return;
  const now=layoutNow(),simple=now==='simple',plain=now==='standard'||simple,hits=document.querySelector('.hits'),row=document.querySelector('.stageRow'),decks=row.querySelector('.decks'),mix=document.querySelector('.quick .look');
  // Only what is somewhere else is moved, so that nothing loses the focus for no reason.
  const put=(el,box,before)=>{if(el.parentNode!==box||el.nextElementSibling!==before)box.insertBefore(el,before)};
