@@ -153,6 +153,10 @@ void main(){
  if(creA.x<1.5){bwatcher(c,uv0*vec2(1920.,1080.));if(creP8.z>.5){vec4 over=bplate();c=over+c*(1.-over.a);}bstare(c,uv0*vec2(1920.,1080.));}
  else{c=bplate();if(creP1.w>0.)under=vec4(bcut(uv0*vec2(1920.,1080.),creD.x*vig*show.w),1.)*creP1.w*creA.y;}
  if(creD.w!=0.)c.rgb=bturn(c.rgb,creD.w);
+#ifdef OWNED
+ // In a story that all of them play together they turn to gold; only on a crown, elsewhere show.x is another thing.
+ if(creD.z>.5)c.rgb=mix(c.rgb,vec3(1.35,.80,.16)*dot(c.rgb,vec3(.3,.5,.2)),show.x);
+#endif
  if(c.a>0.)frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;
  frag+=under*(1.-frag.a);
 }

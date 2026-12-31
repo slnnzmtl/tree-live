@@ -133,3 +133,9 @@ test("rain that goes keeps its clock when another story comes", () => {
   const C = start(T.rain), o = show(); play(C, o, 30, 150, (b) => ({ mood: b > 20 ? "break" : "groove" })); assert.equal(C.voice.rain.lost, 4); const crown = C.stage.findIndex((o) => o.crown); let last = block(C, T.rain)[crown][1]; S.canopyPick(C, T.hunt);
   play(C, o, 3, 150, () => ({ mood: "break" }), (C) => { if (C.voice.told[T.rain] === undefined) return; const v = block(C, T.rain)[crown][1]; assert.ok(Math.abs(v - last) < .2, `from ${last} to ${v}`); last = v; });
 });
+
+test("in The Hunt the eye that catches opens wide and bright just before, while the others stay dim, and a Focus lights them all", () => {
+  const C = start(T.hunt), eyes = () => C.stage.filter((o) => o.crown).map((o) => ({ i: o.i, ...S.voiceEye(C, { i: o.i, anchor: { x: o.x, y: o.y } }) })); let most = 0, others = 0, seen = 0;
+  play(C, show(), 30, 150, undefined, () => { const { b } = S.taleNow(C.voice, T.hunt); if (b < 12.5 || b > 12.9) return; seen++; const l = eyes(); most = Math.max(most, Math.max(...l.map((e) => e.light))); others = Math.max(others, l.map((e) => e.light).sort((x, y) => y - x)[1]); });
+  assert.ok(seen && most > .95 && others < .3, `${most} ${others}`); S.canopyFocus(C); play(C, show(), 3); assert.ok(eyes().every((e) => e.light > .95));
+});

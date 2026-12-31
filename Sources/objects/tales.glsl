@@ -11,12 +11,14 @@ vec3 taleHunt(Surf S){
  float fine=comb(S),r=length(S.rel);vec3 c=vec3(0);
  if(S.more.x<0.){
   // One lamp in the dark: a hot core, and the leaflets around it catch some of its light.
-  float d=length(S.at-S.act.zw),a=-S.more.x;c+=vec3(1.,.98,.92)*a*(2.6*bell(d,20.)+.9*bell(d,46.)*(.4+.6*fine)+.30*bell(d,120.)*fine*fine);
-  float code=S.more.y,w=floor(code)-1.;if(w>=0.&&abs(S.id-w)<.5&&!S.stem){float f=fract(code),way=f<.5?1.:-1.,at=(f<.5?f:f-.5)*2.,behind=(at-S.u)*way;c+=vec3(.55,.80,1.)*min(a,1.)*comet2(behind,.16)*bell(S.side,6.)*.9;}
+  float d=length(S.at-S.act.zw),a=-S.more.x;c+=vec3(1.,.98,.94)*a*(3.4*bell(d,27.)+1.1*bell(d,58.)*(.4+.6*fine))+vec3(.35,.80,1.)*a*.34*bell(d,150.)*fine*fine;
+  float code=S.more.y,w=floor(code)-1.;if(w>=0.&&abs(S.id-w)<.5&&!S.stem){float f=fract(code),way=f<.5?1.:-1.,at=(f<.5?f:f-.5)*2.,behind=(at-S.u)*way;float thin=mix(4.,24.,exp(-max(behind,0.)*3.6));c+=(vec3(.02,.72,1.)*bell(S.side,thin)*(.6+.4*fine)*1.7+vec3(.75,.97,1.)*bell(S.side,thin*.3)*.9)*min(a,1.)*comet2(behind,.34);}
  }else if(S.more.x>.0005){
   // Caught: the eye shuts and lets go of a ring.
   float t=S.more.x,f=.10+.62*t,ring=bell(r-f,.045+.03*t),wake=comet2(f-r,.30);c+=(vec3(1.,.05,.50)*(ring*1.5+wake*.5*fine)+vec3(1.,.75,.95)*bell(r-f,.018)*1.1)*(.45+.55*fine)*(1.-smoothstep(1.7,2.9,t));
  }
+ // The echo of the catch goes out over the neighbours, and gets thinner.
+ float e=S.act.y-13.3;if(e>0.&&e<2.5){float far=length(S.at-S.act.zw)-160.-330.*e;c+=vec3(1.,.10,.52)*(bell(far,34.-6.*e)*(.35+.65*fine)+.20*comet2(-far,90.)*fine*fine)*1.15*smoothstep(0.,.3,e)*(1.-smoothstep(1.2,2.4,e));}
  if(S.more.w<.5&&!S.stem)c+=slit(S,S.more.z,vec3(1.,.78,.22))*smoothstep(0.,.013,S.more.z);
  return c;
 }
@@ -30,77 +32,98 @@ vec3 taleMind(Surf S){
  return c;
 }
 vec3 taleSign(Surf S){
- float b=S.act.y,fine=comb(S);int set=int(S.act.z+.5),part=int(S.act.w+.5);vec3 gold=vec3(1.,.74,.05),red=vec3(1.,.20,.02),c=vec3(0);if(b<0.)return c;
+ float b=S.act.y,fine=comb(S);int set=int(S.act.z+.5),part=int(S.act.w+.5);vec3 gold=vec3(1.,.43,.012),red=vec3(1.,.15,.01),c=vec3(0);if(b<0.)return c;
  float go=smoothstep(10.5,15.4,b);
- if(part<2){
+ if(part<1){
   int n=int(floor(b/2.));float up=b-2.*float(n);
   if(S.stem){
    if(b<8.){float w=max(10.,S.wide*.92),f=smoothstep(0.,1.9,up)*1.1-.05,y=(f-S.u)*S.len;vec2 p=vec2(S.side/w,y/(w*3.4));float d=sign_(p,set,n),head=1.-smoothstep(1.6,2.,up);
     c+=(n%2==0?gold:red)*((1.-smoothstep(.15,.27,d))*1.8*step(abs(p.y),1.3)+comet2(-y/S.len,.30)*.55*fine)*head;}
    return c;
   }
-  // Eight sectors, two opposite ones for each sign, and the second is the mirror of the first.
-  float r=length(S.rel),a=atan(S.rel.x,-S.rel.y)/TAU*8.,s=floor(a+.5),l=(a-s)*TAU/8.;int k=int(mod(s,8.)),i=k%4;float land=b-2.*float(i+1),out_=.60+go*1.1;
+  // A seal of eight rays, two opposite ones for each sign that has come up. Holes are cut out of the light and stay dark: two round ones, or a slit and a round one.
+  float r=length(S.rel),a=atan(S.rel.x,-S.rel.y)/TAU*8.,s=floor(a+.5),l=(a-s)*2.;int k=int(mod(s,8.)),i=k%4;float land=b-2.*float(i+1);
   // Without a trunk the sign comes in from the ends of the leaves.
-  if(S.more.x<.5&&b<8.&&(k==0||k==4)){float f=mix(1.55,.66,smoothstep(0.,1.9,up));vec2 p=vec2(r*sin(l),f-r*cos(l))/.27;if(k==4)p.x=-p.x;c+=gold*(1.-smoothstep(.13,.22,sign_(p,set,n)))*.5*(1.-smoothstep(1.6,2.,up))*(.4+.6*fine);}
+  if(S.more.x<.5&&b<8.&&(k==0||k==4)){float f=mix(1.55,.66,smoothstep(0.,1.9,up));vec2 p=vec2(r*sin(l*TAU/16.),f-r)/.27;if(k==4)p.x=-p.x;c+=gold*(1.-smoothstep(.13,.22,sign_(p,set,n)))*.5*(1.-smoothstep(1.6,2.,up))*(.4+.6*fine);}
   if(land>=0.){
-   vec2 p=vec2(r*sin(l),out_-r*cos(l))/vec2(.26,.31);if(k>3)p.x=-p.x;float d=sign_(p,set,i),hot=exp(-2.6*land)+1.1*exp(-2.2*max(0.,b-8.))*step(8.,b);
-   vec3 dye=i%2==0?gold:red;c+=(dye*(1.-smoothstep(.085,.15,d))*(.6+.4*fine)*1.5+dye*bell(d,.30)*.20*fine+vec3(1.,.93,.7)*(1.-smoothstep(.04,.10,d))*hot*.9)*(1.-smoothstep(.45,.95,go));
+   float grow=smoothstep(0.,.7,land),end=mix(.40,1.22,grow),half_=.60,edge=abs(l)-half_,ray=(1.-smoothstep(-.05,.03,edge))*smoothstep(.33,.38,r)*(1.-smoothstep(end-.04,end+.02,r));
+   vec2 q=vec2(l*r*.40,r);float hole=smoothstep(0.,.025,i%2==0?min(length(q-vec2(0.,.60))-.080,length(q-vec2(0.,.90))-.115):min(seg(q,vec2(0.,.54),vec2(0.,.74))-.050,length(q-vec2(0.,.95))-.105));
+   float hot=exp(-2.2*land)+.8*exp(-1.8*max(0.,b-8.))*step(8.,b);vec3 dye=i%2==0?gold:vec3(1.,.27,.01);
+   c+=(dye*(.45+.55*fine)*.95+vec3(1.,.66,.20)*(.28+.72*fine)*hot*.7)*ray*hole;
+   c+=mix(dye,vec3(1.,.70,.20),.4)*bell(edge,.07)*1.2*step(.36,r)*(1.-smoothstep(end-.04,end+.02,r));
   }
-  // The seal is closed: a line around it, once.
-  if(b>=8.)c+=gold*bell(r-.30-.05*(b-8.),.02)*exp(-1.3*(b-8.))*1.4;
+  // The heart: a ring around a dark middle, one piece with every pair of rays, and whole with the last.
+  float ring=bell(r-.27,.045),has=smoothstep(0.,.18,land);c+=gold*ring*has*1.5;if(b>=8.)c+=gold*bell(r-.30-.42*(b-8.),.035)*(.3+.7*fine)*exp(-1.1*(b-8.));
+  c*=(1.-smoothstep(.45,.95,go));
+ }else if(b>=.8){
+  // The neighbours hear it: with every pair of rays the outline of the seal runs out over them, thin and red.
+  float up=mod(b,2.)-.35,r=S.stem?9.:length(S.rel),f=.15+.85*max(up,0.),l=cycleDist(atan(S.rel.x,-S.rel.y)/TAU*8.)*2.,on=smoothstep(0.,.15,up)*(1.-smoothstep(.9,1.6,up))*(1.-smoothstep(10.,10.6,b));
+  c+=(mix(red,gold,.35)*bell(r-f,.06)*(.35+.65*fine)+red*bell(l-.56,.09)*step(r,f)*smoothstep(.2,.3,r)*.8+red*comet2(f-r,.22)*fine*fine*.35)*on*(part==1?1.7:1.);
  }
  // It goes out along the leaves: only their ribs and ends carry it on, over the rest of the stage too.
- if(b>=10.4&&!S.stem){float r=length(S.rel),f=-.1+1.75*go,d=f-r;c+=(gold*bell(d,.05)*(.3+.7*fine)+red*comet2(d,.35)*(bell(S.side,3.)+.35*fine*fine))*1.1*(1.-smoothstep(.75,1.,go))*smoothstep(0.,.06,go);}
+ if(b>=10.4&&!S.stem){float r=length(S.rel),f=-.1+1.75*go,d=f-r;c+=(gold*bell(d,.06)*(.3+.7*fine)+red*comet2(d,.35)*(bell(S.side,5.)+.40*fine*fine))*1.2*(1.-smoothstep(.75,1.,go))*smoothstep(0.,.06,go);}
  return c;
 }
 vec3 taleNerve(Surf S){
- vec3 c=vec3(0),V=vec3(.52,.10,1.),W=vec3(.93,.84,1.);if(S.stem)return c;float along=S.u*S.len,fine=comb(S),pack=S.more.w,f1=floor(pack)/64.,f2=fract(pack);
+ vec3 c=vec3(0),V=vec3(.50,.08,1.),W=vec3(.93,.84,1.);if(S.stem)return c;float along=S.u*S.len,fine=comb(S),pack=S.more.w,f1=floor(pack)/64.,f2=fract(pack),many=max(1.,S.many),nth=floor(S.turn*(many-1.)+.5),tw=floor(ear[0].z*2.);
+ // It never runs straight: a bend every few pixels, and another one with every half beat.
+ float cell=along/30.,j0=dice(int(floor(cell)),int(tw),int(S.id))-.5,j1=dice(int(floor(cell))+1,int(tw),int(S.id))-.5,x=S.side-mix(j0,j1,fract(cell))*min(30.,S.wide*.6)*smoothstep(0.,.1,S.u),in_=1.-smoothstep(.75,1.,abs(S.side)/max(12.,S.wide));
  for(int k=0;k<2;k++){
-  float rib=(k==0?S.act.y:S.act.w)-1.,t=k==0?S.act.z:S.more.x,node=k==0?f1:f2;if(rib<0.||abs(S.id-rib)>.5||t<0.||t>3.6)continue;
-  float a=1.-smoothstep(1.9,3.4,t),front=t<.8?node*smoothstep(0.,.8,t):t<1.05?node:node+(1.05-node)*smoothstep(1.05,1.75,t),tw=floor(ear[0].z*2.);
-  // It never runs straight: a bend every few pixels, and another one with every half beat.
-  float cell=along/26.,j0=dice(int(floor(cell)),int(tw),k)-.5,j1=dice(int(floor(cell))+1,int(tw),k)-.5,jag=mix(j0,j1,fract(cell))*min(20.,S.wide*.5)*smoothstep(0.,.1,S.u),x=S.side-jag,lit=step(S.u,front);
-  c+=lit*a*(V*(bell(x,9.)*1.0+bell(x,26.)*.28*fine)+W*bell(x,2.8)*(.7+.9*exp(-2.*t)));
-  c+=W*bell(S.u-front,.03)*bell(x,10.)*1.9*a*step(t,1.9);
-  float knot=smoothstep(.65,.85,t)*a;c+=(V*bell(length(vec2((S.u-node)*S.len,S.side)),34.)*.9+W*bell(length(vec2((S.u-node)*S.len,S.side)),12.)*1.4)*knot*(t<1.05?1.:.5);
+  float rib=(k==0?S.act.y:S.act.w)-1.,t=k==0?S.act.z:S.act.z-.5,node=k==0?f1:f2;if(rib<0.||t<0.||t>4.2)continue;
+  if(abs(S.id-rib)>.5){
+   // The charge jumps from the knot to the ribs beside it, one after the other, and runs both ways along them: a crown of branches.
+   float at=floor((k==0?floor(S.more.x)/63.:fract(S.more.x)/.98)*(many-1.)+.5),d=abs(nth-at);d=min(d,many-d);if(d<.5||d>2.5)continue;
+   float q=t-.72-.26*d,a=smoothstep(0.,.08,q)*(1.-smoothstep(1.,2.2,q))*(d<1.5?.95:.60);if(a<=0.)continue;
+   float out_=node+(1.05-node)*smoothstep(0.,.75,q),back=node*(1.-smoothstep(0.,.5,q)),lit=step(S.u,out_)*step(back,S.u);
+   c+=lit*a*(V*(bell(x,11.)+.55*bell(S.side,S.wide*.55)*fine*fine)+W*bell(x,3.)*.75)+a*(W*bell(S.u-out_,.03)+V*bell(S.u-node,.05)*fine)*bell(x,16.)*step(q,.9);
+   continue;
+  }
+  float a=1.-smoothstep(2.1,3.55,t),front=t<.8?node*smoothstep(0.,.8,t):t<1.05?node:node+(1.05-node)*smoothstep(1.05,1.75,t);
+  c+=step(S.u,front)*a*(V*(bell(x,14.)*1.15+.60*bell(S.side,S.wide*.6)*fine*fine)+W*bell(x,4.4)*(.8+.9*exp(-2.*t)));
+  c+=W*bell(S.u-front,.035)*bell(x,15.)*1.9*a*step(t,1.9);
+  float knot=smoothstep(.65,.85,t)*a,far=length(vec2((S.u-node)*S.len,S.side));c+=(V*bell(far,52.)*1.1+W*bell(far,17.)*1.5)*knot*(t<1.05?1.:.5);
   // The fork: two ways out along the leaflets.
-  float q=along-node*S.len,run_=(t-1.05)*S.len*.55;if(q>0.&&t>1.05){float br=abs(abs(S.side)-.55*q-4.*(j0+.5));c+=(V*bell(br,7.)+W*bell(br,2.2)*.7)*step(q,run_)*a*(1.-smoothstep(.75,1.,abs(S.side)/max(12.,S.wide)));}
+  float q=along-node*S.len,run_=(t-1.05)*S.len*.55;if(q>0.&&t>1.05){float br=abs(abs(S.side)-.55*q-5.*(j0+.5));c+=(V*bell(br,10.)+W*bell(br,3.2)*.8)*step(q,run_)*a*in_;}
  }
- float e=S.more.y-1.,t=S.more.z;if(e>=0.&&abs(S.id-e)<.5&&t>0.&&t<2.2){float a=1.-smoothstep(1.1,2.,t),f=1.-.95*smoothstep(.15,1.2,t);c+=V*.8*(bell(S.side,8.)*step(f,S.u)*a+bell(length(vec2((S.u-1.)*S.len,S.side)),46.)*(1.-smoothstep(.2,1.3,t))*(.5+.5*fine)*1.5)+W*bell(S.u-f,.03)*bell(S.side,8.)*a;}
+ float e=S.more.y-1.,t=S.more.z;if(e>=0.&&abs(S.id-e)<.5&&t>0.&&t<2.2){float a=1.-smoothstep(1.1,2.,t),f=1.-.95*smoothstep(.15,1.2,t);c+=V*(bell(S.side,12.)*step(f,S.u)*a+bell(length(vec2((S.u-1.)*S.len,S.side)),60.)*(1.-smoothstep(.2,1.3,t))*(.5+.5*fine)*1.5)+W*bell(S.u-f,.03)*bell(S.side,12.)*a;}
  return c;
 }
 vec3 taleSea(Surf S){
- if(S.stem)return vec3(0);float t=S.act.y,near=S.act.z,fine=comb(S),isle=bell(cycleDist(S.turn-S.act.w),.17);if(isle<.02)return vec3(0);vec3 c=vec3(0);
- // Plankton on the shadow side of a leaf: every dot has its cell, drifts through it, and glows when it likes. Bass draws them to one line.
- float along=S.u*S.len,shade=smoothstep(-.12,.14,S.side/max(12.,S.wide));
- for(int j=0;j<3;j++){
-  float J=float(j),size=26.+12.*J,q=(along-t*(2.2+1.1*J))/size,lane=S.side/size;vec2 cell=vec2(floor(q),floor(lane));int a=int(cell.x)+97*j,b=int(cell.y)+31*int(S.id+.5);
-  if(dice(a,b,3)>.72)continue;vec2 at=vec2(.25+.5*dice(a,b,5),.25+.5*dice(a,b,7))+.14*vec2(sin(t*.7+6.*dice(a,b,9)),cos(t*.55+6.*dice(a,b,11)));at.y=mix(at.y,.5,near*.8);
-  float d=length((vec2(fract(q),fract(lane))-at)*size),glow=pow(.5+.5*sin(t*.8+6.283*dice(a,b,13)),2.),white=step(.75,dice(a,b,15));
-  c+=(mix(vec3(.02,.85,.72),vec3(.55,1.,.92),white)*bell(d,3.2+2.6*dice(a,b,17))*1.7+vec3(.01,.38,.42)*bell(d,13.)*.55)*(.18+.82*glow);
+ if(S.stem)return vec3(0);float t=S.act.y,near=S.act.z,fine=comb(S),isle=bell(cycleDist(S.turn-S.act.w),.33);if(isle<.02)return vec3(0);vec3 c=vec3(0);
+ // Plankton: pearls in a cyan glow, that drift along the leaf in clusters with dark water between them. Bass draws them to one line.
+ float along=S.u*S.len,x=S.side/max(12.,S.wide),shade=smoothstep(-.75,.05,x)*(1.-smoothstep(.85,1.1,x)),place=(along-t*4.5)/190.+S.id*.37,swarm=smoothstep(-.55,.45,sin(6.283*place)+.45*sin(t*.35+S.id));
+ for(int j=0;j<2;j++){
+  float J=float(j),size=42.+30.*J,q=(along-t*(3.2+1.6*J))/size,lane=S.side/size+.5*J;vec2 cell=vec2(floor(q),floor(lane)),f=vec2(fract(q),fract(lane));int a=int(cell.x)+97*j,b=int(cell.y)+31*int(S.id+.5);
+  if(dice(a,b,3)>.80)continue;vec2 at=vec2(.36+.28*dice(a,b,5),.36+.28*dice(a,b,7))+.10*vec2(sin(t*.7+6.*dice(a,b,9)),cos(t*.55+6.*dice(a,b,11)));at.y=mix(at.y,.5,near*.8);
+  // A dot ends inside its cell, so that none is cut.
+  vec2 rim=smoothstep(vec2(0.),vec2(.14),min(f,1.-f));float d=length((f-at)*size),R=size*(.19+.11*dice(a,b,17)),glow=pow(.5+.5*sin(t*.8+6.283*dice(a,b,13)),2.);
+  c+=(vec3(.01,.78,.92)*bell(d,R)*1.35+vec3(.0,.30,.46)*bell(d,R*1.9)*.5*fine+vec3(1.,.95,.88)*bell(d,R*.42)*2.1)*(.30+.70*glow)*rim.x*rim.y;
  }
- c+=vec3(.0,.16,.20)*fine*fine*(.25+.35*near*bell(S.side-S.wide*.38,S.wide*.25));
- return c*isle*shade*smoothstep(.02,.14,S.u)*1.25;
+ c+=vec3(.0,.20,.30)*fine*fine*(.35+.5*near);
+ return c*swarm*isle*shade*smoothstep(.02,.14,S.u)*1.45;
 }
 vec3 taleArms(Surf S){
- if(S.stem)return vec3(0);float u=S.act.y,fine=comb(S),many=max(1.,S.many),nth=floor(S.turn*(many-1.)+.5),k=mod(nth-S.act.z+4.*many,many);if(k>2.5)return vec3(0);
- float v=u-.5*k,a=smoothstep(0.,.25,v)*(1.-smoothstep(2.2,2.9,v));if(a<=0.)return vec3(0);
- float bend=S.wide*.60*S.act.w*sin((S.u*1.6-v*.9)*3.14159)*sin(clamp(S.u,0.,1.)*3.14159),x=S.side-bend,w=max(7.,S.wide*.26)*mix(1.15,.45,S.u),reach=step(S.u,smoothstep(0.,.9,v)*1.1);
- vec3 c=(vec3(.01,.52,.34)*bell(x,w)*(.45+.55*fine)+vec3(.30,1.,.72)*bell(x-w*.35,w*.22)*.7+vec3(0.,.20,.16)*bell(x,w*2.2)*fine)*reach;
- // Ovals of light squeeze through: the arm is thicker where one is.
- float head=smoothstep(0.,1.9,v)*1.2;for(int j=0;j<4;j++){float at=head-.14*float(j),y=(S.u-at)*S.len;if(at<.02)continue;float o=length(vec2(y/(w*1.9),x/(w*1.12)));c+=(vec3(.80,1.,.90)*(1.-smoothstep(.55,.95,o))*1.5+vec3(.10,1.,.60)*bell(o-1.,.16)*.8)*(1.-.2*float(j));}
- return c*a;
+ if(S.stem)return vec3(0);float u=S.act.y,fine=comb(S),many=max(1.,S.many),nth=floor(S.turn*(many-1.)+.5),k=mod(nth-S.act.z+4.*many,many),gap=many>8.5?2.:1.;if(k>2.5*gap||mod(k,gap)>.5)return vec3(0);k/=gap;
+ float v=u-.35*k,a=smoothstep(0.,.25,v)*(1.-smoothstep(2.4,3.1,v));if(a<=0.)return vec3(0);
+ // It leaves the middle thick, winds from one edge of its leaf to the other, and curls more and more towards a thin end.
+ float s=clamp(S.u,0.,1.),bend=S.wide*.55*S.act.w*sin((1.1*s+1.5*s*s-v*.75)*3.14159+k)*smoothstep(0.,.25,s),w=max(11.,S.wide*.40)*mix(1.15,.34,s*s),x=(S.side-bend)/w,end=smoothstep(0.,1.,v)*1.12,reach=smoothstep(end,end-.05,S.u);
+ float body=1.-smoothstep(.78,1.,abs(x)),round_=sqrt(max(0.,1.-x*x));
+ vec3 c=(vec3(.00,.50,.17)*body*(.30+.70*round_)*(.6+.4*fine)+vec3(.10,1.,.42)*bell(x-.52,.20)*.9*body+vec3(.0,.55,.26)*bell(abs(x)-1.,.16)*.9)*reach;
+ // Suckers in a row on its inner side.
+ float q=S.u*S.len/(w*.95+3.),f=(fract(q)-.5)*2.,o=length(vec2(f,(x+.42)*2.6));c+=vec3(.55,1.,.62)*bell(o-.55,.20)*body*reach*.55;
+ // Pulses of light squeeze through.
+ float head=smoothstep(0.,1.9,v)*1.3;for(int j=0;j<3;j++){float d=S.u-head+.24*float(j);c+=(vec3(.10,1.,.50)*body*(.4+.6*round_)+vec3(.85,1.,.88)*bell(x,.45)*.8)*bell(d,.055)*(1.-.25*float(j))*reach*1.2;}
+ return c*a*1.15;
 }
 vec3 taleSilver(Surf S){
  if(S.stem)return vec3(0);float b=S.act.y,many=max(1.,S.many),nth=floor(S.turn*(many-1.)+.5),fine=comb(S),w=max(12.,S.wide),ends=smoothstep(.02,.16,S.u)*smoothstep(1.02,.82,S.u);vec3 c=vec3(0);
- float off=w*.36*S.act.z*sin(S.u*5.2-b*.55+nth)*(.55+.45*sin(b*.39+nth))*ends;
+ float off=w*.30*S.act.z*sin(S.u*5.2-b*.55+nth)*(.55+.45*sin(b*.39+nth))*ends;
  if(mod(nth+S.act.w,3.)<.5){
   // A strand that swells and thins as it flows: bright along its upper side, dark where the horizon would be, and grey below. Two lights run down it, one slower than the other.
-  float thick=w*(.40+.13*sin(S.u*8.-b*.9+nth)+.08*sin(S.u*15.-b*1.7))*ends,n=(S.side-off)/max(1.,thick),in_=smoothstep(1.,.78,abs(n));
+  float thick=w*(.60+.17*sin(S.u*8.-b*.9+nth)+.08*sin(S.u*15.-b*1.7))*ends,n=(S.side-off)/max(1.,thick),in_=smoothstep(1.,.78,abs(n));
   float metal=.16+.95*bell(n+.46,.20)+.42*bell(n-.50,.26)-.14*bell(n-.02,.16),run_=0.;
-  for(int j=0;j<2;j++){float J=float(j),at=fract((b*(j==0?.105:.068)+J*.5+nth*.21)/1.3)*1.3-.15,d=S.u-at;run_+=exp(-pow(abs(d)/(d<0.?.24:.07),2.));}
-  c+=(vec3(.42,.55,.70)*max(0.,metal)*(.30+1.25*run_)+vec3(1.)*bell(n+.46,.13)*run_*1.2)*in_*(.72+.28*fine);
+  for(int j=0;j<2;j++){float J=float(j),at=fract((b*(j==0?.15:.10)+J*.5+nth*.21)/1.3)*1.3-.15,d=S.u-at+.05*n;run_+=exp(-pow(abs(d)/(d<0.?.22:.06),2.));}
+  c+=(vec3(.26,.47,.86)*max(0.,metal)*(.42+1.15*run_)+vec3(.80,.92,1.)*(bell(n+.46,.15)*(.30+1.5*run_)+.55*run_*bell(n,.75)))*in_*(.72+.28*fine);
  }
  // The drop: it stretches towards the tip, tears off, and is gone.
  float t=S.more.x;if(t>0.&&t<5.&&S.more.y>.5&&abs(S.id-S.more.y+1.)<.5){

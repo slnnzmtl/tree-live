@@ -14,7 +14,7 @@ function voiceLook(bound,g){
  const ways=new Map,{look,info,permit}=g;
  for(let y=2;y<1080;y+=5)for(let x=2;x<1920;x+=5){
   const i=1920*y+x;if(!permit[i])continue;const r=look[4*i],w=(r&255)-1,s=(r>>8)-1,o=bound.light[s]??-1;if(w<0||o<0)continue;
-  const u=look[4*i+1]/65535*1.5-.25,k=w+256*o,q=ways.get(k)??{w,o,kind:info[8*w],n:0,far:-1,tip:[x,y],at:Array.from({length:9},()=>[0,0,0])};q.n++;if(Math.abs(look[4*i+2]-32768)<288&&u>-.06&&u<1.06){const c=q.at[Math.round(8*u)];c[0]+=x;c[1]+=y;c[2]++}if(u>q.far){q.far=u;q.tip=[x,y]}ways.set(k,q)
+  const u=look[4*i+1]/65535*1.5-.25,k=w+256*o,q=ways.get(k)??{w,o,kind:info[8*w],turn:info[8*w+4],n:0,far:-1,tip:[x,y],at:Array.from({length:9},()=>[0,0,0])};q.n++;if(Math.abs(look[4*i+2]-32768)<288&&u>-.06&&u<1.06){const c=q.at[Math.round(8*u)];c[0]+=x;c[1]+=y;c[2]++}if(u>q.far){q.far=u;q.tip=[x,y]}ways.set(k,q)
  }
  // The way along each rib, nine points from its root to its tip; a point nobody saw lies between the ones beside it.
  for(const q of ways.values()){const has=q.at.map((c,i)=>c[2]?i:-1).filter(i=>i>=0);q.path=has.length<2?null:q.at.map((c,i)=>{if(c[2])return [c[0]/c[2],c[1]/c[2]];const a=has.filter(j=>j<i).at(-1)??has[0],b=has.find(j=>j>i&&j!==a)??has.at(-1),p=j=>[q.at[j][0]/q.at[j][2],q.at[j][1]/q.at[j][2]],k=a===b?0:Math.max(0,Math.min(1,(i-a)/(b-a)));return p(a).map((v,n)=>v+(p(b)[n]-v)*k)});delete q.at}

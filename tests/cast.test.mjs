@@ -8,7 +8,7 @@ import { SOURCES, draw, groveAtlas, openPage } from "./tools.mjs";
 
 const read = (f) => fs.readFileSync(path.join(SOURCES, f), "utf8");
 const S = new Function(["paths.js", "lists.js", "palm/cues.js", "objects/table.js", "palm/grove.js", "project.js", "frame.gen.js", "creature-sim.js", "creature-mesh.js", "creature-art.js", "creature-draw.js", "objects/score.js", "objects/voice.js", "objects/tales.js", "objects/wow.js", "objects/cast.js"].map(read).join("\n") +
-  ";return {newCanopy,canopySeat,canopyStep,canopySolo,canopyFocus,canopyNumbers,canopyShow0,newCast,castSeat,castStep,castPack,creatureHolds,resolveObjects,suggestObjects,PALM_NUMBERS,PALM_SEAT,FRAME_SIZE,CAST_HEAD}")();
+  ";return {TALE,taleNow,canopyPick,newCanopy,canopySeat,canopyStep,canopySolo,canopyFocus,canopyNumbers,canopyShow0,newCast,castSeat,castStep,castPack,creatureHolds,resolveObjects,suggestObjects,PALM_NUMBERS,PALM_SEAT,FRAME_SIZE,CAST_HEAD}")();
 const mask = groveMask(), plain = groveTable(mask), base = groveAtlas(mask, plain), g = base.grove, table = S.suggestObjects(mask, plain, g);
 table.palms.find((p) => p.id === "ec").canopy.rig = "spirit";
 const map = { ...base, table }, bound = S.resolveObjects(mask, table, g), holds = S.creatureHolds(mask, map);
@@ -116,4 +116,16 @@ test("a creature blinks as often as its palm says, and as ever when it says noth
   };
   const [plain, usual, often, seldom] = [count(), count(100), count(300), count(25)];
   assert.equal(plain, usual); assert.ok(seldom > 0 && seldom * 2.5 < usual && usual * 2 < often, `${[plain, usual, often, seldom]}`);
+});
+
+test("in a story without eyes of its own the creatures go, and come back with the next effect or by Focus; where eyes act they are dim until it is their turn", () => {
+  const T = S.TALE, step = (C, K, o, beats) => { for (let i = 0; i < beats * 24; i++) { C.at = (C.at ?? 0) + 1 / 24; S.canopyStep(C, o, { db: 1 / 24, dt: 1 / 60, kick: .5, high: .2, energy: 1, rest: 0, quiet: false, confirmed: false, coming: 0, held: false, at: C.at, bass: .5, heard: true, mood: "groove", tension: 0 }); S.castStep(K, C, o, 1 / 60, true); } return K.actors.map((a) => a.opacity); };
+  const begin = (id) => { const C = S.newCanopy(), K = S.newCast(), o = { ...S.canopyShow0(), cast: "all" }; S.canopySeat(C, bound); S.castSeat(K, C, bound, g.look, holds); S.canopyPick(C, 6); step(C, K, o, 8); S.canopyPick(C, id); return [C, K, o]; };
+  for (const id of [T.nerve, T.sea, T.arms, T.silver, T.shift, T.rain, T.sign]) {
+    const [C, K, o] = begin(id), early = step(C, K, o, .5), gone = step(C, K, o, 7.5); assert.ok(early.every((v) => v > .3), `${id} smoothly: ${early}`); assert.ok(gone.every((v) => v < .02), `${id}: ${gone}`); assert.equal(o.cast, "all");
+    S.canopyFocus(C); assert.ok(step(C, K, o, 6).every((v) => v > .6), `${id} by Focus`); assert.ok(step(C, K, o, 14).every((v) => v < .05), `${id} after it`);
+    S.canopyPick(C, 6); assert.ok(step(C, K, o, 8).every((v) => v > .95), `${id} back`);
+  }
+  const [C, K, o] = begin(T.hunt); let wait = 0; for (let i = 0; i < 40 * 8; i++) { const l = step(C, K, o, 1 / 8), { b } = S.taleNow(C.voice, T.hunt); if (C.fx.fade < 1 || C.beat < 14) continue; if (b > 4 && b < 11.5) wait = Math.max(wait, ...l); } assert.ok(wait < .36, `they wait: ${wait}`);
+  const [D, L, p] = begin(T.gods); assert.ok(step(D, L, p, 12).every((v) => v < .3), "the gods"); const [E, M, q] = begin(T.mind); let gold = 0; for (let i = 0; i < 160; i++) { step(E, M, q, 1 / 8); gold = Math.max(gold, ...M.actors.map((a) => a.tint ?? 0)); } assert.ok(gold > .7, `gold: ${gold}`);
 });
