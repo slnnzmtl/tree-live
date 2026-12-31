@@ -139,3 +139,12 @@ test("in The Hunt the eye that catches opens wide and bright just before, while 
   play(C, show(), 30, 150, undefined, () => { const { b } = S.taleNow(C.voice, T.hunt); if (b < 12.5 || b > 12.9) return; seen++; const l = eyes(); most = Math.max(most, Math.max(...l.map((e) => e.light))); others = Math.max(others, l.map((e) => e.light).sort((x, y) => y - x)[1]); });
   assert.ok(seen && most > .95 && others < .3, `${most} ${others}`); S.canopyFocus(C); play(C, show(), 3); assert.ok(eyes().every((e) => e.light > .95));
 });
+
+test("the crown that leads is brighter than the ones that wait, which have some light in every story of the leaves, on the trunks too", () => {
+  const W = 480, H = 270, at = (i) => (4 * (H - 1 - Math.floor(i / W)) + 1) * 1920 + 4 * (i % W) + 1, list = [[T.nerve, 2.2], [T.sea, 5.5], [T.arms, 1.6], [T.silver, 5], [T.sign, 9]], frames = [], crews = [];
+  for (const [id, b] of list) { const C = start(id); play(C, show(), b + .02); frames.push(frame(C)); crews.push(C); }
+  const { pictures } = draw(map, frames, W); list.forEach(([id], k) => {
+    const C = crews[k], n = real.objects.map(() => [0, 0]); let stem = 0; for (let i = 0; i < W * H; i++) { const s = (g.look[4 * at(i)] >> 8) - 1, way = (g.look[4 * at(i)] & 255) - 1, o = s < 0 ? -1 : real.light[s], v = light(pictures[k], i); if (o < 0) continue; n[o][0] += v; n[o][1]++; if (way >= 0 && g.info[8 * way] === 0) stem += v; }
+    const l = C.stage.filter((o) => o.crown).map((o) => n[o.i][0] / Math.max(1, n[o.i][1])).sort((x, y) => y - x), name = S.canopyEffects[id]; assert.ok(l[0] > 1.15 * l.at(-1), `${name}: one stands out: ${l}`); assert.ok(l.at(-1) > 1.5, `${name}: the rest are not black: ${l}`); assert.ok(stem > 0, `${name}: the trunks`);
+  });
+});

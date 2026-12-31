@@ -155,7 +155,7 @@ void main(){
  if(creD.w!=0.)c.rgb=bturn(c.rgb,creD.w);
 #ifdef OWNED
  // In a story that all of them play together they turn to gold; only on a crown, elsewhere show.x is another thing.
- if(creD.z>.5)c.rgb=mix(c.rgb,vec3(1.35,.80,.16)*dot(c.rgb,vec3(.3,.5,.2)),show.x);
+ if(creD.z>.5)c.rgb=mix(c.rgb,vec3(1.75,1.08,.26)*dot(c.rgb,vec3(.3,.5,.2)),show.x);
 #endif
  if(c.a>0.)frag=vec4(min(max(c.rgb/c.a,vec3(0.))*creD.x*vig,vec3(1.))*show.w,1.)*c.a*on;
  frag+=under*(1.-frag.a);

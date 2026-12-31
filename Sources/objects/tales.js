@@ -63,8 +63,9 @@ function taleWaker(C,crew){
  *  mind    act: 1, beat, how bright the leaves breathe, how far the lids are shut. more: how far all are one; −; slit; sits
  *  sign    act: how much, beat, which signs, 0 for the one that writes, 1 for the echo, 2 for the rest. more: 1 with a trunk
  *  nerve   act: how much, a rib, how old its discharge is, another rib, half a beat later. more: where the two are around the middle, the rib of an echo, how old, where the two fork
- *  sea     act: how much, beat, how far bass gathers the dots, which leaves. arms   act: how much, beat of its bar, the first leaf, how far bass bends it
- *  silver  act: how much, beat, how far bass bends it, which leaves. more: how old the drop is, its rib
+ *  sea     act: how much, beat, how far bass gathers the dots, which leaves. more: how bright those are, how bright the water is
+ *  arms    act: how much, beat of its bar, the first leaf, how far bass bends it. more: how bright the arms are, 1 on the crown that has them and less on the one that comes next, how bright the threads, beat
+ *  silver  act: how much, beat, how far bass bends it, which leaves. more: how old the drop is, its rib, how far it has the broad ribbons, how bright the lines between them are
  *  shift   act: how much, how old. rain   act: how much, the clock of the drops, how many, 1 when they run back. gods   act: how much, beat, breath. more: −, −, slit, sits
  */
 function taleBlock(id,C,stage){
@@ -76,24 +77,24 @@ function taleBlock(id,C,stage){
  }else if(id===TALE.mind){
   const blink=taleBlink(b),one=taleWave(6.6,8,12.6,13.4,b),dim=ease(0,1.4,b)*(1-ease(14.4,15.8,b)),breath=.5-.5*Math.cos(2*Math.PI*(b-6)/4);all.forEach((o,k)=>{const lone=.5+.5*Math.sin(2*Math.PI*c/(5+o.i%4)+1.9*o.i);put(o,[on*dim,b,canopyMix(.28*lone,.25+.75*breath,one)*(1-.92*blink),blink,one,0,.16*(1-blink),sits(o)])})
  }else if(id===TALE.sign){
-  for(const o of all)put(o,o===lead?[on,b,turn,0,+o.stem]:o===reply?[.45*on,b-.5,turn,1,+o.stem]:[.8*ease(8,8.1,b)*on,b,turn,2,0])
+  for(const o of all)put(o,o===lead?[on,b,turn,0,+o.stem]:o===reply?[.62*on,b-.5,turn,1,+o.stem]:[.36*on,b,turn,2,+o.stem])
  }else if(id===TALE.nerve){
   // Where the two strongest of the high tones were in the bar, the light forks.
   const forks=[...V.accents.length?V.accents:V.was].sort((p,q)=>p[0]-q[0]).map(([p])=>.28+.5*Math.min(1,p/4)),f=[forks[0]??.42,forks[1]??.68],pack=Math.floor(f[0]*64)+Math.min(.99,f[1]);
   const shot=(o,to,t,k)=>{const x=taleRib(o,to,k),y=taleRib(o,null,k+1,x);return [1,code(x),t,code(y),Math.floor(63*(x?.turn??0))+.98*(y?.turn??0)]},echo=(o,from,t)=>{const r=taleRib(o,from,turn+2);return [code(r),t]};
-  const mine=new Map(all.map(o=>[o,{s:[0,0,99,0,0],e:[0,99]}]));if(b<4||reply!==lead)mine.get(lead).s=shot(lead,reply,b,turn);if(b>=4)mine.get(reply).s=shot(reply,third,b-4,turn+1);
+  const mine=new Map(all.map(o=>[o,{s:[0,0,b,0,0],e:[0,99]}]));if(b<4||reply!==lead)mine.get(lead).s=shot(lead,reply,b,turn);if(b>=4)mine.get(reply).s=shot(reply,third,b-4,turn+1);
   if(reply!==lead&&b<4)mine.get(reply).e=echo(reply,lead,b-2.1);if(third!==reply)if(b>=4&&third!==lead)mine.get(third).e=echo(third,reply,b-6.1);
-  for(const [o,{s,e}] of mine)put(o,[s[0]||e[0]?on:0,s[1],s[2],s[3],s[4],e[0],e[1],pack])
+  for(const [o,{s,e}] of mine)put(o,[(crew.includes(o)?1:.7)*on,s[1],s[2],s[3],s[4],e[0],e[1],pack])
  }else if(id===TALE.sea){
-  [lead,reply,third].forEach((o,n)=>{const u=((b-n*32/3)%32+32)%32,a=taleWave(0,2.2,8.2,10.5,u);if(a>0)put(o,[a*on,c,bass*(1-V.sparse),taleDice(turn*3+n,5)])})
+  const l=[lead,reply,third],much=taleWave(.4,4,27,31,b);for(const o of all){let a=0,leaf=0;l.forEach((q,n)=>{const u=((b-n*32/3)%32+32)%32,v=taleWave(0,2.2,8.2,10.5,u);if(q===o&&v>a){a=v;leaf=taleDice(turn*3+n,5)}});put(o,[on,c,bass*(1-V.sparse),leaf,a,much*(crew.includes(o)?1:.75)])}
  }else if(id===TALE.arms){
-  const k=Math.floor(Math.max(0,b)/4),o=[lead,reply,third,reply][k];put(o,[on,b%4,Math.floor(taleDice(turn*4+k,7)*20),.7+.5*bass])
+  const k=Math.floor(Math.max(0,b)/4),o=[lead,reply,third,reply][k],next=[reply,third,reply,lead][k],now=b%4,echo=next===o?0:.5*(1-ease(3.4,3.9,now));for(const q of all)put(q,[on,q===next&&echo?now-.5:now,Math.floor(taleDice(turn*4+k+7*(q!==o),7)*20),.7+.5*bass,q===o?1:q===next?echo:0,taleWave(.2,2,13.6,15.4,b)*(crew.includes(q)?1:.75),b])
  }else if(id===TALE.silver){
-  const mid=third,edge=ease(0,.6,b)*(1-ease(15,15.8,b));for(const o of new Set([lead,reply,mid]))put(o,[(o===mid&&o!==lead&&o!==reply?ease(7.6,8.4,b):1)*edge*on,c,.5+.9*bass,(turn+o.i)%3,o===mid?b-8.5:-1,code(taleRib(mid,null,turn+1)),0,0])
- }else if(id===TALE.shift){for(const o of all){const late=o===lead?0:o===reply?2:o===third?2.5:9,t=b-late;put(o,[t<0||t>5.2?0:(o===lead?1:.8)*on,t])}}
+  const mid=third,edge=ease(0,.6,b)*(1-ease(15,15.8,b));for(const o of all)put(o,[edge*on,c,.5+.9*bass,(turn+o.i)%3,o===mid?b-8.5:-1,code(taleRib(mid,null,turn+1)),o===lead?1:o===reply?.55:o===mid?ease(7.6,8.4,b):0,o===lead||!crew.includes(o)?.7:.55])
+ }else if(id===TALE.shift){for(const o of all){const late=o===lead?0:o===reply?2:o===third?2.5:1+1.5*taleDice(o.i,3),t=b-late;put(o,[t<0||t>5.2?0:(o===lead?1:crew.includes(o)?.8:.5)*on,t])}}
  else if(id===TALE.rain){
   const R=V.rain,back=R.back===pass&&b>=10?taleWave(10,10.1,11.9,12,b):0,m=c-R.lost-(R.back===pass&&b>=10?2*(b-10):0);
-  for(const o of all)put(o,[(crew.includes(o)?1:.6)*on*ease(0,1,b)*(1-ease(14.8,15.8,b)),m,.35+.65*Math.min(1,C.fx.high*1.6),back])
+  for(const o of all)put(o,[(crew.includes(o)?1:.6)*on*ease(0,1,b)*(1-ease(14.8,15.8,b)),m,.5+.5*Math.min(1,C.fx.high*1.6),back])
  }else if(id===TALE.gods){
   const w=taleWaker(C,crew);for(const o of all)put(o,[(crew.includes(o)?1:.6)*on,c,.5+.5*Math.sin(2*Math.PI*c/[6.4,8,10.7,9.1,7.1][o.i%5]+o.i),0,0,0,o===w.o?.3*w.open:.004,sits(o)])
  }
@@ -109,8 +110,8 @@ function taleEye(C,n,id,g){
  if(id===TALE.hunt){const h=taleHunt(C,crew);const mine=h.catcher.i===n.i;if(b<0)return {...none,light:dim(.26)};return {...none,light:dim(mine?.26+.74*taleWave(11.4,12.5,14.8,15.8,b):.26),lid:mix(h.catcher.i===n.i?1-taleWave(12.95,13.08,15,15.7,b):1),gaze:h.ring>=0?[h.catcher.x,h.catcher.y]:[h.x,h.y]}}
  if(id===TALE.mind){
   const l=[...C.nodes].filter(q=>q.anchor).sort((p,q)=>p.anchor.x-q.anchor.x),k=Math.max(0,l.findIndex(q=>q.i===n.i)),j=taleJoin(b,k,l.length),way=n.i*2.4+1.3*Math.floor(Math.max(0,b)/3);
-  return {...none,light:dim(.26+.46*j),gold:g*j,lid:mix(1-taleBlink(b)),gaze:[canopyMix(x+600*Math.cos(way),960,j),canopyMix(y-150+300*Math.sin(way),1100,j)]}
+  return {...none,light:dim(.26+.60*j),gold:g*j,lid:mix(1-taleBlink(b)),gaze:[canopyMix(x+600*Math.cos(way),960,j),canopyMix(y-150+300*Math.sin(way),1100,j)]}
  }
- if(id===TALE.gods){const w=taleWaker(C,crew),me=w.o?.i===n.i;return {...none,lid:mix(me?Math.max(.02,w.open):.02),light:dim(me?.18+.7*w.open:.18),gaze:me?[w.to.x,w.to.y]:[x,y+400]}}
+ if(id===TALE.gods){const w=taleWaker(C,crew),me=w.o?.i===n.i;return {...none,lid:mix(me?Math.max(.02,w.open):.02),light:dim(me?.12+.8*w.open:.12),gaze:me?[w.to.x,w.to.y]:[x,y+400]}}
  return none
 }
