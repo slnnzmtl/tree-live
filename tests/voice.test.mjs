@@ -163,3 +163,11 @@ test("in the renderer of the app every one of them draws, moves, and lights noth
     if (k % 3) { let d = 0; const q = pictures[k - 1]; for (let i = 0; i < p.length; i += 4) d += Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]); assert.ok(d > 20000, `${names[k]} stands still: ${d}`); }
   });
 });
+
+test("a crown that the map calls small never leads, however much of it is seen; it answers beside the crown next to it", () => {
+  const o = (i, x, small, area) => ({ i, x, y: 500, size: 300, zone: Math.floor(x / 640), small, area, crown: true, stem: false, ribs: [{ tip: [x, 200] }, { tip: [x, 800] }], low: -1 });
+  const stage = [o(0, 180, true, 130), o(1, 520, false, 330), o(2, 860, false, 215), o(3, 1320, true, 90), o(4, 1600, false, 166)], ids = (solo) => S.voiceCrew(stage, solo).map((q) => q.i);
+  assert.deepEqual(ids(-1), [1, 2, 4]); assert.deepEqual(ids(0), [1]); assert.deepEqual(ids(2), [4]);
+  assert.deepEqual(S.voiceCrew(stage.map((q) => ({ ...q, small: true }))).map((q) => q.i), [0, 1, 2, 4], "where all are small the large ones lead");
+  assert.deepEqual(S.voiceCrew([{ ...stage[1], area: 20 }, stage[2]]).map((q) => q.i), [2], "one that is hardly seen does not lead either");
+});

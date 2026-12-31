@@ -167,3 +167,15 @@ test("the page: the bar, a pause, Blackout, Master, a rehearsal for the console 
   await page.reload(); assert.equal(await page.eval("nye.armed"), false);
   assert.deepEqual(page.errors, []);
 });
+
+test("the vein that leads back into the show climbs a trunk and goes on in the very crown that trunk carries, not in a small one between them", () => {
+  // Six palms: two stems of the left crown, the crowns left, middle and right, and a small one behind, whose place in the row is the middle.
+  const info = new Float32Array(8 * 255), ways = [[1, 0, 500], [1, 1, 620], [0, 2, 300], [0, 3, 300], [0, 4, 200], [0, 5, 300], [1, 5, 480]];
+  ways.forEach((w, i) => info.set(w, 8 * i)); const stems = new Set([0, 1, 6]); for (let i = 0; i < ways.length; i++) info[8 * i] = stems.has(i) ? 0 : 1;
+  const p = (x, hub = null, r = 0) => ({ x, y: 500, mid: x, hub, r }), g = { info, lit: ways.map(() => 9), palms: [p(220), p(400), p(520, [1, 1], 440), p(860, [1, 1], 400), p(1320, [1, 1], 200), p(1600, [1, 1], 400)] };
+  const bound = (leader) => ({ light: ways.map(([, q]) => leader[q]), surfaces: ways.map((_, i) => (stems.has(i) ? "trunk" : "leaf")), leader, objects: g.palms.map((_, i) => ({ i, small: i === 4 })) });
+  const tied = S.nyeStage(g, bound([2, 2, 2, 3, 4, 5])); assert.deepEqual([tied.lead, tied.stem], [2, 1]);
+  const loose = S.nyeStage(g, bound([0, 1, 2, 3, 4, 5])); assert.deepEqual([loose.lead, loose.stem], [5, 5], "a trunk that nobody tied to a crown leads nowhere");
+  assert.equal(S.resolveObjects(mask, { ...table, palms: table.palms.map((q) => (q.id === "w" ? { ...q, canopy: { zone: 0, follow: "wc", centre: null, rig: "none", offset: [0, 0], scale: 100, small: false, phase: 0, delay: 0, gain: 100 } } : q)) }, map.grove).leader[0], 3);
+  const a = new Float32Array(S.PALM_NUMBERS); S.nyeNumbers(a, { ...S.newNye(), t: 20 }, null, tied, 1, { mono: 0 }); assert.deepEqual([...a.slice(S.PALM_NYE + 8, S.PALM_NYE + 10)], [2, 1]);
+});

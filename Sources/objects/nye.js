@@ -103,8 +103,10 @@ function nyeStage(g,bound){
  // A crown whose leaves take their light from another palm shows it there: a palm that only gives light counts as well.
  bound.light.forEach((o,i)=>{if(o>=0&&g.lit[i]>0&&bound.surfaces?.[i]==='leaf')leaf.add(o)});
  const at=i=>g.palms[i].hub?g.palms[i].x:g.palms[i].mid,crowns=[...leaf].filter(i=>lit.has(i)&&g.palms[i]).sort((a,b)=>at(a)-at(b)),main=[...far].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i])=>i).sort((a,b)=>at(a)-at(b));
- const hubs=crowns.filter(i=>g.palms[i].hub);
- return {crowns,hubs:hubs.length?hubs:crowns,trunks:main,fuses:(main.length?main:(hubs.length?hubs:crowns).slice(0,3)).map((palm,i)=>({palm,leaf:!main.length,from:-3+i})),lead:(hubs.length?hubs:crowns)[Math.floor((hubs.length||crowns.length)/2)]??-1}
+ const hubs=crowns.filter(i=>g.palms[i].hub),row=hubs.length?hubs:crowns,near=(l,m)=>[...l].sort((a,b)=>Math.abs(l.indexOf(a)-m)-Math.abs(l.indexOf(b)-m));
+ // The vein that leads back into the show: up a trunk near the middle that carries a crown, and on in that crown. Without one it runs in the middle crown alone, which is no small one if there is another.
+ const stem=near(main,(main.length-1)/2+.1).find(i=>row.includes(bound.leader[i]))??-1,big=row.filter(i=>!bound.objects[i]?.small),l=big.length?big:row,lead=stem<0?l[Math.floor(l.length/2)]??-1:bound.leader[stem];
+ return {crowns,hubs:hubs.length?hubs:crowns,trunks:main,fuses:(main.length?main:row.slice(0,3)).map((palm,i)=>({palm,leaf:!main.length,from:-3+i})),lead,stem}
 }
 /**
  * The fireworks of a moment, a list of {crown, age, power, core, side, seed, willow}. core: 0 gold, 1 pink, 2 turquoise. side: 0 the whole crown, -1 or 1 the leaves on one side of it.
@@ -150,10 +152,9 @@ function nyeNumbers(a,N,place,stage,light,{mono,dense=.5,rim=0}){
   for(const p of stage.trunks)a.set([-1,0,0,glow],NYE_FUSE+4*p);
   // All fuses arrive at midnight, whatever time they had.
   for(const f of stage.fuses){const u=(t-f.from)/-f.from;if(u>=0&&t<.6)a.set([Math.min(1,u),1-nyeEase(0,.6,t),+f.leaf,f.leaf?0:glow],NYE_FUSE+4*f.palm)}
-  if(t>=17&&stage.lead>=0)a.set([stage.lead,nyeNear(stage),(t-17)/3.2,nyeEase(17,18.5,t)*(1-nyeEase(22,NYE.end,t))],NYE_VEIN)
+  if(t>=17&&stage.lead>=0)a.set([stage.lead,stage.stem,(t-17)/3.2,nyeEase(17,18.5,t)*(1-nyeEase(22,NYE.end,t))],NYE_VEIN)
  }
  return true
 }
 /** How far the lids of the creatures are closed: they go to sleep as time stands still and wake when the show comes back. */
 const nyeLids=t=>t===null||t<NYE.in?0:nyeEase(NYE.in,NYE.in+.5,t)*(1-nyeEase(21,23.5,t));
-const nyeNear=stage=>stage.trunks[Math.floor(stage.trunks.length/2)]??-1;

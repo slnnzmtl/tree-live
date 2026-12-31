@@ -23,10 +23,10 @@ function voiceLook(bound,g){
  })
 }
 const voiceGap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-/** The crowns that may lead, from left to right: the ones of which enough is seen. One that the edge of the picture cuts off only echoes. A solo keeps the roles inside its zone. */
+/** The crowns that may lead, from left to right: the ones of which enough is seen. One that the map calls small, or that the edge of the picture cuts off, only echoes. A solo keeps the roles inside its zone. */
 function voiceCrew(stage,solo=-1){
- const all=stage.filter(o=>o.ribs.length||!stage.some(q=>q.ribs.length)).filter(o=>solo<0||o.zone===solo),crowns=all.filter(o=>o.crown),most=Math.max(0,...crowns.map(o=>o.area??1)),main=crowns.filter(o=>o.area===undefined?!o.small:o.area>=.3*most);
- return (main.length?main:crowns.length?crowns:all).sort((a,b)=>a.x-b.x)
+ const all=stage.filter(o=>o.ribs.length||!stage.some(q=>q.ribs.length)).filter(o=>solo<0||o.zone===solo),crowns=all.filter(o=>o.crown),most=Math.max(0,...crowns.map(o=>o.area??1)),seen=crowns.filter(o=>o.area===undefined||o.area>=.3*most),main=seen.filter(o=>!o.small);
+ return (main.length?main:seen.length?seen:all).sort((a,b)=>a.x-b.x)
 }
 /** Who leads in a phrase of eight beats and who answers. The side that leads changes every two phrases, and in time every crown has led. A crown that is alone answers itself. */
 function voiceRoles(crew,n){

@@ -50,7 +50,7 @@ function resolveObjects(mask,table,g,names=table.palms){
  // A leaf stays with the creature of its own crown, whoever lights it; a trunk goes with the crown that lights it.
  const seat=(r,i)=>{const own=at(r.palm);if(r.kind==='leaf'&&own>=0&&of[own].rig!=='none')return own;const o=r.light&&at(r.light)>=0?at(r.light):at(r.palm);return o>=0&&of[o].rig!=='none'?o:light[i]};
  const creature=table.surfaces.map((r,i)=>{if(!r.creature)return seat(r,i);const j=at(r.creature);if(j<0){say(r.id,'“'+r.contour+'” is for the creature of a palm that is not there.');return seat(r,i)}return j});
- return {objects,light,creature,faults,surfaces:table.surfaces.map(r=>r.kind)}
+ return {objects,light,creature,leader,faults,surfaces:table.surfaces.map(r=>r.kind)}
 }
 /**
  * Bindings for a table that has none, from its geometry; the table is not changed. A crown far smaller than the widest one is small: it comes a little later and no trunk is given to it.
