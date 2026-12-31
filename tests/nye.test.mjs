@@ -148,6 +148,14 @@ test("in the renderer of the app nothing is lit past the gate, the numbers are t
 });
 
 let page; after(() => page?.close());
+test("the page: a draft on the output is not searched for the place of the numbers; the applied map answers for it", async () => {
+  page = await openPage({ native: true, small: true });
+  await page.eval(`showProject(upgradeProject(${GROVE}),null,false);0`); await page.until("mapData?.grove&&!$('nyeBar').hidden&&!mapNext&&!!air.map.nye");
+  await page.eval("setEditing(true);setStep(3);setOut('draft');m.dx+=7;sync();0"); await page.until("draftOut&&mapData===draftMap&&mapData!==air.map&&!mapNext");
+  await page.eval("nyeAs='';nyeShow();nyeBlocks();0");
+  assert.equal(await page.eval("mapData.nye"), undefined, "nothing was looked for on the draft");
+  assert.match(await page.eval("$('nyePlain').textContent"), /Numbers \d+%|No place/);
+});
 test("the page: the bar, a pause, Blackout, Master, a rehearsal for the console only, and nothing left of it after loading again", async () => {
   page = await openPage({ native: true, small: true });
   assert.equal(await page.eval("$('nyeBar').hidden"), true, "a tree has none");
